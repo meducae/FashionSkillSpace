@@ -1,0 +1,88 @@
+{
+  "skills": {
+    "method": "Skills are computed only from verified evidence: sign-off approvals, brief selections and mentor verifications. Each item is weighted by who verified it, the outcome, its scope and how recent it is; only the best three items from one project count fully; approving your own work counts for nothing; saved versions and notes are never counted.",
+    "silhouette_design": {
+      "name": "Silhouette design",
+      "description": "Choosing and shaping a garment's form and proportion for the brief.",
+      "evidence": "Approved work where you changed the garment's form, the base garment or which parts show, not only its colour."
+    },
+    "colour_direction": {
+      "name": "Colour direction",
+      "description": "A palette and colour decisions that hold a look or a collection together.",
+      "evidence": "Approved work where you set or changed colours."
+    },
+    "textile_selection": {
+      "name": "Textile selection",
+      "description": "Choosing fabrics whose character and finish suit the design and the brief.",
+      "evidence": "Approved work where you chose or replaced fabrics."
+    },
+    "material_realism": {
+      "name": "Material realism",
+      "description": "Making digital fabrics read true: pattern scale, sheen and surface as the real cloth would look.",
+      "evidence": "Approved work where you set fabric scale, sheen or surface finish."
+    },
+    "digital_garment_build": {
+      "name": "Digital garment build",
+      "description": "Preparing clean, correctly scaled 3D garments that a team can work on.",
+      "evidence": "Approved work built on garment files you imported or prepared."
+    },
+    "styling_composition": {
+      "name": "Styling and look composition",
+      "description": "Composing garment and accessories into a look with a clear point of view.",
+      "evidence": "Approved looks where you chose or arranged the accessories."
+    },
+    "art_direction": {
+      "name": "Art direction",
+      "description": "Setting a creative direction and holding it across pieces, people and presentation.",
+      "evidence": "Collections you directed that a house selected in a brief."
+    },
+    "brief_interpretation": {
+      "name": "Brief interpretation",
+      "description": "Turning a house's brief into work that answers its identity, audience and criteria.",
+      "evidence": "Added when approved or selected work was scored against a brief's criteria; it adds to a skill you showed, never stands alone."
+    },
+    "collection_coherence": {
+      "name": "Collection coherence",
+      "description": "Making several pieces read as one collection.",
+      "evidence": "Added when two or more pieces of a project are approved; it adds to a skill you showed, never stands alone."
+    },
+    "presentation_lighting": {
+      "name": "Presentation and lighting",
+      "description": "Light, environment and camera that show the piece at its best.",
+      "evidence": "Approved work where you set light, environment or camera views."
+    },
+    "fit_assessment": {
+      "name": "Fit assessment",
+      "description": "Reading how a garment sits on the body at a fitting and saying precisely what to change.",
+      "evidence": "Fit feedback from fittings that a designer resolved in approved work, or a mentor verified."
+    },
+    "critique": {
+      "name": "Critique",
+      "description": "Specific, criteria-based feedback that makes the work better.",
+      "evidence": "Criteria-scored reviews you gave; they count very little unless the house later selected the work you approved."
+    },
+    "collaboration": {
+      "name": "Collaboration",
+      "description": "Delivering approved work inside a team of several roles.",
+      "evidence": "Added when approved work credits two or more roles; it adds to a skill you showed, never stands alone."
+    },
+    "bands": {
+      "emerging": {
+        "name": "Emerging",
+        "meaning": "First verified evidence: approved work from one project, or a mentor's verification."
+      },
+      "proficient": {
+        "name": "Proficient",
+        "meaning": "Approved work across more than one project, verified by industry reviewers."
+      },
+      "advanced": {
+        "name": "Advanced",
+        "meaning": "Consistently strong criteria scores across several projects and houses."
+      },
+      "distinguished": {
+        "name": "Distinguished",
+        "meaning": "Sustained, recent, high-scoring evidence, including work that houses selected in briefs."
+      }
+    }
+  }
+}

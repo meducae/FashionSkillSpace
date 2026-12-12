@@ -1,0 +1,62 @@
+/**
+ * Button styles — OWNER: atelier-components. Pure (no "use client"), so server components can style a plain
+ * <a> or Next <Link> as a button: <Link className={buttonStyles({ variant: "primary" })} href="…">.
+ *
+ * Variants
+ *   primary   — ink slab; the one decisive action in a view (commit version, approve, publish brief)
+ *   secondary — hairline outline; the default
+ *   quiet     — no chrome until hover; toolbars, panel headers, dense rows
+ *   danger    — destructive confirmation (inside AlertDialog), never a primary navigation action
+ *   link      — inline text action
+ * Sizes follow the surface density (src/ui/ui.css): md is 40px on paper, 28px in the atelier.
+ */
+import { cx } from "./cx";
+
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "link";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
+
+const BASE =
+  "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-text font-medium " +
+  "rounded-xs border transition-[background-color,border-color,color,opacity,text-decoration-color] " +
+  "duration-(--a-dur-1) ease-atelier-out cursor-default " +
+  "data-disabled:opacity-40 data-pending:cursor-progress";
+
+const VARIANT: Record<ButtonVariant, string> = {
+  primary:
+    "border-ink bg-ink text-ink-inverse data-hovered:bg-ink/88 data-hovered:border-ink/88 data-pressed:bg-ink/76 data-pressed:border-ink/76",
+  secondary:
+    "border-line-strong bg-transparent text-ink data-hovered:border-ink-3 data-hovered:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong)",
+  quiet:
+    "border-transparent bg-transparent text-ink-2 data-hovered:bg-(color:--ui-wash) data-hovered:text-ink data-pressed:bg-(color:--ui-wash-strong) data-pressed:text-ink",
+  danger:
+    "border-danger bg-danger text-ink-inverse data-hovered:bg-danger/88 data-hovered:border-danger/88 data-pressed:bg-danger/76",
+  link:
+    "border-transparent bg-transparent px-0! h-auto! text-ink underline decoration-line-strong decoration-1 underline-offset-[0.3em] " +
+    "data-hovered:decoration-ink data-pressed:text-ink-2",
+};
+
+const SIZE: Record<ButtonSize, string> = {
+  xs: "h-(--ui-h-xs) px-(--ui-px-xs) gap-1 text-(length:--ui-fs-xs)",
+  sm: "h-(--ui-h-sm) px-(--ui-px-sm) gap-(--ui-gap) text-(length:--ui-fs-sm)",
+  md: "h-(--ui-h-md) px-(--ui-px-md) gap-(--ui-gap) text-(length:--ui-fs-md)",
+  lg: "h-(--ui-h-lg) px-(--ui-px-lg) gap-(--ui-gap) text-(length:--ui-fs-lg)",
+};
+
+/** Square, icon-only footprint per size. */
+const ICON_ONLY: Record<ButtonSize, string> = {
+  xs: "w-(--ui-h-xs) px-0!",
+  sm: "w-(--ui-h-sm) px-0!",
+  md: "w-(--ui-h-md) px-0!",
+  lg: "w-(--ui-h-lg) px-0!",
+};
+
+export interface ButtonStyleOptions {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  iconOnly?: boolean;
+  className?: string;
+}
+
+export function buttonStyles({ variant = "secondary", size = "md", iconOnly = false, className }: ButtonStyleOptions = {}) {
+  return cx(BASE, VARIANT[variant], variant === "link" ? "text-(length:inherit)" : SIZE[size], iconOnly && ICON_ONLY[size], className);
+}

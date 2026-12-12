@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "The professional 3D atelier for fashion",
+    "description": "Design garments in real 3D, collaborate through versioned sign-offs, and build a portfolio of verified evidence that houses hire from."
+  },
+  "opening": {
+    "eyebrow": "A professional 3D atelier for fashion",
+    "manifesto": {
+      "create": "Create.",
+      "collaborate": "Collaborate.",
+      "prove": "Prove.",
+      "hired": "Get hired."
+    },
+    "lede": "ATELIER 3D is where fashion talent builds garments in real 3D, works with art directors and houses through versioned sign-offs, and earns a portfolio of verified evidence that brands can hire from.",
+    "primary": "Enter the atelier",
+    "primarySignedIn": "Go to your studio",
+    "secondary": "See open briefs",
+    "sequenceLabel": "From editorial image to interactive garment",
+    "sequenceCaption": "One garment, three states: the editorial image, its flat pattern pieces, the sewn 3D piece you can open in the atelier."
+  },
+  "chapters": {
+    "label": "Four chapters",
+    "create": {
+      "numeral": "I",
+      "verb": "Create",
+      "title": "Design on the garment itself.",
+      "body": "Open a garment in the atelier and change what a designer actually changes: the fabric from a library with real physical scale, the colour, the finish, the placement of a print. You see it on the 3D form under studio light, in the browser — no render queue, no screenshots sent by email.",
+      "points": {
+        "formats": "glTF and GLB in and out, alongside CLO 3D, Browzwear and Blender",
+        "fabrics": "A fabric library measured in centimetres, not pixels",
+        "notes": "Notes pinned to the exact panel, seam or lapel they are about"
+      }
+    },
+    "collaborate": {
+      "numeral": "II",
+      "verb": "Collaborate",
+      "title": "Every change is a version. Every version has authors.",
+      "body": "Designers, textile specialists, 3D artists, stylists and photographers work on the same piece. Each saved version records what changed, who changed it and why. Alternatives — a colourway, a fabrication, a silhouette — sit side by side until the art director adopts one into the line.",
+      "momentLabel": "A version history from the platform",
+      "momentEmpty": "Version histories appear here once a public project has been signed off.",
+      "versionCount": "{count, plural, one {# version} other {# versions}}",
+      "approved": "Approved",
+      "by": "by {name}"
+    },
+    "prove": {
+      "numeral": "III",
+      "verb": "Prove",
+      "title": "Evidence, not activity.",
+      "body": "A skill on ATELIER 3D is earned only when someone credible signs off: an art director approving a version against the brief’s criteria, a house selecting a submission, a mentor verifying the work. A hundred uploads count for nothing. Five approved projects say a great deal.",
+      "counted": "Counted",
+      "countedItems": "Approved versions · Brief selections · Mentor verifications",
+      "notCounted": "Never counted",
+      "notCountedItems": "Uploads · Comments · Likes · Hours online",
+      "momentLabel": "A verified evidence item from the platform",
+      "momentEmpty": "Verified evidence appears here once work has been signed off."
+    },
+    "hired": {
+      "numeral": "IV",
+      "verb": "Get hired",
+      "title": "Houses brief the talent they want to meet.",
+      "body": "A house publishes a brief with its identity, audience, deliverables, timeline, roles and evaluation criteria. Teams form around it, build in the atelier and submit. The house shortlists on demonstrated work, and AI explains every recommendation by citing the evidence behind it. The decision stays human."
+    }
+  },
+  "flow": {
+    "eyebrow": "The workflow",
+    "title": "How a piece moves through ATELIER 3D",
+    "steps": {
+      "brief": { "name": "Brief", "body": "A house publishes what it needs and how the work will be judged." },
+      "plan": { "name": "Plan", "body": "AI drafts roles, milestones and criteria; the house edits and approves them." },
+      "piece": { "name": "Piece", "body": "The team builds the garment in the 3D atelier." },
+      "versions": { "name": "Versions", "body": "Every change is saved with its authors, a design note and a before and after." },
+      "signoff": { "name": "Sign-off", "body": "The art director approves a version against the brief’s criteria." },
+      "evidence": { "name": "Evidence", "body": "The approval becomes verified evidence on each contributor’s Folio." },
+      "hired": { "name": "Hired", "body": "The house finds talent through that evidence and makes the call." }
+    }
+  },
+  "audiences": {
+    "eyebrow": "Who it is for",
+    "title": "Three sides of one table",
+    "talent": {
+      "name": "Talent",
+      "who": "Designers, textile specialists, 3D artists, stylists, photographers, models",
+      "body": "Work on real briefs with real teams, and leave with evidence a house can check — not a certificate.",
+      "cta": "Create your Folio"
+    },
+    "houses": {
+      "name": "Houses",
+      "who": "Brands and their creative teams",
+      "body": "Brief emerging talent, watch the work develop version by version, and hire on demonstrated capability instead of CV screening alone.",
+      "cta": "See how briefs work"
+    },
+    "educators": {
+      "name": "Educators",
+      "who": "Schools, academies and mentors",
+      "body": "Bring coursework to live briefs and verify the skills your learners demonstrate, so training turns into proof an employer can read.",
+      "cta": "Join as a mentor"
+    }
+  },
+  "research": {
+    "eyebrow": "The problem, as the research states it",
+    "title": "Talent is not what is missing. Proof is.",
+    "lede": "The research materials provided for the Fashion × IT × AI Hackathon describe the gap ATELIER 3D is built for. We quote them as claims, with the sources the materials cite.",
+    "responseLabel": "What ATELIER 3D does about it",
+    "claims": {
+      "employers": {
+        "figure": "72%",
+        "claim": "of employers struggle to find qualified candidates. Courses costing $200–$2,100 often award a certificate rather than a skill.",
+        "source": "Research materials, “Designers” segment; sources cited include PEC Skills Audit 2026 and UAL 2026.",
+        "response": "Skills are earned only through reviewer-verified evidence on real briefs."
+      },
+      "connected": {
+        "figure": "4%",
+        "claim": "of companies have fully connected information across teams — sketch, fabric, pattern, price and orders in one system.",
+        "source": "Research materials, “Brands & production” segment; sources cited include Lectra & RSG 2026 and RepSpark 2026.",
+        "response": "One versioned design state per garment: fabric, colour, notes, alternatives and sign-off in one place."
+      },
+      "samples": {
+        "figure": "4 / 12",
+        "claim": "weeks for a digital sample instead of a physical one, at half the cost.",
+        "source": "Research materials, “Brands & production” segment; sources cited include The State of Fashion 2027.",
+        "response": "Garments are developed and reviewed in 3D before anything is cut."
+      },
+      "authorship": {
+        "figure": "?",
+        "claim": "Authorship is an open question when AI learns from other people’s models.",
+        "source": "Research materials, “Designers” segment.",
+        "response": "Every version is hash-chained and credited by role; AI is credited as a tool, never as an author."
+      },
+      "uzbekistan": {
+        "figure": "UZ",
+        "claim": "Uzbekistan’s fashion and textile industry reports a shortage of qualified professionals and a need for its own brands and higher value-added products.",
+        "source": "Research materials, “Uzbekistan” segment; sources cited include gov.uz, the national statistics committee and GIZ.",
+        "response": "Local houses brief emerging talent directly and hire on demonstrated work."
+      }
+    },
+    "disclaimer": "These figures are claims reported in the hackathon research materials. ATELIER 3D has not independently verified them."
+  },
+  "live": {
+    "eyebrow": "Now on the platform",
+    "briefs": "Open briefs",
+    "briefsAll": "All briefs",
+    "pieces": "Recently approved",
+    "piecesAll": "Discover the work",
+    "briefsEmpty": "No briefs are open right now.",
+    "piecesEmpty": "No approved public work yet.",
+    "error": "This part of the page could not load.",
+    "deadline": "Submissions close {date}",
+    "teams": "{count, plural, =0 {No teams yet} one {# team} other {# teams}}",
+    "approvedBy": "Approved by {name}"
+  },
+  "closing": {
+    "title": "Step into the atelier.",
+    "body": "Sign in as one of the demo personas to follow a brief from the house’s first draft to the designer’s verified Folio.",
+    "primary": "Enter the atelier",
+    "secondary": "Explore the work"
+  }
+}

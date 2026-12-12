@@ -5,7 +5,7 @@
  * OWNER: lead.
  */
 import type { AssetLicense, AssetManifest, AssetKind } from "./asset";
-import type { AiRunKind, AiRunStatus, AiRunStep } from "./ai";
+import type { AiRunKind, AiRunStatus, AiRunStep, ProjectPlan } from "./ai";
 import type { AnnotationAnchor } from "./viewport";
 import type { DesignState, StandardView, StateChange } from "./design-state";
 import type { Capability, ProjectRole } from "./roles";
@@ -74,8 +74,70 @@ export interface BriefDTO {
   coverUrl: string | null;
   teamsCount: number;
   aiPlanRunId: string | null;
+  /** The human-edited plan approved at publish time (the AI draft lives in the AI run). */
+  plan: ProjectPlan | null;
+  planApprovedBy: UserSummary | null;
   createdAt: string;
   isSeed: boolean;
+}
+
+export interface BrandDetailDTO extends BrandSummary {
+  about: string;
+  identity: BrandIdentity;
+  website: string | null;
+  members: { user: UserSummary; title: string }[];
+}
+
+/** Publicly visible approved work (Discover, landing live content, House "selected work"). */
+export interface PublicPieceDTO {
+  design: { id: string; title: string; category: string };
+  project: { id: string; title: string };
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  version: VersionSummary;
+  credits: { user: UserSummary; role: ProjectRole; contribution: string }[];
+  approval: { reviewer: UserSummary; reviewerRole: ProjectRole; decidedAt: string } | null;
+  isSeed: boolean;
+}
+
+export interface TalentCardDTO {
+  user: UserSummary;
+  skills: SkillScore[];
+  verifiedItems: number;
+  verifiedProjects: number;
+  latestEvidenceAt: string | null;
+}
+
+export interface InvitationDTO {
+  id: string;
+  kind: "project" | "brief";
+  project: { id: string; title: string } | null;
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  roles: ProjectRole[];
+  message: string;
+  invitedBy: UserSummary;
+  invitee: UserSummary;
+  status: "pending" | "accepted" | "declined" | "withdrawn";
+  createdAt: string;
+  respondedAt: string | null;
+  isSeed: boolean;
+}
+
+/** A brand's shortlist entry — the human decision taken after (optional) AI recommendations. */
+export interface ShortlistEntryDTO {
+  id: string;
+  brief: { id: string; title: string };
+  user: UserSummary;
+  addedBy: UserSummary;
+  note: string;
+  aiRunId: string | null;
+  createdAt: string;
+}
+
+/** Demo access cards on the sign-in page (clearly labelled as demo). */
+export interface DemoPersonaDTO {
+  user: UserSummary;
+  brand: BrandSummary | null;
+  story: string;
 }
 
 export type ProjectVisibility = "private" | "brief" | "public";
@@ -297,6 +359,8 @@ export interface FolioDTO {
   portfolio: PortfolioItemDTO[];
   credits: { project: ProjectSummary; roles: ProjectRole[]; versions: number }[];
   briefs: { brief: BriefDTO; outcome: "submitted" | "shortlisted" | "selected" }[];
+  /** Recorded activity — shown explicitly as "saved, not counted toward skills" (anti-volume principle). */
+  activity: { versionsSaved: number; notesWritten: number };
 }
 
 export interface PortfolioItemDTO {

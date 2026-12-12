@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Discover",
+    "description": "Open briefs from houses, approved work, and people ordered by verified evidence."
+  },
+  "header": {
+    "eyebrow": "Discover",
+    "title": "The work, the people, the briefs.",
+    "lede": "Everything here is either open for participation or has been signed off by someone credible. Nothing is ranked by popularity."
+  },
+  "views": {
+    "label": "Show",
+    "all": "Everything",
+    "briefs": "Briefs",
+    "pieces": "Pieces",
+    "people": "People",
+    "houses": "Houses"
+  },
+  "filters": {
+    "label": "Filters",
+    "role": "Role",
+    "skill": "Verified skill",
+    "category": "Garment",
+    "any": "Any",
+    "clear": "Clear filters",
+    "active": "{count, plural, one {# filter} other {# filters}}"
+  },
+  "sections": {
+    "briefs": {
+      "title": "Open briefs",
+      "lede": "Houses looking for teams now.",
+      "all": "All briefs",
+      "empty": "No open briefs match these filters.",
+      "error": "Briefs could not be loaded."
+    },
+    "pieces": {
+      "title": "Approved pieces",
+      "lede": "Work signed off by an art director or a house. Open a piece to turn it in 3D.",
+      "all": "All pieces",
+      "empty": "No approved pieces match these filters.",
+      "error": "Pieces could not be loaded."
+    },
+    "people": {
+      "title": "People by verified skill",
+      "lede": "Ordered by the strength of reviewer-verified evidence — never by activity or followers.",
+      "all": "All people",
+      "empty": "No one has verified evidence for these filters yet.",
+      "error": "People could not be loaded."
+    },
+    "houses": {
+      "title": "Houses",
+      "lede": "Brands that brief emerging talent here.",
+      "all": "All houses",
+      "empty": "No houses yet.",
+      "error": "Houses could not be loaded."
+    },
+    "retry": "Try again"
+  },
+  "brief": {
+    "roles": "Roles",
+    "offer": "Offer",
+    "compensation": {
+      "paid": "Paid commission",
+      "internship": "Internship",
+      "production": "Production of the winning piece",
+      "recognition": "Recognition and feedback"
+    },
+    "status": {
+      "draft": "Draft",
+      "open": "Open",
+      "reviewing": "In review",
+      "closed": "Closed"
+    },
+    "closes": "Closes {date}",
+    "teams": "{count, plural, =0 {No teams yet} one {# team} other {# teams}}"
+  },
+  "piece": {
+    "open": "Open {title} in 3D",
+    "approvedBy": "Approved by {name}",
+    "version": "V{number}",
+    "noPreview": "Preview not rendered yet",
+    "credits": "Credits",
+    "viewer": {
+      "close": "Close",
+      "loading": "Loading the piece…",
+      "error": "The 3D piece could not be loaded.",
+      "retry": "Try again",
+      "brief": "Brief",
+      "project": "Project",
+      "house": "House",
+      "approval": "Sign-off",
+      "versionNote": "Design note",
+      "interact": "Drag to turn · scroll or pinch to zoom",
+      "folio": "Folio"
+    }
+  },
+  "person": {
+    "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
+    "noEvidence": "No verified evidence yet",
+    "latest": "Latest evidence {date}",
+    "folio": "View Folio",
+    "skills": "Verified skills"
+  },
+  "house": {
+    "openBriefs": "{count, plural, =0 {No open briefs} one {# open brief} other {# open briefs}}",
+    "visit": "Visit {name}"
+  }
+}

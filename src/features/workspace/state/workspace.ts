@@ -1,0 +1,119 @@
+/**
+ * Workspace state model: the working copy (with undo/redo), what the viewport shows, selection, tools, panels,
+ * compare/preview, dialogs. Server lists (versions, notes, reviews) are NOT here — they arrive as props.
+ */
+import type { DesignState } from "@/contracts/design-state";
+import type { AnnotationAnchor, ViewportError, ViewportMode } from "@/contracts/viewport";
+import type { VersionDetail, VersionSummary } from "@/contracts/domain";
+import { createInitialState } from "@/lib/design-state";
+import type { DraftStatus } from "./autosave";
+import { createHistory, statesEqual, type History } from "./history";
+import type { RebaseResult } from "./rebase";
+import type { WorkspaceBootstrap } from "../data/types";
+
+export type LeftTab = "parts" | "look" | "library";
+export type RightTab = "inspector" | "notes" | "ai";
+
+export interface CompareState {
+  /** Version id of the "before" side. */
+  beforeId: string;
+  /** Version id of the "after" side, or the working copy. */
+  afterId: string | "working";
+  mode: "split" | "toggle";
+  split: number;
+  showing: "before" | "after";
+}
+
+export interface PreviewState {
+  /** e.g. an AI proposal being previewed in 3D before a human accepts it. */
+  state: DesignState;
+  changedPartIds: string[];
+  label: string;
+  sourceId: string;
+}
+
+export type DialogState =
+  | { kind: "save" }
+  | { kind: "signoff"; versionId: string }
+  | { kind: "conflict"; head: VersionSummary; rebase: RebaseResult | null; theirs: VersionDetail | null }
+  | { kind: "alternative"; fromVersionId: string }
+  | { kind: "restore"; versionId: string }
+  | { kind: "adopt"; alternativeId: string }
+  | { kind: "discard" }
+  | { kind: "shortcuts" };
+
+export type ViewportStatus =
+  | { kind: "loading"; progress: number }
+  | { kind: "ready" }
+  | { kind: "error"; error: ViewportError };
+
+export interface WorkspaceState {
+  alternativeId: string;
+  /** Version the working copy is based on (parent of the next save). */
+  base: VersionDetail | null;
+  history: History;
+  /** A version opened read-only from the timeline (null = the working copy). */
+  viewing: VersionDetail | null;
+  mode: ViewportMode;
+  patternProgress: number;
+  compare: CompareState | null;
+  preview: PreviewState | null;
+  selectedPartId: string | null;
+  hoveredPartId: string | null;
+  selectedAccessoryId: string | null;
+  activeNoteId: string | null;
+  /** Pin placed in annotate mode, waiting for its note text. */
+  pendingPin: AnnotationAnchor | null;
+  /** Someone (the AI panel) asked the human to click where a note belongs. */
+  anchorRequest: { title: string; partId: string | null } | null;
+  leftTab: LeftTab;
+  rightTab: RightTab;
+  leftOpen: boolean;
+  rightOpen: boolean;
+  draft: DraftStatus;
+  dialog: DialogState | null;
+  /** Up to two versions picked in the filmstrip for compare. */
+  picks: string[];
+  viewport: ViewportStatus;
+}
+
+/** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
+export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState {
+  const draftBase = boot.draft ? (boot.draftBase ?? (boot.draft.baseVersionId === boot.head?.id ? boot.head : null)) : null;
+  const base = boot.draft ? draftBase : boot.head;
+  const fallback = createInitialState({ assetId: boot.baseAsset.id, blobHash: boot.baseAsset.blobHash });
+  const working = boot.draft?.state ?? boot.head?.state ?? fallback;
+  const clean = base ? statesEqual(working, base.state) : !boot.draft;
+  return {
+    alternativeId: boot.alternativeId,
+    base,
+    history: createHistory(working),
+    viewing: null,
+    mode: "navigate",
+    patternProgress: 0,
+    compare: null,
+    preview: null,
+    selectedPartId: null,
+    hoveredPartId: null,
+    selectedAccessoryId: null,
+    activeNoteId: null,
+    pendingPin: null,
+    anchorRequest: null,
+    leftTab: "parts",
+    rightTab: "inspector",
+    leftOpen: true,
+    rightOpen: true,
+    draft: boot.draft && !clean ? { kind: "saved", at: boot.draft.updatedAt } : { kind: "clean" },
+    dialog: null,
+    picks: [],
+    viewport: { kind: "loading", progress: 0 },
+  };
+}
+
+export const selectWorking = (s: WorkspaceState) => s.history.present;
+
+/** True when the working copy differs from the version it is based on. */
+export function isDirty(s: WorkspaceState): boolean {
+  if (!s.base) return Object.keys(s.history.present.parts).length > 0 || s.history.present.accessories.length > 0;
+  return !statesEqual(s.history.present, s.base.state);
+}

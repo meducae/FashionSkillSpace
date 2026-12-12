@@ -1,0 +1,32 @@
+"use client";
+import { ActionsSection } from "./section-actions";
+import { TokensSection } from "./section-tokens";
+
+const NAV = [
+  ["tokens", "Tokens"],
+  ["actions", "Actions"],
+] as const;
+
+export function DesignGuide({ title, lede }: { title: string; lede: string }) {
+  return (
+    <main className="min-h-dvh bg-bg font-text text-ink">
+      <header className="border-b border-line px-10 pt-14 pb-8">
+        <p className="m-0 mb-3 font-mono text-[11px] tracking-wide text-ink-3 uppercase">/internal/design</p>
+        <h1 className="m-0 font-display text-[44px] leading-none font-normal tracking-tight">{title}</h1>
+        <p className="m-0 mt-4 max-w-[64ch] text-[15px] text-ink-2">{lede}</p>
+      </header>
+      <nav
+        aria-label="Sections"
+        className="sticky top-0 z-20 flex h-11 items-center gap-5 border-b border-line bg-bg/95 px-10 text-[13px]"
+      >
+        {NAV.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="text-ink-2 no-underline hover:text-ink">
+            {label}
+          </a>
+        ))}
+      </nav>
+      <TokensSection />
+      <ActionsSection />
+    </main>
+  );
+}

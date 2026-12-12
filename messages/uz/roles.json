@@ -1,0 +1,112 @@
+{
+  "roles": {
+    "designer": {
+      "name": "Kiyim dizayneri",
+      "short": "Dizayner",
+      "responsibility": "Siluet, rang va mato yoʻnalishini belgilaydi; buyum va variantlarni ishlab chiqadi hamda tasdiqlashga yuboradi.",
+      "contribution": "Siz muallif yoki hammuallif boʻlgan versiyalar: mato, rang va stayling boʻyicha qarorlar va ularning sababini tushuntiruvchi izoh."
+    },
+    "art_director": {
+      "name": "Art-direktor",
+      "short": "Art-direktor",
+      "responsibility": "Ijodiy yoʻnalish uchun javob beradi, ishni brif mezonlari boʻyicha baholaydi, tasdiqlaydi va eng kuchli variantni liniyaga qabul qiladi.",
+      "contribution": "Mezonlar boʻyicha baholangan tasdiqlash qarorlari va siz asosiy liniyaga qabul qilgan variantlar."
+    },
+    "textile_specialist": {
+      "name": "Tekstil mutaxassisi",
+      "short": "Tekstil",
+      "responsibility": "Loyiha matolarini tanlaydi, naqsh masshtabi va sirt xususiyatlarini belgilaydi, mato variantlarini taklif qiladi.",
+      "contribution": "Siz koʻrsatilgan versiyalardagi mato tanlovi va sirt sozlamalari; mato variantlari."
+    },
+    "3d_artist": {
+      "name": "3D-rassom",
+      "short": "3D-rassom",
+      "responsibility": "Kiyimning 3D modellarini yuklaydi va tayyorlaydi, geometriya va materiallarni tekshiradi, taqdimot uchun yorugʻlik va kamerani sozlaydi.",
+      "contribution": "Siz koʻrsatilgan versiyalardagi yuklangan yoki almashtirilgan modellar, materiallar tabiiyligi va taqdimot sozlamalari."
+    },
+    "stylist": {
+      "name": "Stilist",
+      "short": "Stilist",
+      "responsibility": "Obrazni, yaʼni buyum va aksessuarlarni jamlaydi hamda stayling variantlarini taklif qiladi.",
+      "contribution": "Siz koʻrsatilgan versiyalardagi aksessuar tanlovi va obraz kompozitsiyasi; stayling variantlari."
+    },
+    "photographer": {
+      "name": "Fotograf",
+      "short": "Fotograf",
+      "responsibility": "Yorugʻlik va kadrni quradi: muhit, ekspozitsiya, kamera rakurslari va lukbuk uchun renderlar.",
+      "contribution": "Siz koʻrsatilgan versiyalarda saqlangan yorugʻlik sxemalari va rakurslar."
+    },
+    "model": {
+      "name": "Model",
+      "short": "Model",
+      "responsibility": "Kiyib koʻrishdagi taassurotlarni bevosita buyum ustida oʻtirish boʻyicha izoh sifatida qoldiradi; dizayner ularni hal qilishi shart.",
+      "contribution": "Dizayner inobatga olgan kiyib koʻrish izohlari va taqdimotdagi eslatma."
+    },
+    "brand_rep": {
+      "name": "Brend vakili",
+      "short": "Brend vakili",
+      "responsibility": "Moda uyi briflarini eʼlon qiladi, ishlarni koʻrib chiqadi, saralaydi va tanlaydi, mutaxassislarni tasdiqlangan ishlari orqali topadi.",
+      "contribution": "Moda uyi nomidan berilgan brif tanlovlari va tasdiqlashlar."
+    },
+    "mentor": {
+      "name": "Ustoz",
+      "short": "Ustoz",
+      "responsibility": "Shogirdning koʻnikmalarini ishlari asosida tasdiqlaydi va taʼlimiy fikr-mulohaza beradi.",
+      "contribution": "Bergan tasdiqlaringiz shogird portfoliosida ismingiz bilan koʻrsatiladi."
+    }
+  },
+  "capabilities": {
+    "project": {
+      "view": "Loyiha, buyumlar va ularning tarixini koʻrish",
+      "manage": "Loyiha maʼlumotlari va koʻrinishini oʻzgartirish"
+    },
+    "member": {
+      "manage": "Ishtirokchilarni taklif qilish va rollarini oʻzgartirish"
+    },
+    "design": {
+      "create": "Kutubxonadan yoki yuklangan modeldan yangi buyum yaratish",
+      "edit": "Atelyeda mato, rang va sirtni oʻzgartirish",
+      "version": "Versiyani izoh bilan saqlash",
+      "alternative": "Istalgan versiyadan variant yaratish"
+    },
+    "asset": {
+      "import": "Kiyimning 3D fayllarini yuklash yoki almashtirish (GLB, glTF)"
+    },
+    "material": {
+      "manage": "Loyihaning matolar kutubxonasini shakllantirish"
+    },
+    "look": {
+      "compose": "Obraz uchun aksessuarlarni qoʻshish va joylashtirish"
+    },
+    "scene": {
+      "present": "Taqdimot uchun yorugʻlik, muhit va kamera rakurslarini sozlash"
+    },
+    "note": {
+      "create": "Buyum ustida belgilangan yoki umumiy izoh yozish",
+      "fit": "Kiyib koʻrishdan keyin oʻtirish boʻyicha izoh yozish",
+      "resolve": "Izohlarni hal qilingan deb belgilash"
+    },
+    "review": {
+      "request": "Versiyani tasdiqlashga yuborish",
+      "decide": "Brif mezonlari boʻyicha baholab, tasdiqlash yoki qayta ishlashga qaytarish"
+    },
+    "alternative": {
+      "adopt": "Variantni asosiy liniyaga qabul qilish"
+    },
+    "ai": {
+      "use": "SI tahlillari va qoralamalarini ishga tushirish; nima qolishini inson hal qiladi"
+    },
+    "brief": {
+      "manage": "Moda uyi briflarini yozish, tahrirlash va eʼlon qilish"
+    },
+    "submission": {
+      "decide": "Topshirilgan ishlarni saralash va tanlash"
+    },
+    "talent": {
+      "search": "Mutaxassislarni tasdiqlangan ishlari orqali topish"
+    },
+    "evidence": {
+      "verify": "Ustoz sifatida shogird ishlarini tasdiqlash"
+    }
+  }
+}

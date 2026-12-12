@@ -1,0 +1,90 @@
+{
+  "close": "Close",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "more": "More",
+  "moreActions": "More actions",
+  "required": "Required",
+  "optional": "Optional",
+  "error": {
+    "title": "Something went wrong",
+    "description": "This part of the page could not be loaded."
+  },
+  "search": {
+    "placeholder": "Search",
+    "clear": "Clear search"
+  },
+  "select": {
+    "placeholder": "Select…",
+    "noResults": "No matches",
+    "showOptions": "Show options"
+  },
+  "number": {
+    "increment": "Increase",
+    "decrement": "Decrease",
+    "scrubHint": "Drag to adjust · Shift ×10 · Alt ×0.1"
+  },
+  "color": {
+    "label": "Colour",
+    "area": "Saturation and brightness",
+    "hue": "Hue",
+    "hex": "Hex",
+    "palette": "Palette",
+    "eyedropper": "Pick a colour from the screen",
+    "edit": "Edit colour"
+  },
+  "toast": {
+    "region": "Notifications",
+    "dismiss": "Dismiss notification"
+  },
+  "breadcrumbs": "Breadcrumbs",
+  "tree": {
+    "expand": "Expand",
+    "collapse": "Collapse"
+  },
+  "panel": {
+    "resize": "Resize panel",
+    "expandSection": "Expand section",
+    "collapseSection": "Collapse section"
+  },
+  "avatar": {
+    "more": "{count, plural, one {# more person} other {# more people}}",
+    "present": "{name} is here"
+  },
+  "status": {
+    "draft": "Draft",
+    "open": "Open",
+    "approved": "Approved",
+    "changes_requested": "Changes requested",
+    "withdrawn": "Withdrawn",
+    "superseded": "Superseded"
+  },
+  "keys": {
+    "meta": "Command",
+    "metaOther": "Windows",
+    "ctrl": "Control",
+    "alt": "Option",
+    "altOther": "Alt",
+    "shift": "Shift",
+    "enter": "Return",
+    "escape": "Escape",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "tab": "Tab",
+    "space": "Space",
+    "arrowup": "Up arrow",
+    "arrowdown": "Down arrow",
+    "arrowleft": "Left arrow",
+    "arrowright": "Right arrow",
+    "plus": "Plus"
+  },
+  "progress": {
+    "percent": "{value, number, percent}"
+  },
+  "design": {
+    "title": "ATELIER component system",
+    "lede": "Every component in every state, on both surfaces. Internal page — not part of the product."
+  }
+}

@@ -227,7 +227,7 @@ presence + live notes + live version feed is the collaboration model that fits f
 | `src/styles/**` (token *names* in `tokens.css` are a lead contract; values are identity's), `src/icons/**`, `public/fonts/**`, `public/images/**`, `public/brand/**`, `src/app/icon*`/`favicon.ico`, `messages/*/common.json`, `docs/research/design-*.md`, `docs/research/typography-icons.md`, `docs/design-system.md` | **atelier-identity** |
 | `src/ui/**`, `src/app/internal/design/**`, `messages/*/ui.json` | **atelier-components** |
 | `docs/research/product-*.md`, `docs/product.md`, `src/seed/content/**`, `messages/*/{roles,skills}.json`, `docs/demo-script.md` | **atelier-product** |
-| `src/server/**` (except `src/server/ai/**`), `src/client/**` (typed fetch + SSE hooks for UI), `src/app/api/**` (except `api/ai`), `scripts/db-*.ts`, `drizzle/**`, `drizzle.config.ts`, `messages/*/errors.json` | **atelier-platform** |
+| `src/server/**` (except `src/server/ai/**`), `src/client/**` (typed fetch + SSE hooks for UI), `src/contracts/api.ts` (client-importable zod input schemas shared by forms and route handlers), `src/app/api/**` (except `api/ai`), `scripts/db-*.ts`, `drizzle/**`, `drizzle.config.ts`, `messages/*/errors.json` | **atelier-platform** |
 | `src/server/ai/**`, `src/app/api/ai/**`, `src/features/ai/**`, `messages/*/ai.json`, `docs/research/ai-*.md` | **atelier-ai** |
 | `src/three/server/**`, `public/library/**`, `src/app/internal/library/**`, `scripts/3d-build-catalog.ts`, `assets-lab/**` (gitignored), `docs/research/3d-assets.md` | **codex-assets** |
 | `src/three/**` (except `server/`), `public/decoders/**`, `src/app/internal/{render,3d-lab}/**`, `scripts/3d-render-previews.ts`, `docs/research/3d-engine.md` | **codex-engine** |

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src scripts e2e",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
@@ -14,7 +14,11 @@
     "db:seed": "tsx scripts/db-seed.ts",
     "db:reset": "tsx scripts/db-reset.ts",
     "3d:catalog": "tsx scripts/3d-build-catalog.ts",
-    "3d:previews": "tsx scripts/3d-render-previews.ts"
+    "3d:previews": "tsx scripts/3d-render-previews.ts",
+    "qa": "tsx scripts/qa-static.ts",
+    "qa:i18n": "tsx scripts/qa-i18n.ts",
+    "qa:scan": "tsx scripts/qa-scan.ts",
+    "qa:contrast": "tsx scripts/qa-contrast.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",
@@ -47,6 +51,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/better-sqlite3": "9.6.0",

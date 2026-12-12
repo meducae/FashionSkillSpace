@@ -1,0 +1,70 @@
+# QA test plan — ATELIER 3D MVP
+
+Owner: atelier-qa. What is tested, where, how to run it, and what each check proves. Release gate:
+`docs/qa/release-checklist.md`. Tracked issues: `docs/qa/findings.md`.
+
+## Environments
+
+| Target | URL | Data | Used for |
+|---|---|---|---|
+| QA server | `http://127.0.0.1:3009` (`NEXT_DIST_DIR=.next-qa`, `ATELIER_DATA_DIR=.data/qa`) | migrated + seeded by `e2e/support/global-setup.ts` before each run | full e2e, including specs that write data. Playwright starts it and stops it afterwards. |
+| Shared dev server | `http://127.0.0.1:3006` (`.data/shared`) | shared with all sessions | quick read-only runs: `BASE_URL=http://127.0.0.1:3006 npx playwright test`. Specs that write data skip themselves. |
+| Live demo | `http://127.0.0.1:3000` | lead's checkpoint | never touched by QA (`e2e/support/env.ts` refuses it) |
+
+Browser: system Chrome (`channel: "chrome"`), real GPU for WebGL. Projects: `desktop` 1440×900 and `mobile`
+390×844 (tests tagged `@mobile`).
+
+## How to run
+
+```bash
+npx tsx scripts/qa-static.ts          # tsc · eslint · vitest · i18n · code scan · token contrast → docs/qa/static-report.md
+npx tsx scripts/qa-i18n.ts            # i18n only (also checks t("key") calls in code)
+npx tsx scripts/qa-scan.ts            # rule scan only
+npx tsx scripts/qa-contrast.ts        # token contrast table + fix suggestions
+npx playwright test                   # e2e on the QA server (starts/stops it)
+npx playwright test e2e/a11y.spec.ts  # one suite
+QA_FEATURES=all npx playwright test   # also run suites for features not yet marked as landed
+```
+
+**Feature gating** (`e2e/support/features.ts`): a suite for a feature that has not landed is skipped, and the skip
+names the feature. QA flips the flag when the feature lands. From then on, a missing route **fails**, so a
+regression can't hide as a skip.
+
+Every e2e page is watched for uncaught exceptions, hydration errors, `console.error` and same-origin 5xx responses
+(`e2e/support/test.ts`). Each one fails the test unless the test allows it explicitly.
+
+## Static checks (every 30–45 min and on request)
+
+| Check | Proves | Script |
+|---|---|---|
+| TypeScript strict | the tree compiles (own build-info file, no race on `tsconfig.tsbuildinfo`) | `qa-static.ts` |
+| ESLint (`next/core-web-vitals` + TS) | hooks rules, a11y lint, unused code. Build output is excluded until QA-001 is fixed | `qa-static.ts` |
+| Vitest | unit tests of every session (hash chain, authz matrix, AI validators…) | `qa-static.ts` |
+| i18n completeness | uz/ru/en namespaces and key sets are identical; no empty strings; ICU syntax is valid; arguments and tags match English; Uzbek oʻ/gʻ use ʻ U+02BB and tutuq belgisi uses ʼ U+02BC; Russian plurals have few/many; no mixed-script words; every static `t("key")` in code exists | `qa-i18n.ts` |
+| Rule scan | no hard-coded UI text, raw colours, removed Tailwind palette/radius/shadow classes, emoji, glassmorphism, purple AI styling, foreign icon libraries or fonts, dead handlers, `href="#"`, permanently disabled controls, native dialogs, placeholder copy, `console.log`; security heuristics (`dangerouslySetInnerHTML`, eval, client code importing server modules or private env vars, mutation handlers without a visible Origin/zod/authz, SQL interpolation) | `qa-scan.ts` |
+| Token contrast | every text token reaches 4.5:1 on bg/surface/surface-2 in both themes; non-text tokens reach 3:1 where they are the only indicator | `qa-contrast.ts` |
+
+## End-to-end suites
+
+| Suite | File | Status | What it proves |
+|---|---|---|---|
+| Foundation smoke | `e2e/smoke.spec.ts` | active | 200 + `lang` + title; security headers, no `X-Powered-By`; translated 404 with a real 404 status; no horizontal overflow on a phone |
+| Locale | `e2e/i18n.spec.ts` | active (switcher gated on `shell`) | Accept-Language negotiation over HTTP (exact headers) and through the browser language; cookie beats header; an invalid cookie is ignored; the switcher changes the page in place, sets the cookie, persists, works from the keyboard |
+| Accessibility | `e2e/a11y.spec.ts` | active for `/`, others gated | axe WCAG 2.2 A/AA with no serious or critical violations on every page, desktop and phone; Tab reaches controls and every stop shows a visible focus indicator; the skip link works |
+| Auth & permissions | `e2e/privacy.spec.ts` | waiting on platform API shapes | an outsider cannot read a private project through the page, the API, a blob, SSE, search, discover or folio, and gets the same 404 as for a missing id (no existence oracle); mutations without a session or with a foreign Origin are rejected |
+| Version integrity | `e2e/versions.spec.ts` | waiting on platform | a saved version re-verifies (`integrity: "verified"`); saving from a stale parent gives 409 with the current head; restore and adopt create new versions and never rewrite history |
+| Uploads | `e2e/uploads.spec.ts` | waiting on platform + codex-assets | a non-glTF file, an oversized file or a corrupt GLB is rejected with a translated error (uz/ru/en); a valid GLB is accepted |
+| Workspace performance | `e2e/workspace-perf.spec.ts` | waiting on uiws + engine | after load the viewport issues **zero WebGL draw calls** during 3 s of idle (no continuous rendering); interaction renders; the panels stay responsive during an AI run |
+| Core demo flow | `e2e/demo-flow.spec.ts` | waiting on all | brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
+
+## Review of changes (each pass)
+
+Read-only `git diff` / `git log` since the last lead commit, looking for:
+- **correctness:** contract drift from `src/contracts/**`, broken invariants (versions immutable, deterministic diffs, credits).
+- **security:** authz gaps; private data leaking through search, folio, blobs or SSE; missing Origin or zod checks; path traversal in blob/upload handling; unsafe HTML; secrets in client code or logs.
+- **integrity:** anything that mutates versions, decisions or evidence; evidence from anything other than verifiable events.
+- **honesty:** fabricated data, AI output or progress; seed data without the "Demo data" label.
+- **brief quality:** default-library look, purple AI gradients, emoji icons, marketing copy inside the workspace.
+
+Findings go to the owner by SendMessage (file:line, repro, expected vs actual, fix, severity) and into
+`docs/qa/findings.md`. A summary goes to the lead after each pass.

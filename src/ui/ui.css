@@ -1,0 +1,258 @@
+/*
+ * ATELIER component tokens — OWNER: atelier-components.
+ *
+ * A thin component layer on top of the design tokens in src/styles/tokens.css (owned by atelier-identity).
+ * Nothing here introduces a new colour: every colour is a var(--a-*) token or a color-mix() of one.
+ *
+ * 1. Density. Two densities share one component code path:
+ *      editorial  — default (:root), public / folio / house / forms on paper
+ *      workspace  — compact, on [data-surface="atelier"] (or any element with data-density="workspace")
+ *    An explicit data-density on an element wins over the surface default.
+ * 2. Surface-dependent component colours. Declared on `:root, [data-surface]` so they re-resolve at every
+ *    surface boundary (custom properties that reference other custom properties are computed where declared).
+ * 3. Keyframes for overlays, toasts, spinners and skeletons (prefers-reduced-motion is handled globally).
+ *
+ * Font sizes point at atelier-identity's type scale (--text-ui-*, --text-body-*) with px fallbacks.
+ * Plain CSS only (no Tailwind directives): it works whether imported by a component or from globals.css.
+ */
+
+/* ---------------------------------------------------------------- density: editorial (default) */
+:root {
+  --ui-h-xs: 24px;
+  --ui-h-sm: 32px;
+  --ui-h-md: 40px;
+  --ui-h-lg: 48px;
+  --ui-px-xs: 8px;
+  --ui-px-sm: 12px;
+  --ui-px-md: 16px;
+  --ui-px-lg: 24px;
+  --ui-fs-xs: var(--text-ui-sm, 12px);
+  --ui-fs-sm: var(--text-ui-md, 13px);
+  --ui-fs-md: var(--text-ui-lg, 14px);
+  --ui-fs-lg: var(--text-body-md, 16px);
+  --ui-gap: 8px;
+  --ui-row-h: 34px;
+  --ui-row-px: 10px;
+  --ui-row-fs: var(--text-ui-lg, 14px);
+  --ui-label-fs: var(--text-ui-sm, 12px);
+  --ui-help-fs: var(--text-ui-sm, 12px);
+  --ui-icon: 16px;
+  --ui-check: 16px;
+  --ui-panel-px: 20px;
+}
+
+/* ---------------------------------------------------------------- density: workspace (compact) */
+[data-surface="atelier"] {
+  --ui-h-xs: 20px;
+  --ui-h-sm: 24px;
+  --ui-h-md: 28px;
+  --ui-h-lg: 32px;
+  --ui-px-xs: 6px;
+  --ui-px-sm: 8px;
+  --ui-px-md: 10px;
+  --ui-px-lg: 12px;
+  --ui-fs-xs: var(--text-ui-xs, 11px);
+  --ui-fs-sm: var(--text-ui-sm, 12px);
+  --ui-fs-md: var(--text-ui-md, 13px);
+  --ui-fs-lg: var(--text-ui-lg, 14px);
+  --ui-gap: 6px;
+  --ui-row-h: 26px;
+  --ui-row-px: 8px;
+  --ui-row-fs: var(--text-ui-md, 13px);
+  --ui-label-fs: var(--text-ui-xs, 11px);
+  --ui-help-fs: var(--text-ui-xs, 11px);
+  --ui-icon: 16px;
+  --ui-check: 14px;
+  --ui-panel-px: 12px;
+}
+
+/* explicit density overrides (same values as above, declared later so they win on the same element) */
+[data-density="editorial"] {
+  --ui-h-xs: 24px;
+  --ui-h-sm: 32px;
+  --ui-h-md: 40px;
+  --ui-h-lg: 48px;
+  --ui-px-xs: 8px;
+  --ui-px-sm: 12px;
+  --ui-px-md: 16px;
+  --ui-px-lg: 24px;
+  --ui-fs-xs: var(--text-ui-sm, 12px);
+  --ui-fs-sm: var(--text-ui-md, 13px);
+  --ui-fs-md: var(--text-ui-lg, 14px);
+  --ui-fs-lg: var(--text-body-md, 16px);
+  --ui-gap: 8px;
+  --ui-row-h: 34px;
+  --ui-row-px: 10px;
+  --ui-row-fs: var(--text-ui-lg, 14px);
+  --ui-label-fs: var(--text-ui-sm, 12px);
+  --ui-help-fs: var(--text-ui-sm, 12px);
+  --ui-icon: 16px;
+  --ui-check: 16px;
+  --ui-panel-px: 20px;
+}
+[data-density="workspace"] {
+  --ui-h-xs: 20px;
+  --ui-h-sm: 24px;
+  --ui-h-md: 28px;
+  --ui-h-lg: 32px;
+  --ui-px-xs: 6px;
+  --ui-px-sm: 8px;
+  --ui-px-md: 10px;
+  --ui-px-lg: 12px;
+  --ui-fs-xs: var(--text-ui-xs, 11px);
+  --ui-fs-sm: var(--text-ui-sm, 12px);
+  --ui-fs-md: var(--text-ui-md, 13px);
+  --ui-fs-lg: var(--text-ui-lg, 14px);
+  --ui-gap: 6px;
+  --ui-row-h: 26px;
+  --ui-row-px: 8px;
+  --ui-row-fs: var(--text-ui-md, 13px);
+  --ui-label-fs: var(--text-ui-xs, 11px);
+  --ui-help-fs: var(--text-ui-xs, 11px);
+  --ui-icon: 16px;
+  --ui-check: 14px;
+  --ui-panel-px: 12px;
+}
+
+/* ---------------------------------------------------------------- surface-dependent component colours */
+:root,
+[data-surface] {
+  /* fields: a hairline box on paper */
+  --ui-field-bg: var(--a-surface);
+  --ui-field-border: var(--a-line-strong);
+  --ui-field-border-hover: var(--a-ink-3);
+  /* overlays (popover, menu, select, dialog) */
+  --ui-overlay-bg: var(--a-surface);
+  --ui-overlay-border: var(--a-line);
+  /* tooltip: ink on paper */
+  --ui-tooltip-bg: var(--a-surface-inverse);
+  --ui-tooltip-ink: var(--a-ink-inverse);
+  --ui-tooltip-border: var(--a-surface-inverse);
+  /* hover / pressed washes for quiet controls and rows */
+  --ui-wash: color-mix(in srgb, var(--a-ink) 6%, transparent);
+  --ui-wash-strong: color-mix(in srgb, var(--a-ink) 11%, transparent);
+  /* modal backdrop */
+  --ui-backdrop: color-mix(in srgb, var(--a-ink) 32%, transparent);
+  /* skeleton */
+  --ui-skeleton: color-mix(in srgb, var(--a-ink) 7%, transparent);
+  --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 3%, transparent);
+}
+
+[data-surface="atelier"] {
+  /* fields: filled, borderless until hover (pro-tool convention) */
+  --ui-field-bg: var(--a-surface-2);
+  --ui-field-border: transparent;
+  --ui-field-border-hover: var(--a-line-strong);
+  --ui-overlay-bg: var(--a-surface-2);
+  --ui-overlay-border: var(--a-line-strong);
+  /* tooltip: raised dark chip, not a bright slab over the viewport */
+  --ui-tooltip-bg: var(--a-surface-2);
+  --ui-tooltip-ink: var(--a-ink);
+  --ui-tooltip-border: var(--a-line-strong);
+  --ui-wash: color-mix(in srgb, var(--a-ink) 8%, transparent);
+  --ui-wash-strong: color-mix(in srgb, var(--a-ink) 14%, transparent);
+  --ui-backdrop: color-mix(in srgb, var(--a-bg) 64%, transparent);
+  --ui-skeleton: color-mix(in srgb, var(--a-ink) 8%, transparent);
+  --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 4%, transparent);
+}
+
+/* ---------------------------------------------------------------- keyframes */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* popovers / menus / tooltips: a short travel away from the trigger, set per placement via --ui-pop-x/y */
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--ui-pop-x, 0px), var(--ui-pop-y, 0px));
+  }
+}
+@keyframes ui-pop-out {
+  to {
+    opacity: 0;
+  }
+}
+/* dialogs: settle into place */
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes ui-dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+/* side sheets */
+@keyframes ui-sheet-in-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-sheet-out-end {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ui-sheet-in-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ui-sheet-out-start {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* toasts */
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ui-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* skeleton: a slow, low-contrast breath (no travelling shimmer) */
+@keyframes ui-breathe {
+  50% {
+    background-color: var(--ui-skeleton-hi);
+  }
+}
+/* indeterminate progress (only when the total is genuinely unknown) */
+@keyframes ui-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* While a label is being scrubbed the cursor must stay ew-resize everywhere, and text must not select. */
+html[data-ui-scrubbing] {
+  cursor: ew-resize !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-ui-scrubbing] * {
+  cursor: ew-resize !important;
+}

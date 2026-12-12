@@ -1,0 +1,90 @@
+{
+  "close": "Закрыть",
+  "cancel": "Отмена",
+  "confirm": "Подтвердить",
+  "loading": "Загрузка…",
+  "retry": "Повторить",
+  "more": "Ещё",
+  "moreActions": "Другие действия",
+  "required": "Обязательно",
+  "optional": "Необязательно",
+  "error": {
+    "title": "Что-то пошло не так",
+    "description": "Не удалось загрузить эту часть страницы."
+  },
+  "search": {
+    "placeholder": "Поиск",
+    "clear": "Очистить поиск"
+  },
+  "select": {
+    "placeholder": "Выберите…",
+    "noResults": "Ничего не найдено",
+    "showOptions": "Показать варианты"
+  },
+  "number": {
+    "increment": "Увеличить",
+    "decrement": "Уменьшить",
+    "scrubHint": "Перетащите, чтобы изменить · Shift ×10 · Alt ×0,1"
+  },
+  "color": {
+    "label": "Цвет",
+    "area": "Насыщенность и яркость",
+    "hue": "Тон",
+    "hex": "HEX",
+    "palette": "Палитра",
+    "eyedropper": "Взять цвет с экрана",
+    "edit": "Изменить цвет"
+  },
+  "toast": {
+    "region": "Уведомления",
+    "dismiss": "Закрыть уведомление"
+  },
+  "breadcrumbs": "Навигационная цепочка",
+  "tree": {
+    "expand": "Развернуть",
+    "collapse": "Свернуть"
+  },
+  "panel": {
+    "resize": "Изменить размер панели",
+    "expandSection": "Развернуть раздел",
+    "collapseSection": "Свернуть раздел"
+  },
+  "avatar": {
+    "more": "{count, plural, one {ещё # человек} few {ещё # человека} many {ещё # человек} other {ещё # человека}}",
+    "present": "{name} здесь"
+  },
+  "status": {
+    "draft": "Черновик",
+    "open": "Открыто",
+    "approved": "Утверждено",
+    "changes_requested": "Нужны правки",
+    "withdrawn": "Отозвано",
+    "superseded": "Заменено"
+  },
+  "keys": {
+    "meta": "Command",
+    "metaOther": "Windows",
+    "ctrl": "Control",
+    "alt": "Option",
+    "altOther": "Alt",
+    "shift": "Shift",
+    "enter": "Ввод",
+    "escape": "Escape",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "tab": "Tab",
+    "space": "Пробел",
+    "arrowup": "Стрелка вверх",
+    "arrowdown": "Стрелка вниз",
+    "arrowleft": "Стрелка влево",
+    "arrowright": "Стрелка вправо",
+    "plus": "Плюс"
+  },
+  "progress": {
+    "percent": "{value, number, percent}"
+  },
+  "design": {
+    "title": "Компонентная система ATELIER",
+    "lede": "Каждый компонент во всех состояниях на обеих поверхностях. Внутренняя страница — не часть продукта."
+  }
+}

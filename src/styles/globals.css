@@ -11,6 +11,13 @@
  *   radius   rounded-none · rounded-xs · rounded-sm · rounded-pill
  *   shadow   shadow-overlay (popovers/menus/dialogs only)
  *   motion   ease-atelier-out · ease-atelier-in-out · duration via the --a-dur-* variables
+ *   type     (Tailwind's default text-xs…text-9xl are REMOVED; use the ATELIER scale)
+ *            text-ui-xs|sm|md|lg          dense workspace UI, font-text (11/12/13/14 px)
+ *            text-body-sm|md|lg           editorial reading, font-text (14/16/19 px)
+ *            text-display-xs|sm|md|lg|xl|2xl   font-display, fluid (24 px → 240 px)
+ *            text-label                   11 px tracked label; add `uppercase` where it is a caps label
+ *            tracking-caps · tracking-display
+ *            Every size is also a CSS variable: var(--text-ui-md), var(--text-ui-md--line-height), …
  */
 @import "tailwindcss";
 @import "./tokens.css";
@@ -22,6 +29,68 @@
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
+  --text-*: initial;
+}
+
+/*
+ * ATELIER type scale (values: atelier-identity; see docs/design-system.md §Type).
+ * `static` so every size is emitted as a CSS variable even when no utility uses it
+ * (src/ui/ui.css reads var(--text-ui-*) directly).
+ */
+@theme static {
+  /* dense workspace UI — font-text */
+  --text-ui-xs: 0.6875rem;
+  --text-ui-xs--line-height: 0.875rem;
+  --text-ui-xs--letter-spacing: 0.01em;
+  --text-ui-sm: 0.75rem;
+  --text-ui-sm--line-height: 1rem;
+  --text-ui-sm--letter-spacing: 0.005em;
+  --text-ui-md: 0.8125rem;
+  --text-ui-md--line-height: 1.125rem;
+  --text-ui-md--letter-spacing: 0em;
+  --text-ui-lg: 0.875rem;
+  --text-ui-lg--line-height: 1.25rem;
+  --text-ui-lg--letter-spacing: -0.003em;
+
+  /* editorial reading — font-text */
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.375rem;
+  --text-body-sm--letter-spacing: 0em;
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.625rem;
+  --text-body-md--letter-spacing: -0.005em;
+  --text-body-lg: 1.1875rem;
+  --text-body-lg--line-height: 1.875rem;
+  --text-body-lg--letter-spacing: -0.01em;
+
+  /* display — font-display, fluid between 390 px and 1920 px viewports */
+  --text-display-xs: 1.5rem;
+  --text-display-xs--line-height: 1.15;
+  --text-display-xs--letter-spacing: -0.01em;
+  --text-display-sm: clamp(1.75rem, 1.47rem + 0.85vw, 2.25rem);
+  --text-display-sm--line-height: 1.1;
+  --text-display-sm--letter-spacing: -0.012em;
+  --text-display-md: clamp(2.25rem, 1.75rem + 2.05vw, 3.5rem);
+  --text-display-md--line-height: 1.04;
+  --text-display-md--letter-spacing: -0.016em;
+  --text-display-lg: clamp(3rem, 2.15rem + 3.5vw, 5.5rem);
+  --text-display-lg--line-height: 0.98;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-xl: clamp(3.75rem, 2.3rem + 5.9vw, 9rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-2xl: clamp(4.5rem, 2rem + 10.2vw, 15rem);
+  --text-display-2xl--line-height: 0.86;
+  --text-display-2xl--letter-spacing: -0.03em;
+
+  /* label — font-text (or font-mono), 11 px tracked; caps via `uppercase` */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+
+  --tracking-caps: 0.08em;
+  --tracking-display: -0.02em;
 }
 
 @theme inline {

@@ -1,0 +1,60 @@
+{
+  "skipToContent": "Skip to content",
+  "nav": {
+    "label": "Main",
+    "discover": "Discover",
+    "briefs": "Briefs",
+    "houses": "Houses",
+    "studio": "Studio"
+  },
+  "menu": {
+    "open": "Menu",
+    "close": "Close",
+    "title": "Navigation"
+  },
+  "account": {
+    "label": "Account menu",
+    "signIn": "Sign in",
+    "join": "Join",
+    "studio": "Studio",
+    "folio": "Your Folio",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "Could not sign out. Please try again.",
+    "signedInAs": "Signed in as {name}"
+  },
+  "footer": {
+    "statement": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry.",
+    "explore": "Explore",
+    "participate": "Take part",
+    "colophon": "Colophon",
+    "credits": "Credits & licences",
+    "signIn": "Sign in",
+    "join": "Create an account",
+    "studio": "Studio",
+    "hackathon": "Built for the Fashion × IT × AI Hackathon, December 2026.",
+    "demoNote": "Seeded demonstration content is labelled “Demo data” wherever it appears.",
+    "aiNote": "AI assists, people decide. AI output is labelled and never counted as evidence."
+  },
+  "notFound": {
+    "eyebrow": "Not found · 404",
+    "title": "This page is not in the collection.",
+    "body": "The link may be mistyped, or the work may be private to its team.",
+    "home": "Front page",
+    "discover": "Discover the work"
+  },
+  "error": {
+    "eyebrow": "Error",
+    "title": "Something went wrong on our side.",
+    "body": "Try again. If it keeps happening, quote the reference below.",
+    "retry": "Try again",
+    "home": "Front page",
+    "reference": "Reference {digest}"
+  },
+  "viewer": {
+    "pending": "3D engine not connected yet",
+    "parts": "parts",
+    "loading": "Loading the 3D piece…",
+    "error": "The 3D piece could not be displayed."
+  }
+}

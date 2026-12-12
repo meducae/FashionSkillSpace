@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "title": "Moda uchun professional 3D atelye",
+    "description": "Kiyimni haqiqiy 3D formatda yarating, versiyalar va tasdiqlashlar orqali jamoa boʻlib ishlang va moda uylari ishga olishda tayanadigan tasdiqlangan dalillar portfoliosini toʻplang."
+  },
+  "opening": {
+    "eyebrow": "Moda uchun professional 3D atelye",
+    "manifesto": {
+      "create": "Yarating.",
+      "collaborate": "Hamkorlik qiling.",
+      "prove": "Isbotlang.",
+      "hired": "Ishga kiring."
+    },
+    "lede": "ATELIER 3D — moda mutaxassislari kiyimni haqiqiy 3D formatda yaratadigan, art-direktorlar va moda uylari bilan versiyalar hamda tasdiqlashlar orqali ishlaydigan va brendlar ishga olishda tayanadigan tasdiqlangan dalillar portfoliosini toʻplaydigan joy.",
+    "primary": "Atelyega kirish",
+    "primarySignedIn": "Studiyaga oʻtish",
+    "secondary": "Ochiq briflar",
+    "sequenceLabel": "Tahririy suratdan interaktiv buyumgacha",
+    "sequenceCaption": "Bitta buyumning uch holati: tahririy surat, uning tekis andoza boʻlaklari va atelyeda ochish mumkin boʻlgan tikilgan 3D buyum."
+  },
+  "chapters": {
+    "label": "Toʻrt bob",
+    "create": {
+      "numeral": "I",
+      "verb": "Yarating",
+      "title": "Toʻgʻridan-toʻgʻri buyumning oʻzida ishlang.",
+      "body": "Buyumni atelyeda oching va dizayner haqiqatda oʻzgartiradigan narsalarni oʻzgartiring: haqiqiy fizik oʻlchamli kutubxonadan mato, rang, sirt, naqsh joylashuvi. Hammasi studiya yorugʻida 3D shaklda, brauzerning oʻzida koʻrinadi — render navbati ham, pochta orqali skrinshotlar ham yoʻq.",
+      "points": {
+        "formats": "glTF va GLB import hamda eksporti — CLO 3D, Browzwear va Blender bilan yonma-yon",
+        "fabrics": "Piksellarda emas, santimetrlarda oʻlchangan matolar kutubxonasi",
+        "notes": "Aniq boʻlak, chok yoki yoqa ustiga mahkamlangan izohlar"
+      }
+    },
+    "collaborate": {
+      "numeral": "II",
+      "verb": "Hamkorlik qiling",
+      "title": "Har bir oʻzgarish — versiya. Har bir versiyaning mualliflari bor.",
+      "body": "Dizaynerlar, tekstil mutaxassislari, 3D-rassomlar, stilistlar va fotograflar bitta buyum ustida ishlaydi. Saqlangan har bir versiya nima oʻzgarganini, kim oʻzgartirganini va nima uchun ekanini qayd etadi. Variantlar — rang varianti, mato varianti, siluet — art-direktor ulardan birini asosiy liniyaga qabul qilguncha yonma-yon turadi.",
+      "momentLabel": "Platformadagi versiyalar tarixi",
+      "momentEmpty": "Ochiq loyiha tasdiqlangach, versiyalar tarixi shu yerda paydo boʻladi.",
+      "versionCount": "{count} ta versiya",
+      "approved": "Tasdiqlangan",
+      "by": "{name}"
+    },
+    "prove": {
+      "numeral": "III",
+      "verb": "Isbotlang",
+      "title": "Faollik emas, dalil.",
+      "body": "ATELIER 3D platformasida koʻnikma faqat ishonchli mutaxassis tasdiqlagandagina hisobga olinadi: art-direktor versiyani brif mezonlari boʻyicha tasdiqlaydi, moda uyi ishni tanlaydi, ustoz natijani tasdiqlaydi. Yuzta yuklash hech narsani anglatmaydi. Beshta tasdiqlangan loyiha esa koʻp narsani aytadi.",
+      "counted": "Hisobga olinadi",
+      "countedItems": "Tasdiqlangan versiyalar · Brif tanlovlari · Ustoz tasdiqlari",
+      "notCounted": "Hech qachon hisobga olinmaydi",
+      "notCountedItems": "Yuklashlar · Izohlar · Layklar · Onlayn soatlar",
+      "momentLabel": "Platformadagi tasdiqlangan dalil",
+      "momentEmpty": "Ishlar tasdiqlangach, dalillar shu yerda paydo boʻladi."
+    },
+    "hired": {
+      "numeral": "IV",
+      "verb": "Ishga kiring",
+      "title": "Moda uylari oʻzlari tanishmoqchi boʻlgan mutaxassislar uchun brif yozadi.",
+      "body": "Moda uyi brif eʼlon qiladi: identitet, auditoriya, natijalar, muddatlar, rollar va baholash mezonlari. Brif atrofida jamoalar tuziladi, atelyeda ishlaydi va ishini topshiradi. Moda uyi koʻrsatilgan ish boʻyicha saralaydi, SI esa har bir tavsiyani dalillarga havola bilan izohlaydi. Qaror odamlarda qoladi."
+    }
+  },
+  "flow": {
+    "eyebrow": "Jarayon",
+    "title": "Buyum ATELIER 3D orqali qanday oʻtadi",
+    "steps": {
+      "brief": {
+        "name": "Brif",
+        "body": "Moda uyi nima kerakligini va ish qanday baholanishini eʼlon qiladi."
+      },
+      "plan": {
+        "name": "Reja",
+        "body": "SI rollar, bosqichlar va mezonlarni taklif qiladi; moda uyi ularni tahrirlab tasdiqlaydi."
+      },
+      "piece": {
+        "name": "Buyum",
+        "body": "Jamoa buyumni 3D atelyeda yaratadi."
+      },
+      "versions": {
+        "name": "Versiyalar",
+        "body": "Har bir oʻzgarish mualliflari, izohi va «oldin–keyin» taqqoslovi bilan saqlanadi."
+      },
+      "signoff": {
+        "name": "Tasdiqlash",
+        "body": "Art-direktor versiyani brif mezonlari boʻyicha tasdiqlaydi."
+      },
+      "evidence": {
+        "name": "Dalil",
+        "body": "Tasdiq har bir ishtirokchining portfoliosida tasdiqlangan dalilga aylanadi."
+      },
+      "hired": {
+        "name": "Ish",
+        "body": "Moda uyi mutaxassislarni shu dalillar orqali topadi va qaror qabul qiladi."
+      }
+    }
+  },
+  "audiences": {
+    "eyebrow": "Kimlar uchun",
+    "title": "Bir stolning uch tomoni",
+    "talent": {
+      "name": "Mutaxassislar",
+      "who": "Dizaynerlar, tekstil mutaxassislari, 3D-rassomlar, stilistlar, fotograflar, modellar",
+      "body": "Haqiqiy jamoalarda haqiqiy briflar ustida ishlang va sertifikat emas, moda uyi tekshira oladigan dalillar bilan chiqing.",
+      "cta": "Portfolio yaratish"
+    },
+    "houses": {
+      "name": "Moda uylari",
+      "who": "Brendlar va ularning ijodiy jamoalari",
+      "body": "Yosh mutaxassislarga brif bering, ishning versiyama-versiya rivojlanishini kuzating va faqat rezyume emas, koʻrsatilgan mahorat asosida ishga oling.",
+      "cta": "Briflar qanday ishlaydi"
+    },
+    "educators": {
+      "name": "Taʼlim",
+      "who": "Maktablar, akademiyalar va ustozlar",
+      "body": "Oʻquv topshiriqlarini jonli briflar bilan bogʻlang va shogirdlaringiz koʻrsatgan koʻnikmalarni tasdiqlang — shunda taʼlim ish beruvchi tushunadigan isbotga aylanadi.",
+      "cta": "Ustoz boʻlish"
+    }
+  },
+  "research": {
+    "eyebrow": "Muammo, tadqiqotda qanday bayon etilgan",
+    "title": "Yetishmayotgani isteʼdod emas. Isbot.",
+    "lede": "Fashion × IT × AI xakatoni uchun berilgan tadqiqot materiallari ATELIER 3D yechadigan uzilishni tasvirlaydi. Biz ularni materiallar tayangan manbalar bilan birga, daʼvo sifatida keltiramiz.",
+    "responseLabel": "ATELIER 3D nima qiladi",
+    "claims": {
+      "employers": {
+        "figure": "72%",
+        "claim": "ish beruvchilar malakali nomzod topishda qiynaladi. Narxi $200–2 100 boʻlgan kurslar koʻpincha koʻnikma emas, sertifikat beradi.",
+        "source": "Tadqiqot materiallari, «Dizaynerlar» boʻlimi; manbalar orasida PEC Skills Audit 2026 va UAL 2026.",
+        "response": "Koʻnikmalar faqat haqiqiy briflardagi mutaxassislar tasdiqlagan dalillar orqali hisobga olinadi."
+      },
+      "connected": {
+        "figure": "4%",
+        "claim": "kompaniyalargina jamoalar oʻrtasidagi maʼlumotni toʻliq bogʻlagan — eskiz, mato, andoza, narx va buyurtmalar bitta tizimda.",
+        "source": "Tadqiqot materiallari, «Brendlar va ishlab chiqarish» boʻlimi; manbalar orasida Lectra & RSG 2026 va RepSpark 2026.",
+        "response": "Har bir buyum uchun versiyalanadigan yagona holat: mato, rang, izohlar, variantlar va tasdiqlash bir joyda."
+      },
+      "samples": {
+        "figure": "4 / 12",
+        "claim": "hafta: jismoniy namuna oʻrniga raqamli namuna — ikki baravar arzonroq.",
+        "source": "Tadqiqot materiallari, «Brendlar va ishlab chiqarish» boʻlimi; manbalar orasida The State of Fashion 2027.",
+        "response": "Buyumlar bichishdan oldin 3D formatda ishlab chiqiladi va kelishiladi."
+      },
+      "authorship": {
+        "figure": "?",
+        "claim": "SI boshqalarning modellarida oʻrganar ekan, mualliflik ochiq savol boʻlib qolmoqda.",
+        "source": "Tadqiqot materiallari, «Dizaynerlar» boʻlimi.",
+        "response": "Har bir versiya xesh-zanjir bilan bogʻlangan va rollar boʻyicha mualliflari koʻrsatilgan; SI muallif sifatida emas, faqat vosita sifatida qayd etiladi."
+      },
+      "uzbekistan": {
+        "figure": "UZ",
+        "claim": "Oʻzbekiston moda va toʻqimachilik sanoatida malakali kadrlar yetishmaydi, unga oʻz brendlari va yuqori qoʻshilgan qiymatli mahsulotlar kerak.",
+        "source": "Tadqiqot materiallari, «Oʻzbekiston» boʻlimi; manbalar orasida gov.uz, Statistika qoʻmitasi va GIZ.",
+        "response": "Mahalliy moda uylari yosh mutaxassislarga toʻgʻridan-toʻgʻri brif beradi va natija asosida ishga oladi."
+      }
+    },
+    "disclaimer": "Bu raqamlar xakaton tadqiqot materiallarida keltirilgan daʼvolardir. ATELIER 3D ularni mustaqil tekshirmagan."
+  },
+  "live": {
+    "eyebrow": "Hozir platformada",
+    "briefs": "Ochiq briflar",
+    "briefsAll": "Barcha briflar",
+    "pieces": "Yaqinda tasdiqlangan",
+    "piecesAll": "Ishlarni koʻrish",
+    "briefsEmpty": "Hozircha ochiq brif yoʻq.",
+    "piecesEmpty": "Hali tasdiqlangan ochiq ishlar yoʻq.",
+    "error": "Sahifaning bu qismini yuklab boʻlmadi.",
+    "deadline": "Ishlar {date}gacha qabul qilinadi",
+    "teams": "{count, plural, =0 {Hali jamoa yoʻq} other {# ta jamoa}}",
+    "approvedBy": "Tasdiqladi: {name}"
+  },
+  "closing": {
+    "title": "Atelyega qadam qoʻying.",
+    "body": "Demo personalardan biri sifatida kiring va brifni moda uyining birinchi qoralamasidan dizaynerning tasdiqlangan portfoliosigacha kuzatib boring.",
+    "primary": "Atelyega kirish",
+    "secondary": "Ishlarni koʻrish"
+  }
+}

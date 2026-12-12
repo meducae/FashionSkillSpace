@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "title": "Kashf etish",
+    "description": "Moda uylarining ochiq briflari, tasdiqlangan ishlar va tasdiqlangan dalillar boʻyicha tartiblangan mutaxassislar."
+  },
+  "header": {
+    "eyebrow": "Kashf etish",
+    "title": "Ishlar, odamlar, briflar.",
+    "lede": "Bu yerda faqat ishtirok etish mumkin boʻlgan yoki ishonchli mutaxassis tasdiqlagan narsalar bor. Hech narsa mashhurlik boʻyicha tartiblanmaydi."
+  },
+  "views": {
+    "label": "Koʻrsatish",
+    "all": "Hammasi",
+    "briefs": "Briflar",
+    "pieces": "Buyumlar",
+    "people": "Mutaxassislar",
+    "houses": "Moda uylari"
+  },
+  "filters": {
+    "label": "Filtrlar",
+    "role": "Rol",
+    "skill": "Tasdiqlangan koʻnikma",
+    "category": "Buyum turi",
+    "any": "Istalgan",
+    "clear": "Filtrlarni tozalash",
+    "active": "{count} ta filtr"
+  },
+  "sections": {
+    "briefs": {
+      "title": "Ochiq briflar",
+      "lede": "Hozir jamoa izlayotgan moda uylari.",
+      "all": "Barcha briflar",
+      "empty": "Bu filtrlarga mos ochiq brif yoʻq.",
+      "error": "Briflarni yuklab boʻlmadi."
+    },
+    "pieces": {
+      "title": "Tasdiqlangan buyumlar",
+      "lede": "Art-direktor yoki moda uyi tasdiqlagan ishlar. Buyumni 3D formatda aylantirish uchun uni oching.",
+      "all": "Barcha buyumlar",
+      "empty": "Bu filtrlarga mos tasdiqlangan buyum yoʻq.",
+      "error": "Buyumlarni yuklab boʻlmadi."
+    },
+    "people": {
+      "title": "Tasdiqlangan koʻnikmalar boʻyicha mutaxassislar",
+      "lede": "Tartib mutaxassislar tasdiqlagan dalillarning kuchi bilan belgilanadi — hech qachon faollik yoki obunachilar bilan emas.",
+      "all": "Barcha mutaxassislar",
+      "empty": "Bu filtrlar boʻyicha hali hech kimda tasdiqlangan dalil yoʻq.",
+      "error": "Mutaxassislarni yuklab boʻlmadi."
+    },
+    "houses": {
+      "title": "Moda uylari",
+      "lede": "Bu yerda yosh mutaxassislarga brif beradigan brendlar.",
+      "all": "Barcha moda uylari",
+      "empty": "Hali moda uylari yoʻq.",
+      "error": "Moda uylarini yuklab boʻlmadi."
+    },
+    "retry": "Qayta urinish"
+  },
+  "brief": {
+    "roles": "Rollar",
+    "offer": "Taklif",
+    "compensation": {
+      "paid": "Haq toʻlanadigan buyurtma",
+      "internship": "Amaliyot",
+      "production": "Gʻolib buyumni ishlab chiqarish",
+      "recognition": "Eʼtirof va fikr-mulohaza"
+    },
+    "status": {
+      "draft": "Qoralama",
+      "open": "Ochiq",
+      "reviewing": "Saralanmoqda",
+      "closed": "Yopilgan"
+    },
+    "closes": "{date}gacha",
+    "teams": "{count, plural, =0 {Hali jamoa yoʻq} other {# ta jamoa}}"
+  },
+  "piece": {
+    "open": "«{title}» buyumini 3D formatda ochish",
+    "approvedBy": "Tasdiqladi: {name}",
+    "version": "V{number}",
+    "noPreview": "Koʻrinish hali render qilinmagan",
+    "credits": "Mualliflik",
+    "viewer": {
+      "close": "Yopish",
+      "loading": "Buyum yuklanmoqda…",
+      "error": "3D buyumni yuklab boʻlmadi.",
+      "retry": "Qayta urinish",
+      "brief": "Brif",
+      "project": "Loyiha",
+      "house": "Moda uyi",
+      "approval": "Tasdiqlash",
+      "versionNote": "Versiya izohi",
+      "interact": "Aylantirish uchun torting · kattalashtirish uchun gʻildirak yoki ikki barmoq",
+      "folio": "Portfolio"
+    }
+  },
+  "person": {
+    "basedOn": "{projects} ta loyihadagi {items} ta tasdiqlangan dalil asosida",
+    "noEvidence": "Hali tasdiqlangan dalil yoʻq",
+    "latest": "Oxirgi dalil: {date}",
+    "folio": "Portfolioni koʻrish",
+    "skills": "Tasdiqlangan koʻnikmalar"
+  },
+  "house": {
+    "openBriefs": "{count, plural, =0 {Ochiq brif yoʻq} other {# ta ochiq brif}}",
+    "visit": "{name} sahifasiga oʻtish"
+  }
+}
