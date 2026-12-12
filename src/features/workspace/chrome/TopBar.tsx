@@ -11,6 +11,7 @@ import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 import { RoleSummary } from "./RoleSummary";
+import { AI_AVAILABLE, AiRunIndicator } from "../integrations/ai";
 
 function SaveState() {
   const t = useTranslations("workspace");
@@ -67,6 +68,11 @@ function SaveState() {
           {t("saveState.retry")}
         </Button>
       )}
+      {dirty && base !== null && (
+        <Button variant="quiet" size="xs" onPress={() => actions.openDialog({ kind: "discard" })}>
+          {t("saveState.discard")}
+        </Button>
+      )}
     </span>
   );
 }
@@ -86,7 +92,14 @@ function AlternativeSwitcher() {
 
   return (
     <MenuTrigger>
-      <Button variant="quiet" size="sm" icon={<WsIcon name="alternative" />} iconEnd={<WsIcon name="chevronDown" />} aria-label={t("alternatives.switch")}>
+      <Button
+        variant="quiet"
+        size="sm"
+        icon={<WsIcon name="alternative" />}
+        iconEnd={<WsIcon name="chevronDown" />}
+        // WCAG 2.5.3: the accessible name starts with the visible lane name.
+        aria-label={`${current ? alternativeLabel(t("alternatives.line"), current) : t("alternatives.line")} — ${t("alternatives.switch")}`}
+      >
         <span className="max-w-48 truncate">{current ? alternativeLabel(t("alternatives.line"), current) : t("alternatives.line")}</span>
         {current && current.kind !== "main" && <span className="text-ink-3">· {t(`alternatives.kind.${current.kind}`)}</span>}
       </Button>
@@ -139,6 +152,13 @@ function Presence({ users }: { users: PresenceUser[] }) {
   );
 }
 
+function AiRun() {
+  const { store, actions } = useWorkspace();
+  const runId = useStore(store, (s) => s.aiRunId);
+  if (!AI_AVAILABLE) return null;
+  return <AiRunIndicator runId={runId} onOpen={() => actions.setRightTab("ai")} />;
+}
+
 export function TopBar({ presence }: { presence: PresenceUser[] }) {
   const t = useTranslations("workspace");
   const { boot, store, caps, actions } = useWorkspace();
@@ -173,6 +193,7 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
 
       <div className="flex-1" />
 
+      <AiRun />
       <Presence users={presence} />
       <RoleSummary />
 
@@ -213,17 +234,27 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
         variant="quiet"
         onPress={() => actions.openDialog({ kind: "shortcuts" })}
       />
-      {caps.has("review.request") && (
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<WsIcon name="signoff" />}
-          isDisabled={!baseId || !!pendingReview}
-          onPress={() => baseId && actions.openDialog({ kind: "signoff", versionId: baseId })}
-        >
-          {pendingReview ? t("actions.signoffPending") : t("actions.requestSignoff")}
-        </Button>
-      )}
+      {caps.has("review.request") &&
+        (pendingReview ? (
+          <Link
+            href={`/projects/${boot.project.id}/reviews/${pendingReview.id}`}
+            variant="quiet"
+            className="inline-flex items-center gap-1.5 px-2 text-ui-sm"
+          >
+            <WsIcon name="signoff" />
+            {t("actions.signoffPending")}
+          </Link>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<WsIcon name="signoff" />}
+            isDisabled={!baseId}
+            onPress={() => baseId && actions.openDialog({ kind: "signoff", versionId: baseId })}
+          >
+            {t("actions.requestSignoff")}
+          </Button>
+        ))}
       {caps.has("design.version") && (
         <Button
           variant="primary"

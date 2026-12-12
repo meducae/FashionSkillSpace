@@ -58,6 +58,7 @@ export type InvitationStatus = "pending" | "accepted" | "declined" | "withdrawn"
 export type SubmissionStatus = "submitted" | "shortlisted" | "selected" | "declined";
 export type TaskStatus = "todo" | "doing" | "review" | "done";
 export type BlobRefScope = "public" | "project" | "user";
+export type CredibilityTier = "house" | "education_partner" | "mentor" | "team_art_director" | "other" | "unestablished" | "critique";
 
 /* ------------------------------------------------------------------ */
 /* People, sessions, houses                                            */
@@ -606,8 +607,10 @@ export const evidence = sqliteTable(
     verifierRole: text("verifier_role").$type<ProjectRole>(),
     statement: text("statement").notNull().default(""),
     criteriaScores: jsonArray<{ criterionId: string; name: string; score: number }>("criteria_scores"),
-    /** Weight factors (D-011); recency is applied at read time. */
+    /** Weight factors (D-011); recency, repeat and critique factors are applied at read time. */
     credibility: real("credibility").notNull(),
+    /** Why the verifier carries this credibility (house, education_partner, mentor, team_art_director, other, unestablished, critique). */
+    credibilityTier: text("credibility_tier").$type<CredibilityTier>(),
     outcome: real("outcome").notNull(),
     scope: real("scope").notNull(),
     /** The verifiable event this item comes from; scoring keeps the strongest item per source. */

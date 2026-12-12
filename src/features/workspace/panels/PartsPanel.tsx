@@ -1,7 +1,8 @@
 "use client";
 /** Garment parts (glTF material slots) — select ↔ viewport selection, visibility, what changed since the version. */
 import { useMemo } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDates } from "../ui/dates";
 import type { Selection } from "react-aria-components";
 import { GridList, GridListItem, IconButton, PanelSection, PropertyList, PropertyRow } from "@/ui";
 import { modifiedPartIds, resolvePart } from "../data/parts";
@@ -14,7 +15,7 @@ import { useWorkspace } from "../WorkspaceContext";
 
 export function PartsPanel() {
   const t = useTranslations("workspace");
-  const format = useFormatter();
+  const dates = useDates();
   const { store, lookups, actions, boot, caps } = useWorkspace();
   const { shown, base, selected, hovered, viewing } = useStore(
     store,
@@ -51,6 +52,10 @@ export function PartsPanel() {
           {parts.map((part) => {
             const r = resolvePart(part, shown, lookups);
             const fabricName = r.fabric ? lookups.localized(r.fabric.name) : r.missingFabricId ? t("parts.unknownFabric") : t("parts.authored");
+            // Colour set on top of the fabric: show it (by its brief name when it has one).
+            const colourNote = r.override.color
+              ? (lookups.describeContext(null).colourName?.(r.override.color) ?? r.override.color.toUpperCase())
+              : null;
             return (
               <GridListItem key={part.id} id={part.id} textValue={part.name}>
                 <div
@@ -61,10 +66,18 @@ export function PartsPanel() {
                   <Swatch color={r.color} thumbnail={r.fabric?.thumbnail} tint={r.fabric?.tintable ?? true} className={r.visible ? "" : "opacity-40"} />
                   <span className="flex min-w-0 flex-1 flex-col leading-tight">
                     <span className={`truncate ${r.visible ? "text-ink" : "text-ink-3"}`}>{part.name || part.id}</span>
-                    <span className="truncate text-ui-xs text-ink-3">{fabricName}</span>
+                    <span className="truncate text-ui-xs text-ink-3">
+                      {fabricName}
+                      {colourNote && (
+                        <>
+                          {" · "}
+                          <span className={colourNote.startsWith("#") ? "font-mono" : undefined}>{colourNote}</span>
+                        </>
+                      )}
+                    </span>
                   </span>
                   {modified.has(part.id) && (
-                    <span className="size-1.5 shrink-0 rounded-pill bg-accent" role="img" aria-label={t("parts.modified")} title={t("parts.modified")} />
+                    <span className="size-1.5 shrink-0 rounded-pill bg-ink-2" role="img" aria-label={t("parts.modified")} title={t("parts.modified")} />
                   )}
                   {canEdit && (
                     <IconButton
@@ -87,9 +100,9 @@ export function PartsPanel() {
           <PropertyRow label={t("parts.file")} value={boot.baseAsset.name} />
           <PropertyRow
             label={t("parts.dimensions")}
-            value={manifest.dimensionsCm.map((n) => format.number(Math.round(n))).join(" × ") + " cm"}
+            value={manifest.dimensionsCm.map((n) => dates.number(Math.round(n))).join(" × ") + " cm"}
           />
-          <PropertyRow label={t("parts.triangles")} value={format.number(manifest.triangles)} />
+          <PropertyRow label={t("parts.triangles")} value={dates.number(manifest.triangles)} />
           <PropertyRow label={t("parts.uv")} value={manifest.hasUVs ? t("common.yes") : t("common.no")} />
           <PropertyRow
             label={t("parts.validation")}

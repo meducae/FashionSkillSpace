@@ -36,6 +36,16 @@ Append-only. One row per reference actually inspected. Do not list resources you
 | https://www.npmjs.com/package/@carbon/icons | Carbon 11.93.0 | — | Compared (99/104) | SVG | Apache-2.0 | — | Not used | not used | atelier-identity |
 | https://www.npmjs.com/package/@fluentui/svg-icons | Fluent System Icons 1.1.348 | — | Compared (103/104) | SVG | MIT | — | Not used | not used | atelier-identity |
 | https://collectionapi.metmuseum.org/public/collection/v1.1/search | The Met Open Access (CC0) garments: Central Asian ikat robes on dress forms | Landing / editorial imagery (M2), specimens | Real fashion objects, legally clean, host-country textile heritage | Images | CC0 (isPublicDomain) | Use web-large or resized originals as AVIF/WebP | Caption with object id and "The Met, CC0" | inspected | atelier-identity |
+| https://shaders.paper.design/ (`@paper-design/shaders-react` 0.0.84, installed) | ImageDithering, HalftoneDots | Landing signature sequence — "abr" beat | Ordered dither/halftone of the real ikat photo; one canvas; no extra deps | npm | Apache-2.0 (LICENSE + NOTICE in node_modules) | One WebGL canvas; unmount after the beat; DPR ≤ 1.5 | Paper/ink colours from tokens; size scrubbed by scroll | inspected | atelier-identity |
+| https://github.com/DavidHDev/react-bits | DitherVeil, HalftoneReveal, PixelTransition, GradualBlur, ModelViewer, Dome/Circular Gallery, Flying Posters, Image Trail, Swarm Cursor, Metallic Paint, Scroll Expand, Laser Flow, Specular Button, Staggered Menu, Elastic Mesh (all present) | — | Evaluated; covered by Paper Shaders or showcase-only | Copy-paste | MIT + Commons Clause (LICENSE.md) | DitherVeil adds `ogl` (second WebGL lib) | Not used | not used | atelier-identity |
+| https://github.com/imskyleen/animate-ui | Animated icons/tabs/tooltips, page transitions, avatar group | — | Primitives already built on React Aria | Copy-paste | MIT + Commons Clause | — | Not used | not used | atelier-identity |
+| https://github.com/ibelick/motion-primitives | Image Comparison, Progressive Blur, Morphing Dialog | Compare (pattern only) | Compare wipe interaction reference | Copy-paste | MIT | — | Built on the 3D viewport, not images | inspected | atelier-identity |
+| https://github.com/magicuidesign/magicui | Marquee, beams, shimmer | — | Generic AI-landing look | Copy-paste | MIT | — | Not used | not used | atelier-identity |
+| https://motion.dev/ (`motion` 15.0.2, installed) | useScroll, useTransform, MotionConfig | All product motion; landing scroll progress | MIT, already the UI motion layer | npm | MIT | WAAPI-backed; respects reduced motion | — | inspected | atelier-identity |
+| https://gsap.com/standard-license/ (`gsap` 3.15.1, installed) | ScrollTrigger | Landing only (optional) | Licence risk once ATELIER charges end users | npm | GSAP Standard "No Charge" licence (Webflow) | — | Prefer Motion + CSS sticky | inspected | atelier-identity |
+| https://github.com/rive-app/rive-wasm | Rive runtime | — (later: empty-state illustrations) | No assets yet | npm | MIT (runtime); editor proprietary | WASM runtime ~80 KB | Not now | not used | atelier-identity |
+| https://github.com/splinetool/react-spline | Spline scenes | — | Second 3D runtime, undeclared runtime licence | npm | Wrapper MIT; `@splinetool/runtime` licence: none declared | Heavy runtime | Not used | not used | atelier-identity |
+| https://github.com/serafimcloud/21st | 21st.dev registry | — | Licences vary per component | Registry | Site MIT; components individual | — | Not used | not used | atelier-identity |
 
 ## Not accessible
 
@@ -44,3 +54,4 @@ Append-only. One row per reference actually inspected. Do not list resources you
 | https://land-book.com/ | HTTP 403 bot challenge | atelier-identity |
 | https://mobbin.com/ , https://savee.it/ (content) | Login required | atelier-identity |
 | https://www.figma.com/community | Figma MCP needs the founder's sign-in; nothing inspected | atelier-identity |
+| https://ui.aceternity.com/ | Licence not verified (no public LICENSE found); not used | atelier-identity |

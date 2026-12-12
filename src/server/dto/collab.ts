@@ -23,7 +23,8 @@ import {
   reviews,
   versions,
 } from "../db/schema";
-import { loadWeights } from "../services/evidence";
+import { loadWeightBreakdowns } from "../services/evidence";
+import { deriveTier } from "../services/scoring";
 import { loadBrandSummaries, loadUserSummaries, mustUser, toBrandSummary } from "./people";
 import { versionSummaries } from "./versions";
 
@@ -173,7 +174,7 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
     const f = facts.get(r.projectId);
     return !!f && canViewProject(subject, f);
   };
-  const weights = loadWeights(db, rows, now);
+  const breakdowns = loadWeightBreakdowns(db, rows, now);
   const shown = rows.map((r) => ({ row: r, open: visible(r) }));
   const briefIds = shown.filter((s) => s.row.briefId).map((s) => s.row.briefId!);
   const briefRows = new Map(
@@ -245,7 +246,19 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
       verifierOrg: verifierOrg(r),
       statement: open ? r.statement : "",
       criteriaScores: r.criteriaScores,
-      weight: weights.get(r.id) ?? 0,
+      weight: breakdowns.get(r.id)?.weight ?? 0,
+      weightFactors: (() => {
+        const b = breakdowns.get(r.id);
+        return {
+          tier: r.credibilityTier ?? deriveTier(r.kind, r.credibility),
+          credibility: b?.credibility ?? r.credibility,
+          outcome: b?.outcome ?? r.outcome,
+          scope: b?.scope ?? r.scope,
+          recency: b?.recency ?? 1,
+          repeat: b?.repeat ?? 1,
+          critique: b?.critique ?? 1,
+        };
+      })(),
       createdAt: r.createdAt,
       isSeed: r.isSeed,
       redacted: !open,

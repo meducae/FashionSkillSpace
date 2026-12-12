@@ -4,7 +4,7 @@ import type { FolioDTO } from "@/contracts/domain";
 import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
-import { routes } from "@/features/shell/routes";
+import { routes, safeExternalUrl } from "@/features/shell/routes";
 import type { Standing } from "./standing";
 
 /**
@@ -31,7 +31,7 @@ export async function FolioMasthead({
             <Eyebrow>{t("eyebrow")}</Eyebrow>
             {user.isSeed ? <DemoDataMark /> : null}
           </div>
-          <h1 className="mt-5 font-display text-display-xl text-balance">{user.name}</h1>
+          <h1 className="mt-5 font-display text-display-xl font-light text-balance font-stretch-condensed">{user.name}</h1>
           <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body-lg">
             <span>{roles.name(user.primaryRole)}</span>
             {user.location ? <span className="text-ink-2">{user.location}</span> : null}
@@ -45,7 +45,17 @@ export async function FolioMasthead({
 
         <div className="grid grid-cols-1 gap-6 border-t border-line pt-6 lg:col-span-12 lg:grid-cols-12">
           <p className="font-display text-display-xs lg:col-span-7">
-            {t("standing", { items: standing.items, projects: standing.projects, reviewers: standing.reviewers })}
+            {[
+              t("items", { count: standing.items }),
+              ...(standing.items > 0
+                ? [
+                    t("projects", { count: standing.projects }),
+                    t("people", { count: standing.reviewers }),
+                    ...(standing.houses > 0 ? [t("houses", { count: standing.houses })] : []),
+                    ...(standing.schools > 0 ? [t("schools", { count: standing.schools })] : []),
+                  ]
+                : []),
+            ].join(" · ")}
           </p>
           <p className="text-body-sm text-ink-3 lg:col-span-5 lg:text-right">
             {t("notCounted", { versions: folio.activity.versionsSaved, notes: folio.activity.notesWritten })}
@@ -66,10 +76,13 @@ export async function FolioMasthead({
                 <div>
                   <Eyebrow as="h2">{t("links")}</Eyebrow>
                   <ul className="mt-2 flex flex-col gap-1">
-                    {folio.links.map((l) => (
-                      <li key={l.url}>
+                    {folio.links.flatMap((l) => {
+                      const href = safeExternalUrl(l.url);
+                      return href ? [{ ...l, href }] : [];
+                    }).map((l) => (
+                      <li key={l.href}>
                         <a
-                          href={l.url}
+                          href={l.href}
                           rel="noopener noreferrer nofollow"
                           target="_blank"
                           className="text-body-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"

@@ -53,8 +53,28 @@
   },
   "viewer": {
     "pending": "3D dvigatel hali ulanmagan",
-    "parts": "ta qism",
+    "parts": "{count} ta qism",
     "loading": "3D buyum yuklanmoqda…",
     "error": "3D buyumni koʻrsatib boʻlmadi."
-  }
+  },
+  "credits": {
+    "metaTitle": "Mualliflar va litsenziyalar",
+    "eyebrow": "Nashr maʼlumotlari",
+    "title": "Mualliflar va litsenziyalar",
+    "lede": "Mahsulot yaratilgan barcha shriftlar, ikonkalar, fotosuratlar, 3D aktivlar va ochiq kodli paketlar — litsenziyasi va mualliflik koʻrsatmasi bilan. Maʼlumotlar qoʻlda yozilmagan, repozitoriydagi fayllardan oʻqilgan.",
+    "typefaces": "Shriftlar",
+    "icons": "Ikonkalar",
+    "images": "Fotosuratlar",
+    "library": "3D buyumlar, matolar va muhitlar",
+    "software": "Ochiq kodli dasturiy taʼminot",
+    "licence": "Litsenziya",
+    "source": "Manba",
+    "attribution": "Mualliflik koʻrsatmasi",
+    "modified": "Oʻzgarishlar",
+    "custom": "Mahsulot uchun shu tarmoqda chizilgan ATELIER glifflari.",
+    "libraryPending": "3D kutubxona katalogi hali eʼlon qilinmagan; uning aktivlari va litsenziyalari shu yerda avtomatik koʻrsatiladi.",
+    "softwareLede": "Toʻgʻridan-toʻgʻri bogʻliqliklar va har bir paket eʼlon qilgan litsenziya.",
+    "unknown": "koʻrsatilmagan"
+  },
+  "loading": "Yuklanmoqda…"
 }

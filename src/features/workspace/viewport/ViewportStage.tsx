@@ -7,13 +7,26 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import type { DesignState } from "@/contracts/design-state";
-import type { AtelierViewportProps, CompareSpec, PreviewSpec, ViewportAnnotation } from "@/contracts/viewport";
-import { Button, ErrorState, ProgressBar, Slider, ToggleButton, ToggleButtonGroup } from "@/ui";
+import type {
+  AtelierViewportProps,
+  CompareSpec,
+  PreviewSpec,
+  ViewportAnnotation,
+} from "@/contracts/viewport";
+import {
+  Button,
+  ErrorState,
+  ProgressBar,
+  Slider,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@/ui";
 import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 import { ViewportHost, resolveBlobUrl } from "./ViewportHost";
+import { presenceIndex } from "@/ui/avatar";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -25,26 +38,42 @@ function useDisplayed(): {
   const { store, versions } = useWorkspace();
   const s = useStore(
     store,
-    (st) => ({ working: st.history.present, viewing: st.viewing, compare: st.compare, preview: st.preview }),
+    (st) => ({
+      working: st.history.present,
+      viewing: st.viewing,
+      compare: st.compare,
+      preview: st.preview,
+    }),
     shallowEqual,
   );
   return useMemo(() => {
     if (s.compare) {
       const before = versions.peek(s.compare.beforeId)?.state;
-      const after = s.compare.afterId === "working" ? s.working : versions.peek(s.compare.afterId)?.state;
+      const after =
+        s.compare.afterId === "working"
+          ? s.working
+          : versions.peek(s.compare.afterId)?.state;
       if (before && after) {
         return {
           state: after,
-          compare: { before, mode: s.compare.mode, split: s.compare.split, showing: s.compare.showing },
+          compare: {
+            before,
+            mode: s.compare.mode,
+            split: s.compare.split,
+            showing: s.compare.showing,
+          },
           preview: null,
         };
       }
     }
-    if (s.viewing) return { state: s.viewing.state, compare: null, preview: null };
+    if (s.viewing)
+      return { state: s.viewing.state, compare: null, preview: null };
     return {
       state: s.working,
       compare: null,
-      preview: s.preview ? { state: s.preview.state, changedPartIds: s.preview.changedPartIds } : null,
+      preview: s.preview
+        ? { state: s.preview.state, changedPartIds: s.preview.changedPartIds }
+        : null,
     };
   }, [s, versions]);
 }
@@ -58,7 +87,9 @@ function SplitHandle() {
     const parent = ref.current?.parentElement;
     if (!parent) return;
     const r = parent.getBoundingClientRect();
-    actions.setCompare({ split: Math.min(0.98, Math.max(0.02, (x - r.left) / r.width)) });
+    actions.setCompare({
+      split: Math.min(0.98, Math.max(0.02, (x - r.left) / r.width)),
+    });
   };
   return (
     <div
@@ -77,12 +108,15 @@ function SplitHandle() {
         setFromClientX(e.clientX);
       }}
       onPointerMove={(e) => {
-        if ((e.target as HTMLElement).hasPointerCapture(e.pointerId)) setFromClientX(e.clientX);
+        if ((e.target as HTMLElement).hasPointerCapture(e.pointerId))
+          setFromClientX(e.clientX);
       }}
       onKeyDown={(e) => {
         const step = e.shiftKey ? 0.1 : 0.02;
-        if (e.key === "ArrowLeft") actions.setCompare({ split: Math.max(0.02, split - step) });
-        else if (e.key === "ArrowRight") actions.setCompare({ split: Math.min(0.98, split + step) });
+        if (e.key === "ArrowLeft")
+          actions.setCompare({ split: Math.max(0.02, split - step) });
+        else if (e.key === "ArrowRight")
+          actions.setCompare({ split: Math.min(0.98, split + step) });
         else return;
         e.preventDefault();
       }}
@@ -107,9 +141,23 @@ function CompareBar() {
   };
   return (
     <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-line bg-surface/95 px-2 py-1 text-ui-sm shadow-overlay">
-      <span className={compare.beforeId === "working" ? "text-ink-2" : "font-mono text-ink-2"}>{label(compare.beforeId)}</span>
-      <span aria-hidden className="text-ink-3">→</span>
-      <span className={compare.afterId === "working" ? "text-ink" : "font-mono text-ink"}>{label(compare.afterId)}</span>
+      <span
+        className={
+          compare.beforeId === "working" ? "text-ink-2" : "font-mono text-ink-2"
+        }
+      >
+        {label(compare.beforeId)}
+      </span>
+      <span aria-hidden className="text-ink-3">
+        →
+      </span>
+      <span
+        className={
+          compare.afterId === "working" ? "text-ink" : "font-mono text-ink"
+        }
+      >
+        {label(compare.afterId)}
+      </span>
       <span aria-hidden className="mx-1 h-4 w-px bg-line" />
       <ToggleButtonGroup
         aria-label={t("compare.mode")}
@@ -139,11 +187,20 @@ function CompareBar() {
             if (showing) actions.setCompare({ showing });
           }}
         >
-          <ToggleButton id="before" size="xs">{t("compare.before")}</ToggleButton>
-          <ToggleButton id="after" size="xs">{t("compare.after")}</ToggleButton>
+          <ToggleButton id="before" size="xs">
+            {t("compare.before")}
+          </ToggleButton>
+          <ToggleButton id="after" size="xs">
+            {t("compare.after")}
+          </ToggleButton>
         </ToggleButtonGroup>
       )}
-      <Button variant="quiet" size="xs" icon={<WsIcon name="close" />} onPress={() => actions.stopCompare()}>
+      <Button
+        variant="quiet"
+        size="xs"
+        icon={<WsIcon name="close" />}
+        onPress={() => actions.stopCompare()}
+      >
         {t("compare.close")}
       </Button>
     </div>
@@ -175,26 +232,58 @@ function ContextBanner() {
       <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
         <span>
           <span className="font-mono text-ink">V{viewing.number}</span>{" "}
-          <span className="text-ink-2">{t("viewing.by", { name: author })}</span>{" "}
+          <span className="text-ink-2">
+            {t("viewing.by", { name: author })}
+          </span>{" "}
           <span className="text-ink-3">· {t("viewing.readOnly")}</span>
         </span>
         <span aria-hidden className="mx-1 h-4 w-px bg-line" />
         {base && base.id !== viewing.id && (
-          <Button variant="quiet" size="xs" onPress={() => void actions.startCompare(viewing.id, dirty ? "working" : base.id)}>
+          <Button
+            variant="quiet"
+            size="xs"
+            onPress={() =>
+              void actions.startCompare(viewing.id, dirty ? "working" : base.id)
+            }
+          >
             {t("viewing.compareWithCurrent")}
           </Button>
         )}
-        {caps.has("design.version") && base && base.id !== viewing.id && viewing.alternativeId === store.get().alternativeId && (
-          <Button variant="quiet" size="xs" icon={<WsIcon name="restore" />} onPress={() => actions.openDialog({ kind: "restore", versionId: viewing.id })}>
-            {t("viewing.restore")}
-          </Button>
-        )}
+        {caps.has("design.version") &&
+          base &&
+          base.id !== viewing.id &&
+          viewing.alternativeId === store.get().alternativeId && (
+            <Button
+              variant="quiet"
+              size="xs"
+              icon={<WsIcon name="restore" />}
+              onPress={() =>
+                actions.openDialog({ kind: "restore", versionId: viewing.id })
+              }
+            >
+              {t("viewing.restore")}
+            </Button>
+          )}
         {caps.has("design.alternative") && (
-          <Button variant="quiet" size="xs" icon={<WsIcon name="alternative" />} onPress={() => actions.openDialog({ kind: "alternative", fromVersionId: viewing.id })}>
+          <Button
+            variant="quiet"
+            size="xs"
+            icon={<WsIcon name="alternative" />}
+            onPress={() =>
+              actions.openDialog({
+                kind: "alternative",
+                fromVersionId: viewing.id,
+              })
+            }
+          >
             {t("viewing.newAlternative")}
           </Button>
         )}
-        <Button variant="secondary" size="xs" onPress={() => actions.backToWorking()}>
+        <Button
+          variant="secondary"
+          size="xs"
+          onPress={() => actions.backToWorking()}
+        >
           {t("viewing.back")}
         </Button>
       </div>
@@ -205,8 +294,14 @@ function ContextBanner() {
         <WsIcon name="ai" className="text-ai" />
         <span className="text-ink-2">{t("preview.label")}</span>
         <span className="max-w-80 truncate text-ink">{preview.label}</span>
-        <span className="text-ink-3">{t("preview.parts", { count: preview.changedPartIds.length })}</span>
-        <Button variant="secondary" size="xs" onPress={() => actions.previewState(null)}>
+        <span className="text-ink-3">
+          {t("preview.parts", { count: preview.changedPartIds.length })}
+        </span>
+        <Button
+          variant="secondary"
+          size="xs"
+          onPress={() => actions.previewState(null)}
+        >
           {t("preview.stop")}
         </Button>
       </div>
@@ -218,32 +313,45 @@ function ContextBanner() {
         {pendingPin ? t("annotate.writeNote") : t("annotate.hint")}
       </div>
     );
-  } else if (base) {
-    const v = lookups.version(base.id);
-    content = (
-      <div className="rounded-sm px-2 py-1 text-ui-xs text-ink-3">
-        {dirty ? t("working.basedOnDirty", { number: base.number }) : t("working.basedOn", { number: base.number })}
+  }
+  const v = base ? lookups.version(base.id) : undefined;
+  const badge =
+    base && !compare && !viewing && !preview ? (
+      <div className="pointer-events-none absolute top-2 left-2 z-20 rounded-xs bg-surface/80 px-1.5 py-0.5 font-mono text-ui-xs text-ink-3">
+        {dirty
+          ? t("working.basedOnDirty", { number: base.number })
+          : t("working.basedOn", { number: base.number })}
         {v?.approved ? ` · ${t("working.approved")}` : ""}
       </div>
-    );
-  }
+    ) : null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-2">
-      <AnimatePresence mode="wait" initial={false}>
-        {content && (
-          <motion.div
-            key={compare ? "compare" : viewing ? `v-${viewing.id}` : preview ? "preview" : mode === "annotate" ? "annotate" : "working"}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: EASE }}
-          >
-            {content}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <>
+      {badge}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-2">
+        <AnimatePresence mode="wait" initial={false}>
+          {content && (
+            <motion.div
+              key={
+                compare
+                  ? "compare"
+                  : viewing
+                    ? `v-${viewing.id}`
+                    : preview
+                      ? "preview"
+                      : "annotate"
+              }
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE }}
+            >
+              {content}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }
 
@@ -252,20 +360,42 @@ function LineMovedNotice() {
   const { boot, store, actions } = useWorkspace();
   const { baseId, baseNumber, dirty, alternativeId } = useStore(
     store,
-    (s) => ({ baseId: s.base?.id ?? null, baseNumber: s.base?.number ?? 0, dirty: isDirty(s), alternativeId: s.alternativeId }),
+    (s) => ({
+      baseId: s.base?.id ?? null,
+      baseNumber: s.base?.number ?? 0,
+      dirty: isDirty(s),
+      alternativeId: s.alternativeId,
+    }),
     shallowEqual,
   );
   const alt = boot.design.alternatives.find((a) => a.id === alternativeId);
-  const head = alt?.headVersionId ? boot.versions.find((v) => v.id === alt.headVersionId) : null;
+  const head = alt?.headVersionId
+    ? boot.versions.find((v) => v.id === alt.headVersionId)
+    : null;
   const [busy, setBusy] = useState(false);
-  if (!head || !baseId || head.id === baseId || head.number < baseNumber || !dirty) return null;
+  if (
+    !head ||
+    !baseId ||
+    head.id === baseId ||
+    head.number < baseNumber ||
+    !dirty
+  )
+    return null;
   return (
     <div className="pointer-events-auto absolute top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-sm border border-warning/50 bg-surface px-3 py-1.5 text-ui-sm shadow-overlay">
       <WsIcon name="warning" className="text-warning" />
       <span className="text-ink-2">
-        {t("lineMoved.text", { name: head.author.name, number: head.number, base: baseNumber })}
+        {t("lineMoved.text", {
+          name: head.author.name,
+          number: head.number,
+          base: baseNumber,
+        })}
       </span>
-      <Button variant="quiet" size="xs" onPress={() => void actions.startCompare(head.id, "working")}>
+      <Button
+        variant="quiet"
+        size="xs"
+        onPress={() => void actions.startCompare(head.id, "working")}
+      >
         {t("lineMoved.compare")}
       </Button>
       <Button
@@ -290,7 +420,11 @@ function LineMovedNotice() {
 function PatternControl() {
   const t = useTranslations("workspace");
   const { store, actions } = useWorkspace();
-  const { mode, progress } = useStore(store, (s) => ({ mode: s.mode, progress: s.patternProgress }), shallowEqual);
+  const { mode, progress } = useStore(
+    store,
+    (s) => ({ mode: s.mode, progress: s.patternProgress }),
+    shallowEqual,
+  );
   if (mode !== "pattern") return null;
   return (
     <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 w-72 -translate-x-1/2 rounded-sm border border-line bg-surface/95 px-3 py-2 shadow-overlay">
@@ -301,7 +435,9 @@ function PatternControl() {
         step={0.01}
         value={progress}
         formatOptions={{ style: "percent" }}
-        onChange={(v) => actions.setPatternProgress(Array.isArray(v) ? v[0]! : v)}
+        onChange={(v) =>
+          actions.setPatternProgress(Array.isArray(v) ? v[0]! : v)
+        }
       />
     </div>
   );
@@ -318,7 +454,9 @@ function StatusLayer({ onRetry }: { onRetry: () => void }) {
         <ErrorState
           title={t(`viewportError.${status.error.code}.title`)}
           description={t(`viewportError.${status.error.code}.description`)}
-          onRetry={status.error.code === "webgl_unavailable" ? undefined : onRetry}
+          onRetry={
+            status.error.code === "webgl_unavailable" ? undefined : onRetry
+          }
         />
       </div>
     );
@@ -362,8 +500,17 @@ export function ViewportStage() {
         label: String(n.number),
         kind: n.kind,
         status: n.resolvedAt ? "resolved" : "open",
+        // Pins carry their author's presence colour (fit and AI notes keep their semantic marker colours).
+        color: n.kind === "note" && n.author ? `var(--a-presence-${presenceIndex(n.author.id)})` : undefined,
       }));
-    if (ui.pendingPin) list.push({ id: "__pending", anchor: ui.pendingPin, label: "+", kind: "note", status: "open" });
+    if (ui.pendingPin)
+      list.push({
+        id: "__pending",
+        anchor: ui.pendingPin,
+        label: "+",
+        kind: "note",
+        status: "open",
+      });
     return list;
   }, [boot.notes, ui.pendingPin]);
 
@@ -371,12 +518,17 @@ export function ViewportStage() {
     (api) => {
       viewportApiRef.current = api;
       store.set({ viewport: { kind: "ready" } });
+      // Signal for screenshot/e2e tooling (render service `wait=ready`, QA idle-render probe).
+      (window as Window & { __ATELIER_READY__?: boolean }).__ATELIER_READY__ = true;
     },
     [store, viewportApiRef],
   );
 
   return (
-    <section aria-label={t("viewport.label")} className="relative h-full min-h-0 overflow-hidden bg-bg">
+    <section
+      aria-label={t("viewport.label")}
+      className="relative h-full min-h-0 overflow-hidden bg-bg"
+    >
       <ViewportHost
         key={mountKey}
         state={displayed.state}
@@ -388,7 +540,9 @@ export function ViewportStage() {
         onHoverPart={(id) => actions.hoverPart(id)}
         annotations={annotations}
         activeAnnotationId={ui.activeNoteId}
-        onAnnotationClick={(id) => (id === "__pending" ? undefined : actions.focusNote(id))}
+        onAnnotationClick={(id) =>
+          id === "__pending" ? undefined : actions.focusNote(id)
+        }
         onPlaceAnnotation={(anchor) => actions.placePin(anchor)}
         compare={displayed.compare}
         preview={displayed.preview}
@@ -396,7 +550,8 @@ export function ViewportStage() {
         onReady={onReady}
         onError={(error) => store.set({ viewport: { kind: "error", error } })}
         onProgress={(progress) => {
-          if (store.get().viewport.kind !== "ready") store.set({ viewport: { kind: "loading", progress } });
+          if (store.get().viewport.kind !== "ready")
+            store.set({ viewport: { kind: "loading", progress } });
         }}
         className="h-full w-full"
       />

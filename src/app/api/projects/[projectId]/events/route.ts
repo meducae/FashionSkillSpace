@@ -12,7 +12,7 @@ import { getViewer, readSessionToken } from "@/server/auth/viewer";
 import { getContext } from "@/server/context";
 import { AppError } from "@/server/errors";
 import { errorResponse, parseId } from "@/server/http";
-import { joinPresence, leavePresence, presenceFor, subscribeProject } from "@/server/realtime/bus";
+import { joinPresence, leavePresence, presenceFor, reserveConnection, subscribeProject } from "@/server/realtime/bus";
 import { ids } from "@/server/route-kit";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,8 @@ export async function GET(req: Request, { params }: Params): Promise<Response> {
     const facts = loadProjectFacts(ctx.db, viewer?.id ?? null, projectId);
     if (!facts || !canViewProject(subject, facts)) throw new AppError("not_found", "project not found");
 
+    const release = reserveConnection(viewer ? [`user:${viewer.id}`] : [`anon:${projectId}`]);
+    if (!release) throw new AppError("rate_limited", "too many live connections", { retryAfterSeconds: 30 });
     const encoder = new TextEncoder();
     const connectionId = newId("sse");
     let cleanup: () => void = () => undefined;
@@ -88,6 +90,7 @@ export async function GET(req: Request, { params }: Params): Promise<Response> {
         cleanup = () => {
           if (closed) return;
           closed = true;
+          release();
           clearInterval(heartbeat);
           unsubscribe();
           if (member) leavePresence(projectId, connectionId);
@@ -101,6 +104,7 @@ export async function GET(req: Request, { params }: Params): Promise<Response> {
       },
       cancel() {
         cleanup();
+        release();
       },
     });
 

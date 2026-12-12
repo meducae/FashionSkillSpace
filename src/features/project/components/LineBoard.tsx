@@ -4,9 +4,10 @@
  * Open alternatives sit under each piece with their approval state; the art director adopts one into the line or
  * closes it from here.
  */
+import { useDates } from "@/features/workspace/ui/dates";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import type { AlternativeSummary } from "@/contracts/domain";
 import type { Capability } from "@/contracts/roles";
 import { Icon } from "@/icons";
@@ -34,7 +35,7 @@ export function LineBoard({
   headApproved: Record<string, boolean>;
 }) {
   const t = useTranslations("project");
-  const format = useFormatter();
+  const dates = useDates();
   const now = useNow({ updateInterval: 60_000 });
   const router = useRouter();
   const [pending, setPending] = useState<Pending>(null);
@@ -99,27 +100,26 @@ export function LineBoard({
           );
           return (
             <li key={design.id} className="flex flex-col gap-3">
-              <Link
-                href={`/projects/${projectId}/atelier/${design.id}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-xs bg-surface-2"
-                aria-label={t("line.open", { title: design.title })}
-              >
-                {preview ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- authorised blob preview
-                  <img
-                    src={preview.url}
-                    alt=""
-                    className="h-full w-full object-cover transition-transform duration-(--a-dur-4) ease-atelier-out group-hover:scale-[1.015]"
-                  />
-                ) : (
-                  <PaletteBlock palette={palette} className="h-full w-full" />
-                )}
+              <div className="relative">
+                <Link
+                  href={`/projects/${projectId}/atelier/${design.id}`}
+                  className="group block aspect-[4/5] overflow-hidden rounded-xs bg-surface-2"
+                  aria-label={t("line.open", { title: design.title })}
+                >
+                  {preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- authorised blob preview
+                    <img src={preview.url} alt="" className="h-full w-full object-cover transition-transform duration-(--a-dur-4) ease-atelier-out group-hover:scale-[1.015]" />
+                  ) : (
+                    <PaletteBlock palette={palette} className="h-full w-full" />
+                  )}
+                </Link>
+                {/* Visible text stays outside the link so its accessible name matches (WCAG 2.5.3). */}
                 {!preview && (
-                  <span className="absolute bottom-2 left-2 rounded-xs bg-surface/90 px-1.5 py-0.5 text-ui-xs text-ink-2">
+                  <span className="pointer-events-none absolute bottom-2 left-2 rounded-xs bg-surface/90 px-1.5 py-0.5 text-ui-xs text-ink-2">
                     {head ? t("line.noPreview") : t("line.noVersion")}
                   </span>
                 )}
-              </Link>
+              </div>
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="font-display text-display-xs text-ink">
@@ -140,7 +140,7 @@ export function LineBoard({
                 <p className="text-ui-sm text-ink-3">
                   {t(`category.${design.category}` as never)}
                   {head
-                    ? ` · ${head.author.name} · ${format.relativeTime(new Date(head.createdAt), now)}`
+                    ? ` · ${head.author.name} · ${dates.relative(head.createdAt, now)}`
                     : ""}
                 </p>
                 {head?.approved ? (

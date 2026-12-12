@@ -29,34 +29,8 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
     });
   }
 
-  return (
-    <div className="sticky top-14 z-30 border-y border-line bg-bg" aria-busy={pending || undefined}>
-      <div className={cx(frameClass, "flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-10")}>
-        <nav aria-label={t("views.label")} className="overflow-x-auto">
-          <ul className="flex min-w-max items-center gap-1">
-            {DISCOVER_VIEWS.map((view) => {
-              const current = params.view === view;
-              return (
-                <li key={view}>
-                  <Link
-                    href={discoverHref({ ...params, view })}
-                    scroll={false}
-                    aria-current={current ? "page" : undefined}
-                    className={cx(
-                      "inline-flex h-8 items-center px-2.5 text-ui-sm tracking-caps uppercase transition-colors duration-[var(--a-dur-1)] ease-atelier-out",
-                      current ? "bg-ink text-ink-inverse" : "text-ink-2 hover:text-ink",
-                    )}
-                  >
-                    {t(`views.${view}`)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        {show.role || show.skill || show.category ? (
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-3 lg:ml-auto" role="group" aria-label={t("filters.label")}>
+  const filters = (
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-3" role="group" aria-label={t("filters.label")}>
             {show.role ? (
               <FilterSelect
                 label={t("filters.role")}
@@ -94,6 +68,53 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
               </button>
             ) : null}
           </div>
+  );
+
+  return (
+    <div className="sticky top-14 z-30 border-y border-line bg-bg" aria-busy={pending || undefined}>
+      <div className={cx(frameClass, "flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-10")}>
+        <nav
+          aria-label={t("views.label")}
+          className="overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] lg:[mask-image:none]"
+        >
+          <ul className="flex min-w-max items-center gap-1">
+            {DISCOVER_VIEWS.map((view) => {
+              const current = params.view === view;
+              return (
+                <li key={view}>
+                  <Link
+                    href={discoverHref({ ...params, view })}
+                    scroll={false}
+                    aria-current={current ? "page" : undefined}
+                    className={cx(
+                      "inline-flex h-8 items-center px-2.5 text-ui-sm tracking-caps uppercase transition-colors duration-[var(--a-dur-1)] ease-atelier-out",
+                      current ? "bg-ink text-ink-inverse" : "text-ink-2 hover:text-ink",
+                    )}
+                  >
+                    {t(`views.${view}`)}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {show.role || show.skill || show.category ? (
+          <>
+            {/* Phones: one disclosure instead of three full-width selects eating the first screen. */}
+            <details className="group lg:hidden">
+              <summary className="flex h-9 cursor-pointer list-none items-center justify-between border-t border-line text-ui-sm tracking-caps text-ink uppercase marker:hidden">
+                <span>
+                  {t("filters.label")} · {activeCount}
+                </span>
+                <span aria-hidden="true" className="transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <div className="pt-3 pb-2">{filters}</div>
+            </details>
+            <div className="hidden lg:ml-auto lg:block">{filters}</div>
+          </>
         ) : null}
       </div>
     </div>

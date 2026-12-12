@@ -24,6 +24,7 @@ export function languageInstruction(locale: Locale): string {
 }
 
 export const STYLE_RULES = [
+  "You have no tools here: do not run commands, read files or browse. Everything you may use is in this message; answer directly with the JSON.",
   "Be specific and concise. Name parts, fabrics, colours (a colour name plus its #hex) and views.",
   "No marketing language, no generic praise, no emoji, no exclamation marks.",
   "Keep ids, keys, hex codes and fabric ids exactly as given — never translate or invent them.",

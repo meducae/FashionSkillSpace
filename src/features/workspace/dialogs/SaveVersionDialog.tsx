@@ -14,6 +14,7 @@ import { ChangeList, useChangeSummary } from "../changes/ChangeList";
 import { api } from "../data/api";
 import { countItems, describeChanges } from "../changes/describe";
 import { suggestCreditRole } from "../state/credits";
+import type { PendingSave } from "../controller";
 import { shallowEqual, useStore } from "../state/store";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
@@ -26,7 +27,7 @@ interface CreditRow extends VersionCredit {
 
 const NOTE_MAX = 1000;
 
-export function SaveVersionDialog() {
+export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | null }) {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
   const { boot, store, lookups, actions, caps } = useWorkspace();
@@ -43,10 +44,12 @@ export function SaveVersionDialog() {
   const myRoles = me?.roles ?? [];
   const suggestedRole = suggestCreditRole(myRoles, changes) ?? myRoles[0] ?? boot.viewer.primaryRole;
 
-  const [note, setNote] = useState("");
-  const [credits, setCredits] = useState<CreditRow[]>(() => [
-    { key: "me", userId: boot.viewer.id, role: suggestedRole, contribution: summarize(groups, 200) },
-  ]);
+  const [note, setNote] = useState(prefill?.note ?? "");
+  const [credits, setCredits] = useState<CreditRow[]>(() =>
+    prefill?.credits.length
+      ? prefill.credits.map((c, i) => ({ ...c, key: i === 0 ? "me" : c.userId }))
+      : [{ key: "me", userId: boot.viewer.id, role: suggestedRole, contribution: summarize(groups, 200) }],
+  );
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
   const [warning, setWarning] = useState<string | null>(null);
@@ -103,14 +106,13 @@ export function SaveVersionDialog() {
           : null;
 
   return (
-    <Modal isOpen isDismissable={!busy} onOpenChange={(open) => !open && !busy && actions.closeDialog()}>
+    <Modal size="lg" isOpen isDismissable={!busy} onOpenChange={(open) => !open && !busy && actions.closeDialog()}>
       <Dialog
         title={t("save.title", { number: nextNumber, lane: laneName })}
-        className="w-[min(640px,92vw)]"
         footer={
           <div className="flex w-full items-center gap-3">
             <span className="min-w-0 flex-1 truncate text-ui-xs text-ink-3" role="status" aria-live="polite">
-              {phaseLabel ?? (base ? t("save.parent", { number: base.number }) : t("save.first"))}
+              {phaseLabel ?? (!note.trim() ? t("save.noteNeeded") : base ? t("save.parent", { number: base.number }) : t("save.first"))}
             </span>
             <Button variant="quiet" size="sm" isDisabled={busy} onPress={() => actions.closeDialog()}>
               {t("common.cancel")}
@@ -156,7 +158,13 @@ export function SaveVersionDialog() {
               isRequired
               autoFocus
             />
-            <ChangeNoteSuggestion designId={boot.design.id} baseVersionId={base?.id ?? null} state={working} onUse={(text) => setNote(text.slice(0, NOTE_MAX))} />
+            <ChangeNoteSuggestion
+              designId={boot.design.id}
+              baseVersionId={base?.id ?? null}
+              state={working}
+              addressesNoteIds={answers}
+              onUse={(text) => setNote(text.slice(0, NOTE_MAX))}
+            />
           </section>
 
           <section className="flex flex-col gap-2">
@@ -167,7 +175,7 @@ export function SaveVersionDialog() {
                 const member = lookups.member(c.userId);
                 const roles: ProjectRole[] = member?.roles.length ? member.roles : [c.role];
                 return (
-                  <li key={c.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,9rem)_1fr_auto] items-end gap-2">
+                  <li key={c.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,9rem)_minmax(0,1fr)_auto] items-end gap-2">
                     <span className="truncate pb-1.5 text-ui-sm text-ink">{member?.user.name ?? lookups.user(c.userId)?.name ?? c.userId}</span>
                     <Select
                       className="min-w-0"

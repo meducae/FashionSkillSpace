@@ -1,5 +1,5 @@
 /** What the review page loader hands to the client. Server truth only. */
-import type { AssetDTO, EvidenceDTO, NoteDTO, ProjectDetail, ReviewDTO, VersionDetail, Viewer } from "@/contracts/domain";
+import type { AssetDTO, EvidenceDTO, NoteDTO, ProjectDetail, ReviewDTO, VersionDetail, VersionSummary, Viewer } from "@/contracts/domain";
 import type { LibraryFabric } from "@/features/workspace/data/types";
 
 export interface ReviewPageData {
@@ -12,6 +12,8 @@ export interface ReviewPageData {
   /** The version under review and the one it is compared against (null for a first version). */
   proposed: VersionDetail;
   base: VersionDetail | null;
+  /** Every version the sign-off covers (base exclusive → proposed inclusive): who changed what, and why. */
+  span: VersionSummary[];
   baseAsset: AssetDTO;
   /** Notes on the proposed version or written in this review. */
   notes: NoteDTO[];

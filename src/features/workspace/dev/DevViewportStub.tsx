@@ -214,7 +214,14 @@ export function DevViewportStub(props: AtelierViewportProps) {
               style={{ cursor: "pointer" }}
               opacity={a.status === "resolved" ? 0.45 : 1}
             >
-              <circle cx={x} cy={y} r={active ? 2.6 : 2} fill={a.kind === "fit" ? "var(--a-warning)" : a.kind === "ai" ? "var(--a-ai)" : "var(--a-accent)"} />
+              <circle
+                cx={x}
+                cy={y}
+                r={active ? 2.6 : 2}
+                fill={a.color ?? (a.kind === "fit" ? "var(--a-warning)" : a.kind === "ai" ? "var(--a-ai)" : "var(--a-ink)")}
+                stroke="var(--a-bg)"
+                strokeWidth={0.3}
+              />
               <text x={x} y={y + 0.9} fontSize={2.2} textAnchor="middle" fill="var(--a-accent-ink)">
                 {a.label}
               </text>

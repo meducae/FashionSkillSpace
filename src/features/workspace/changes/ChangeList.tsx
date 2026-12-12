@@ -4,20 +4,21 @@
  * before → after shown as fabric and colour chips. Used by compare, save version, conflicts and the review page.
  */
 import { useCallback } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDates } from "../ui/dates";
 import { cx } from "@/ui/cx";
 import { Swatch } from "../ui/Swatch";
 import { countItems, summarizeChanges, type ChangeField, type ChangeGroup, type ValueView } from "./describe";
 
 function Value({ value, field }: { value: ValueView; field: ChangeField }) {
   const t = useTranslations("workspace");
-  const format = useFormatter();
+  const dates = useDates();
   switch (value.type) {
     case "colour":
       return (
         <span className="inline-flex items-center gap-1.5">
           <Swatch color={value.hex} size={14} />
-          {value.name ? <span>{value.name}</span> : <span className="font-mono">{value.hex}</span>}
+          {value.name ? <span>{value.name}</span> : <span className="font-mono">{value.hex.toUpperCase()}</span>}
         </span>
       );
     case "fabric":
@@ -28,19 +29,19 @@ function Value({ value, field }: { value: ValueView; field: ChangeField }) {
         </span>
       );
     case "percent":
-      return <span className="font-mono">{format.number(value.value, { style: "percent" })}</span>;
+      return <span className="font-mono">{dates.number(value.value, { style: "percent" })}</span>;
     case "factor":
-      return <span className="font-mono">×{format.number(value.value, { maximumFractionDigits: 2 })}</span>;
+      return <span className="font-mono">×{dates.number(value.value, { maximumFractionDigits: 2 })}</span>;
     case "boolean":
       return <span>{field === "visible" ? (value.value ? t("changes.shown") : t("changes.hidden")) : value.value ? t("changes.on") : t("changes.off")}</span>;
     case "pattern":
       return (
         <span className="font-mono">
           {t("changes.patternValue", {
-            scale: format.number(value.value.scale, { maximumFractionDigits: 2 }),
+            scale: dates.number(value.value.scale, { maximumFractionDigits: 2 }),
             rotation: Math.round(value.value.rotation),
-            u: format.number(value.value.offset[0], { maximumFractionDigits: 2 }),
-            v: format.number(value.value.offset[1], { maximumFractionDigits: 2 }),
+            u: dates.number(value.value.offset[0], { maximumFractionDigits: 2 }),
+            v: dates.number(value.value.offset[1], { maximumFractionDigits: 2 }),
           })}
         </span>
       );
@@ -104,7 +105,6 @@ export function ChangeList({
                           <Value value={item.from} field={item.field} />
                         </span>
                         <span aria-hidden className="text-ink-3">→</span>
-                        <span className="sr-only">{t("changes.to")}</span>
                         <span className="text-ink">
                           <Value value={item.to} field={item.field} />
                         </span>
@@ -124,7 +124,7 @@ export function ChangeList({
 /** Plain-text summary of a change list in the viewer's language (credits, design-note drafts). */
 export function useChangeSummary() {
   const t = useTranslations("workspace");
-  const format = useFormatter();
+  const dates = useDates();
   return useCallback(
     (groups: ChangeGroup[], max?: number) =>
       summarizeChanges(
@@ -135,13 +135,13 @@ export function useChangeSummary() {
           value: (v) => {
             switch (v.type) {
               case "colour":
-                return v.name ?? v.hex;
+                return v.name ?? v.hex.toUpperCase();
               case "fabric":
                 return v.name;
               case "percent":
-                return format.number(v.value, { style: "percent" });
+                return dates.number(v.value, { style: "percent" });
               case "factor":
-                return `×${format.number(v.value, { maximumFractionDigits: 2 })}`;
+                return `×${dates.number(v.value, { maximumFractionDigits: 2 })}`;
               case "boolean":
                 return v.value ? t("changes.on") : t("changes.off");
               case "environment":
@@ -150,10 +150,10 @@ export function useChangeSummary() {
                 return v.name;
               case "pattern":
                 return t("changes.patternValue", {
-                  scale: format.number(v.value.scale, { maximumFractionDigits: 2 }),
+                  scale: dates.number(v.value.scale, { maximumFractionDigits: 2 }),
                   rotation: Math.round(v.value.rotation),
-                  u: format.number(v.value.offset[0], { maximumFractionDigits: 2 }),
-                  v: format.number(v.value.offset[1], { maximumFractionDigits: 2 }),
+                  u: dates.number(v.value.offset[0], { maximumFractionDigits: 2 }),
+                  v: dates.number(v.value.offset[1], { maximumFractionDigits: 2 }),
                 });
               case "unset":
                 return t("changes.default").toLocaleLowerCase();
@@ -167,7 +167,7 @@ export function useChangeSummary() {
         },
         max,
       ),
-    [t, format],
+    [t, dates],
   );
 }
 

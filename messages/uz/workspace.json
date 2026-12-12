@@ -24,7 +24,7 @@
     "exportGlb": "GLB eksport (CLO 3D, Blender, Browzwear uchun)",
     "shortcuts": "Tezkor tugmalar",
     "requestSignoff": "Tasdiqlashga yuborish",
-    "signoffPending": "Tasdiqlash kutilmoqda",
+    "signoffPending": "Tasdiqlash kutilmoqda · ochish",
     "saveVersion": "Versiyani saqlash"
   },
   "saveState": {
@@ -36,7 +36,8 @@
     "saved": "Qoralama saqlandi, {time}",
     "offline": "Tarmoq yoʻq — qoralama ulanganda saqlanadi",
     "error": "Qoralama saqlanmadi",
-    "retry": "Qayta urinish"
+    "retry": "Qayta urinish",
+    "discard": "Bekor qilish…"
   },
   "alternatives": {
     "line": "Asosiy liniya",
@@ -262,7 +263,7 @@
     "palette": "Namunalar: {brand} brifi palitrasi",
     "notTintable": "Bu mato bosma naqshli yoki metallik — uni boʻyab boʻlmaydi.",
     "finish": "Sirt",
-    "roughness": "Gʻadir-budurlik",
+    "roughness": "Xiralik",
     "sheen": "Jilo",
     "sheenColour": "Jilo rangi",
     "authoredSheenColour": "Jilo rangi fayldagidek",
@@ -377,7 +378,9 @@
     },
     "approvedParallelHelp": "Parallel variant sifatida tasdiqlangan. Qabul qilish liniyani almashtiradi.",
     "noPreview": "Prevyu yoʻq",
-    "noPreviewHelp": "Prevyular versiya atelyeda saqlanganda olinadi."
+    "noPreviewHelp": "Prevyular versiya atelyeda saqlanganda olinadi.",
+    "collapse": "Versiyalar shkalasini yigʻish",
+    "expand": "Versiyalar shkalasini yoyish"
   },
   "changes": {
     "none": "Oʻzgarishlar yoʻq.",
@@ -386,7 +389,7 @@
     "hidden": "yashirin",
     "on": "yoq.",
     "off": "oʻch.",
-    "default": "Asl",
+    "default": "Fayldagidek",
     "authoredFabric": "Fayldagidek",
     "adjusted": "oʻzgartirildi",
     "patternValue": "masshtab {scale} · {rotation}° · siljish {u}, {v}",
@@ -399,7 +402,7 @@
     "field": {
       "material": "Mato",
       "color": "Rang",
-      "roughness": "Gʻadir-budurlik",
+      "roughness": "Xiralik",
       "metalness": "Metallik",
       "sheen": "Jilo",
       "sheenColor": "Jilo rangi",
@@ -443,7 +446,8 @@
     "saved": "V{number} saqlandi",
     "failed": "Versiya saqlanmadi.",
     "answers": "Bu versiya javob beradi",
-    "answersFailed": "{count, plural, one {# izohni yopib boʻlmadi — uni «Izohlar»da yoping.} other {# izohni yopib boʻlmadi — ularni «Izohlar»da yoping.}}"
+    "answersFailed": "{count, plural, one {# izohni yopib boʻlmadi — uni «Izohlar»da yoping.} other {# izohni yopib boʻlmadi — ularni «Izohlar»da yoping.}}",
+    "noteNeeded": "Saqlash uchun dizayn izohini yozing"
   },
   "conflict": {
     "title": "Siz ishlayotganingizda liniya oʻzgardi",
@@ -555,7 +559,8 @@
     "submit": "Tasdiqlashga yuborish",
     "sent": "V{number} tasdiqlashga yuborildi",
     "open": "Ochish",
-    "failed": "Soʻrov yuborilmadi."
+    "failed": "Soʻrov yuborilmadi.",
+    "exists": "Bu versiya boʻyicha tasdiqlash allaqachon ochiq."
   },
   "pageError": {
     "title": "Atelye ochilmadi",
@@ -569,5 +574,39 @@
     "noNote": "Dizayn izohi yoʻq.",
     "workingNote": "Saqlanmagan oʻzgarishlaringiz — hali versiya emas.",
     "differentLines": "Bu versiyalar turli liniyalarda; roʻyxat ular orasidagi farqni koʻrsatadi, bir kishining tahririni emas."
+  },
+  "dates": {
+    "date": "{day}-{month}, {year}",
+    "justNow": "hozirgina",
+    "past": {
+      "year": "{count} yil oldin",
+      "month": "{count} oy oldin",
+      "week": "{count} hafta oldin",
+      "day": "{count} kun oldin",
+      "hour": "{count} soat oldin",
+      "minute": "{count} daqiqa oldin"
+    },
+    "future": {
+      "year": "{count} yildan keyin",
+      "month": "{count} oydan keyin",
+      "week": "{count} haftadan keyin",
+      "day": "{count} kundan keyin",
+      "hour": "{count} soatdan keyin",
+      "minute": "{count} daqiqadan keyin"
+    },
+    "month": {
+      "m1": "yan",
+      "m2": "fev",
+      "m3": "mar",
+      "m4": "apr",
+      "m5": "may",
+      "m6": "iyn",
+      "m7": "iyl",
+      "m8": "avg",
+      "m9": "sen",
+      "m10": "okt",
+      "m11": "noy",
+      "m12": "dek"
+    }
   }
 }

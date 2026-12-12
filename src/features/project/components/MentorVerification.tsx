@@ -3,9 +3,10 @@
  * Mentor verification: an educator records, for one learner, the skills a specific contribution demonstrated.
  * It becomes evidence on the learner's Folio, weighted by the mentor's credibility (server side). Never self-verified.
  */
-import { useMemo, useState } from "react";
+import { useDates } from "@/features/workspace/ui/dates";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { EvidenceDTO, ProjectMemberDTO } from "@/contracts/domain";
 import { ROLE_SKILLS, type SkillId } from "@/contracts/skills";
 import { Button, Checkbox, Disclosure, EmptyState, Link, Select, SelectItem, TextArea, toast } from "@/ui";
@@ -30,17 +31,15 @@ export function MentorVerification({
   const t = useTranslations("project");
   const tr = useTranslations("roles");
   const ts = useTranslations("skills");
-  const format = useFormatter();
+  const dates = useDates();
   const router = useRouter();
   const learners = members.filter((m) => m.user.id !== viewerId && m.roles.some((r) => r !== "mentor"));
   const [learnerId, setLearnerId] = useState<string | null>(null);
   const learner = learners.find((m) => m.user.id === learnerId) ?? null;
   // Skills any of the learner's roles can evidence (the server re-checks).
-  const available = useMemo(() => {
-    const set = new Set<SkillId>();
-    for (const r of learner?.roles ?? []) if (r !== "mentor") for (const s of ROLE_SKILLS[r]) set.add(s);
-    return [...set];
-  }, [learner]);
+  const available = [
+    ...new Set((learner?.roles ?? []).filter((r) => r !== "mentor").flatMap((r) => ROLE_SKILLS[r])),
+  ];
   const [skills, setSkills] = useState<SkillId[]>([]);
   const [statement, setStatement] = useState("");
   const [pending, setPending] = useState(false);
@@ -67,11 +66,14 @@ export function MentorVerification({
 
   return (
     <section aria-labelledby="mentor-h" className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-4 border-b border-line pb-2">
-        <h2 id="mentor-h" className="font-display text-display-xs text-ink">
-          {t("mentor.title")}
-        </h2>
-        <span className="text-ui-sm text-ink-3">{t("mentor.count", { count: evidence.length })}</span>
+      <div className="flex flex-col gap-2 border-t border-ink pt-2">
+        <span className="font-mono text-label text-ink-3 uppercase">{t("issue", { n: "07" })}</span>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 id="mentor-h" className="font-display text-display-xs text-ink">
+            {t("mentor.title")}
+          </h2>
+          <span className="text-ui-sm text-ink-3">{t("mentor.count", { count: evidence.length })}</span>
+        </div>
       </div>
       <p className="-mt-2 text-ui-sm text-ink-3">{t("mentor.help")}</p>
 
@@ -97,7 +99,7 @@ export function MentorVerification({
                 ))}
               </p>
               <p className="text-ui-xs text-ink-3">
-                {t("mentor.by", { name: e.verifier?.name ?? "—", date: format.dateTime(new Date(e.createdAt), { dateStyle: "medium" }) })}
+                {t("mentor.by", { name: e.verifier?.name ?? "—", date: dates.date(e.createdAt) })}
               </p>
             </li>
           ))}

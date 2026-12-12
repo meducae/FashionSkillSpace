@@ -164,8 +164,9 @@ class RunStore {
   private start() {
     this.active = true;
     const current = this.snapshot.detail;
-    if (current && isTerminal(current.run.status)) return;
-    if (current) this.follow();
+    // A finished run can still change (a teammate accepts a proposal, pins a note): refetch once on mount.
+    if (current && isTerminal(current.run.status)) void this.fetch();
+    else if (current) this.follow();
     else void this.fetch().then((d) => d && !isTerminal(d.run.status) && this.follow());
   }
 
@@ -183,7 +184,10 @@ class RunStore {
       this.emit({ detail, error: null });
       return detail;
     } catch (err) {
-      this.emit({ error: asRequestError(err) });
+      const error = asRequestError(err);
+      // Lost access (signed out, another person in this tab, removed from the project): drop the cached detail.
+      const denied = error.status === 401 || error.status === 403 || error.status === 404;
+      this.emit(denied ? { detail: null, error } : { error });
       return null;
     }
   }
@@ -253,7 +257,9 @@ export function useAiRun(runId: string | null, initial?: AiRunDetail | null) {
 /* History and context preview (keyed results: stale data is never shown for a new key) */
 /* ------------------------------------------------------------------ */
 
-export function useRunHistory(filter: { versionId?: string; briefId?: string; designId?: string; kind: AiRunDTO["kind"] } | null) {
+export function useRunHistory(
+  filter: { projectId?: string; versionId?: string; briefId?: string; designId?: string; kind: AiRunDTO["kind"] } | null,
+) {
   const source = useAiSource();
   const key = filter ? JSON.stringify(filter) : null;
   const [state, setState] = useState<{ key: string | null; runs: AiRunDTO[] | null; error: AiRequestError | null }>({

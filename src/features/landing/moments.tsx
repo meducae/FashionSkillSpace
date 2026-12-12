@@ -32,7 +32,7 @@ export async function VersionTrail({ piece, versions }: { piece: PublicPieceDTO 
             <li key={v.id} className="grid grid-cols-[3.5rem_1fr] gap-x-4 border-b border-line py-4">
               <p className="flex items-start gap-1.5 font-mono text-ui-md text-ink">
                 {v.approved ? <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-pill bg-accent" /> : null}
-                V{String(v.number).padStart(2, "0")}
+                V{v.number}
               </p>
               <div className="min-w-0">
                 <p className={cx("text-body-md", isFeatured ? "text-ink" : "text-ink")}>{v.note || "—"}</p>

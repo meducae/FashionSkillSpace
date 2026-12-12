@@ -38,7 +38,8 @@
       "lede": "Art-direktor yoki moda uyi tasdiqlagan ishlar. Buyumni 3D formatda aylantirish uchun uni oching.",
       "all": "Barcha buyumlar",
       "empty": "Bu filtrlarga mos tasdiqlangan buyum yoʻq.",
-      "error": "Buyumlarni yuklab boʻlmadi."
+      "error": "Buyumlarni yuklab boʻlmadi.",
+      "ledeStill": "Art-direktor yoki moda uyi tasdiqlagan ishlar."
     },
     "people": {
       "title": "Tasdiqlangan koʻnikmalar boʻyicha mutaxassislar",
@@ -92,7 +93,8 @@
       "versionNote": "Versiya izohi",
       "interact": "Aylantirish uchun torting · kattalashtirish uchun gʻildirak yoki ikki barmoq",
       "folio": "Portfolio"
-    }
+    },
+    "openPlain": "«{title}» ni ochish"
   },
   "person": {
     "basedOn": "{projects} ta loyihadagi {items} ta tasdiqlangan dalil asosida",

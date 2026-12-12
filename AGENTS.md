@@ -66,7 +66,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 3D: three 0.187, @react-three/fiber 9, drei 10 in `src/three` (client-only; consumers load it with
   `next/dynamic(..., { ssr: false })`). glTF processing: glTF-Transform 4 + gltf-validator (server).
 - Data: better-sqlite3 + drizzle-orm 0.45 in `src/server/db`; files under `$ATELIER_DATA_DIR` (default `./storage`).
-- Behaviour/a11y: `react-aria-components`. Panels: `react-resizable-panels`. Motion: `motion` (UI), GSAP (landing only).
+- Behaviour/a11y: `react-aria-components`. Panels: `react-resizable-panels`. Motion: `motion` for ALL animation incl. the landing scroll (no GSAP — licence, D-015).
 - i18n: `next-intl` (no locale routing). Server: `getTranslations("ns")`; client: `useTranslations("ns")`.
 - Tests: `npm test` (Vitest, `*.test.ts` next to the code), `npm run e2e` (Playwright, `e2e/`).
 - npm 11 blocks dependency install scripts; better-sqlite3, sharp and esbuild work from prebuilt binaries.

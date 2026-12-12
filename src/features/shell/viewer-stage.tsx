@@ -17,6 +17,8 @@ const AtelierViewer = dynamic(() => import("./dev/atelier-viewer-stub"), {
 
 export const blobUrl = (hash: string) => `/api/blobs/${hash}`;
 
+export { VIEWER_READY } from "./engine";
+
 function StageMessage({ kind, detail }: { kind: "loading" | "error"; detail?: string }) {
   const t = useTranslations("shell.viewer");
   return (

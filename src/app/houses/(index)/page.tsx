@@ -4,7 +4,6 @@ import { HouseList } from "@/features/discover/house-list";
 import { DiscoverSection } from "@/features/discover/section";
 import { listBrands } from "@/features/shell/data";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.housesIndex");
@@ -19,7 +18,7 @@ export default async function HousesIndexPage() {
   ]);
   const state = !houses.ok ? "error" : houses.data.length === 0 ? "empty" : "ready";
   return (
-    <PublicShell>
+    <>
       <Frame className="pt-10 pb-2 lg:pt-14">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
@@ -39,6 +38,6 @@ export default async function HousesIndexPage() {
           {houses.ok ? <HouseList houses={houses.data} /> : null}
         </DiscoverSection>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

@@ -7,7 +7,9 @@ import type { AssetKind } from "@/contracts/asset";
 import type { StateChange } from "@/contracts/design-state";
 import type {
   AssetDTO,
+  DesignDetail,
   DesignSummary,
+  LibraryAssetDTO,
   EvidenceDTO,
   NoteDTO,
   ReviewDTO,
@@ -15,7 +17,6 @@ import type {
   VersionDetail,
   VersionSummary,
 } from "@/contracts/domain";
-import type { Capability } from "@/contracts/roles";
 import { diffStates } from "@/lib/design-state";
 import { canViewProject, loadProjectFacts, loadSubject, projectCapabilities, type Subject } from "../authz";
 import type { Actor, Ctx } from "../context";
@@ -24,20 +25,8 @@ import { evidenceDTOs, noteThreads, reviewDTOs } from "../dto/collab";
 import { assetDTOs, designSummaries, loadAssetRows, parseState, versionDetails, versionSummaries } from "../dto/versions";
 import { getDraft as draftFor, type DraftDTO } from "../services/versions";
 
-export interface LibraryAssetDTO extends AssetDTO {
-  libraryId: string;
-  category: string;
-  names: { en: string; uz: string; ru: string } | null;
-  thumbnailUrl: string | null;
-}
 
-/** A design with everything the workspace needs to render it. */
-export interface DesignDetail extends Omit<DesignSummary, "baseAsset"> {
-  baseAsset: AssetDTO;
-  /** Every asset referenced by any version of this design (garments + accessories), by id. */
-  assets: AssetDTO[];
-  viewerCapabilities: Capability[];
-}
+export type { DesignDetail, LibraryAssetDTO } from "@/contracts/domain";
 
 function visibleDesign(ctx: Ctx, subject: Subject | null, designId: string) {
   const design = ctx.db.select().from(designs).where(eq(designs.id, designId)).get();

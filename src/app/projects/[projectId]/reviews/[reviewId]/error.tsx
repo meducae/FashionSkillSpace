@@ -10,7 +10,7 @@ export default function ReviewError({ error, retry }: { error: unknown; retry: (
     console.error(error);
   }, [error]);
   return (
-    <Surface kind="atelier" className="flex min-h-dvh items-center justify-center p-6">
+    <Surface kind="editorial" className="flex min-h-dvh items-center justify-center p-6">
       <ErrorState size="page" title={t("error.title")} description={t("error.description")} onRetry={retry} />
     </Surface>
   );

@@ -17,6 +17,8 @@ import {
   ToggleButton,
   Tree,
   TreeItem,
+  cx,
+  swatchRing,
 } from "@/ui";
 import { Icon } from "@/icons";
 import { SPECIMEN_PALETTE } from "./section-inputs";
@@ -34,6 +36,7 @@ export function PartsTree() {
   const vis = (id: string, label: string) => (
     <ToggleButton
       size="xs"
+      appearance="plain"
       iconOnly
       label={hidden.has(id) ? `Show ${label}` : `Hide ${label}`}
       isSelected={!hidden.has(id)}
@@ -69,9 +72,6 @@ function StructureSpecimen() {
             <Tab id="design">Design</Tab>
             <Tab id="notes">Notes · 3</Tab>
             <Tab id="history">History</Tab>
-            <Tab id="ai" isDisabled>
-              AI review
-            </Tab>
           </TabList>
           <TabPanel id="design" className="pt-3 text-[13px] text-ink-2">
             Material, colour and finish for the selected part.
@@ -122,7 +122,7 @@ function StructureSpecimen() {
         >
           {(item) => (
             <GridListItem id={item.id} textValue={item.name} className="p-1">
-              <span className="block aspect-square w-full rounded-xs ring-1 ring-ink/10 ring-inset" style={{ background: item.color }} />
+              <span className={cx("block aspect-square w-full rounded-xs", swatchRing)} style={{ background: item.color }} />
               <span className="mt-1.5 block truncate px-0.5 text-[12px] text-ink-2">{item.name}</span>
               <span className="block px-0.5 font-mono text-[10px] text-ink-3 uppercase">{item.color}</span>
             </GridListItem>

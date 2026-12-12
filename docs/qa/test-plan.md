@@ -57,11 +57,14 @@ Every e2e page is watched for uncaught exceptions, hydration errors, `console.er
 | Foundation smoke | `e2e/smoke.spec.ts` | active | 200 + `lang` + title; security headers, no `X-Powered-By`; translated 404 with a real 404 status; no horizontal overflow on a phone |
 | Locale | `e2e/i18n.spec.ts` | active (switcher gated on `shell`) | Accept-Language negotiation over HTTP (exact headers) and through the browser language; cookie beats header; an invalid cookie is ignored; the switcher changes the page in place, sets the cookie, persists, works from the keyboard |
 | Accessibility | `e2e/a11y.spec.ts` | active for `/`, others gated | axe WCAG 2.2 A/AA with no serious or critical violations on every page, desktop and phone; Tab reaches controls and every stop shows a visible focus indicator; the skip link works |
-| Auth & permissions | `e2e/privacy.spec.ts` | waiting on platform API shapes | an outsider cannot read a private project through the page, the API, a blob, SSE, search, discover or folio, and gets the same 404 as for a missing id (no existence oracle); mutations without a session or with a foreign Origin are rejected |
-| Version integrity | `e2e/versions.spec.ts` | waiting on platform | a saved version re-verifies (`integrity: "verified"`); saving from a stale parent gives 409 with the current head; restore and adopt create new versions and never rewrite history |
-| Uploads | `e2e/uploads.spec.ts` | waiting on platform + codex-assets | a non-glTF file, an oversized file or a corrupt GLB is rejected with a translated error (uz/ru/en); a valid GLB is accepted |
-| Workspace performance | `e2e/workspace-perf.spec.ts` | waiting on uiws + engine | after load the viewport issues **zero WebGL draw calls** during 3 s of idle (no continuous rendering); interaction renders; the panels stay responsive during an AI run |
-| Core demo flow | `e2e/demo-flow.spec.ts` | waiting on all | brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
+| Privacy & permissions | `e2e/privacy.spec.ts` | active (13) | an outsider cannot read a private project through the page, the API, a blob, SSE, search, discover or folio, and gets the same 404 as for a missing id (no existence oracle); mutations without a session or with a foreign Origin are rejected |
+| Version integrity | `e2e/versions.spec.ts` | active (6) | a saved version re-verifies (`integrity: "verified"`); saving from a stale parent gives 409 with the current head; restore and adopt create new versions and never rewrite history |
+| Uploads | `e2e/uploads.spec.ts` | active (6) | a non-glTF file, an oversized file or a corrupt GLB is rejected with a translated error (uz/ru/en); a valid GLB is accepted |
+| Workspace (incl. idle render) | `e2e/workspace.spec.ts` | active (7); idle-render test gated on `engine` | after load the viewport issues **zero WebGL draw calls** during 3 s of idle (no continuous rendering); interaction renders; the panels stay responsive during an AI run |
+| Auth | `e2e/auth.spec.ts` | active (6) | wrong password; labelled demo personas → session → sign-out; taken handle on the field in en/ru/uz; client validation |
+| AI | `e2e/ai.spec.ts` | active (test double); `QA_AI=missing` run for the unavailable state | real step keys, test-double banner, preview, accept → `ai_proposal` version with run provenance and the human as author |
+| Links | `e2e/links.spec.ts` | active | every internal link on the public pages answers < 400 |
+| Core demo flow | `e2e/demo-flow.spec.ts` | next |  brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
 
 ## Review of changes (each pass)
 

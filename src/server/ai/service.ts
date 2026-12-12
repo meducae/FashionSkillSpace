@@ -26,6 +26,7 @@ import { aiProposals, aiRuns, type AiRunRow } from "./schema";
 import { binaryPresent, clearUsageLimit, codexVersion, loginState, noteUsageLimit, usageLimitedUntil, forgetLoginState } from "./status";
 import { StepLog } from "./steps";
 import { parseStructuredOutput, strictSchemaFor } from "./structured";
+import { briefCheckTask } from "./tasks/brief-check";
 import { changeNoteTask } from "./tasks/change-note";
 import { creativeReviewTask } from "./tasks/creative-review";
 import { projectPlanTask } from "./tasks/project-plan";
@@ -38,11 +39,16 @@ const TASKS: Record<AiRunKind, TaskDefinition<any, any>> = {
   project_plan: projectPlanTask,
   talent_match: talentMatchTask,
   change_note: changeNoteTask,
+  brief_check: briefCheckTask,
 };
 
 const HEARTBEAT_MS = 10_000;
 /** Per-person budget on the shared Codex login (runs per rolling hour). */
 const RUNS_PER_HOUR = 30;
+/** One person may hold at most this many queued + running runs (protects the shared single-slot queue). */
+const ACTIVE_RUNS_PER_PERSON = 2;
+/** Above this many waiting runs, new runs are refused until the queue drains. */
+const MAX_WAITING = 8;
 const STALE_MS = 45_000;
 const TERMINAL: ReadonlySet<AiRunStatus> = new Set(["succeeded", "failed", "cancelled"]);
 
@@ -166,6 +172,7 @@ export function canReadRun(ctx: Ctx, subject: Subject | null, row: AiRunRow): bo
     case "change_note":
       return false; // narrates a private working draft
     case "creative_review":
+    case "brief_check":
       try {
         requireProject(ctx.db, subject, row.projectId!, "project.view");
         return true;
@@ -218,12 +225,14 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
   const target =
     scope.versionId && request.kind === "creative_review"
       ? eq(aiRuns.versionId, scope.versionId)
-      : scope.briefId
-        ? eq(aiRuns.briefId, scope.briefId)
-        : scope.designId
-          ? eq(aiRuns.designId, scope.designId)
-          : null;
-  if (target && request.kind !== "change_note") {
+      : request.kind === "brief_check" && scope.projectId
+        ? eq(aiRuns.projectId, scope.projectId)
+        : scope.briefId
+          ? eq(aiRuns.briefId, scope.briefId)
+          : scope.designId
+            ? eq(aiRuns.designId, scope.designId)
+            : null;
+  if (target) {
     const active = ctx.db
       .select({ id: aiRuns.id })
       .from(aiRuns)
@@ -231,6 +240,18 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
       .get();
     if (active && queue(cfg).position(active.id) !== null) return getRunDetail(ctx, viewer, active.id);
   }
+
+  // Fair use of the single shared Codex slot.
+  const mine = queue(cfg).ids();
+  const myActive = mine.size
+    ? ctx.db
+        .select({ id: aiRuns.id })
+        .from(aiRuns)
+        .where(and(eq(aiRuns.requestedById, viewer.id), inArray(aiRuns.id, [...mine])))
+        .all().length
+    : 0;
+  if (myActive >= ACTIVE_RUNS_PER_PERSON) throw new AiError("too_many_runs", "Too many AI runs in progress for this person.");
+  if (queue(cfg).stats().waiting >= MAX_WAITING) throw new AiError("queue_full", "The AI queue is full right now.");
   const hourAgo = new Date(ctx.now().getTime() - 3_600_000).toISOString();
   const recent = ctx.db
     .select({ id: aiRuns.id })
@@ -383,6 +404,7 @@ export async function executeRun(ctx: Ctx, runId: string, request: AiRunRequest,
     steps.start("references");
     const validated = task.validate(parsed.output, built, env, request);
     steps.done("references", { dropped: validated.dropped.length });
+    cancelled(); // a cancel that arrives after the model answered still wins over persisting
 
     steps.start("persist");
     const at = iso(ctx);
@@ -441,6 +463,8 @@ export async function executeRun(ctx: Ctx, runId: string, request: AiRunRequest,
 /* ------------------------------------------------------------------ */
 
 export function getRunDetail(ctx: Ctx, viewer: Viewer | null, runId: string): AiRunDetail {
+  // Authorise first: anonymous or unauthorised requests never trigger the recovery write.
+  readableRow(ctx, viewer, runId);
   recoverInterrupted(ctx);
   const row = readableRow(ctx, viewer, runId);
   const task = TASKS[row.kind];
@@ -489,6 +513,7 @@ export function cancelRun(ctx: Ctx, viewer: Viewer, runId: string): AiRunDetail 
 
 export interface RunFilter {
   kind?: AiRunKind;
+  projectId?: string;
   designId?: string;
   versionId?: string;
   briefId?: string;
@@ -497,12 +522,13 @@ export interface RunFilter {
 
 /** Recent runs the viewer may read, newest first (panels show the latest review without re-running). */
 export function listRuns(ctx: Ctx, viewer: Viewer, filter: RunFilter): AiRunDTO[] {
-  if (!filter.designId && !filter.versionId && !filter.briefId) {
-    throw new AppError("invalid_input", "filter by designId, versionId or briefId");
+  if (!filter.projectId && !filter.designId && !filter.versionId && !filter.briefId) {
+    throw new AppError("invalid_input", "filter by projectId, designId, versionId or briefId");
   }
   recoverInterrupted(ctx);
   const conditions = [];
   if (filter.kind) conditions.push(eq(aiRuns.kind, filter.kind));
+  if (filter.projectId) conditions.push(eq(aiRuns.projectId, filter.projectId));
   if (filter.designId) conditions.push(eq(aiRuns.designId, filter.designId));
   if (filter.versionId) conditions.push(eq(aiRuns.versionId, filter.versionId));
   if (filter.briefId) conditions.push(eq(aiRuns.briefId, filter.briefId));

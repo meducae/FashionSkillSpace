@@ -19,11 +19,14 @@ export function Monogram({
   avatarUrl,
   size = 32,
   className,
+  labelled = false,
 }: {
   name: string;
   avatarUrl: string | null;
   size?: number;
   className?: string;
+  /** Keep the initials in the accessibility tree (when they are part of a control's visible label). */
+  labelled?: boolean;
 }) {
   const style = { width: size, height: size };
   if (avatarUrl) {
@@ -41,7 +44,7 @@ export function Monogram({
   }
   return (
     <span
-      aria-hidden="true"
+      aria-hidden={labelled ? undefined : true}
       style={{ ...style, fontSize: Math.max(10, Math.round(size * 0.38)) }}
       className={cx(
         "inline-flex shrink-0 items-center justify-center rounded-xs bg-surface-inverse font-display leading-none tracking-[0.04em] text-ink-inverse",

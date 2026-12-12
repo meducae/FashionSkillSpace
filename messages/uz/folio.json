@@ -18,7 +18,12 @@
     "disciplines": "Yoʻnalishlar",
     "links": "Havolalar",
     "own": "Bu sizning portfoliongiz.",
-    "manage": "Studiyada boshqarish"
+    "manage": "Studiyada boshqarish",
+    "items": "{count, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}}",
+    "projects": "{count} ta loyiha",
+    "people": "{count} kishi tasdiqlagan",
+    "houses": "{count} ta moda uyi",
+    "schools": "{count} ta maktab"
   },
   "work": {
     "eyebrow": "Tanlangan ishlar",
@@ -33,7 +38,12 @@
     "more": "Boshqa ishlar",
     "show": "«{title}» ni koʻrsatish",
     "interact": "Aylantirish uchun torting · kattalashtirish uchun gʻildirak yoki ikki barmoq",
-    "noPreview": "Koʻrinish yoʻq"
+    "noPreview": "Koʻrinish yoʻq",
+    "approvedBy": "Tasdiqladi: {name}",
+    "selectedBy": "Tanladi: {org}",
+    "verifiedBy": "Tasdiqladi: {name}",
+    "atOrg": "{who}, {org}",
+    "privateItem": "Yopiq loyiha"
   },
   "skills": {
     "eyebrow": "Tasdiqlangan koʻnikmalar",
@@ -64,12 +74,33 @@
     "verifiedBy": "Tasdiqladi",
     "criteria": "Mezonlar",
     "score": "5 dan {score}",
-    "skills": "Tasdiqlaydi",
+    "skills": "Hisobga olinadi",
     "brief": "Brif",
     "version": "V{number}",
     "empty": "Hozircha sizga koʻrinadigan dalil yoʻq.",
     "emptyFiltered": "Bu koʻnikma uchun koʻrinadigan dalil yoʻq.",
-    "count": "{count} ta yozuv"
+    "count": "{count} ta yozuv",
+    "weights": {
+      "total": "Vazni ×{value}",
+      "tier": {
+        "house": "Moda uyi",
+        "education_partner": "Taʼlim hamkori",
+        "mentor": "Ustoz",
+        "team_art_director": "Jamoa art-direktori",
+        "other": "Boshqa tekshiruvchi",
+        "unestablished": "Obroʻsi tasdiqlanmagan tekshiruvchi",
+        "critique": "Baho"
+      },
+      "outcome": "Natija",
+      "scopeHouse": "Moda uyi brifi",
+      "scopeTeam": "Jamoa loyihasi",
+      "scopeMentored": "Ustoz bilan amaliyot",
+      "scope": "Koʻlam",
+      "recency": "Yangiligi",
+      "repeat": "Takroriy tekshiruvchi",
+      "critique": "Natija bilan hali tasdiqlanmagan baho",
+      "label": "Bu yozuv nega shunday vaznga ega"
+    }
   },
   "credits": {
     "eyebrow": "Mualliflik",

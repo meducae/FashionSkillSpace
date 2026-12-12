@@ -5,7 +5,6 @@ import { loadCatalog } from "@/server/library";
 import {
   getBrief,
   getDesign,
-  getProjectDetail,
   getViewer,
   listDesignVersions,
   listEvidenceForUsers,
@@ -21,6 +20,7 @@ import { libraryItemOf } from "@/features/workspace/server/library";
 import type { ProjectPageData } from "../data/types";
 import { devProjectPage } from "../dev/fixture";
 import { mastheadFromCredits } from "../logic/masthead";
+import { projectFor } from "./visibility";
 import { dominantPalette } from "../logic/palette";
 
 export async function loadProjectPage(args: { projectId: string; as?: string | null; newPiece?: string | null }): Promise<ProjectPageData | null> {
@@ -28,7 +28,7 @@ export async function loadProjectPage(args: { projectId: string; as?: string | n
     return devProjectPage(args.as ?? null, args.newPiece ?? null);
   }
 
-  const [viewer, project] = await Promise.all([getViewer(), getProjectDetail(args.projectId)]);
+  const [viewer, project] = await Promise.all([getViewer(), projectFor(args.projectId)]);
   if (!project) return null;
 
   const [designs, lineHeads, reviews, activity, credits, brief, garments] = await Promise.all([

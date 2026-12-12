@@ -22,7 +22,7 @@ const TYPE = [
   ["--ui-fs-xs", "Metadata · 2 versions behind"],
   ["--ui-fs-sm", "Workspace text · Sleeve, left"],
   ["--ui-fs-md", "Control text · Roughness 0.42"],
-  ["--ui-fs-lg", "Large control · Commit version"],
+  ["--ui-fs-lg", "Large control · Save version"],
 ] as const;
 
 const MOTION = [

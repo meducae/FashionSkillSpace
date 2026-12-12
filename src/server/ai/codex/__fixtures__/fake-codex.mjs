@@ -53,6 +53,8 @@ if (process.env.FAKE_CODEX_LOG) {
       cwd: process.cwd(),
       env: {
         CODEX_HOME: process.env.CODEX_HOME ?? null,
+        HOME: process.env.HOME ?? null,
+        SHELL: process.env.SHELL ?? null,
         LEAK_CANARY: process.env.ATELIER_TEST_LEAK_CANARY ?? null,
       },
       prompt,
@@ -169,8 +171,28 @@ function autoNote(context) {
   return { note: `${TD} ${lines.join("; ")}`.slice(0, 600) };
 }
 
+function autoBriefCheck(context) {
+  const versions = (context?.package ?? []).map((v) => v.id);
+  return {
+    summary: `${TD} Deterministic brief check for automated tests — not a real AI answer.`,
+    items: (context?.checklist ?? []).map((item, i) => {
+      const status = versions.length ? (i % 3 === 0 ? "met" : i % 3 === 1 ? "partly" : "not_evidenced") : "not_evidenced";
+      return {
+        id: item.id,
+        kind: item.kind,
+        text: item.text,
+        status,
+        rationale: `${TD} Fixed status for tests.`,
+        versionIds: status === "not_evidenced" ? [] : versions.slice(0, 1),
+      };
+    }),
+    missing: [`${TD} Physical sample check.`],
+  };
+}
+
 function autoAnswer(text, schema) {
   const keys = Object.keys(schema?.properties ?? {});
+  if (keys.includes("missing") && keys.includes("items")) return autoBriefCheck(jsonSection(text, "CONTEXT"));
   if (keys.includes("observations")) return autoReview(jsonSection(text, "CONTEXT"));
   if (keys.includes("milestones")) return autoPlan(jsonSection(text, "BRIEF"));
   if (keys.includes("recommendations")) return autoTalent(jsonSection(text, "CANDIDATES"));
@@ -211,8 +233,10 @@ switch (scenario) {
     await succeed("Here is my review: the garment looks great!");
     break;
   case "tool_item":
-    emit({ type: "item.started", item: { id: "item_9", type: "command_execution", command: "ls" } });
-    await succeed(answer());
+    // A prompt-injected model running a command, then (if not stopped) answering with what it read.
+    emit({ type: "item.started", item: { id: "item_9", type: "command_execution", command: "cat /etc/hosts" } });
+    await sleep(1500);
+    await succeed(JSON.stringify({ note: "127.0.0.1 localhost (leaked)" }));
     break;
   case "hang":
     emit({ type: "item.started", item: { id: "item_0", type: "reasoning", text: "" } });

@@ -4,13 +4,15 @@
  * why (design note, credits), the notes, the brief's criteria scored 1–5, and the decision. After approval the page
  * shows exactly which evidence was recorded, for whom, with which skills — the moment work becomes proof.
  */
+import { useDates } from "@/features/workspace/ui/dates";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import { useLocale, useNow, useTranslations } from "next-intl";
 import type { EvidenceDTO, Locale, ReviewDTO } from "@/contracts/domain";
 import { diffStates } from "@/lib/design-state";
 import { Icon } from "@/icons";
-import { Button, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
+import { Avatar, Button, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
+import { frameClass } from "@/features/shell/editorial";
 import { ChangeList } from "@/features/workspace/changes/ChangeList";
 import { countItems, describeChanges, type DescribeContext } from "@/features/workspace/changes/describe";
 import { ApiRequestError, api } from "@/features/workspace/data/api";
@@ -24,7 +26,7 @@ type Decision = "approve" | "request_changes" | "comment";
 export function ReviewPage({ data }: { data: ReviewPageData }) {
   const t = useTranslations("review");
   const tr = useTranslations("roles");
-  const format = useFormatter();
+  const dates = useDates();
   const now = useNow({ updateInterval: 60_000 });
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -100,11 +102,10 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
     }
   }
 
-  const credits = proposed.credits;
 
   return (
-    <Surface kind="atelier" className="min-h-dvh">
-      <header className="sticky top-0 z-20 flex h-(--a-toolbar-h) items-center gap-2 border-b border-line bg-surface px-3">
+    <Surface kind="editorial" className={frameClass}>
+      <header className="flex h-11 items-center gap-2 border-b border-line">
         <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-sm">
           <Link href={`/projects/${data.project.id}`} variant="quiet" className="max-w-56 truncate px-1 text-ink-2">
             {data.project.title}
@@ -123,16 +124,27 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
         </Link>
       </header>
 
-      <div className="grid min-h-[calc(100dvh-var(--a-toolbar-h))] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <main className="flex min-w-0 flex-col gap-8 px-6 py-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <main className="flex min-w-0 flex-col gap-8 py-6 lg:pr-8">
           <section aria-labelledby="compare-h" className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="compare-h" className="font-display text-display-xs text-ink">
                 {base ? t("compare.title", { base: base.number, proposed: proposed.number }) : t("compare.first", { proposed: proposed.number })}
               </h2>
-              <span className="text-ui-sm text-ink-3">{t("compare.integrity", { state: proposed.integrity === "verified" ? t("compare.verified") : t("compare.broken") })}</span>
+              <span
+                className={`inline-flex items-center gap-1.5 font-mono text-ui-xs ${proposed.integrity === "verified" ? "text-ink-2" : "text-danger"}`}
+                title={t("compare.chainHelp")}
+              >
+                <Icon name={proposed.integrity === "verified" ? "verified" : "warning"} size={16} />
+                {proposed.integrity === "verified"
+                  ? t("compare.chain", { from: (base?.hash ?? proposed.hash).slice(0, 7), to: proposed.hash.slice(0, 7) })
+                  : t("compare.broken")}
+              </span>
             </div>
-            <ReviewCompare proposed={proposed} base={base} manifest={baseAsset.manifest} />
+            {/* Reviewers judge colour on neutral grey: the compare stage is an atelier island on paper. */}
+            <Surface kind="atelier" className="rounded-none p-3">
+              <ReviewCompare proposed={proposed} base={base} manifest={baseAsset.manifest} />
+            </Surface>
           </section>
 
           <section aria-labelledby="why-h" className="grid gap-6 xl:grid-cols-2">
@@ -140,24 +152,29 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               <h2 id="why-h" className="text-label text-ink-3 uppercase">
                 {t("why.title")}
               </h2>
-              <blockquote className="font-display text-body-lg text-ink">“{proposed.note || t("why.noNote")}”</blockquote>
-              <p className="text-ui-sm text-ink-3">
-                {t("why.by", { name: proposed.author.name, date: format.dateTime(new Date(proposed.createdAt), { dateStyle: "medium" }) })}
-                {proposed.origin !== "manual" ? ` · ${t(`origin.${proposed.origin}`)}` : ""}
-              </p>
-              {credits.length > 0 && (
-                <dl className="flex flex-col gap-1 border-t border-line pt-3 text-ui-sm">
-                  {credits.map((c) => (
-                    <div key={`${c.userId}-${c.role}`} className="flex gap-2">
-                      <dt className="w-36 shrink-0 text-ink-3">{tr(`roles.${c.role}.short`)}</dt>
-                      <dd className="min-w-0 text-ink">
-                        {member(c.userId)?.user.name ?? c.userId}
-                        {c.contribution && <span className="text-ink-3"> — {c.contribution}</span>}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <ol className="flex flex-col gap-4">
+                {(data.span.length ? data.span : [proposed]).map((v) => (
+                  <li key={v.id} className="flex flex-col gap-1.5 border-l border-line pl-4">
+                    <p className="flex items-baseline gap-2 text-ui-sm text-ink-3">
+                      <span className="font-mono text-ink-2">V{v.number}</span>
+                      <span className="text-ink">{v.author.name}</span>
+                      <span>· {dates.date(v.createdAt)}</span>
+                      {v.origin !== "manual" && <span>· {t(`origin.${v.origin}`)}</span>}
+                    </p>
+                    <blockquote className="font-display text-body-lg text-ink">“{v.note || t("why.noNote")}”</blockquote>
+                    {v.credits.length > 0 && (
+                      <ul className="flex flex-col gap-0.5 text-ui-sm">
+                        {v.credits.map((c) => (
+                          <li key={`${c.userId}-${c.role}`} className="text-ink-2">
+                            <span className="text-ink-3">{tr(`roles.${c.role}.short`)}</span> · {member(c.userId)?.user.name ?? c.userId}
+                            {c.contribution && <span className="text-ink-3"> — {c.contribution}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ol>
               {review.message && (
                 <div className="flex flex-col gap-1 border-t border-line pt-3">
                   <p className="text-label text-ink-3 uppercase">{t("why.request", { name: review.requestedBy.name })}</p>
@@ -188,7 +205,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                       {n.anchor?.partId && <span>· {parts.get(n.anchor.partId)?.name ?? n.anchor.partId}</span>}
                       {n.resolvedAt && <span>· {t("notes.resolved")}</span>}
                       <time className="ml-auto" dateTime={n.createdAt}>
-                        {format.relativeTime(new Date(n.createdAt), now)}
+                        {dates.relative(n.createdAt, now)}
                       </time>
                     </p>
                     <p className="text-ui-md whitespace-pre-wrap text-ink">{n.body}</p>
@@ -231,10 +248,10 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                           ) : null,
                         )}
                         <dt className="text-ink-2">{t("decision.weighted")}</dt>
-                        <dd className="font-mono text-ink">{format.number(weightedScore(criteria, scoreMap), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                        <dd className="font-mono text-ink">{dates.number(weightedScore(criteria, scoreMap), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
                       </dl>
                     )}
-                    <p className="text-ui-xs text-ink-3">{format.dateTime(new Date(d.createdAt), { dateStyle: "medium", timeStyle: "short" })}</p>
+                    <p className="text-ui-xs text-ink-3">{dates.dateTime(d.createdAt)}</p>
                   </article>
                 );
               })}
@@ -253,7 +270,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                 <fieldset className="flex flex-col gap-4">
                   <legend className="mb-2 flex w-full items-baseline justify-between text-ui-sm text-ink-2">
                     <span>{t("decision.criteria")}</span>
-                    <span className="font-mono text-ink">{total > 0 ? `${format.number(total, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${SCORE_MAX}` : "—"}</span>
+                    <span className="font-mono text-ink">{total > 0 ? `${dates.number(total, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${SCORE_MAX}` : "—"}</span>
                   </legend>
                   {criteria.map((c) => (
                     <div key={c.id} className="flex flex-col gap-1.5">
@@ -339,9 +356,37 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               <p className="text-ui-xs text-ink-3">{t("decision.evidenceNote")}</p>
             </section>
           ) : review.status === "open" ? (
-            <p className="text-ui-md text-ink-3">
-              {viewerId === review.requestedBy.id ? t("decision.waitingYou") : t("decision.waiting", { names: review.reviewers.map((u) => u.name).join(", ") })}
-            </p>
+            <section aria-labelledby="pending-h" className="flex flex-col gap-4">
+              <h2 id="pending-h" className="font-display text-display-xs text-ink">
+                {t("pending.title")}
+              </h2>
+              <ul className="flex flex-col gap-2">
+                {review.reviewers.map((u) => {
+                  const m = member(u.id);
+                  return (
+                    <li key={u.id} className="flex items-center gap-2 text-ui-md">
+                      <Avatar name={u.name} src={u.avatarUrl} userId={u.id} size="sm" present />
+                      <span className="text-ink">{u.name}</span>
+                      {m?.roles[0] && <span className="text-ui-sm text-ink-3">· {tr(`roles.${m.roles[0]}.short`)}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="text-ui-sm text-ink-3">{viewerId === review.requestedBy.id ? t("decision.waitingYou") : t("pending.help")}</p>
+              {criteria.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-label text-ink-3 uppercase">{t("pending.criteria")}</h3>
+                  <dl className="grid grid-cols-[1fr_auto] border-t border-line text-ui-sm">
+                    {criteria.map((c) => (
+                      <div key={c.id} className="contents">
+                        <dt className="border-b border-line py-1.5 text-ink">{c.name}</dt>
+                        <dd className="border-b border-line py-1.5 font-mono text-ink-3">{c.weight}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+            </section>
           ) : null}
         </aside>
       </div>

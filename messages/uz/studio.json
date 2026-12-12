@@ -77,7 +77,9 @@
     "notAllowed": "Brif shartlari hozircha buni eʼlon qilishga ruxsat bermaydi.",
     "approvedOn": "Tasdiqlangan: {date}",
     "viewFolio": "Portfolioni ochish",
-    "cancel": "Bekor qilish"
+    "cancel": "Bekor qilish",
+    "notAllowedBy": "{house} shartlari bu ishni eʼlon qilishga ruxsat bermaydi.",
+    "afterDecision": "{house} shartlari: {date}dagi qarordan keyin."
   },
   "briefs": {
     "title": "Moda uyingiz briflari",
@@ -120,16 +122,16 @@
       "removeColour": "{hex} ni olib tashlash",
       "values": "Qadriyatlar",
       "valuesHint": "Har bir qatorda bittadan.",
-      "voice": "Ovoz",
-      "references": "Referenslar",
+      "voice": "Ohang",
+      "references": "Ilhom manbalari",
       "referencesHint": "Davrlar, rassomlar, materiallar — har bir qatorda bittadan.",
       "requirements": "Talablar",
       "requirementsHint": "Har bir qatorda bittadan.",
-      "deliverables": "Natijalar",
+      "deliverables": "Topshiriladigan ishlar",
       "deliverablesHint": "Har bir qatorda bittadan, masalan: «oldi, orqasi va uchdan toʻrt koʻrinishlari bilan 3D buyum sifatida 3 ta obraz».",
       "opensAt": "Ochilishi",
       "deadline": "Topshirish muddati",
-      "reviewDate": "Saralash sanasi",
+      "reviewDate": "Qaror sanasi",
       "compensation": "Imkoniyat",
       "compensationDetail": "Tafsilotlar",
       "ipTerms": "Intellektual mulk",
@@ -139,10 +141,13 @@
         "allowed": "Ishtirokchilar tasdiqlangan ishlarni istalgan vaqtda eʼlon qilishi mumkin",
         "after_decision": "Moda uyi qaroridan keyin",
         "not_allowed": "Ruxsat etilmaydi"
-      }
+      },
+      "colourName": "{hex} uchun nom",
+      "colourNamePlaceholder": "masalan, gʻisht terrakota",
+      "compensationHint": "Tanlangan jamoa nima olishini tanlang. Standart qiymat yoʻq."
     },
     "sections": {
-      "identity": "Identitet",
+      "identity": "Qiyofa",
       "scope": "Ish hajmi",
       "timing": "Muddatlar va shartlar"
     },
@@ -168,7 +173,18 @@
     "publish": "Brifni eʼlon qilish",
     "publishing": "Eʼlon qilinmoqda…",
     "publishFailed": "Brifni eʼlon qilib boʻlmadi.",
-    "published": "Brif eʼlon qilindi."
+    "published": "Brif eʼlon qilindi.",
+    "publishManual": "Shu rollar va mezonlar bilan eʼlon qilish",
+    "handWritten": "SI arxitektorisiz eʼlon qilingan: reja siz belgilagan rollar, mezonlar va topshiriladigan ishlardan tuzilgan va siz tomondan tasdiqlangan.",
+    "needOne": "Eʼlon qilish uchun kamida bitta rol va bitta mezon qoʻshing, topshirish muddatini belgilang va imkoniyatni tanlang.",
+    "milestoneSubmission": "Ishlarni topshirish",
+    "taskDeliver": "Topshirish: {deliverable}",
+    "taskRole": "Rol: {role}",
+    "aiSoon": "Bu yerda SI loyiha arxitektori shu brif asosida rollar, bosqichlar va mezonlarni taklif qiladi.",
+    "required": "Majburiy maydon",
+    "invalidHex": "#rrggbb formatida",
+    "openBrief": "Eʼlon qilingan brifni ochish",
+    "draftLoaded": "Qoralama davom ettirilmoqda"
   },
   "talent": {
     "eyebrow": "Mutaxassislar",
@@ -185,7 +201,7 @@
     "candidates": "Nomzodlar",
     "candidatesLede": "{count, plural, =0 {Hech kim mos kelmadi} other {# kishi mos keldi}} — tasdiqlangan dalillar boʻyicha tartiblangan.",
     "recommendations": "SI tavsiyalari",
-    "recommendationsLede": "Yuqoridagi nomzodlar va shu brif konteksti asosida ishlaydi. Har bir daʼvo ochib koʻrish mumkin boʻlgan dalilga tayanadi.",
+    "recommendationsLede": "Quyidagi qidiruvingizdagi odamlarni shu brif konteksti asosida tartiblaydi. Har bir daʼvo ochib koʻrish mumkin boʻlgan dalilga tayanadi.",
     "shortlist": "Saralanganlarga qoʻshish",
     "shortlisted": "Saralanganlar qatorida",
     "shortlistEmpty": "Bu brif uchun hali hech kim saralanmagan.",
@@ -202,6 +218,7 @@
     "addedBy": "Qoʻshdi: {name} · {date}",
     "fromAi": "SI tavsiyasi asosida",
     "noBriefs": "Moda uyingizda hali mutaxassis izlash uchun ochiq brif yoʻq.",
-    "writeBrief": "Brif yozish"
+    "writeBrief": "Brif yozish",
+    "briefRoles": "Brifdagi rollar"
   }
 }

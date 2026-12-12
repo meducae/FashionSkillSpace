@@ -79,9 +79,11 @@ export function CreatePieceDialog({
       setOpen(false);
       router.push(`/projects/${projectId}/atelier/${design.id}`);
     } catch (e) {
-      if (e instanceof ApiRequestError && (UPLOAD_CODES as readonly string[]).includes(e.code)) {
-        const details = e.details as { messages?: { message: string }[] } | undefined;
-        setProblem({ code: e.code, messages: (details?.messages ?? []).map((m) => m.message).slice(0, 6) });
+      // The platform answers asset_* codes and puts the pipeline's own code in details.pipelineCode.
+      const details = e instanceof ApiRequestError ? (e.details as { pipelineCode?: string; messages?: { message: string }[] } | undefined) : undefined;
+      const pipelineCode = details?.pipelineCode ?? (e instanceof ApiRequestError ? e.code : "");
+      if (e instanceof ApiRequestError && (UPLOAD_CODES as readonly string[]).includes(pipelineCode)) {
+        setProblem({ code: pipelineCode, messages: (details?.messages ?? []).map((m) => m.message).slice(0, 6) });
       } else if (e instanceof ApiRequestError && e.offline) setError(t("create.offline"));
       else setError(t("create.failed"));
     } finally {
@@ -94,10 +96,9 @@ export function CreatePieceDialog({
       <Button variant="primary" size="md" icon={<Icon name="plus" size={16} />}>
         {t("create.open")}
       </Button>
-      <Modal isDismissable={phase === "idle"}>
+      <Modal size="lg" isDismissable={phase === "idle"}>
         <Dialog
           title={t("create.title")}
-          className="w-[min(680px,94vw)]"
           footer={
             <div className="flex w-full items-center justify-end gap-2">
               <span className="mr-auto text-ui-sm text-ink-3" role="status" aria-live="polite">

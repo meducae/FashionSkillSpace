@@ -22,9 +22,10 @@ import {
 } from "@/ui";
 import { ChangeList } from "../changes/ChangeList";
 import { describeChanges } from "../changes/describe";
-import { api } from "../data/api";
+import { ApiRequestError, api } from "../data/api";
 import { SHORTCUT_GROUPS, SHORTCUT_SPEC } from "../keyboard/shortcuts";
 import type { RebaseResult } from "../state/rebase";
+import type { PendingSave } from "../controller";
 import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
 import { useWorkspace } from "../WorkspaceContext";
@@ -41,10 +42,15 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   const reviewers = boot.project.members.filter(
     (m) => m.user.id !== boot.viewer.id && capabilitiesFor(m.roles, m.isOwner).has("review.decide"),
   );
-  // Default comparison: the newest approved version on the same lane before this one, else its parent.
+  // Default comparison — "what changed since the reviewer last looked": the newest earlier version on this lane that
+  // a sign-off already decided on (approved or changes requested), else the newest approved one, else the parent.
   const candidates = boot.versions.filter((v) => v.id !== versionId && version && v.number < version.number);
+  const sameLane = [...candidates].reverse().filter((v) => v.alternativeId === version?.alternativeId);
+  const decided = new Set(
+    boot.reviews.filter((r) => r.status === "approved" || r.status === "changes_requested").map((r) => r.version.id),
+  );
   const defaultBase =
-    [...candidates].reverse().find((v) => v.approved && v.alternativeId === version?.alternativeId)?.id ?? version?.parentId ?? null;
+    sameLane.find((v) => decided.has(v.id))?.id ?? sameLane.find((v) => v.approved)?.id ?? version?.parentId ?? null;
   const [baseId, setBaseId] = useState<string | null>(defaultBase);
   const [title, setTitle] = useState(version ? t("signoff.defaultTitle", { number: version.number, piece: boot.design.title }) : "");
   const [message, setMessage] = useState("");
@@ -73,8 +79,8 @@ function SignoffDialog({ versionId }: { versionId: string }) {
         tone: "success",
         action: { label: t("signoff.open"), onAction: () => router.push(`/projects/${boot.project.id}/reviews/${review.id}`) },
       });
-    } catch {
-      setError(t("signoff.failed"));
+    } catch (e) {
+      setError(e instanceof ApiRequestError && e.code === "review_exists" ? t("signoff.exists") : t("signoff.failed"));
     } finally {
       setPending(false);
     }
@@ -84,7 +90,6 @@ function SignoffDialog({ versionId }: { versionId: string }) {
     <Modal isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("signoff.title", { number: version.number })}
-        className="w-[min(560px,92vw)]"
         footer={
           <div className="flex w-full justify-end gap-2">
             <Button variant="quiet" size="sm" onPress={() => actions.closeDialog()}>
@@ -152,7 +157,17 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   );
 }
 
-function ConflictDialog({ head, rebase, theirs }: { head: VersionSummary; rebase: RebaseResult | null; theirs: VersionDetail | null }) {
+function ConflictDialog({
+  head,
+  rebase,
+  theirs,
+  attempt,
+}: {
+  head: VersionSummary;
+  rebase: RebaseResult | null;
+  theirs: VersionDetail | null;
+  attempt: PendingSave | null;
+}) {
   const t = useTranslations("workspace");
   const { store, lookups, actions } = useWorkspace();
   const { base, working } = useStore(store, (s) => ({ base: s.base, working: s.history.present }), shallowEqual);
@@ -166,23 +181,22 @@ function ConflictDialog({ head, rebase, theirs }: { head: VersionSummary; rebase
 
   async function proceed() {
     if (choice === "combine" && rebase && theirs) {
-      actions.applyRebase(theirs, rebase.state);
+      actions.applyRebase(theirs, rebase.state, attempt);
       return;
     }
     if (!base || !name.trim()) return;
     setPending(true);
     try {
-      await actions.createAlternative({ name: name.trim(), kind, fromVersionId: base.id, carryWorkingCopy: true });
+      await actions.createAlternative({ name: name.trim(), kind, fromVersionId: base.id, carryWorkingCopy: true, attempt });
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <Modal isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
+    <Modal size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("conflict.title")}
-        className="w-[min(720px,94vw)]"
         footer={
           <div className="flex w-full items-center justify-end gap-2">
             <Button variant="quiet" size="sm" onPress={() => void actions.startCompare(head.id, "working").then(() => actions.closeDialog())}>
@@ -263,7 +277,6 @@ function AlternativeDialog({ fromVersionId }: { fromVersionId: string }) {
     <Modal isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("alternative.title", { number: from?.number ?? 0 })}
-        className="w-[min(480px,92vw)]"
         footer={
           <div className="flex w-full justify-end gap-2">
             <Button variant="quiet" size="sm" onPress={() => actions.closeDialog()}>
@@ -309,8 +322,8 @@ function ShortcutsDialog() {
   const t = useTranslations("workspace");
   const { actions } = useWorkspace();
   return (
-    <Modal isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
-      <Dialog title={t("shortcuts.title")} className="w-[min(640px,92vw)]">
+    <Modal size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
+      <Dialog title={t("shortcuts.title")}>
         <div className="grid grid-cols-2 gap-x-8 gap-y-5">
           {SHORTCUT_GROUPS.map((g) => (
             <section key={g.id} className="flex flex-col gap-2">
@@ -342,11 +355,11 @@ export function WorkspaceDialogs() {
   if (!dialog) return null;
   switch (dialog.kind) {
     case "save":
-      return <SaveVersionDialog />;
+      return <SaveVersionDialog prefill={dialog.prefill ?? null} />;
     case "signoff":
       return <SignoffDialog versionId={dialog.versionId} />;
     case "conflict":
-      return <ConflictDialog head={dialog.head} rebase={dialog.rebase} theirs={dialog.theirs} />;
+      return <ConflictDialog head={dialog.head} rebase={dialog.rebase} theirs={dialog.theirs} attempt={dialog.attempt} />;
     case "alternative":
       return <AlternativeDialog fromVersionId={dialog.fromVersionId} />;
     case "shortcuts":

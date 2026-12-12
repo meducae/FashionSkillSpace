@@ -248,6 +248,14 @@ export function requestReview(ctx: Ctx, actor: Actor, args: RequestReviewArgs): 
   requireAnyCapability(subject, facts, ["review.request"]);
   const version = ctx.db.select().from(versions).where(eq(versions.id, args.versionId)).get();
   if (!version || version.designId !== design.id) throw new AppError("not_found", "version not found");
+  // One open sign-off per version (security review F10); re-approvals of the same version never add evidence twice
+  // (evidence is keyed per approved version and contributor).
+  const open = ctx.db
+    .select({ id: reviews.id })
+    .from(reviews)
+    .where(and(eq(reviews.versionId, version.id), eq(reviews.status, "open")))
+    .get();
+  if (open) throw new AppError("review_exists", "this version already has an open sign-off", { reviewId: open.id });
   let baseVersionId = args.baseVersionId;
   if (baseVersionId) {
     const base = ctx.db.select({ designId: versions.designId }).from(versions).where(eq(versions.id, baseVersionId)).get();

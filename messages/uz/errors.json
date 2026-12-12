@@ -31,6 +31,7 @@
   "capability_field": "Rolingiz dizaynning bu qismini oʻzgartirishga ruxsat bermaydi.",
   "note_invalid": "Bu izohni saqlab boʻlmaydi.",
   "review_closed": "Bu tasdiqlash allaqachon yopilgan.",
+  "review_exists": "Bu versiya uchun ochiq tasdiq soʻrovi allaqachon bor.",
   "review_self_approval": "Oʻz tasdiq soʻrovingiz boʻyicha qaror qabul qila olmaysiz.",
   "reviewer_invalid": "Bu shaxs ushbu loyihada tasdiqlay olmaydi.",
   "criteria_invalid": "Har bir mezonni 1 dan 5 gacha baholang.",
@@ -41,10 +42,13 @@
   "submission_decided": "Brend bu ariza boʻyicha qaror qabul qilib boʻlgan.",
   "submission_invalid": "Shu briefning loyihasidagi versiyalarni yuboring.",
   "submission_transition": "Arizani bu holatga oʻtkazib boʻlmaydi.",
+  "conflict_of_interest": "Bu arizada sizning ishingiz bor, shuning uchun u boʻyicha qaror qabul qila olmaysiz.",
+  "ai_run_invalid": "Bu sunʼiy intellekt ishga tushiruvi ushbu briefga tegishli emas.",
   "member_exists": "Allaqachon aʼzo yoki taklif javob kutmoqda.",
   "member_invalid": "Bu shaxs loyiha aʼzosi emas.",
   "owner_required": "Loyiha egasi chiqa olmaydi va oʻchirilmaydi.",
   "invitation_closed": "Bu taklif endi faol emas.",
+  "role_restricted": "Bu rol cheklangan: brend vakili brend aʼzosi, mentor esa taʼlim hamkori aʼzosi boʻlishi kerak.",
   "not_credited": "Faqat muallif sifatida koʻrsatilgan ishlaringizni eʼlon qila olasiz.",
   "portfolio_project_private": "Yopiq loyihadagi ishni eʼlon qilib boʻlmaydi. Egasidan loyihani ochiq qilishni soʻrang.",
   "portfolio_not_allowed": "Briefning intellektual mulk shartlari hozircha eʼlon qilishga ruxsat bermaydi.",
@@ -57,5 +61,6 @@
   "asset_texture_too_large": "Tekstura 4096 pikseldan katta.",
   "asset_unsupported_extension": "Fayl qoʻllab-quvvatlanmaydigan glTF kengaytmasi yoki tekstura formatidan foydalanadi.",
   "asset_kind_invalid": "Bu kiyimmi, aksessuarmi yoki maneken ekanini tanlang.",
-  "image_invalid": "PNG, WebP yoki JPEG rasm kutilmoqda."
+  "image_invalid": "PNG, WebP yoki JPEG rasm kutilmoqda.",
+  "preview_exists": "Bu koʻrinish uchun prevyu allaqachon bor; prevyularni almashtirib boʻlmaydi."
 }

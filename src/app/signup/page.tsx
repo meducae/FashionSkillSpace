@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { SignUpForm } from "@/features/auth/sign-up-form";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 import { safeNextPath } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
 
@@ -24,7 +23,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
   const t = await getTranslations("auth.signup");
 
   return (
-    <PublicShell>
+    <>
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-16 py-14 lg:grid-cols-12 lg:py-24">
         <section aria-labelledby="signup-title" className="lg:col-span-6">
           <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -63,6 +62,6 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           </div>
         </aside>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

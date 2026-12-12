@@ -1,6 +1,7 @@
 "use client";
 /** Below 1024 px the atelier is read-only: the piece in 3D and its notes, with an honest explanation. */
-import { useFormatter, useTranslations } from "next-intl";
+import { useDates } from "./ui/dates";
+import { useTranslations } from "next-intl";
 import { Link } from "@/ui";
 import { useStore } from "./state/store";
 import { WsIcon } from "./ui/icons";
@@ -9,7 +10,7 @@ import { useWorkspace } from "./WorkspaceContext";
 
 export function NarrowWorkspace() {
   const t = useTranslations("workspace");
-  const format = useFormatter();
+  const dates = useDates();
   const { boot, store, lookups } = useWorkspace();
   const state = useStore(store, (s) => s.base?.state ?? s.history.present);
   const base = useStore(store, (s) => s.base);
@@ -46,7 +47,7 @@ export function NarrowWorkspace() {
                   <span>{n.kind === "ai" ? t("notes.aiAuthor") : (n.author?.name ?? t("someone"))}</span>
                   {n.anchor?.partId && <span>· {lookups.part(n.anchor.partId)?.name ?? n.anchor.partId}</span>}
                   <time dateTime={n.createdAt} className="ml-auto">
-                    {format.dateTime(new Date(n.createdAt), { dateStyle: "medium" })}
+                    {dates.date(n.createdAt)}
                   </time>
                 </div>
                 <p className="text-ui-sm whitespace-pre-wrap text-ink">{n.body}</p>

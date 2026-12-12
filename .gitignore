@@ -51,3 +51,6 @@ next-env.d.ts
 /playwright-report/
 *.sqlite
 *.sqlite-*
+
+# Third-party visual references from the founder (internal study only, never committed)
+/docs/brief/references/

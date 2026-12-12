@@ -40,6 +40,7 @@ export const ERROR_STATUS = {
   // notes & reviews
   note_invalid: 422,
   review_closed: 409,
+  review_exists: 409,
   review_self_approval: 403,
   reviewer_invalid: 422,
   criteria_invalid: 422,
@@ -51,11 +52,14 @@ export const ERROR_STATUS = {
   submission_decided: 409,
   submission_invalid: 422,
   submission_transition: 409,
+  conflict_of_interest: 403,
+  ai_run_invalid: 422,
   // people
   member_exists: 409,
   member_invalid: 422,
   owner_required: 409,
   invitation_closed: 409,
+  role_restricted: 422,
   // portfolio / IP
   not_credited: 403,
   portfolio_project_private: 403,
@@ -71,6 +75,7 @@ export const ERROR_STATUS = {
   asset_unsupported_extension: 422,
   asset_kind_invalid: 422,
   image_invalid: 422,
+  preview_exists: 409,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_STATUS;

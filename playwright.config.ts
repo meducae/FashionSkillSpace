@@ -27,9 +27,10 @@ export default defineConfig({
   // Dev servers compile routes on first hit; allow for that without hiding real hangs.
   timeout: 120_000,
   expect: { timeout: 15_000 },
-  // Specs share one server and one database; keep the load modest on a busy machine.
+  // Specs share one server and one seeded database, and several write to the same piece (save, AI accept, restore):
+  // one worker keeps those writes from interleaving and keeps the load modest on a busy machine.
   fullyParallel: false,
-  workers: Number(process.env.QA_WORKERS ?? 2),
+  workers: Number(process.env.QA_WORKERS ?? 1),
   // One retry absorbs `next dev` first-compile reloads; a pass on retry is reported as "flaky", never hidden.
   retries: 1,
   forbidOnly: !!process.env.CI,

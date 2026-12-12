@@ -6,6 +6,8 @@
  * - credibility (stored on the evidence when it is recorded — who verified it):
  *   a reviewer acting for the brief's house, or a mentor of a verified education partner → 1.0;
  *   any other mentor → 0.7; an art director on the same team → 0.6; anyone else → 0.4; self → never recorded.
+ *   Verifiers without verified standing of their own (not a member of a verified house/school and never verified by
+ *   one) count 0.15 whatever their role — a throwaway "friend" account cannot mint credible evidence (D-platform-10).
  * - outcome: sign-off approval 0.5–1.0 from the mean criteria score (0.8 without scores);
  *   brief selection 1.0, shortlist 0.6; mentor verification 0.7.
  * - scope: what was at stake — a house brief 1.0, a team project 0.7, mentored practice 0.6.
@@ -23,7 +25,7 @@ import type { SkillBand, SkillId } from "@/contracts/skills";
 import type { EvidenceKind, SkillScore } from "@/contracts/domain";
 
 export const SCORING = {
-  credibility: { house: 1, educationPartner: 1, mentor: 0.7, teamArtDirector: 0.6, other: 0.4, critique: 1 },
+  credibility: { house: 1, educationPartner: 1, mentor: 0.7, teamArtDirector: 0.6, other: 0.4, unestablished: 0.15, critique: 1 },
   outcome: { approvalWithoutScores: 0.8, selected: 1, shortlisted: 0.6, mentor: 0.7, critique: 1 },
   scope: { brief: 1, team: 0.7, mentored: 0.6 },
   recency: { halfLifeDays: 730, floor: 0.35 },
@@ -37,15 +39,55 @@ export const SCORING = {
 
 const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
-/** Credibility tier of the verifier of a sign-off approval. */
-export function approvalCredibility(opts: { actingForHouse: boolean; teamArtDirector: boolean }): number {
-  if (opts.actingForHouse) return SCORING.credibility.house;
-  if (opts.teamArtDirector) return SCORING.credibility.teamArtDirector;
-  return SCORING.credibility.other;
+export type CredibilityTier = "house" | "education_partner" | "mentor" | "team_art_director" | "other" | "unestablished" | "critique";
+
+/** Credibility tier of the verifier of a sign-off approval. `established` = the verifier has verified standing. */
+export function approvalTier(opts: { actingForHouse: boolean; teamArtDirector: boolean; established?: boolean }): CredibilityTier {
+  if (opts.actingForHouse) return "house";
+  if (opts.established === false) return "unestablished";
+  return opts.teamArtDirector ? "team_art_director" : "other";
 }
 
-export function mentorCredibility(verifiedEducationPartner: boolean): number {
-  return verifiedEducationPartner ? SCORING.credibility.educationPartner : SCORING.credibility.mentor;
+export function mentorTier(verifiedEducationPartner: boolean, established = true): CredibilityTier {
+  if (verifiedEducationPartner) return "education_partner";
+  return established ? "mentor" : "unestablished";
+}
+
+export function tierCredibility(tier: CredibilityTier): number {
+  switch (tier) {
+    case "house":
+      return SCORING.credibility.house;
+    case "education_partner":
+      return SCORING.credibility.educationPartner;
+    case "mentor":
+      return SCORING.credibility.mentor;
+    case "team_art_director":
+      return SCORING.credibility.teamArtDirector;
+    case "other":
+      return SCORING.credibility.other;
+    case "unestablished":
+      return SCORING.credibility.unestablished;
+    case "critique":
+      return SCORING.credibility.critique;
+  }
+}
+
+/** Tier of rows recorded before tiers were stored (derived from kind + credibility). */
+export function deriveTier(kind: EvidenceKind, credibility: number): CredibilityTier {
+  if (kind === "review_given") return "critique";
+  if (credibility >= SCORING.credibility.house) return kind === "mentor_verification" ? "education_partner" : "house";
+  if (credibility >= SCORING.credibility.mentor) return "mentor";
+  if (credibility >= SCORING.credibility.teamArtDirector) return "team_art_director";
+  if (credibility >= SCORING.credibility.other) return "other";
+  return "unestablished";
+}
+
+export function approvalCredibility(opts: { actingForHouse: boolean; teamArtDirector: boolean; established?: boolean }): number {
+  return tierCredibility(approvalTier(opts));
+}
+
+export function mentorCredibility(verifiedEducationPartner: boolean, established = true): number {
+  return tierCredibility(mentorTier(verifiedEducationPartner, established));
 }
 
 /** Criteria scores are 1–5. */
@@ -77,8 +119,25 @@ export interface WeightInput {
   critiqueAgreed?: boolean;
 }
 
+export interface WeightBreakdown {
+  weight: number;
+  credibility: number;
+  outcome: number;
+  scope: number;
+  recency: number;
+  /** 0.6^k for the k-th repeated verification by the same verifier. */
+  repeat: number;
+  /** 0.1 for an unconfirmed critique, else 1. */
+  critique: number;
+}
+
 /** Effective weight of every item, including the pair and critique factors (needs all of a user's evidence). */
 export function computeWeights(items: WeightInput[], now: Date): Map<string, number> {
+  return new Map([...computeWeightBreakdowns(items, now)].map(([id, b]) => [id, b.weight]));
+}
+
+/** The same computation, keeping every factor (so the UI can explain a weight). */
+export function computeWeightBreakdowns(items: WeightInput[], now: Date): Map<string, WeightBreakdown> {
   const pairOrder = new Map<string, string[]>(); // `${user}:${verifier}` → event keys, oldest first
   for (const item of [...items].sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0))) {
     if (!item.verifierId) continue;
@@ -87,15 +146,21 @@ export function computeWeights(items: WeightInput[], now: Date): Map<string, num
     if (!events.includes(item.eventKey)) events.push(item.eventKey);
     pairOrder.set(key, events);
   }
-  const out = new Map<string, number>();
+  const out = new Map<string, WeightBreakdown>();
   for (const item of items) {
-    let w = item.credibility * item.outcome * item.scope * recencyFactor(item.createdAt, now);
-    if (item.verifierId) {
-      const position = pairOrder.get(`${item.userId}:${item.verifierId}`)?.indexOf(item.eventKey) ?? 0;
-      w *= SCORING.pairDecay ** Math.max(0, position);
-    }
-    if (item.kind === "review_given" && !item.critiqueAgreed) w *= SCORING.critiqueUnconfirmed;
-    out.set(item.id, round4(w));
+    const recency = recencyFactor(item.createdAt, now);
+    const position = item.verifierId ? (pairOrder.get(`${item.userId}:${item.verifierId}`)?.indexOf(item.eventKey) ?? 0) : 0;
+    const repeat = SCORING.pairDecay ** Math.max(0, position);
+    const critique = item.kind === "review_given" && !item.critiqueAgreed ? SCORING.critiqueUnconfirmed : 1;
+    out.set(item.id, {
+      weight: round4(item.credibility * item.outcome * item.scope * recency * repeat * critique),
+      credibility: item.credibility,
+      outcome: item.outcome,
+      scope: item.scope,
+      recency: round4(recency),
+      repeat: round4(repeat),
+      critique,
+    });
   }
   return out;
 }

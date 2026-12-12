@@ -4,8 +4,9 @@
  * grid by version number so forks and adoptions line up in time. Click = open read-only; ⌘/Shift-click (or the
  * pick box) selects two for Compare. Approved alternatives stay as parallel lanes; "Adopt" replaces the Line.
  */
+import { useDates } from "../ui/dates";
 import { useEffect, useMemo, useRef } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import type { VersionSummary } from "@/contracts/domain";
 import { Button, IconButton, Menu, MenuItem, MenuSeparator, MenuTrigger, PanelHeader, StatusTag } from "@/ui";
@@ -15,6 +16,8 @@ import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 import { layoutTimeline, type TimelineLane } from "./lanes";
+import { dominantPalette } from "@/features/project/logic/palette";
+import { PaletteBlock } from "@/features/project/components/PaletteStrip";
 
 const LABEL_W = 168;
 const COL_W = 72;
@@ -29,8 +32,8 @@ function previewUrl(v: VersionSummary): string | null {
 
 function VersionCard({ version, column }: { version: VersionSummary; column: number }) {
   const t = useTranslations("workspace");
-  const format = useFormatter();
-  const { store, actions, caps, boot } = useWorkspace();
+  const dates = useDates();
+  const { store, actions, caps, boot, versions, lookups } = useWorkspace();
   const { isBase, isViewing, picked, compareSide } = useStore(
     store,
     (s) => ({
@@ -42,6 +45,11 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
     shallowEqual,
   );
   const url = previewUrl(version);
+  const detail = versions.peek(version.id);
+  const palette = useMemo(
+    () => (detail ? dominantPalette(detail.state, lookups.parts, (id) => lookups.fabric(id)?.defaults.color ?? null) : []),
+    [detail, lookups],
+  );
   const openReview = boot.reviews.find((r) => r.version.id === version.id && r.status === "open");
   const sameLane = version.alternativeId === store.get().alternativeId;
   const originLabel =
@@ -63,7 +71,7 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           aria-label={t("timeline.cardLabel", {
             number: version.number,
             name: version.author.name,
-            date: format.dateTime(new Date(version.createdAt), { dateStyle: "medium", timeStyle: "short" }),
+            date: dates.dateTime(version.createdAt),
           })}
           title={version.note || undefined}
           onClick={(e) => {
@@ -80,6 +88,11 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element -- immutable blob previews behind authz
             <img src={url} alt="" width={THUMB} height={THUMB} loading="lazy" className="h-full w-full object-cover" />
+          ) : palette.length > 0 ? (
+            // No rendered preview yet: the version's own dominant colours (real data), not a placeholder.
+            <span className="block h-full w-full" title={t("timeline.noPreviewHelp")}>
+              <PaletteBlock palette={palette} className="h-full w-full" />
+            </span>
           ) : (
             <span
               className="flex h-full w-full items-center justify-center px-1 text-center text-ui-xs leading-tight text-ink-3"
@@ -202,9 +215,9 @@ function LaneHeader({ lane }: { lane: TimelineLane }) {
 export function VersionTimeline() {
   const t = useTranslations("workspace");
   const { boot, store, actions, caps } = useWorkspace();
-  const { picks, dirty, alternativeId, viewingId } = useStore(
+  const { picks, dirty, alternativeId, viewingId, timelineOpen } = useStore(
     store,
-    (s) => ({ picks: s.picks, dirty: isDirty(s), alternativeId: s.alternativeId, viewingId: s.viewing?.id ?? null }),
+    (s) => ({ picks: s.picks, dirty: isDirty(s), alternativeId: s.alternativeId, viewingId: s.viewing?.id ?? null, timelineOpen: s.timelineOpen }),
     shallowEqual,
   );
   const layout = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
@@ -265,6 +278,14 @@ export function VersionTimeline() {
               )}
             </AnimatePresence>
             {picks.length === 0 && <span className="text-ui-xs text-ink-3">{t("timeline.hint")}</span>}
+            <IconButton
+              size="xs"
+              variant="quiet"
+              label={timelineOpen ? t("timeline.collapse") : t("timeline.expand")}
+              icon={<WsIcon name={timelineOpen ? "chevronDown" : "chevronUp"} />}
+              aria-expanded={timelineOpen}
+              onPress={() => actions.toggleTimeline()}
+            />
           </div>
         }
       />
@@ -305,7 +326,7 @@ export function VersionTimeline() {
                   >
                     <span
                       aria-hidden
-                      className={cx("rounded-xs border border-dashed", viewingId ? "border-line-strong" : "border-accent")}
+                      className={cx("rounded-xs border border-dashed border-line-strong", !viewingId && "bg-surface-2")}
                       style={{ width: THUMB, height: THUMB }}
                     />
                     <span className="px-1 text-ui-xs leading-none text-ink-2">{t("timeline.workingShort")}</span>

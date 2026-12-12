@@ -48,10 +48,13 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
     });
   }
 
-  const groups = GROUP_ORDER.map((g) => ({
-    key: g,
-    people: personas.filter((p) => GROUP_OF[p.user.primaryRole] === g),
-  })).filter((g) => g.people.length > 0);
+  // The numbered demo path (demoStep 1, 2, 3…) comes first; everyone else is grouped by what they do.
+  const path = personas.filter((p) => p.demoStep != null).sort((a, b) => (a.demoStep ?? 0) - (b.demoStep ?? 0));
+  const rest = personas.filter((p) => p.demoStep == null);
+  const groups = [
+    ...(path.length > 0 ? [{ key: "path" as const, people: path }] : []),
+    ...GROUP_ORDER.map((g) => ({ key: g, people: rest.filter((p) => GROUP_OF[p.user.primaryRole] === g) })),
+  ].filter((g) => g.people.length > 0);
 
   return (
     <section aria-labelledby="demo-access-title" className="flex flex-col">
@@ -74,11 +77,20 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
                 {t(`groups.${group.key}`)}
               </Eyebrow>
               <ul className="border-t border-line">
-                {group.people.map(({ user, brand, story }) => {
+                {group.people.map(({ user, brand, story, demoStep }) => {
                   const busy = pending && activeHandle === user.handle;
                   return (
                     <li key={user.id} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 border-b border-line py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-                      <Monogram name={user.name} avatarUrl={user.avatarUrl} size={44} />
+                      {group.key === "path" && demoStep != null ? (
+                        <span
+                          aria-label={t("step", { n: demoStep })}
+                          className="flex size-11 items-center justify-center bg-ink font-display text-display-xs text-ink-inverse"
+                        >
+                          {demoStep}
+                        </span>
+                      ) : (
+                        <Monogram name={user.name} avatarUrl={user.avatarUrl} size={44} />
+                      )}
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-baseline gap-x-3">
                           <span className="font-display text-display-xs">{user.name}</span>

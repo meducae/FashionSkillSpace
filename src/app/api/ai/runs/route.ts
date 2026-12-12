@@ -25,6 +25,7 @@ export const POST = aiRoute(async (request: Request) => {
 const listQuery = z
   .object({
     kind: z.enum(AI_RUN_KINDS).optional(),
+    projectId: z.string().max(80).optional(),
     designId: z.string().max(80).optional(),
     versionId: z.string().max(80).optional(),
     briefId: z.string().max(80).optional(),

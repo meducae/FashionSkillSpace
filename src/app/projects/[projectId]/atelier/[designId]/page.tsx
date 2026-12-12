@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Workspace } from "@/features/workspace/Workspace";
 import { loadWorkspace } from "@/features/workspace/server/load";
+import { designFor, isDevFixture, projectFor } from "@/features/project/server/visibility";
 
 interface Props {
   params: Promise<{ projectId: string; designId: string }>;
@@ -18,9 +19,12 @@ async function load(props: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { result } = await load(props);
+  // Cheap, request-cached lookups only (the full atelier payload loads once, in the page).
+  const { projectId, designId } = await props.params;
+  if (isDevFixture(projectId)) return { robots: { index: false } };
+  const [design, project] = await Promise.all([designFor(designId), projectFor(projectId)]);
   return {
-    title: result.kind === "ok" ? `${result.boot.design.title} · ${result.boot.project.title}` : undefined,
+    title: design && project && design.projectId === project.id ? `${design.title} · ${project.title}` : undefined,
     robots: { index: false },
   };
 }

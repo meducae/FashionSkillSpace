@@ -5,7 +5,6 @@ import { getDemoAccess } from "@/features/auth/data";
 import { DemoAccess } from "@/features/auth/demo-access";
 import { SignInForm } from "@/features/auth/sign-in-form";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 import { safeNextPath } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
 
@@ -23,7 +22,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
   const showDemo = demo.enabled;
 
   return (
-    <PublicShell>
+    <>
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-20 py-14 lg:grid-cols-12 lg:py-24">
         <section aria-labelledby="signin-title" className={showDemo ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-4"}>
           <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -44,6 +43,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
           </div>
         ) : null}
       </Frame>
-    </PublicShell>
+    </>
   );
 }

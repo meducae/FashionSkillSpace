@@ -1,6 +1,6 @@
 /** Reads for briefs, teams, submissions, houses and shortlists. OWNER: atelier-platform. */
 import { and, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
-import type { BrandDetailDTO, BrandSummary, BriefDTO, BriefStatus, ProjectSummary, ShortlistEntryDTO, SubmissionDTO } from "@/contracts/domain";
+import type { BrandDetailDTO, BrandListItem, BriefDTO, BriefStatus, ProjectSummary, ShortlistEntryDTO, SubmissionDTO } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
 import { canViewBrief, canViewProject, loadProjectFactsMany, loadSubject } from "../authz";
 import type { Actor, Ctx } from "../context";
@@ -75,10 +75,7 @@ export function readShortlist(ctx: Ctx, actor: Actor | null, briefId: string): S
   }
 }
 
-export interface BrandListItem extends BrandSummary {
-  kind: "house" | "education";
-  openBriefs: number;
-}
+export type { BrandListItem } from "@/contracts/domain";
 
 export function readBrands(ctx: Ctx): BrandListItem[] {
   const rows = ctx.db.select().from(brands).orderBy(brands.name).all();
@@ -94,6 +91,7 @@ export function readBrands(ctx: Ctx): BrandListItem[] {
   return rows.map((b) => ({ ...toBrandSummary(b), kind: b.kind, openBriefs: open.get(b.id) ?? 0 }));
 }
 
+/** Always fills `kind` (optional in the contract only for older fixtures). */
 export function readBrandBySlug(ctx: Ctx, slug: string): (BrandDetailDTO & { kind: "house" | "education" }) | null {
   const row = ctx.db.select().from(brands).where(eq(brands.slug, slug)).get();
   return row ? { ...toBrandDetail(ctx.db, row), kind: row.kind } : null;

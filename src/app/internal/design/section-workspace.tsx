@@ -48,7 +48,7 @@ function Inspector() {
     <div className="flex h-full flex-col bg-surface">
       <PanelHeader
         title="Sleeve, left"
-        meta="v12"
+        meta="V12"
         actions={<IconButton label="More actions" icon={<Icon name="more" />} size="xs" />}
       />
       <Tabs className="min-h-0 flex-1">
@@ -145,7 +145,7 @@ export function WorkspaceSection() {
             Request sign-off
           </Button>
           <Button size="sm" variant="primary">
-            Commit version
+            Save version
           </Button>
         </div>
         <div className="flex h-[680px]">

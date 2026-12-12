@@ -22,6 +22,7 @@ import {
   users,
   versions,
 } from "../db/schema";
+import { aiRuns } from "../ai/schema";
 import { invitationDTOs, shortlistDTOs, submissionDTOs } from "../dto/projects";
 import { AppError } from "../errors";
 import { recordActivity } from "./activity";
@@ -31,6 +32,21 @@ import { recordSelectionEvidence } from "./evidence";
 /* ------------------------------------------------------------------ */
 /* Briefs                                                              */
 /* ------------------------------------------------------------------ */
+
+/**
+ * An AI provenance claim must point at a real, finished AI run of the right kind for this brief (security review
+ * F7) — content can never be labelled as AI-assisted (or not) arbitrarily.
+ */
+function assertAiRun(ctx: Ctx, runId: string | null, kind: "project_plan" | "talent_match", briefId: string): void {
+  if (!runId) return;
+  const run = ctx.db
+    .select({ kind: aiRuns.kind, status: aiRuns.status, briefId: aiRuns.briefId })
+    .from(aiRuns)
+    .where(eq(aiRuns.id, runId))
+    .get();
+  if (!run || run.kind !== kind || run.briefId !== briefId || run.status !== "succeeded")
+    throw new AppError("ai_run_invalid", "the AI run does not belong to this brief", { runId });
+}
 
 function houseBrief(ctx: Ctx, actor: Actor, briefId: string) {
   const brief = ctx.db.select().from(briefs).where(eq(briefs.id, briefId)).get();
@@ -151,6 +167,7 @@ export function publishBrief(
 ): void {
   const { brief } = houseBrief(ctx, actor, briefId);
   if (brief.status !== "draft") throw new AppError("brief_not_editable", "already published");
+  assertAiRun(ctx, input.aiPlanRunId, "project_plan", brief.id);
   const plan = validatePlan(input.plan);
   const criteria = normalizeCriteria(
     plan.evaluationCriteria.map((c) => ({ id: c.key, name: c.name, description: c.description, weight: c.weight })),
@@ -278,6 +295,16 @@ export function decideSubmission(
   const subject = loadSubject(ctx.db, actor);
   if (!subject?.brandIds.includes(brief.brandId)) throw new AppError("not_found", "submission not found");
   requireHouse(subject, brief.brandId, "submission.decide");
+  // Conflict of interest (security review F9): a house member may liaise with a team (sign-offs as brand rep), but
+  // never decides on a submission containing work they authored or are credited on.
+  const ownWork = ctx.db
+    .select({ authorId: versions.authorId, credits: versions.credits })
+    .from(versions)
+    .innerJoin(designs, eq(designs.id, versions.designId))
+    .where(eq(designs.projectId, sub.projectId))
+    .all()
+    .some((v) => v.authorId === actor.id || v.credits.some((c) => c.userId === actor.id));
+  if (ownWork) throw new AppError("conflict_of_interest", "this submission contains your own work");
   if (!(SUBMISSION_TRANSITIONS[sub.status] ?? []).includes(input.status))
     throw new AppError("submission_transition", `cannot move a ${sub.status} submission to ${input.status}`);
   const at = ctx.now().toISOString();
@@ -314,6 +341,7 @@ export function addToShortlist(
   const { brief } = houseBrief(ctx, actor, briefId);
   if (!ctx.db.select({ id: users.id }).from(users).where(eq(users.id, input.userId)).get())
     throw new AppError("not_found", "person not found");
+  assertAiRun(ctx, input.aiRunId, "talent_match", brief.id);
   const at = ctx.now().toISOString();
   ctx.db
     .insert(shortlistEntries)

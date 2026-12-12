@@ -306,3 +306,201 @@ Evaluated against 104 semantic names:
 - Icons rest at `ink-3`; an active icon toggle takes `selection`.
 - Statuses carry an icon and a word, and AI tones always use the `ai` glyph.
 *Rejected:* outlined boxes for workspace fields (busier inspector for the same contrast gain).
+
+**D-platform-1 · Data conventions** (atelier-platform)
+ISO-8601 text timestamps (sortable, identical to DTOs); JSON columns typed with Drizzle `$type` and validated with zod
+before insert; library assets use their catalog id as asset id (so `DesignState.base.assetId` is human-meaningful and
+stable), uploads `ast_…`; seed content keys are database ids (stable URLs and deterministic hashes across reseeds).
+Blob read access is decided by `blob_refs` rows (public / project / user scope) — one indexed lookup, no per-type logic.
+*Rejected:* integer timestamps (conversion everywhere), a separate library id → asset id mapping.
+
+**D-platform-2 · Version hash includes provenance** (atelier-platform, approved by lead — architecture §3 updated)
+`hash = sha256(canonical({stateHash, parentHash, designId, alternativeId, authorId, credits, note, origin, createdAt,
+provenance:{aiRunId, restoredFromVersionId, adoptedFromVersionId}}))`, so origin links are tamper-evident too. Integrity is
+re-verified on every detail read, back to V1 (a broken ancestor breaks every descendant).
+
+**D-platform-3 · Append-only history, enforced three ways** (atelier-platform; QA-004, QA-014)
+`versions`, `review_decisions`, `evidence`: BEFORE UPDATE/DELETE triggers + BEFORE INSERT id guards (refuse INSERT OR
+REPLACE / UPSERT even on connections without `recursive_triggers`), plus the pragma on our connections. Deletes are
+possible only inside the seed's reset transaction (single-row maintenance flag raised and lowered in one transaction, never
+visible to other connections). Evidence foreign keys are NO ACTION: evidence is never silently unlinked. Tested with and
+without the pragma. *Rejected:* relying on application code alone; soft-delete flags.
+
+**D-platform-4 · Privacy: 404 not 403, redacted evidence** (atelier-platform with atelier-product, lead)
+Anything the viewer cannot see answers exactly like a nonexistent id (no existence oracle), including blobs and SSE.
+Evidence from projects the viewer cannot open is returned `redacted`: project, version and contribution statement hidden;
+verifier, verifierOrg, criteria scores, skills, weight, date and the (public) brief kept — so skill numbers still link to real
+proof while unreleased collections stay hidden. Owners see their own evidence in full; publishing a version to one's Folio
+(IP rule permitting) makes that evidence public. Scores always use all evidence.
+
+**D-platform-5 · Roles constrain what a version may change** (atelier-platform)
+Saving needs `design.version`, and each kind of change needs a capability: parts `design.edit`; accessories
+`look.compose|design.edit`; presentation `scene.present|design.edit`; base garment `asset.import`. A photographer can re-light
+but not re-colour; an art director curates (adopt, sign-off) but does not author. Manual saves need a design note and a
+non-empty diff. Optimistic concurrency: the parent must be the lane head (`head ?? forkedFrom`), else 409 with the head.
+
+**D-platform-6 · Scoring constants (implements D-011/D-012/D-014)** (atelier-platform)
+Credibility: house reviewer / verified education partner 1.0, other mentor 0.7, team art director 0.6, other 0.4; outcome
+0.5–1.0 from mean criteria score (0.8 unscored), selection 1.0 / shortlist 0.6, mentor 0.7; scope brief 1.0, team 0.7,
+mentored 0.6; recency half-life 2 y, floor 0.35; repeated verifier→contributor pairs ×0.6 per earlier event; `review_given`
+×0.1 until a house outcome agrees and carries only `critique`; per skill the strongest item per source, best 3 per project in
+full, the rest ×¼ⁿ; score = 100·(1−e^(−raw/3)); bands 30/55/80. Self-approval is refused outright (403), not merely
+weighted zero. Property test: five verified projects beat 100 activities and 100 approvals inside one project.
+
+**D-platform-7 · Seed = event replay through the real services** (atelier-platform with atelier-product)
+`npm run db:seed` wipes (logical reset, safe under a running server), imports the library, then replays SeedContent in time
+order with an injected clock — versions, sign-offs, evidence and scores come from live code paths and are deterministic.
+Library GLBs are stored as-is (already pipeline output; no second lossy texture encode). Until `catalog.json` exists the
+seed uses a small dev content set on a pipeline-processed fixture garment. Dev servers auto-apply new migrations.
+
+**D-platform-8 · Submitting shares with the brief's house; house members may sign off** (atelier-platform)
+A submission moves a private project to `brief` visibility (the act of submitting is the explicit sharing decision; the UI
+says so). A member of the brief's house who is listed as reviewer may decide a sign-off on a non-private project without
+being a team member — the "acting for the house" verifier tier.
+
+**D-platform-9 · Rate limits without a trusted proxy** (atelier-platform; QA-005)
+Forwarding headers are client-controlled, so they are read only with `ATELIER_TRUST_PROXY=1`. Otherwise all clients share
+one generous "direct" bucket and per-account limits carry brute-force protection; sign-in always spends one scrypt.
+
+**D-components-8 · Identity critique round 1 applied**
+- `danger` is quiet at rest (danger text, hover tint). The new `danger-strong` (filled crimson) is used only for the
+  AlertDialog confirm, because destruction stays quiet until it is confirmed. Icon-only danger buttons rest at ink-3.
+- `ToggleButton appearance="plain"` for repeated per-row toggles (visibility, lock): no tinted tiles in lists.
+- Status labels stay ink-2; only the icon carries the tone colour.
+- `swatchRing` (server-safe) on every colour chip.
+- FieldError shows an error mark plus the message.
+- PanelHeader meta is set in mono for version ids ("V12").
+- Specimen copy follows product vocabulary: "Save version", "V12"; no git verbs.
+
+**D-015 · No GSAP: all motion with Motion (MIT), including the landing's scroll sequence** (lead, from atelier-identity's licence review)
+GSAP's "Standard No Charge" licence (read from the package's LICENSE by identity) only covers products whose end users are
+not charged; ATELIER 3D plans paid house plans, which would require a commercial GSAP licence. Motion (`useScroll`,
+`useInView`, `useTransform`) + CSS `position: sticky` covers every landing need. The two landing reveals are migrated;
+`gsap`, `@gsap/react` and `lenis` are removed from dependencies once unused. Paper Shaders (Apache-2.0) is used only on
+the landing for the "abr" dither beat; React Bits / Animate UI (MIT + Commons Clause) are not used.
+
+**D-uiws-1 · Atelier working copy: external store + snapshot undo + private draft autosave** (atelier-uiws)
+The working copy is a `DesignState` held in a tiny `useSyncExternalStore` store (no new dependency) so 60 Hz slider
+drags re-render only the inspector and viewport. Undo/redo keeps immutable snapshots (exact for every edit kind)
+and coalesces continuous gestures by key within 1.2 s (one drag = one step). A `DraftSaver` state machine debounces
+private draft PUTs, never runs two at once, goes honestly offline/error, and discards the draft when the copy returns
+to its version. Versions stay explicit (Save version). *Rejected:* inverse-op undo (fragile per field), context
+state (whole-tree re-renders), CRDT co-editing (D-008).
+
+**D-uiws-2 · 409 on Save version → field-level "bring my changes onto V8" or save as alternative** (atelier-uiws)
+`rebaseOnto(base, mine, theirs)` compares the two deterministic diffs per target (part×field, presentation field,
+accessory); non-overlapping changes apply onto their head and the person reviews before saving; overlaps keep theirs
+and are listed. "Save mine as an alternative" forks from my base so the art director sees both directions.
+*Rejected:* last-write-wins, auto-merge without review.
+
+**D-uiws-3 · Version timeline = lanes on a shared column grid; approved colourways stay parallel** (atelier-uiws)
+One lane per alternative (the Line first), versions placed by number so forks/adoptions line up in time; fork and
+adopt connectors; origin marks (import, restore, adopt, AI proposal accepted) and approval marks. An approved
+alternative stays a first-class parallel lane (D-013); "Adopt" means replacing the line. Clicking a version opens it
+read-only; restoring or forking are explicit actions (history is never rewritten).
+
+**D-uiws-4 · Client edit gating mirrors the server's per-scope rule; a role chip explains permissions** (atelier-uiws)
+part → design.edit; accessory → look.compose|design.edit; presentation → scene.present|design.edit (same as
+platform `requiredForChanges`). Actions a role cannot take are hidden; the top-bar role chip lists what the
+viewer's roles can and cannot do, instead of disabled buttons whose tooltips never show.
+
+**D-uiws-5 · Keyboard shortcuts match physical keys** (atelier-uiws)
+`KeyboardEvent.code` (V N P C F 1–6 [ ] ?), so tools work on Russian/Uzbek Cyrillic layouts; ⌘ on macOS, Ctrl
+elsewhere; single-key tools never fire while typing.
+
+**D-uiws-6 · Applying a library fabric keeps a tintable colour and resets the finish** (atelier-uiws)
+"This burgundy, now in silk": the colour override survives when the fabric is dyeable; roughness/sheen/metalness
+overrides reset so the new fabric's character shows; non-tintable fabrics (prints, lamé) drop the colour.
+
+**D-uiws-7 · Server lists refresh with `router.refresh()` on realtime events; recent version states ship with the page** (atelier-uiws)
+Versions/notes/reviews are server truth (RSC props); SSE events trigger a debounced refresh. The 24 most recent
+`VersionDetail`s are sent with the page so browse/compare need no round trip; older ones load on demand (immutable
+→ cached forever). Presence moves with `POST /presence` instead of reconnecting the stream.
+
+**D-uiws-8 · Visibility gates live in layouts above loading boundaries** (atelier-uiws, QA-016)
+`/projects/[projectId]/layout.tsx` (+ design/review layouts) resolve visibility before any `loading.tsx` streams,
+so private and nonexistent resources answer a real 404 (signed in) or the same sign-in redirect (anonymous). The
+overview page lives in an `(overview)` route group so its loading boundary does not wrap nested routes.
+
+**D-uiws-9 · Uzbek dates in client components are formatted from messages** (atelier-uiws)
+Chrome's reduced ICU data renders uz `dateStyle: "medium"` as "2026 M11 26" and relative time as "-2 w"; client
+components use `useDates()` (uz month names + relative phrases from messages, in the configured time zone) so they
+match the server-rendered Folio ("28-noy, 2026", "2 hafta oldin").
+
+**D-uiws-10 · Review page = paper with an atelier compare island; evidence shown per contributor** (atelier-uiws)
+Per the design system, the sign-off reads as an editorial page while the 3D compare sits on neutral grey. "Who
+changed it, and why" covers the whole reviewed span (base exclusive → proposed inclusive), and after approval the
+page lists exactly which evidence was recorded for whom, with the scope-aware skills (D-012/D-014) and the house or
+school the verifier acted for.
+
+**D-platform-10 · Proof-of-Skill hardening after the independent security review** (atelier-platform)
+- *Verifier standing (sybil resistance):* a verifier without verified standing — not a member of a verified house or
+  education partner and never verified by one — counts 0.15 whatever their role; throwaway "friend" accounts cannot mint
+  credible evidence. `brand_rep` and `mentor` project roles require membership of a house / education partner.
+- *Selection evidence only for real contributors:* authored/credited changes in the submitted history, sign-offs given
+  (art direction) or fit notes acted on; late joiners and passengers get nothing. A house member may liaise with a team,
+  but never decides on a submission that contains their own work (`conflict_of_interest`).
+- *Fit notes count only when resolved by someone else who may resolve notes* (D-014 cannot be self-served).
+- *One evidence source per approved version and contributor* — re-approving never double counts; a more credible
+  re-approval replaces the weaker one. One open sign-off per version.
+- *Previews are append-only* (service + triggers), AI provenance ids must reference a finished AI run for that brief,
+  making a project private withdraws its Folio pieces, role changes are the owner's, SSE streams are capped,
+  links must be http(s), the seed wipe refuses production.
+*Rejected:* hiding Discover's "people by verified skills" behind `talent.search` (it shows only public Folio data).
+
+**D-016 · Sybil resistance: verifier standing** (lead, acknowledging atelier-platform's security review, refines D-012)
+A verifier counts at full tier weight only with verified standing: a member of a verified house or education partner, or
+someone previously verified by one. Without standing, any verification weighs 0.15 regardless of project role; the
+`brand_rep` and `mentor` project roles require membership of a house or education partner. Tiers otherwise unchanged
+(house = 1.0, verified-school mentor = 1.0, established on-team AD = 0.6, …). Closes the "throwaway second account
+approves me" attack. Verifying houses/schools themselves is an operator process (KYB) outside the MVP; seed data flags
+the demo institutions. Demo impact measured by platform: Nilufar colour direction 13 → 35 (Proficient) after the live
+approval — the beat holds.
+
+**D-017 · Fifth AI capability: `brief_check` (pre-submission brief compliance)** (lead, approving atelier-ai's proposal)
+Before submitting to a brief, AI compares every requirement, deliverable and criterion with the team's package
+(signed-off versions, previews, credits) → met / partly / not evidenced, citing version ids (validated). Advisory only:
+it never blocks a submission and never creates evidence. Why: teaches emerging talent what "done" means for a house
+(the education → employment gap from the hackathon materials) and gives houses complete submissions; reuses the
+review context builder. *Rejected:* a generic "is my submission good?" chat — unverifiable and not grounded.
+
+**D-uipub-1 · Public pages read through one data seam with per-section results** (atelier-uipub)
+Every public page reads `src/server/queries` through `src/features/shell/data.ts`, which wraps each call in a
+`Result` and rethrows Next control flow (`unstable_rethrow`). One failing query shows that section's own error state
+with a retry instead of blanking the page; a null means "not found or not visible" → `notFound()`.
+*Rejected:* calling queries directly from pages (a single failure takes the whole page down).
+
+**D-uipub-2 · Landing as an editorial issue, with live product moments instead of illustrations** (atelier-uipub)
+Masthead (identity's wordmark, column-fitted) → issue line whose four verbs are the table of contents → chapters
+I–IV, each showing real platform data: the credits and hash chain of a signed-off piece, its version trail, a real
+verified evidence item, open briefs. Research numbers are shown as attributed claims with the deck's sources and a
+"not independently verified" line. Motion (D-015, no GSAP) never hides content by default: a band animates only if it
+is still below the viewport when observed, so SSR, print and full-page captures always show final states.
+*Rejected:* hero + bento + testimonials (the brief's "generic AI page"); scroll-hijacking smooth scroll.
+
+**D-uipub-3 · Folio = evidence first, activity shown as "recorded, not counted"** (atelier-uipub)
+The masthead states verified items · projects · people · houses · schools (computed conservatively from visible
+evidence: redacted items add at most one project), beside the activity counts labelled as not counted. Each ledger
+row shows who verified, criteria scores, the skills it counts toward and the weight factors (why it weighs what it
+does). Skill bands are ordinal marks, never percentages of "mastery".
+
+**D-uipub-4 · No placeholder stages, no default compensation** (atelier-uipub)
+Until `@/three/viewer` ships (`VIEWER_READY` in `src/features/shell/engine.ts`), pieces show their rendered preview
+or no stage at all, and copy never promises 3D. The brief writer has no default "Opportunity" (an unpaid default
+nudges houses toward unpaid work); publishing without the AI architect composes a hand-written plan from the house's
+own roles, criteria and deliverables (lead-approved), validated against `projectPlanSchema`.
+
+**D-uipub-5 · Credits page generated from the repository** (atelier-uipub)
+`/credits` reads font licence files, the Phosphor licence, `public/images/images.json`, the library catalogue's
+`AssetLicense` entries and each dependency's declared licence at request time, so attribution cannot drift from
+what ships. *Rejected:* a hand-written list.
+
+**D-018 · Redesign v2 — founder's redesign brief supersedes the v1 visual direction** (lead, 13 Dec ~01:55)
+The founder judged the v1 visuals ("Paper, Ink & Studio", serif-led editorial on paper) below expectations and issued
+`docs/brief/ATELIER-3D-redesign-brief.md` with three references (FRISKEY, FRZN/Arctic, UNBORDERED). New direction:
+High Fashion Editorial × Soft Premium UI × Immersive 3D Studio — cinematic photography-led campaign pages, heavy sans
+display type used compositionally, cold controlled palette, soft rounded interactive controls, viewport-first studio.
+Plan and ownership: `docs/sessions/redesign-v2.md`. Kept from v1: architecture, contracts, platform, AI backend,
+evidence model, i18n (uz/ru/en), accessibility rules, no-GSAP licence decision (D-015), honesty rules (sample data
+marked, no fake AI). Superseded: v1 tokens' values, serif display system, hairline/sharp control styling, landing
+composition and copy, uppercase mono microcopy as decoration.

@@ -9,6 +9,7 @@ import { createInitialState } from "@/lib/design-state";
 import type { DraftStatus } from "./autosave";
 import { createHistory, statesEqual, type History } from "./history";
 import type { RebaseResult } from "./rebase";
+import type { PendingSave } from "../controller";
 import type { WorkspaceBootstrap } from "../data/types";
 
 export type LeftTab = "parts" | "look" | "library";
@@ -33,9 +34,9 @@ export interface PreviewState {
 }
 
 export type DialogState =
-  | { kind: "save" }
+  | { kind: "save"; prefill?: PendingSave | null }
   | { kind: "signoff"; versionId: string }
-  | { kind: "conflict"; head: VersionSummary; rebase: RebaseResult | null; theirs: VersionDetail | null }
+  | { kind: "conflict"; head: VersionSummary; rebase: RebaseResult | null; theirs: VersionDetail | null; attempt: PendingSave | null }
   | { kind: "alternative"; fromVersionId: string }
   | { kind: "restore"; versionId: string }
   | { kind: "adopt"; alternativeId: string }
@@ -70,11 +71,14 @@ export interface WorkspaceState {
   rightTab: RightTab;
   leftOpen: boolean;
   rightOpen: boolean;
+  timelineOpen: boolean;
   draft: DraftStatus;
   dialog: DialogState | null;
   /** Up to two versions picked in the filmstrip for compare. */
   picks: string[];
   viewport: ViewportStatus;
+  /** An AI run of this project in progress (from the project bus), for the top-bar indicator. */
+  aiRunId: string | null;
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -103,10 +107,12 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     rightTab: "inspector",
     leftOpen: true,
     rightOpen: true,
+    timelineOpen: true,
     draft: boot.draft && !clean ? { kind: "saved", at: boot.draft.updatedAt } : { kind: "clean" },
     dialog: null,
     picks: [],
     viewport: { kind: "loading", progress: 0 },
+    aiRunId: null,
   };
 }
 

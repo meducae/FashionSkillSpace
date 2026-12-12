@@ -28,7 +28,7 @@ function OverlaysSpecimen() {
       <Row label="menu">
         <MenuTrigger>
           <Button variant="secondary" iconEnd={<Icon name="chevron-down" />}>
-            Version 12
+            <span className="font-mono">V12</span>
           </Button>
           <Menu onAction={(key) => toast(`Menu: ${String(key)}`)}>
             <MenuSection title="This version">
@@ -83,7 +83,7 @@ function OverlaysSpecimen() {
           <Modal>
             <Dialog
               title="Request sign-off"
-              description="Version 12 · Linen chore coat"
+              description="V12 · Linen chore coat"
               footer={
                 <>
                   <Button slot="close" variant="quiet" size="sm">
@@ -128,7 +128,7 @@ function OverlaysSpecimen() {
         <Button size="sm" onPress={() => toast("Draft saved locally")}>
           Neutral
         </Button>
-        <Button size="sm" onPress={() => toast.success("Version 12 committed", { description: "Linen chore coat · Line" })}>
+        <Button size="sm" onPress={() => toast.success("V12 saved", { description: "Linen chore coat · Line" })}>
           Success
         </Button>
         <Button size="sm" onPress={() => toast.error("Upload failed", { description: "The GLB is larger than 80 MB." })}>

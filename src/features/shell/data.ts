@@ -5,6 +5,7 @@ import "server-only";
  * down. Visibility is the platform's job: a null means "not found or not visible to this viewer".
  */
 import type {
+  DesignSummary,
   BrandDetailDTO,
   BriefDTO,
   BriefStatus,
@@ -22,6 +23,7 @@ import type {
 import type { ProjectRole } from "@/contracts/roles";
 import type { SkillBand, SkillId } from "@/contracts/skills";
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 import * as q from "@/server/queries";
 import type { AttentionDTO, BrandListItem } from "@/server/queries";
 
@@ -49,9 +51,10 @@ export async function listBriefs(filters: BriefFilters = {}): Promise<Result<Bri
   return attempt("listBriefs", () => q.listBriefs(filters));
 }
 
-export async function getBrief(briefId: string): Promise<Result<BriefDTO | null>> {
-  return attempt("getBrief", () => q.getBrief(briefId));
-}
+/** Memoised per request: the segment layout (404 before streaming, QA-022), metadata and page share one read. */
+export const getBrief = cache(async (briefId: string): Promise<Result<BriefDTO | null>> =>
+  attempt("getBrief", () => q.getBrief(briefId)),
+);
 
 export interface PieceFilters {
   category?: string;
@@ -98,13 +101,14 @@ export async function listBrands(): Promise<Result<BrandListItem[]>> {
   return attempt("listBrands", async () => (await q.listBrands()).filter((b) => b.kind === "house"));
 }
 
-export async function getBrandBySlug(slug: string): Promise<Result<(BrandDetailDTO & { kind: "house" | "education" }) | null>> {
-  return attempt("getBrandBySlug", () => q.getBrandBySlug(slug));
-}
+export const getBrandBySlug = cache(
+  async (slug: string): Promise<Result<(BrandDetailDTO & { kind: "house" | "education" }) | null>> =>
+    attempt("getBrandBySlug", () => q.getBrandBySlug(slug)),
+);
 
-export async function getFolio(handle: string): Promise<Result<FolioDTO | null>> {
-  return attempt("getFolio", () => q.getFolio(handle));
-}
+export const getFolio = cache(async (handle: string): Promise<Result<FolioDTO | null>> =>
+  attempt("getFolio", () => q.getFolio(handle)),
+);
 
 export async function listBriefTeams(briefId: string): Promise<Result<{ teams: ProjectSummary[]; hiddenCount: number }>> {
   return attempt("listBriefTeams", async () => {
@@ -140,4 +144,9 @@ export async function listMyHouseBriefs(): Promise<Result<BriefDTO[]>> {
 /** Everything waiting for the viewer: sign-offs to decide, changes asked of them, open notes, fit notes, invitations. */
 export async function getAttention(limit = 20): Promise<Result<AttentionDTO>> {
   return attempt("getAttention", () => q.getAttention(limit));
+}
+
+/** A project's pieces with their Line heads (what a team can submit to a brief). */
+export async function listProjectDesigns(projectId: string): Promise<Result<DesignSummary[]>> {
+  return attempt("listProjectDesigns", async () => (await q.listProjectDesigns(projectId)) ?? []);
 }

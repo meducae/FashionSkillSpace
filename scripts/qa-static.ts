@@ -35,21 +35,44 @@ const rel = (p: string) => path.relative(ROOT, path.resolve(ROOT, p)).split(path
 
 /* ---------------- TypeScript ---------------- */
 function typescript(): StepResult {
+  // tsconfig includes every session's generated route types (.next-*/types). Regenerate QA's own; errors inside
+  // other dist dirs are stale generated types (a route moved), reported separately from owner bugs.
+  if (existsSync(path.join(ROOT, ".next-qa"))) run("env", ["NEXT_DIST_DIR=.next-qa", "npx", "next", "typegen"], 180_000);
   const args = ["tsc", "--noEmit", "--pretty", "false", "--tsBuildInfoFile", ".sessions/qa/tsc.tsbuildinfo"];
   const r = run("npx", args);
   const text = r.stdout + r.stderr;
   writeFileSync(path.join(OUT, "tsc.txt"), text);
   const findings: Finding[] = [];
   for (const m of text.matchAll(/^(.+?)\((\d+),(\d+)\): error (TS\d+): (.+)$/gm)) {
-    findings.push(finding({ check: `tsc/${m[4]}`, severity: "error", file: rel(m[1]), line: Number(m[2]), message: m[5] }));
+    const file = rel(m[1]);
+    const dist = /^(\.next[^/]*)\//.exec(file)?.[1];
+    findings.push(
+      dist
+        ? finding({
+            check: "tsc/stale-generated-types",
+            severity: "warning",
+            file,
+            line: Number(m[2]),
+            owner: "shared",
+            message: `${m[5]} — generated types in ${dist} are stale; regenerate with NEXT_DIST_DIR=${dist} npx next typegen`,
+          })
+        : finding({ check: `tsc/${m[4]}`, severity: "error", file, line: Number(m[2]), message: m[5] }),
+    );
   }
+  const errors = findings.filter((f) => f.severity === "error").length;
+  const stale = findings.length - errors;
   const other = r.status !== 0 && findings.length === 0;
   return {
     name: "TypeScript",
     command: `npx ${args.join(" ")}`,
-    ok: r.status === 0,
+    ok: r.status === 0 || (errors === 0 && !other),
     seconds: r.seconds,
-    summary: r.status === 0 ? "no errors" : other ? `failed: ${text.trim().split("\n").slice(-3).join(" ")}` : `${findings.length} errors`,
+    summary:
+      r.status === 0
+        ? "no errors"
+        : other
+          ? `failed: ${text.trim().split("\n").slice(-3).join(" ")}`
+          : `${errors} errors${stale ? `, ${stale} in stale generated types` : ""}`,
     findings,
   };
 }

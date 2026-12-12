@@ -38,7 +38,8 @@
       "lede": "Work signed off by an art director or a house. Open a piece to turn it in 3D.",
       "all": "All pieces",
       "empty": "No approved pieces match these filters.",
-      "error": "Pieces could not be loaded."
+      "error": "Pieces could not be loaded.",
+      "ledeStill": "Work signed off by an art director or a house."
     },
     "people": {
       "title": "People by verified skill",
@@ -92,7 +93,8 @@
       "versionNote": "Design note",
       "interact": "Drag to turn · scroll or pinch to zoom",
       "folio": "Folio"
-    }
+    },
+    "openPlain": "Open {title}"
   },
   "person": {
     "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",

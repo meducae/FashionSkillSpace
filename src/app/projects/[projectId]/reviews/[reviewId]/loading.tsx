@@ -5,7 +5,7 @@ import { Skeleton, Surface } from "@/ui";
 export default async function ReviewLoading() {
   const t = await getTranslations("review");
   return (
-    <Surface kind="atelier" className="min-h-dvh" aria-busy="true" aria-label={t("loading")}>
+    <Surface kind="editorial" className="min-h-dvh" aria-busy="true" aria-label={t("loading")}>
       <div className="flex h-(--a-toolbar-h) items-center gap-3 border-b border-line bg-surface px-3">
         <Skeleton className="h-3 w-64" />
       </div>

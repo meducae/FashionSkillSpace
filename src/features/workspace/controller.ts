@@ -54,6 +54,13 @@ export interface ControllerDeps {
 
 export const PREVIEW_VIEWS: StandardView[] = ["front", "back", "three_quarter"];
 
+/** A save that was interrupted (409): what the person had already written, reused by the conflict choices. */
+export interface PendingSave {
+  note: string;
+  credits: VersionCredit[];
+  previews: { view: StandardView; hash: string; width: number; height: number }[];
+}
+
 export type SaveResult = { ok: true; version: VersionSummary } | { ok: false; conflict: boolean };
 
 function errorMessage(t: ReturnType<ControllerDeps["t"]>, error: unknown): string {
@@ -69,6 +76,23 @@ export function createController(deps: ControllerDeps) {
   const { store } = deps;
   const can = (cap: Capability) => deps.caps().has(cap);
   let anchorResolver: ((anchor: AnnotationAnchor | null) => void) | null = null;
+  let viewTicket = 0;
+
+  /** Compare reveal: the divider wipes from the right edge to the centre (280 ms, ease-out), showing where "before" is. */
+  function revealSplit() {
+    const start = performance.now();
+    const from = 0.98;
+    const to = 0.5;
+    const step = (now: number) => {
+      const s = store.get();
+      if (!s.compare || s.compare.mode !== "split") return;
+      const k = Math.min(1, (now - start) / 280);
+      const eased = 1 - Math.pow(1 - k, 3);
+      store.set({ compare: { ...s.compare, split: from + (to - from) * eased } });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
 
   function syncDraft() {
     const s = store.get();
@@ -135,6 +159,7 @@ export function createController(deps: ControllerDeps) {
       store.set({ selectedAccessoryId: id, selectedPartId: null });
     },
     setMode(mode: ViewportMode) {
+      if (mode !== "annotate") actions.cancelAnchorRequest();
       store.set((s) => ({ mode, pendingPin: mode === "annotate" ? s.pendingPin : null, patternProgress: mode === "pattern" ? 1 : 0 }));
       deps.viewport()?.setPatternProgress(mode === "pattern" ? 1 : 0);
     },
@@ -161,6 +186,9 @@ export function createController(deps: ControllerDeps) {
     toggleRight() {
       store.set((s) => ({ rightOpen: !s.rightOpen }));
     },
+    toggleTimeline() {
+      store.set((s) => ({ timelineOpen: !s.timelineOpen }));
+    },
     openDialog(dialog: DialogState) {
       store.set({ dialog });
     },
@@ -172,14 +200,17 @@ export function createController(deps: ControllerDeps) {
     async viewVersion(versionId: string) {
       const s = store.get();
       if (s.viewing?.id === versionId) return;
+      const ticket = ++viewTicket;
       try {
         const detail = await deps.versions.load(versionId);
+        if (ticket !== viewTicket) return; // a later click won
         store.set({ viewing: detail, compare: null, preview: null, pendingPin: null });
       } catch (error) {
         deps.notify().error(deps.t()("errors.versionLoad"), { description: errorMessage(deps.t(), error) });
       }
     },
     backToWorking() {
+      viewTicket++;
       store.set({ viewing: null, compare: null });
     },
     togglePick(versionId: string) {
@@ -223,8 +254,10 @@ export function createController(deps: ControllerDeps) {
         deps.notify().error(deps.t()("errors.versionLoad"), { description: errorMessage(deps.t(), error) });
         return;
       }
-      const compare: CompareState = { beforeId: before, afterId: after, mode: "split", split: 0.5, showing: "after" };
+      const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const compare: CompareState = { beforeId: before, afterId: after, mode: "split", split: reduce ? 0.5 : 0.98, showing: "after" };
       store.set({ compare, viewing: null, preview: null, mode: "navigate" });
+      if (!reduce) revealSplit();
     },
     setCompare(patch: Partial<CompareState>) {
       store.set((s) => (s.compare ? { compare: { ...s.compare, ...patch } } : {}));
@@ -272,6 +305,14 @@ export function createController(deps: ControllerDeps) {
       }
       store.set({ pendingPin: null });
     },
+    /** Settle a pending anchor request as cancelled (mode change, Esc, lane switch). */
+    cancelAnchorRequest() {
+      if (!anchorResolver) return;
+      const resolve = anchorResolver;
+      anchorResolver = null;
+      store.set({ anchorRequest: null });
+      resolve(null);
+    },
     /** Ask the human to click where a note belongs (used by the AI panel's "Pin as note"). */
     requestAnchor(request: { partId: string | null; title: string }): Promise<AnnotationAnchor | null> {
       anchorResolver?.(null);
@@ -314,17 +355,39 @@ export function createController(deps: ControllerDeps) {
       );
     },
 
+    /**
+     * Capture and attach previews to a saved version that has none (seeded history), so the AI review and the
+     * timeline have real views. Only for the version the viewport is showing unchanged (the working copy's base).
+     */
+    async ensureVersionPreviews(versionId: string) {
+      const s = store.get();
+      const boot = deps.getBoot();
+      const summary = boot.versions.find((v) => v.id === versionId);
+      if (!summary || summary.previews.length > 0) return;
+      if (s.base?.id !== versionId || !statesEqual(s.history.present, s.base.state)) return;
+      if (!can("design.version") && !can("scene.present")) return;
+      if (s.viewing || s.compare || s.preview) {
+        store.set({ viewing: null, compare: null, preview: null });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      const previews = await actions.captureAndUpload();
+      if (previews.length === 0) return;
+      await api.attachPreviews(versionId, previews);
+      deps.router.refresh();
+    },
+
     async saveVersion(input: {
       note: string;
       credits: VersionCredit[];
       previews: { view: StandardView; hash: string; width: number; height: number }[];
     }): Promise<SaveResult> {
       const t = deps.t();
-      const s = store.get();
       const boot = deps.getBoot();
       if (!can("design.version")) return { ok: false, conflict: false };
-      const working = s.history.present;
+      // Persist the draft first (waits for a PUT in flight), then save exactly the state as it is now.
       await deps.saver()?.flush();
+      const s = store.get();
+      const working = s.history.present;
       try {
         const version = await api.createVersion(boot.design.id, {
           alternativeId: s.alternativeId,
@@ -341,14 +404,16 @@ export function createController(deps: ControllerDeps) {
           integrity: "verified",
         };
         deps.versions.seed(detail);
+        // The server's draft became the version. Edits made while saving are now changes against the new version.
         deps.saver()?.markConsumed();
         store.set({ base: detail, dialog: null, draft: { kind: "clean" } });
+        syncDraft();
         deps.router.refresh();
         deps.notify().success(t("save.saved", { number: version.number }));
         return { ok: true, version };
       } catch (error) {
         if (error instanceof ApiRequestError && error.status === 409) {
-          await actions.openConflict(error.details);
+          await actions.openConflict(error.details, input);
           return { ok: false, conflict: true };
         }
         deps.notify().error(t("save.failed"), { description: errorMessage(t, error) });
@@ -356,9 +421,8 @@ export function createController(deps: ControllerDeps) {
       }
     },
 
-    async openConflict(details: unknown) {
+    async openConflict(details: unknown, attempt: PendingSave | null = null) {
       const head = (details as { head?: VersionSummary } | null)?.head ?? null;
-      const s = store.get();
       if (!head) {
         deps.notify().error(deps.t()("conflict.title"));
         deps.router.refresh();
@@ -370,15 +434,17 @@ export function createController(deps: ControllerDeps) {
       } catch {
         theirs = null;
       }
-      const rebase = theirs && s.base ? rebaseOnto(s.base.state, s.history.present, theirs.state) : null;
-      store.set({ dialog: { kind: "conflict", head, rebase, theirs } });
+      const now = store.get(); // re-read: the person may have kept editing while their version loaded
+      const rebase = theirs && now.base ? rebaseOnto(now.base.state, now.history.present, theirs.state) : null;
+      store.set({ dialog: { kind: "conflict", head, rebase, theirs, attempt } });
       deps.router.refresh();
     },
 
     /** Move the working copy onto their version with my non-conflicting changes (one undoable step). */
-    applyRebase(theirs: VersionDetail, state: DesignState) {
+    applyRebase(theirs: VersionDetail, state: DesignState, attempt: PendingSave | null = null) {
       const s = store.get();
-      store.set({ base: theirs, history: push(s.history, state), dialog: { kind: "save" } });
+      // Back to Save with what was already written (note, credits); previews are re-captured from the new state.
+      store.set({ base: theirs, history: push(s.history, state), dialog: { kind: "save", prefill: attempt } });
       syncDraft();
     },
 
@@ -401,7 +467,14 @@ export function createController(deps: ControllerDeps) {
     },
 
     /* ---------------- alternatives, restore, adopt ---------------- */
-    async createAlternative(input: { name: string; kind: AlternativeKind; fromVersionId: string; carryWorkingCopy?: boolean }) {
+    async createAlternative(input: {
+      name: string;
+      kind: AlternativeKind;
+      fromVersionId: string;
+      carryWorkingCopy?: boolean;
+      /** The interrupted save (note, credits, previews) carried onto the new alternative. */
+      attempt?: PendingSave | null;
+    }) {
       const t = deps.t();
       const boot = deps.getBoot();
       try {
@@ -413,15 +486,18 @@ export function createController(deps: ControllerDeps) {
         if (input.carryWorkingCopy) {
           // Save-as-alternative from a conflict: the working copy becomes the first version of the new alternative.
           const s = store.get();
+          const fromLane = s.alternativeId;
           await api.createVersion(boot.design.id, {
             alternativeId: alt.id,
             parentVersionId: input.fromVersionId,
             state: s.history.present,
-            note: "",
-            credits: [],
-            previews: [],
+            note: input.attempt?.note ?? "",
+            credits: input.attempt?.credits ?? [],
+            previews: input.attempt?.previews ?? [],
           });
           deps.saver()?.markConsumed();
+          // The changes now live on the new alternative; the old lane's private draft must not resurrect them.
+          await api.discardDraft(boot.design.id, fromLane).catch(() => undefined);
         }
         store.set({ dialog: null });
         deps.notify().success(t("alternative.created", { name: alt.name }));

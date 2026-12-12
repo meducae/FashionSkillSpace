@@ -29,7 +29,7 @@ function options(scenario: string, extra: Record<string, string> = {}): CodexRun
 interface Invocation {
   args: string[];
   cwd: string;
-  env: { CODEX_HOME: string | null; LEAK_CANARY: string | null };
+  env: { CODEX_HOME: string | null; HOME: string | null; SHELL: string | null; LEAK_CANARY: string | null };
   prompt: string;
   images: { file: string; exists: boolean }[];
   schema: unknown;
@@ -97,6 +97,9 @@ describe("runCodexOnce", () => {
     // file names are sanitised into the (already removed) run dir; compare names, macOS aliases /var → /private/var
     const runDir = path.basename(call.cwd);
     expect(runDir).toMatch(/^run-/);
+    // "~" is the private run dir, and no shell is advertised to the child
+    expect(path.basename(call.env.HOME ?? "")).toBe(runDir);
+    expect(call.env.SHELL).toBeNull();
     expect(call.images.map((i) => path.basename(path.dirname(i.file)))).toEqual([runDir, runDir]);
     expect(call.images.map((i) => path.basename(i.file))).toEqual(["front.png", "evil.png"]);
   });
@@ -174,9 +177,16 @@ describe("runCodexOnce", () => {
     expect(error.code).toBe("codex_missing");
   });
 
-  it("surfaces unexpected tool items as warnings", async () => {
-    const result = await runCodexOnce(options("tool_item"), { prompt: "x", schema: SCHEMA, effort: "low", timeoutMs: 10_000 });
-    expect(result.warnings).toContain("unexpected tool item: command_execution");
+  it("kills the run at the first tool event — nothing the tool read can reach an answer", async () => {
+    const started = Date.now();
+    const error = (await runCodexOnce(options("tool_item"), { prompt: "x", schema: SCHEMA, effort: "low", timeoutMs: 10_000 }).catch(
+      (e) => e,
+    )) as AiError;
+    expect(error).toBeInstanceOf(AiError);
+    expect(error.code).toBe("tool_blocked");
+    expect(error.detail).toContain("command_execution");
+    expect(Date.now() - started).toBeLessThan(1400); // killed before the fake could answer with the "leak"
+    expect(await readdir(runsDir)).toEqual([]);
   });
 });
 

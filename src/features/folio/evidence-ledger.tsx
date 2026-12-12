@@ -7,6 +7,38 @@ import { cx, DemoDataMark, Eyebrow } from "@/features/shell/editorial";
 import { getRoleLabels, getSkillLabels } from "@/features/shell/labels-server";
 import { routes } from "@/features/shell/routes";
 
+const num = (n: number) => (Math.round(n * 100) / 100).toString();
+
+/**
+ * Why an item weighs what it does — the same factors the platform multiplies to score it (anti-farming rules made
+ * visible): verifier tier, outcome, scope, recency, and the repeat / unconfirmed-critique discounts when they apply.
+ */
+function WeightLine({
+  factors,
+  weight,
+  t,
+}: {
+  factors: NonNullable<EvidenceDTO["weightFactors"]>;
+  weight: number;
+  t: (key: string, values?: Record<string, string | number>) => string;
+}) {
+  const scopeLabel =
+    factors.scope >= 0.99 ? t("scopeHouse") : Math.abs(factors.scope - 0.7) < 0.01 ? t("scopeTeam") : Math.abs(factors.scope - 0.6) < 0.01 ? t("scopeMentored") : t("scope");
+  const parts = [
+    `${t(`tier.${factors.tier}`)} ×${num(factors.credibility)}`,
+    `${t("outcome")} ×${num(factors.outcome)}`,
+    `${scopeLabel} ×${num(factors.scope)}`,
+    `${t("recency")} ×${num(factors.recency)}`,
+    ...(factors.repeat < 1 ? [`${t("repeat")} ×${num(factors.repeat)}`] : []),
+    ...(factors.critique < 1 ? [`${t("critique")} ×${num(factors.critique)}`] : []),
+  ];
+  return (
+    <p className="mt-3 font-mono text-ui-xs text-ink-2" title={t("label")}>
+      <span className="text-ink">{t("total", { value: num(weight) })}</span> = {parts.join(" · ")}
+    </p>
+  );
+}
+
 function previewUrl(e: EvidenceDTO): string | null {
   const p = e.version?.previews;
   if (!p?.length) return null;
@@ -27,8 +59,9 @@ export async function EvidenceLedger({
   handle: string;
   activeSkill: SkillId | null;
 }) {
-  const [t, format, roles, skills] = await Promise.all([
+  const [t, tw, format, roles, skills] = await Promise.all([
     getTranslations("folio.ledger"),
+    getTranslations("folio.ledger.weights"),
     getFormatter(),
     getRoleLabels(),
     getSkillLabels(),
@@ -121,6 +154,12 @@ export async function EvidenceLedger({
                         {e.verifier.name}
                       </Link>
                       {e.verifierRole ? <span className="text-ink-2"> · {roles.name(e.verifierRole)}</span> : null}
+                      {e.verifierOrg ? <span className="text-ink-2">, {e.verifierOrg.name}</span> : null}
+                    </p>
+                  ) : e.verifierOrg ? (
+                    <p className="text-body-sm text-ink-2">
+                      {t("verifiedBy")} {e.verifierRole ? `${roles.name(e.verifierRole)}, ` : ""}
+                      {e.verifierOrg.name}
                     </p>
                   ) : null}
                   {e.statement ? (
@@ -144,6 +183,7 @@ export async function EvidenceLedger({
                       </ul>
                     </div>
                   ) : null}
+                  {e.weightFactors ? <WeightLine factors={e.weightFactors} weight={e.weight} t={tw} /> : null}
                   <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-ui-md">
                     <span className="font-mono text-label text-ink-2 uppercase">{t("skills")}</span>
                     {e.skills.map((s) => (

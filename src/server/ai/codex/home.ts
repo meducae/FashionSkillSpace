@@ -10,14 +10,22 @@
  * its own would leave the original holding a spent refresh token and sign the founder's Codex out. Through
  * the link both homes always see the same, current token (Codex writes auth.json in place).
  */
+import { randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { access, lstat, mkdir, readFile, readlink, rename, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/** Codex features that must be off for a pure structured-output call (names from `codex features list`). */
+/**
+ * Codex features that must be off for a pure structured-output call (names from `codex features list`).
+ * NOTE (verified 2026-12-13, codex-cli 0.171.0-alpha.13.2): `unified_exec` stays enabled whatever the config or
+ * `--disable` flag says. The runner therefore treats ANY tool event as fatal (kills the process group, run fails
+ * `tool_blocked`) — config is a first line of defence, not the guarantee. See D-ai-11.
+ */
 const DISABLED_FEATURES = [
   "shell_tool",
   "unified_exec",
+  "unified_exec_tty",
+  "code_mode_host",
   "view_image",
   "apps",
   "plugins",
@@ -87,7 +95,7 @@ async function exists(file: string): Promise<boolean> {
 async function writeIfChanged(file: string, content: string): Promise<void> {
   const current = await readFile(file, "utf8").catch(() => null);
   if (current === content) return;
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
   await writeFile(tmp, content, { mode: 0o600 });
   await rename(tmp, file);
 }
@@ -107,15 +115,32 @@ async function linkAuth(target: string, source: string): Promise<CodexAuthState>
     await unlink(target);
   }
   if (!sourceExists) return "missing";
-  await symlink(source, target);
+  try {
+    await symlink(source, target);
+  } catch (err) {
+    // Another caller created it between our check and now: fine if it is the same link.
+    if ((err as NodeJS.ErrnoException).code !== "EEXIST" || (await readlink(target).catch(() => null)) !== source) throw err;
+  }
   return "linked";
 }
 
-/** Create/refresh the isolated home. Idempotent and cheap; safe to call before every run. */
-export async function ensureCodexHome(opts: { home: string; authSource: string; model: string }): Promise<CodexHomeStatus> {
-  await mkdir(opts.home, { recursive: true, mode: 0o700 });
-  const configPath = path.join(opts.home, "config.toml");
-  await writeIfChanged(configPath, codexHomeConfig(opts.model));
-  const auth = await linkAuth(path.join(opts.home, "auth.json"), opts.authSource);
-  return { home: opts.home, configPath, auth };
+const inflight = new Map<string, Promise<CodexHomeStatus>>();
+
+/**
+ * Create/refresh the isolated home. Idempotent and cheap; safe to call before every run. Concurrent calls for the
+ * same home (health check + run preflight) share one operation, so the link is never raced.
+ */
+export function ensureCodexHome(opts: { home: string; authSource: string; model: string }): Promise<CodexHomeStatus> {
+  const key = `${opts.home}\0${opts.authSource}\0${opts.model}`;
+  const running = inflight.get(key);
+  if (running) return running;
+  const job = (async () => {
+    await mkdir(opts.home, { recursive: true, mode: 0o700 });
+    const configPath = path.join(opts.home, "config.toml");
+    await writeIfChanged(configPath, codexHomeConfig(opts.model));
+    const auth = await linkAuth(path.join(opts.home, "auth.json"), opts.authSource);
+    return { home: opts.home, configPath, auth };
+  })().finally(() => inflight.delete(key));
+  inflight.set(key, job);
+  return job;
 }

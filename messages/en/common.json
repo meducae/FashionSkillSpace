@@ -4,6 +4,41 @@
   "meta": {
     "description": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry."
   },
-  "locale": { "label": "Language", "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
-  "demoData": "Demo data"
+  "locale": {
+    "label": "Language",
+    "uz": "Oʻzbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "demoData": "Demo data",
+  "images": {
+    "robeIkat": {
+      "alt": "A 19th-century silk ikat robe from Uzbekistan on a dress form, patterned with flame-like chevrons in magenta, green, yellow and violet.",
+      "caption": "Robe, present-day Uzbekistan, 19th century. Silk, cotton; ikat woven. The Met, CC0."
+    },
+    "ensembleIkat": {
+      "alt": "A 19th-century Uzbek silk ikat ensemble on a dress form against a dark grey backdrop.",
+      "caption": "Ensemble, Uzbekistan, 19th century. Silk, cotton; ikat woven. The Met, CC0."
+    },
+    "coatChoga": {
+      "alt": "A red wool coat (choga) laid flat with its sleeves outstretched, covered in small floral motifs and edged with a patterned border.",
+      "caption": "Coat (choga), present-day Turkmenistan, mid-19th century or earlier. The Met, CC0."
+    },
+    "suzaniHanging": {
+      "alt": "An embroidered suzani hanging with pink and red floral medallions on a pale cotton ground.",
+      "caption": "Hanging (suzani), present-day Uzbekistan, early 19th century. Silk embroidery on cotton. The Met, CC0."
+    },
+    "suzaniCover": {
+      "alt": "An embroidered suzani cover with rows of red and orange rosettes and leafy vines.",
+      "caption": "Cover (suzani), present-day Uzbekistan, early 19th century. Silk on linen; embroidered. The Met, CC0."
+    },
+    "robeFrancaise": {
+      "alt": "An 18th-century French silk gown, a robe à la française, with ruched trimming, on a mannequin.",
+      "caption": "Robe à la française, French, 1760–70. Silk. The Met, CC0."
+    },
+    "vestEmbroidered": {
+      "alt": "A short sleeveless vest densely embroidered with gold cord and set with rows of round buttons, on a dress form.",
+      "caption": "Vest, Albania, fourth quarter of the 19th century. Silk, metal, wool. The Met, CC0."
+    }
+  }
 }

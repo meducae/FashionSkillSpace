@@ -33,7 +33,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
             </Eyebrow>
             <h1 className="font-display text-display-lg text-ink">{project.title}</h1>
             {project.description && <p className="text-body-lg text-ink-2">{project.description}</p>}
-            {project.isSeed && <DemoDataMark />}
+            {project.isSeed && <DemoDataMark className="w-fit" />}
           </div>
           {caps.includes("design.create") && (
             <CreatePieceDialog projectId={project.id} garments={data.garments} initialGarment={data.newPiece} locale={locale} />
@@ -41,10 +41,15 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
         </div>
       </header>
 
-      {brief && <BriefStrip brief={brief} />}
+      {brief && (
+        <BriefStrip
+          brief={brief}
+          canSubmit={brief.status === "open" && !!viewer && project.members.some((m) => m.user.id === viewer.id)}
+        />
+      )}
 
       <section aria-labelledby="line-h">
-        <SectionTitle id="line-h" meta={t("line.count", { count: pieces.length })}>
+        <SectionTitle id="line-h" issue={t("issue", { n: "01" })} meta={t("line.count", { count: pieces.length })}>
           {t("line.title")}
         </SectionTitle>
         <p className="-mt-2 mb-6 max-w-prose text-ui-md text-ink-3">{t("line.help")}</p>
@@ -57,7 +62,9 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
             <PlanBoard plan={project.plan} />
           ) : (
             <section aria-labelledby="plan-h">
-              <SectionTitle id="plan-h">{t("plan.title")}</SectionTitle>
+              <SectionTitle id="plan-h" issue={t("issue", { n: "02" })}>
+                {t("plan.title")}
+              </SectionTitle>
               <p className="text-ui-md text-ink-3">{t("plan.empty")}</p>
             </section>
           )}

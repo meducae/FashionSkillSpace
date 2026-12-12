@@ -23,10 +23,15 @@ import * as skillsRead from "../read/skills";
 import { demoPersonas } from "../services/auth";
 
 export { getViewer };
-export type { DesignDetail, LibraryAssetDTO } from "../read/designs";
-export type { AttentionDTO, ProjectCredit } from "../read/projects";
-export type { BrandListItem } from "../read/briefs";
-export type { DraftDTO } from "../services/versions";
+export type {
+  AttentionDTO,
+  BrandListItem,
+  DesignDetail,
+  DraftDTO,
+  LibraryAssetDTO,
+  ProjectCreditDTO,
+  ProjectCreditDTO as ProjectCredit,
+} from "@/contracts/domain";
 
 const ctxAndActor = async () => ({ ctx: getContext(), actor: await getViewer() });
 

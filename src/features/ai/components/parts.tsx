@@ -21,11 +21,11 @@ import { useElapsed } from "../hooks";
 /** The explicit "AI" attribution: verdigris glyph + label. Always paired with text, never colour alone. */
 export function AiMark({ className, children }: { className?: string; children?: ReactNode }) {
   const t = useTranslations("ai");
+  // The identity's "ai" glyph is itself the AI monogram, so it carries the label (no doubled "AI AI").
   return (
-    <span className={cx("inline-flex items-center gap-1 text-(length:--ui-fs-xs) font-medium tracking-[0.04em] text-ai", className)}>
-      <Icon name="ai" size={12} />
-      <span>{t("tag")}</span>
-      {children ? <span className="font-normal tracking-normal text-ink-3">· {children}</span> : null}
+    <span className={cx("inline-flex items-center gap-1 text-(length:--ui-fs-xs) text-ai", className)}>
+      <Icon name="ai" size={16} label={t("tag")} />
+      {children ? <span className="text-ink-3">{children}</span> : null}
     </span>
   );
 }
@@ -62,7 +62,7 @@ function StepFacts({ step, params }: { step: AiRunStep; params: StepParams }) {
   if (typeof params.outputTokens === "number") facts.push(t("stepNote.tokens", { outputTokens: params.outputTokens }));
   if (typeof params.adjusted === "number" && params.adjusted > 0) facts.push(t("stepNote.adjusted", { adjusted: params.adjusted }));
   if (!facts.length) return null;
-  return <p className="m-0 truncate text-(length:--ui-fs-xs) text-ink-3">{facts.join(" · ")}</p>;
+  return <p className="m-0 text-(length:--ui-fs-xs) leading-snug text-ink-3">{facts.join(" · ")}</p>;
 }
 
 function ActiveElapsed({ since }: { since: string }) {
@@ -107,7 +107,7 @@ export function RunTimeline({ kind, steps, status, className }: { kind: AiRunKin
               <div className="flex items-baseline gap-2">
                 <span
                   className={cx(
-                    "min-w-0 flex-1 truncate text-(length:--ui-fs-sm)",
+                    "min-w-0 flex-1 text-(length:--ui-fs-sm) leading-snug",
                     step.status === "failed" ? "text-danger" : step.status === "active" ? "text-ink" : "text-ink-2",
                   )}
                 >
@@ -217,6 +217,16 @@ export function ContextChips({ context, className }: { context: AiContextSummary
             {context.baseVersion !== null ? t("context.baseVersion", { number: context.baseVersion }) : t("context.initial")}
           </Chip>
           <Chip icon="edit">{t("stats.changes", { n: context.changes })}</Chip>
+        </ul>
+      );
+    case "brief_check":
+      return (
+        <ul className={cx("m-0 flex list-none flex-wrap gap-1 p-0", className)}>
+          <Chip icon="brief" title={context.brief.house}>
+            {t("context.brief", { title: context.brief.title })}
+          </Chip>
+          <Chip icon="version">{t("stats.versions", { n: context.versions })}</Chip>
+          <Chip icon="approve">{t("stats.items", { n: context.items })}</Chip>
         </ul>
       );
   }

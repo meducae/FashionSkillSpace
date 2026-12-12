@@ -11,6 +11,7 @@ import { designStateSchema, type DesignState } from "@/contracts/design-state";
 import type {
   AlternativeKind,
   AlternativeSummary,
+  DraftDTO,
   VersionCredit,
   VersionOrigin,
   VersionSummary,
@@ -635,13 +636,7 @@ export async function createDesign(
 /* Drafts (private autosave)                                           */
 /* ------------------------------------------------------------------ */
 
-export interface DraftDTO {
-  designId: string;
-  alternativeId: string;
-  state: DesignState;
-  baseVersionId: string | null;
-  updatedAt: string;
-}
+export type { DraftDTO } from "@/contracts/domain";
 
 function draftTarget(ctx: Ctx, actor: Actor, designId: string, alternativeId: string) {
   const { design, subject, facts } = loadDesignForActor(ctx, actor, designId);
@@ -731,13 +726,20 @@ export function attachPreviews(ctx: Ctx, actor: Actor | null, versionId: string,
   writeTx(ctx.db, (tx) => {
     assertPreviews(tx, design.projectId, previews);
     const at = ctx.now().toISOString();
+    // Insert-only (security review F4): a view that exists can never be swapped after people reviewed it.
+    const existing = new Set(
+      tx
+        .select({ view: versionPreviews.view })
+        .from(versionPreviews)
+        .where(eq(versionPreviews.versionId, versionId))
+        .all()
+        .map((r) => r.view),
+    );
+    const taken = previews.filter((p) => existing.has(p.view)).map((p) => p.view);
+    if (taken.length) throw new AppError("preview_exists", "these views already have previews", { views: taken });
     for (const p of previews) {
       tx.insert(versionPreviews)
         .values({ versionId, view: p.view, blobHash: p.hash, width: p.width, height: p.height, createdAt: at })
-        .onConflictDoUpdate({
-          target: [versionPreviews.versionId, versionPreviews.view],
-          set: { blobHash: p.hash, width: p.width, height: p.height, createdAt: at },
-        })
         .run();
       addBlobRef(tx, ctx, { hash: p.hash, scope: "project", projectId: design.projectId, refType: "preview", refId: versionId });
     }

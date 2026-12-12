@@ -40,3 +40,14 @@ export function safeNextPath(value: unknown, fallback: string = routes.studio): 
     return fallback;
   }
 }
+
+/** External links from user or brand data: only http(s) URLs are rendered as links (no javascript:, data:, etc.). */
+export function safeExternalUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}

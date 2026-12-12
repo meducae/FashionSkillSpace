@@ -9,6 +9,21 @@ import type { EvidenceDTO } from "@/contracts/domain";
 import { Icon } from "@/icons";
 import { Link } from "@/ui";
 
+/** "House art director ×1.0 · outcome ×0.8 · house brief ×1.0 · repeated verifier ×0.6" — what this item is worth. */
+function WeightLine({ f }: { f: NonNullable<EvidenceDTO["weightFactors"]> }) {
+  const t = useTranslations("review");
+  const n = (x: number) => `×${x.toFixed(x < 0.1 ? 2 : 1)}`;
+  const parts = [
+    `${t(`evidence.weight.tier.${f.tier}`)} ${n(f.credibility)}`,
+    `${t("evidence.weight.outcome")} ${n(f.outcome)}`,
+    `${t("evidence.weight.scope")} ${n(f.scope)}`,
+  ];
+  if (f.repeat < 1) parts.push(`${t("evidence.weight.repeat")} ${n(f.repeat)}`);
+  if (f.critique < 1) parts.push(`${t("evidence.weight.critique")} ${n(f.critique)}`);
+  if (f.recency < 1) parts.push(`${t("evidence.weight.recency")} ${n(f.recency)}`);
+  return <p className="font-mono text-ui-xs text-ink-3">{parts.join(" · ")}</p>;
+}
+
 export function EvidenceRecorded({ evidence }: { evidence: EvidenceDTO[] }) {
   const t = useTranslations("review");
   const tr = useTranslations("roles");
@@ -55,8 +70,13 @@ export function EvidenceRecorded({ evidence }: { evidence: EvidenceDTO[] }) {
                       ))}
                     </ul>
                     {e.statement && <p className="text-ui-sm text-ink-2">{e.statement}</p>}
+                    {e.weightFactors && <WeightLine f={e.weightFactors} />}
                     <p className="text-ui-xs text-ink-3">
-                      {e.verifier ? t("evidence.verifiedBy", { name: e.verifier.name }) : t("evidence.selfCritique")}
+                      {e.verifier
+                        ? e.verifierOrg
+                          ? t("evidence.verifiedByFor", { name: e.verifier.name, org: e.verifierOrg.name })
+                          : t("evidence.verifiedBy", { name: e.verifier.name })
+                        : t("evidence.selfCritique")}
                       {e.isSeed ? ` · ${t("evidence.demo")}` : ""}
                     </p>
                   </>

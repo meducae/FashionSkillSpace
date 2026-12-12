@@ -17,7 +17,7 @@ import {
 export const DEFAULT_PRESENTATION: Presentation = {
   environment: "atelier",
   exposure: 1,
-  background: "#d8d5cf",
+  background: "#2a2a2a", // neutral studio stage (--a-viewport, design-system §11); new pieces only
   mannequin: true,
 };
 

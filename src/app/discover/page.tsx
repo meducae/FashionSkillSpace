@@ -9,7 +9,7 @@ import { PieceGrid } from "@/features/discover/piece-grid";
 import { DiscoverSection, type SectionState } from "@/features/discover/section";
 import { listBrands, listBriefs, listPublicPieces, listTalent, type Result } from "@/features/shell/data";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
+import { VIEWER_READY } from "@/features/shell/engine";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.meta");
@@ -57,7 +57,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
   const retry = t("sections.retry");
 
   return (
-    <PublicShell>
+    <>
       <Frame className="pt-10 pb-8 lg:pt-14 lg:pb-10">
         <Eyebrow>{t("header.eyebrow")}</Eyebrow>
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
@@ -94,7 +94,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
             id="pieces"
             index={showAll ? "02" : undefined}
             title={t("sections.pieces.title")}
-            lede={t("sections.pieces.lede")}
+            lede={VIEWER_READY ? t("sections.pieces.lede") : t("sections.pieces.ledeStill")}
             all={showAll ? { href: discoverHref({ ...params, view: "pieces" }), label: t("sections.pieces.all") } : null}
             state={stateOf(piecesByRole)}
             emptyText={t("sections.pieces.empty")}
@@ -136,6 +136,6 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
           </DiscoverSection>
         ) : null}
       </Frame>
-    </PublicShell>
+    </>
   );
 }

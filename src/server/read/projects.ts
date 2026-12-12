@@ -2,13 +2,13 @@
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type {
   ActivityDTO,
+  AttentionDTO,
   InvitationDTO,
-  NoteDTO,
+  ProjectCreditDTO,
   ProjectDetail,
   ProjectSummary,
   ReviewDTO,
   ReviewStatus,
-  UserSummary,
 } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
 import { canViewProject, loadProjectFacts, loadSubject, projectCapabilities, visibleProjectsCondition } from "../authz";
@@ -66,14 +66,11 @@ export function readProjectActivity(ctx: Ctx, actor: Actor | null, projectId: st
   return activityDTOs(ctx.db, rows);
 }
 
-export interface ProjectCredit {
-  user: UserSummary;
-  role: ProjectRole;
-  contributions: { versionId: string; designId: string; number: number; contribution: string; approved: boolean }[];
-}
+/** @deprecated use ProjectCreditDTO from @/contracts/domain */
+export type ProjectCredit = ProjectCreditDTO;
 
 /** The credits masthead: who did what, per role, across every version of the project. */
-export function readProjectCredits(ctx: Ctx, actor: Actor | null, projectId: string): ProjectCredit[] | null {
+export function readProjectCredits(ctx: Ctx, actor: Actor | null, projectId: string): ProjectCreditDTO[] | null {
   const subject = loadSubject(ctx.db, actor);
   const facts = loadProjectFacts(ctx.db, subject?.id ?? null, projectId);
   if (!facts || !canViewProject(subject, facts)) return null;
@@ -87,7 +84,7 @@ export function readProjectCredits(ctx: Ctx, actor: Actor | null, projectId: str
     ctx.db,
     rows.map((r) => r.id),
   );
-  const byKey = new Map<string, { userId: string; role: ProjectRole; contributions: ProjectCredit["contributions"] }>();
+  const byKey = new Map<string, { userId: string; role: ProjectRole; contributions: ProjectCreditDTO["contributions"] }>();
   for (const v of rows)
     for (const c of v.credits) {
       const key = `${c.userId}:${c.role}`;
@@ -150,17 +147,7 @@ export function readMyReviews(
 }
 
 
-export interface AttentionDTO {
-  /** Sign-offs that asked for changes on work the viewer authored, is credited on, or requested. */
-  changesRequested: ReviewDTO[];
-  /** Open sign-offs waiting for the viewer's decision. */
-  signOffQueue: ReviewDTO[];
-  /** Unresolved notes by others (incl. AI notes) on pieces the viewer works on. */
-  openNotes: NoteDTO[];
-  /** Unresolved fit notes on pieces the viewer works on. */
-  openFitNotes: NoteDTO[];
-  invitations: InvitationDTO[];
-}
+export type { AttentionDTO } from "@/contracts/domain";
 
 /** Studio "Needs your attention" for the signed-in viewer (only projects they are still a member of). */
 export function readAttention(ctx: Ctx, actor: Actor | null, limit = 20): AttentionDTO {

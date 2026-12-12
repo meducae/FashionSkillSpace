@@ -97,6 +97,31 @@ export function leavePresence(projectId: string, connectionId: string): void {
   broadcastPresence(projectId);
 }
 
+/* Connection budget (security review F8): per client key and global caps on open SSE streams. */
+const connections = (globalThis as typeof globalThis & { __atelierSse?: Map<string, number> }).__atelierSse ??= new Map();
+export const SSE_LIMITS = { perClient: 8, perProjectAnonymous: 200, global: 2000 };
+
+/** Reserve a stream slot; returns a release function, or null when a cap is reached. */
+export function reserveConnection(keys: string[]): (() => void) | null {
+  const total = connections.get("*") ?? 0;
+  if (total >= SSE_LIMITS.global) return null;
+  for (const key of keys) {
+    const limit = key.startsWith("anon:") ? SSE_LIMITS.perProjectAnonymous : SSE_LIMITS.perClient;
+    if ((connections.get(key) ?? 0) >= limit) return null;
+  }
+  for (const key of [...keys, "*"]) connections.set(key, (connections.get(key) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    for (const key of [...keys, "*"]) {
+      const n = (connections.get(key) ?? 1) - 1;
+      if (n <= 0) connections.delete(key);
+      else connections.set(key, n);
+    }
+  };
+}
+
 /** Test helper: number of live subscribers for a project. */
 export function listenerCount(projectId: string): number {
   return bus.listeners.get(projectId)?.size ?? 0;

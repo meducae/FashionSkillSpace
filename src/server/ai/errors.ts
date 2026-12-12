@@ -20,7 +20,9 @@ export const AI_ERROR_CODES = [
   "proposal_stale", // the line moved since the reviewed version
   "proposal_decided", // proposal was already accepted/rejected
   "interrupted", // the server restarted while the run was queued or running
-  "too_many_runs", // per-person hourly budget on the shared Codex login
+  "too_many_runs", // per-person budget on the shared Codex login (hourly, or too many active runs)
+  "queue_full", // the shared queue is saturated; try again shortly
+  "tool_blocked", // the model tried to run a tool; the process was killed and nothing was kept
   "internal",
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];

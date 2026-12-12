@@ -11,7 +11,7 @@ import { test } from "@playwright/test";
 
 const LANDED_FLAGS = {
   shell: true, // public header/footer, locale switcher, not-found/error pages (uipub)
-  landing: false, // editorial landing on / (uipub)
+  landing: true, // editorial landing on / (uipub)
   auth: true, // /signin, /signup, session cookie (platform + uipub)
   demoLogin: true, // one-click demo personas (platform endpoint + uipub cards)
   projectsApi: true, // /api/projects/** reads (platform)
@@ -20,17 +20,18 @@ const LANDED_FLAGS = {
   uploads: true, // POST /api/projects/:id/assets (platform + codex-assets)
   realtime: true, // GET /api/projects/:id/events SSE (platform)
   projectPage: true, // /projects/[projectId] (uiws)
-  workspace: false, // /projects/[projectId]/atelier/[designId] (uiws + codex-engine)
-  review: false, // /projects/[projectId]/reviews/[reviewId] (uiws)
+  workspace: true, // /projects/[projectId]/atelier/[designId] (uiws; viewport may still be the dev stub)
+  engine: false, // the real AtelierViewport (codex-engine) inside the workspace
+  review: true, // /projects/[projectId]/reviews/[reviewId] (uiws)
   discover: true, // /discover (uipub)
-  brief: false, // /briefs/[briefId] (uipub)
-  house: false, // /houses/[slug] (uipub)
-  folio: false, // /u/[handle] (uipub)
-  studio: false, // /studio, /studio/briefs/new, /studio/talent (uipub + ai)
-  credits: false, // /credits (uipub)
+  brief: true, // /briefs/[briefId] (uipub)
+  house: true, // /houses/[slug] (uipub)
+  folio: true, // /u/[handle] (uipub)
+  studio: true, // /studio, /studio/briefs/new, /studio/talent (uipub + ai)
+  credits: true, // /credits (uipub)
   designKit: true, // /internal/design: every src/ui primitive rendered (components)
   aiApi: true, // /api/ai/** runs, proposals, health (ai)
-  ai: false, // AI panels in the workspace and studio (ai)
+  ai: true, // AI panels in the workspace and studio (ai)
 } as const;
 
 export type Feature = keyof typeof LANDED_FLAGS;

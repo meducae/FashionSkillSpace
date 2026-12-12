@@ -10,6 +10,7 @@
  *   loadWeights / skillScoresFor — effective weights (pair + critique factors) and SkillScores
  */
 import { and, eq, gt, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import { capabilitiesFor } from "@/contracts/roles";
 import type { DesignState, StateChange } from "@/contracts/design-state";
 import type { Criterion, SkillScore, VersionCredit } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
@@ -26,6 +27,8 @@ import {
   evidence,
   notes,
   projectMembers,
+  projects,
+  reviewDecisions,
   reviews,
   submissions,
   submissionVersions,
@@ -33,12 +36,14 @@ import {
 } from "../db/schema";
 import { parseState, type VersionRow } from "../dto/versions";
 import {
-  approvalCredibility,
   approvalOutcome,
+  approvalTier,
   computeSkillScores,
-  computeWeights,
-  mentorCredibility,
+  computeWeightBreakdowns,
+  mentorTier,
   SCORING,
+  tierCredibility,
+  type WeightBreakdown,
   type WeightInput,
 } from "./scoring";
 
@@ -107,6 +112,25 @@ function versionChanges(db: Db, v: VersionRow, parentState: DesignState | null):
   return changes;
 }
 
+/**
+ * Verified standing of a verifier (D-platform-10): a member of a verified house or education partner, or someone a
+ * house / verified partner has itself verified. Throwaway accounts have none.
+ */
+export function verifierStanding(db: Db, userId: string): boolean {
+  const member = db
+    .select({ id: brands.id })
+    .from(brandMembers)
+    .innerJoin(brands, eq(brands.id, brandMembers.brandId))
+    .where(and(eq(brandMembers.userId, userId), eq(brands.verified, true)))
+    .get();
+  if (member) return true;
+  return !!db
+    .select({ id: evidence.id })
+    .from(evidence)
+    .where(and(eq(evidence.userId, userId), sql`${evidence.credibility} >= ${SCORING.credibility.house}`, sql`${evidence.verifierId} <> ${userId}`))
+    .get();
+}
+
 function isHouseMember(db: Db, userId: string, brandId: string | null): boolean {
   if (!brandId) return false;
   return !!db
@@ -168,12 +192,13 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
     }
   const rolesCreditedInSpan = new Set([...pairs.values()].map((p) => p.role)).size;
 
-  // D-014: fit notes resolved within the span count as demonstrated fit assessment for their authors.
+  // D-014: fit notes resolved within the span count as demonstrated fit assessment for their authors — only when
+  // someone else who may resolve notes resolved them (a self-resolved note proves nothing).
   const spanStart = span[0]?.parentId
     ? (tx.select({ at: versions.createdAt }).from(versions).where(eq(versions.id, span[0].parentId)).get()?.at ?? "")
     : "";
   const fitNotes = tx
-    .select({ authorId: notes.authorId })
+    .select({ authorId: notes.authorId, resolvedById: notes.resolvedById })
     .from(notes)
     .where(
       and(
@@ -186,8 +211,21 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       ),
     )
     .all();
+  const resolvers = new Map(
+    tx
+      .select({ userId: projectMembers.userId, roles: projectMembers.roles })
+      .from(projectMembers)
+      .where(eq(projectMembers.projectId, a.projectId))
+      .all()
+      .map((m) => [m.userId, m.roles]),
+  );
+  const projectOwner = tx.select({ ownerId: projects.ownerId }).from(projects).where(eq(projects.id, a.projectId)).get()?.ownerId;
+  const canResolve = (userId: string | null) =>
+    !!userId && capabilitiesFor(resolvers.get(userId) ?? [], userId === projectOwner).has("note.resolve");
   const resolvedFitNotes = new Map<string, number>();
-  for (const n of fitNotes) if (n.authorId) resolvedFitNotes.set(n.authorId, (resolvedFitNotes.get(n.authorId) ?? 0) + 1);
+  for (const n of fitNotes)
+    if (n.authorId && n.resolvedById && n.resolvedById !== n.authorId && canResolve(n.resolvedById))
+      resolvedFitNotes.set(n.authorId, (resolvedFitNotes.get(n.authorId) ?? 0) + 1);
   if (resolvedFitNotes.size) {
     const memberRoles = new Map(
       tx
@@ -210,7 +248,12 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
   const briefCriteriaScored = !!a.briefId && a.scores.length > 0 && a.criteria.length > 0;
   const pieces = approvedPiecesInProject(tx, a.projectId, a.version.designId);
   const actingForHouse = isHouseMember(tx, a.reviewerId, a.briefBrandId);
-  const credibility = approvalCredibility({ actingForHouse, teamArtDirector: a.reviewerRole === "art_director" });
+  const tier = approvalTier({
+    actingForHouse,
+    teamArtDirector: a.reviewerRole === "art_director",
+    established: actingForHouse || verifierStanding(tx, a.reviewerId),
+  });
+  const credibility = tierCredibility(tier);
   const outcome = approvalOutcome(a.scores.map((s) => s.score));
   const scope = a.briefId ? SCORING.scope.brief : SCORING.scope.team;
 
@@ -245,9 +288,12 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       statement: [...new Set(pair.contributions)].join("; ").slice(0, 600),
       criteriaScores: scored,
       credibility,
+      credibilityTier: tier,
       outcome,
       scope,
-      sourceKey: `review:${a.reviewId}:${pair.userId}:${pair.role}`,
+      // One source per approved version and contributor: re-approving the same version (another review) never adds
+      // a second item; a more credible re-approval (e.g. the house after the team AD) replaces it in scoring.
+      sourceKey: `approval:${a.version.id}:${pair.userId}:${pair.role}`,
       isSeed: !!ctx.seed,
       createdAt: at,
     });
@@ -274,9 +320,10 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       statement: "",
       criteriaScores: scored,
       credibility: SCORING.credibility.critique,
+      credibilityTier: "critique",
       outcome: SCORING.outcome.critique,
       scope,
-      sourceKey: `critique:${a.reviewId}:${a.reviewerId}`,
+      sourceKey: `critique:${a.version.id}:${a.reviewerId}`,
       isSeed: !!ctx.seed,
       createdAt: at,
     });
@@ -329,19 +376,58 @@ export function recordSelectionEvidence(
   );
   const rolesCredited = new Set(ordered.flatMap((v) => (v.credits as VersionCredit[]).map((c) => c.role))).size;
   const pieces = designIds.length;
+  const historyIds = ordered.map((v) => v.id);
+  // Art direction is evidenced by the AD's own decisions on the submitted history (sign-offs they gave).
+  const directed = new Set(
+    historyIds.length
+      ? tx
+          .select({ reviewerId: reviewDecisions.reviewerId })
+          .from(reviewDecisions)
+          .innerJoin(reviews, eq(reviews.id, reviewDecisions.reviewId))
+          .where(and(inArray(reviews.versionId, historyIds), inArray(reviewDecisions.decision, ["approve", "request_changes"])))
+          .all()
+          .map((r) => r.reviewerId)
+      : [],
+  );
+  // Fit notes on the submitted pieces, resolved by someone else.
+  const fitAuthors = new Map<string, number>();
+  if (designIds.length)
+    for (const n of tx
+      .select({ authorId: notes.authorId, resolvedById: notes.resolvedById })
+      .from(notes)
+      .where(and(inArray(notes.designId, designIds), eq(notes.kind, "fit"), isNull(notes.parentId), isNotNull(notes.resolvedAt)))
+      .all())
+      if (n.authorId && n.resolvedById && n.resolvedById !== n.authorId) fitAuthors.set(n.authorId, (fitAuthors.get(n.authorId) ?? 0) + 1);
+
   const rows: EvidenceInsert[] = [];
   for (const m of members) {
     if (m.userId === s.deciderId) continue;
     for (const role of m.roles) {
       if (!CREATIVE_ROLES.has(role)) continue;
+      // Only people whose work is in the selected submission: authored/credited changes, sign-offs given (AD),
+      // or fit notes acted upon (model). Late joiners and passengers get nothing.
       const mine = ordered
         .filter((v) => v.authorId === m.userId || (v.credits as VersionCredit[]).some((c) => c.userId === m.userId && c.role === role))
         .flatMap((v) => changes.get(v.id) ?? []);
+      const directedWork = role === "art_director" && directed.has(m.userId);
+      const fitWork = fitAuthors.get(m.userId) ?? 0;
+      if (!mine.length && !directedWork && !fitWork) continue;
       const skills = new Set<SkillId>(
-        evidenceSkills({ role, changes: mine, briefCriteriaScored: true, approvedPiecesInProject: pieces, rolesCreditedInSpan: rolesCredited }),
+        evidenceSkills({
+          role,
+          changes: mine,
+          briefCriteriaScored: true,
+          approvedPiecesInProject: pieces,
+          rolesCreditedInSpan: rolesCredited,
+          resolvedFitNotes: fitWork,
+        }),
       );
-      if (ROLE_SKILLS[role].includes("brief_interpretation")) skills.add("brief_interpretation");
-      if (role === "art_director") skills.add("art_direction");
+      if (directedWork) {
+        skills.add("art_direction");
+        if (ROLE_SKILLS[role].includes("brief_interpretation")) skills.add("brief_interpretation");
+      } else if (skills.size && ROLE_SKILLS[role].includes("brief_interpretation")) {
+        skills.add("brief_interpretation");
+      }
       if (!skills.size) continue;
       rows.push({
         id: newId("evd"),
@@ -358,6 +444,7 @@ export function recordSelectionEvidence(
         statement: "",
         criteriaScores: [],
         credibility: SCORING.credibility.house,
+        credibilityTier: "house",
         outcome: s.status === "selected" ? SCORING.outcome.selected : SCORING.outcome.shortlisted,
         scope: SCORING.scope.brief,
         sourceKey: `submission:${s.submissionId}:${m.userId}:${role}`,
@@ -412,7 +499,10 @@ export function recordMentorEvidence(
       verifierRole: "mentor",
       statement: m.statement.slice(0, 1200),
       criteriaScores: [],
-      credibility: mentorCredibility(mentorOfVerifiedPartner(tx, m.mentorId)),
+      ...(() => {
+        const tier = mentorTier(mentorOfVerifiedPartner(tx, m.mentorId), verifierStanding(tx, m.mentorId));
+        return { credibility: tierCredibility(tier), credibilityTier: tier };
+      })(),
       outcome: SCORING.outcome.mentor,
       scope: SCORING.scope.mentored,
       sourceKey: `mentor:${id}`,
@@ -464,6 +554,11 @@ function agreedCritiques(db: Db, rows: EvidenceRow[]): Set<string> {
 
 /** Effective weights for the given rows, computed over each user's complete evidence (pair factors need it). */
 export function loadWeights(db: Db, rows: EvidenceRow[], now: Date): Map<string, number> {
+  return new Map([...loadWeightBreakdowns(db, rows, now)].map(([id, b]) => [id, b.weight]));
+}
+
+/** Weights with every factor, for explaining them in the UI. */
+export function loadWeightBreakdowns(db: Db, rows: EvidenceRow[], now: Date): Map<string, WeightBreakdown> {
   if (!rows.length) return new Map();
   const userIds = [...new Set(rows.map((r) => r.userId))];
   const all = db.select().from(evidence).where(inArray(evidence.userId, userIds)).all();
@@ -480,7 +575,7 @@ export function loadWeights(db: Db, rows: EvidenceRow[], now: Date): Map<string,
     createdAt: r.createdAt,
     critiqueAgreed: agreed.has(r.id),
   }));
-  return computeWeights(inputs, now);
+  return computeWeightBreakdowns(inputs, now);
 }
 
 /** SkillScores per user from ALL their evidence (redacted items still count; see dto/collab.ts). */

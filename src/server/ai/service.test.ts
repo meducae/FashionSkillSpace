@@ -6,7 +6,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreativeReview, ProjectPlan, TalentMatch } from "@/contracts/ai";
 import type { AssetManifest } from "@/contracts/asset";
@@ -485,5 +485,90 @@ describe("e2e test double (FAKE_CODEX_SCENARIO=auto)", () => {
     const state = { ...parseState(base), parts: { "p1-lining": { color: "#1f3a5f" } } };
     const note = await finished((await startRun(ctx, designer, { kind: "change_note", designId: ids.designId, baseVersionId: ids.v2, state }, () => ctx)).run.id);
     expect((note.run.output as { note: string }).note).toContain("Lining (p1-lining)");
+  });
+});
+
+describe("hardening (security review)", () => {
+  it("a run whose model tries a tool fails tool_blocked and keeps nothing", async () => {
+    process.env.FAKE_CODEX_SCENARIO = "tool_item";
+    const run = await finished((await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2 }, () => ctx)).run.id);
+    expect(run.run.status).toBe("failed");
+    expect(run.run.error?.code).toBe("tool_blocked");
+    expect(run.run.output).toBeNull();
+    expect(run.proposals).toEqual([]);
+  });
+
+  it("refuses a change note whose working state names an asset the project cannot use", async () => {
+    const at = new Date().toISOString();
+    db.insert(t.projects).values({ id: "pr_other", title: "Other", visibility: "private", ownerId: outsider.id, createdAt: at, updatedAt: at }).run();
+    const glb = db.select().from(t.assets).where(eq(t.assets.id, "dress-test")).get()!;
+    db.insert(t.assets).values({ ...glb, id: "secret-asset", projectId: "pr_other", name: "Unreleased capsule coat" }).run();
+    const base = db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!;
+    const state = { ...parseState(base), base: { assetId: "secret-asset", blobHash: glb.blobHash } };
+    await expect(startRun(ctx, designer, { kind: "change_note", designId: ids.designId, baseVersionId: ids.v2, state }, () => ctx)).rejects.toMatchObject({
+      code: "invalid_input",
+    });
+  });
+
+  it("limits a person to two active runs on the shared slot", async () => {
+    process.env.FAKE_CODEX_SCENARIO = "hang";
+    const base = db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!;
+    const a = await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2 }, () => ctx);
+    const b = await startRun(ctx, designer, { kind: "change_note", designId: ids.designId, baseVersionId: ids.v2, state: { ...parseState(base), parts: { "p1-lining": { color: "#123456" } } } }, () => ctx);
+    await expect(startRun(ctx, designer, { kind: "brief_check", projectId: "pr_1" }, () => ctx)).rejects.toMatchObject({ code: "too_many_runs" });
+    cancelRun(ctx, designer, b.run.id);
+    cancelRun(ctx, designer, a.run.id);
+    await finished(a.run.id);
+    await finished(b.run.id);
+  });
+});
+
+describe("brief check (D-017)", () => {
+  it("checks every brief item against the team's package, citing package versions only", async () => {
+    const head = db.select().from(t.alternatives).where(and(eq(t.alternatives.designId, ids.designId), eq(t.alternatives.kind, "main"))).get()!.headVersionId!;
+    await answer({
+      summary: "Two looks are not there yet; renders are missing.",
+      items: [
+        { id: "r1", kind: "requirement", text: "Two looks", status: "partly", rationale: "One look so far.", versionIds: [head] },
+        { id: "d1", kind: "deliverable", text: "Signed-off renders", status: "not_evidenced", rationale: "No previews.", versionIds: [] },
+        { id: "c-brand", kind: "requirement", text: "Brand fit", status: "met", rationale: "On palette.", versionIds: [head] },
+        { id: "r1", kind: "requirement", text: "dup", status: "met", rationale: "x", versionIds: [head] },
+        { id: "d1", kind: "deliverable", text: "x", status: "met", rationale: "x", versionIds: ["ver_from_elsewhere"] },
+      ],
+      missing: ["Add the second look", "Capture front/back/three-quarter renders"],
+    });
+    await expect(startRun(ctx, outsider, { kind: "brief_check", projectId: "pr_1" }, () => ctx)).rejects.toMatchObject({ code: "not_found" });
+    const run = await finished((await startRun(ctx, designer, { kind: "brief_check", projectId: "pr_1", statement: "Our resort look." }, () => ctx)).run.id);
+    expect(run.run.status).toBe("succeeded");
+    expect(run.context).toMatchObject({
+      kind: "brief_check",
+      brief: { id: "br_1" },
+      versions: 1,
+      items: 3,
+      checklist: [
+        { id: "r1", kind: "requirement", text: "Two looks" },
+        { id: "d1", kind: "deliverable", text: "Signed-off renders" },
+        { id: "c-brand", kind: "criterion" },
+      ],
+    });
+    const out = run.run.output as { items: { id: string; kind: string; status: string }[] };
+    expect(out.items.map((i) => [i.id, i.kind, i.status])).toEqual([
+      ["r1", "requirement", "partly"],
+      ["d1", "deliverable", "not_evidenced"],
+      ["c-brand", "criterion", "met"],
+    ]);
+    expect(run.run.dropped.map((d) => d.reason)).toEqual(["kind_corrected:c-brand", "duplicate:r1", "duplicate:d1"]);
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.prompt).toContain("Our resort look.");
+    // the project's team (house members included) can read it; a stranger cannot
+    expect(getRunDetail(ctx, director, run.run.id).run.id).toBe(run.run.id);
+    expect(() => getRunDetail(ctx, outsider, run.run.id)).toThrow(/not found/);
+  });
+
+  it("refuses a package with versions from another project", async () => {
+    await expect(startRun(ctx, designer, { kind: "brief_check", projectId: "pr_1", versionIds: ["ver_nope"] }, () => ctx)).rejects.toMatchObject({
+      code: "invalid_input",
+    });
   });
 });

@@ -9,8 +9,6 @@
   "compare": {
     "title": "V{base} → V{proposed}",
     "first": "V{proposed} — first version",
-    "integrity": "History {state}",
-    "verified": "verified",
     "broken": "broken: the version chain does not check out",
     "mode": "Comparison mode",
     "split": "Split",
@@ -25,10 +23,12 @@
       "front": "Front",
       "three_quarter": "Three-quarter",
       "back": "Back"
-    }
+    },
+    "chain": "Hash chain verified · {from} → {to}",
+    "chainHelp": "Every version hashes its state and its parent; re-verified when this page loaded."
   },
   "why": {
-    "title": "Why",
+    "title": "Who changed it, and why",
     "noNote": "No design note.",
     "by": "{name} · {date}",
     "request": "Request from {name}"
@@ -105,6 +105,28 @@
     "verifiedBy": "Verified by {name}",
     "selfCritique": "Recorded as critique given",
     "demo": "Demo data",
-    "method": "Weighted by who verified it, the outcome, scope and recency. Self-approval and activity counts never add weight."
+    "method": "Weighted by who verified it, the outcome, scope and recency. Self-approval and activity counts never add weight.",
+    "verifiedByFor": "Verified by {name} for {org}",
+    "weight": {
+      "tier": {
+        "house": "Acting for the house",
+        "education_partner": "Education partner",
+        "mentor": "Mentor",
+        "team_art_director": "Team art director",
+        "other": "Verifier",
+        "unestablished": "Verifier without verified standing",
+        "critique": "Critique given"
+      },
+      "outcome": "outcome",
+      "scope": "scope",
+      "repeat": "repeated verifier",
+      "critique": "critique not yet confirmed by an outcome",
+      "recency": "recency"
+    }
+  },
+  "pending": {
+    "title": "Awaiting sign-off",
+    "help": "The reviewers score this version against the brief's criteria.",
+    "criteria": "Scored against"
   }
 }

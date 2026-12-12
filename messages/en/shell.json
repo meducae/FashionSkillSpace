@@ -53,8 +53,28 @@
   },
   "viewer": {
     "pending": "3D engine not connected yet",
-    "parts": "parts",
+    "parts": "{count, plural, one {# part} other {# parts}}",
     "loading": "Loading the 3D piece…",
     "error": "The 3D piece could not be displayed."
-  }
+  },
+  "credits": {
+    "metaTitle": "Credits & licences",
+    "eyebrow": "Colophon",
+    "title": "Credits and licences",
+    "lede": "Every typeface, icon, photograph, 3D asset and open-source package this product is made with, with its licence and attribution. Read from the files in the repository, not typed by hand.",
+    "typefaces": "Typefaces",
+    "icons": "Icons",
+    "images": "Photographs",
+    "library": "3D garments, fabrics and environments",
+    "software": "Open-source software",
+    "licence": "Licence",
+    "source": "Source",
+    "attribution": "Attribution",
+    "modified": "Changes",
+    "custom": "Custom ATELIER glyphs drawn for this product on the same grid.",
+    "libraryPending": "The 3D library catalogue has not been published yet; its assets and licences will be listed here automatically.",
+    "softwareLede": "Direct dependencies, with the licence each package declares.",
+    "unknown": "not declared"
+  },
+  "loading": "Loading…"
 }

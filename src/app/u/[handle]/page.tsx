@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { decodeHandle } from "@/features/folio/handle";
 import { getTranslations } from "next-intl/server";
 import { SKILLS, type SkillId } from "@/contracts/skills";
 import { BriefOutcomes, CreditsMasthead } from "@/features/folio/credits-and-briefs";
@@ -10,7 +11,6 @@ import { SkillBands } from "@/features/folio/skill-bands";
 import { computeStanding, creditNameIndex, evidenceForSkill } from "@/features/folio/standing";
 import { getFolio } from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 import { RetryButton } from "@/features/shell/retry-button";
 import { StatusPage } from "@/features/shell/status-page";
 import { getPublicViewer } from "@/features/shell/viewer";
@@ -28,15 +28,6 @@ export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Pr
 
 const SECTIONS = ["work", "skills", "evidence", "credits", "briefs"] as const;
 
-/** Route params may arrive percent-encoded; a malformed sequence is simply not a Folio. */
-function decodeHandle(raw: string): string | null {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return null;
-  }
-}
-
 export default async function FolioPage({ params, searchParams }: PageProps<"/u/[handle]">) {
   const [{ handle: rawHandle }, sp] = await Promise.all([params, searchParams]);
   const handle = decodeHandle(rawHandle);
@@ -44,8 +35,9 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
   const rawSkill = Array.isArray(sp.skill) ? sp.skill[0] : sp.skill;
   const activeSkill = (SKILLS as readonly string[]).includes(rawSkill ?? "") ? (rawSkill as SkillId) : null;
 
-  const [t, ts, folio, viewer] = await Promise.all([
+  const [t, tw, ts, folio, viewer] = await Promise.all([
     getTranslations("folio"),
+    getTranslations("folio.work"),
     getTranslations("shell.error"),
     getFolio(handle),
     getPublicViewer(),
@@ -53,7 +45,7 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
 
   if (!folio.ok) {
     return (
-      <PublicShell>
+      <>
         <StatusPage
           eyebrow={t("masthead.eyebrow")}
           title={t("error")}
@@ -61,7 +53,7 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
           actions={[]}
           aside={<RetryButton label={t("retry")} />}
         />
-      </PublicShell>
+      </>
     );
   }
   if (!folio.data) notFound();
@@ -71,12 +63,29 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
   const standing = computeStanding(data.evidence);
   const ledger = evidenceForSkill(data.evidence, activeSkill);
   const people = Object.fromEntries(creditNameIndex(data));
+  // "Approved by Akmal Yusupov, TOLA" — who stands behind each piece, instead of opaque evidence numbers.
+  const evidenceLabels = Object.fromEntries(
+    data.evidence.map((e) => {
+      const who =
+        e.kind === "brief_selection" && e.verifierOrg
+          ? tw("selectedBy", { org: e.verifierOrg.name })
+          : e.verifier
+            ? e.kind === "mentor_verification"
+              ? tw("verifiedBy", { name: e.verifier.name })
+              : tw("approvedBy", { name: e.verifier.name })
+            : e.verifierOrg
+              ? e.verifierOrg.name
+              : tw("privateItem");
+      const label = e.verifierOrg && e.verifier && e.kind !== "brief_selection" ? tw("atOrg", { who, org: e.verifierOrg.name }) : who;
+      return [e.id, label];
+    }),
+  );
 
   return (
-    <PublicShell>
+    <>
       <FolioMasthead folio={data} standing={standing} isOwner={isOwner} />
       <nav aria-label={t("nav.label")} className="sticky top-14 z-30 border-b border-line bg-bg">
-        <Frame className="overflow-x-auto">
+        <Frame className="overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] lg:[mask-image:none]">
           <ul className="flex min-w-max items-center gap-8 py-3">
             {SECTIONS.map((s) => (
               <li key={s}>
@@ -89,7 +98,7 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
         </Frame>
       </nav>
       <Frame>
-        <SelectedWork items={data.portfolio} people={people} isOwner={isOwner} />
+        <SelectedWork items={data.portfolio} people={people} isOwner={isOwner} evidenceLabels={evidenceLabels} />
         <div className="border-t border-line">
           <SkillBands skills={data.skills} handle={data.user.handle} activeSkill={activeSkill} />
         </div>
@@ -99,6 +108,6 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
           <BriefOutcomes briefs={data.briefs} />
         </div>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

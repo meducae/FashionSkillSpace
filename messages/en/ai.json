@@ -16,7 +16,8 @@
     "creative_review": "Creative review",
     "project_plan": "Project plan",
     "talent_match": "Talent ranking",
-    "change_note": "Change note"
+    "change_note": "Change note",
+    "brief_check": "Brief check"
   },
   "status": {
     "queued": "Waiting",
@@ -74,7 +75,7 @@
       "pending": "Check structure",
       "active": "Checking the answer's structure",
       "done": "Structure valid",
-      "failed": "The answer did not match the expected structure"
+      "failed": "Structure check failed"
     },
     "references": {
       "pending": "Check references",
@@ -108,7 +109,9 @@
     "requirements": "{n, plural, one {# requirement} other {# requirements}}",
     "revision": "{n, plural, =0 {first draft} other {revision}}",
     "candidates": "{n, plural, one {# candidate} other {# candidates}}",
-    "evidence": "{n, plural, =0 {no visible evidence} one {# evidence item} other {# evidence items}}"
+    "evidence": "{n, plural, =0 {no visible evidence} one {# evidence item} other {# evidence items}}",
+    "versions": "{n, plural, one {# version in the package} other {# versions in the package}}",
+    "items": "{n, plural, one {# brief item} other {# brief items}}"
   },
   "context": {
     "title": "What the AI sees",
@@ -167,7 +170,9 @@
     "unknown": "Something went wrong.",
     "capability_field": "Your role in this project cannot make this kind of change (for example a fabric change). Ask a designer or textile specialist to accept it.",
     "no_changes": "This proposal would not change the saved version.",
-    "origin_mismatch": "The request came from another site and was refused."
+    "origin_mismatch": "The request came from another site and was refused.",
+    "tool_blocked": "The model tried to use a tool, which AI runs may not do. The run was stopped and nothing was kept.",
+    "queue_full": "The AI queue is full right now. Try again in a few minutes."
   },
   "dropped": {
     "title": "{count, plural, one {# item removed by validation} other {# items removed by validation}}",
@@ -194,7 +199,11 @@
       "unknown_candidate": "Ranked someone who was not in your search.",
       "foreign_evidence": "Cited evidence that does not belong to this person ({ref}).",
       "no_valid_reasons": "No claim with valid evidence remained for this person.",
-      "other": "Removed ({ref})."
+      "other": "Removed ({ref}).",
+      "unknown_item": "Checked an item that is not in the brief ({ref}).",
+      "foreign_version": "Cited a version that is not in the submission package ({ref}).",
+      "uncited_status": "Said \"met\" or \"partly\" without citing a version ({ref}).",
+      "kind_corrected": "Item type corrected to the brief's own ({ref})."
     }
   },
   "cd": {
@@ -216,6 +225,8 @@
     "summary": "Verdict",
     "scores": "Against the criteria",
     "scoreValue": "{score} of 5",
+    "scoreShort": "{score}/5",
+    "again": "Ask again",
     "briefCriterion": "Brief criterion",
     "observations": "Observations",
     "observationsEmpty": "No observations.",
@@ -315,6 +326,12 @@
     "edited": "{count, plural, one {# edit} other {# edits}} to the AI draft",
     "reset": "Discard my edits",
     "draftFrom": "AI draft · {time}",
+    "overview": "{people, plural, one {# person} other {# people}} in {roles, plural, one {# role} other {# roles}} · {milestones, plural, one {# milestone} other {# milestones}} over {days, plural, one {# day} other {# days}} · {tasks, plural, one {# task} other {# tasks}} · {criteria, plural, one {# criterion} other {# criteria}}",
+    "timeline": "Milestones and tasks",
+    "dayUnit": "days",
+    "deliverablesPlaceholder": "Deliverables of this milestone, one per line",
+    "descriptionPlaceholder": "What exactly is done, and how it is checked",
+    "lists": "Deliverables, risks and questions",
     "fieldTitle": "Project title",
     "fieldSummary": "Summary",
     "roles": "Team",
@@ -386,6 +403,8 @@
       "review_given": "Review given"
     },
     "evidenceChip": "{kind} · {where}",
+    "privateProject": "Private project",
+    "searchChanged": "Your search changed since the last ranking. Rank the current candidates again.",
     "evidenceOpen": "Open evidence: {label}",
     "shortlist": "Shortlist",
     "shortlisted": "Shortlisted",
@@ -422,5 +441,29 @@
       "failed": "Failed — schema",
       "testDouble": "Test double"
     }
+  },
+  "check": {
+    "title": "Brief check",
+    "subtitle": "Checks your submission against every requirement, deliverable and criterion of the brief.",
+    "advisory": "Advisory — it never blocks your submission and creates no evidence.",
+    "start": "Check against the brief",
+    "running": "Checking the package",
+    "counts": "{met, plural, other {# met}} · {partly, plural, other {# partly}} · {missing, plural, other {# not evidenced}}",
+    "status": {
+      "met": "Met",
+      "partly": "Partly",
+      "not_evidenced": "Not evidenced",
+      "unchecked": "Not checked"
+    },
+    "uncheckedHint": "The check did not return a valid answer for this item.",
+    "groups": {
+      "requirement": "Requirements",
+      "deliverable": "Deliverables",
+      "criterion": "Evaluation criteria"
+    },
+    "missing": "Before you submit",
+    "noProject": "Choose the project you are submitting first.",
+    "versionOpen": "Open {label}",
+    "stale": "The package or statement changed since this check. Check again before submitting."
   }
 }

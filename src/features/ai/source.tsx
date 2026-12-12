@@ -25,7 +25,14 @@ export interface AiSource {
   health(refresh?: boolean): Promise<AiHealth>;
   start(request: AiRunRequest): Promise<AiRunDetail>;
   get(runId: string): Promise<AiRunDetail>;
-  list(filter: { versionId?: string; designId?: string; briefId?: string; kind?: AiRunDTO["kind"]; limit?: number }): Promise<AiRunDTO[]>;
+  list(filter: {
+    projectId?: string;
+    versionId?: string;
+    designId?: string;
+    briefId?: string;
+    kind?: AiRunDTO["kind"];
+    limit?: number;
+  }): Promise<AiRunDTO[]>;
   cancel(runId: string): Promise<AiRunDetail>;
   context(request: AiRunRequest): Promise<AiContextSummary>;
   accept(proposalId: string, note?: string): Promise<{ proposal: AiProposalView; version: VersionSummary }>;

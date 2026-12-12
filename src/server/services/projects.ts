@@ -10,7 +10,7 @@ import { newId } from "@/lib/ids";
 import { canViewBrief, loadSubject, projectCapabilities, requireProject } from "../authz";
 import type { Actor, Ctx } from "../context";
 import { writeTx, type Db } from "../db";
-import { briefs, invitations, milestones, projectMembers, projects, tasks, users } from "../db/schema";
+import { blobRefs, brandMembers, brands, briefs, invitations, milestones, portfolioItems, projectMembers, projects, tasks, users } from "../db/schema";
 import { toViewer } from "../dto/people";
 import { invitationDTOs } from "../dto/projects";
 import { AppError } from "../errors";
@@ -19,6 +19,30 @@ import { recordActivity } from "./activity";
 /* ------------------------------------------------------------------ */
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Roles that carry outside authority are not self-assignable (security review F3): `brand_rep` needs membership of
+ * a house, `mentor` membership of an education partner. Everyone else picks their roles freely.
+ */
+export function assertRolesAllowed(db: Db, userId: string, roles: readonly ProjectRole[]): void {
+  const needs = roles.filter((r) => r === "brand_rep" || r === "mentor");
+  if (!needs.length) return;
+  const kinds = new Set(
+    db
+      .select({ kind: brands.kind })
+      .from(brandMembers)
+      .innerJoin(brands, eq(brands.id, brandMembers.brandId))
+      .where(eq(brandMembers.userId, userId))
+      .all()
+      .map((r) => r.kind),
+  );
+  for (const role of needs) {
+    if (role === "brand_rep" && !kinds.has("house"))
+      throw new AppError("role_restricted", "the house representative role is for members of a house", { role });
+    if (role === "mentor" && !kinds.has("education"))
+      throw new AppError("role_restricted", "the mentor role is for members of an education partner", { role });
+  }
+}
 
 /** Turn an approved plan into milestones and tasks (task keys → ids, dependencies resolved). */
 export function instantiatePlan(
@@ -90,6 +114,7 @@ export function createProject(
     if (brief.status !== "open") throw new AppError("brief_closed", "this brief is not accepting teams");
   }
   if (args.visibility === "brief" && !brief) throw new AppError("invalid_input", "'brief' visibility needs a brief");
+  assertRolesAllowed(ctx.db, actor.id, args.myRoles);
   const at = ctx.now().toISOString();
   const projectId = opts.id ?? newId("prj");
   const taskIds = writeTx(ctx.db, (tx) => {
@@ -126,6 +151,17 @@ export function updateProject(
   const facts = requireProject(ctx.db, subject, projectId, "project.manage");
   if (patch.visibility === "brief" && !facts.briefId) throw new AppError("invalid_input", "'brief' visibility needs a brief");
   const at = ctx.now().toISOString();
+  // Making a project private withdraws its pieces from every Folio (security review F5): nothing stays public.
+  if (patch.visibility === "private" && facts.visibility !== "private") {
+    writeTx(ctx.db, (tx) => {
+      const items = tx.select({ id: portfolioItems.id }).from(portfolioItems).where(eq(portfolioItems.projectId, projectId)).all();
+      for (const item of items) {
+        tx.delete(blobRefs).where(and(eq(blobRefs.refType, "portfolio"), eq(blobRefs.refId, item.id))).run();
+        tx.delete(portfolioItems).where(eq(portfolioItems.id, item.id)).run();
+      }
+      return null;
+    });
+  }
   ctx.db
     .update(projects)
     .set({
@@ -154,6 +190,7 @@ export function inviteToProject(
   requireProject(ctx.db, subject, projectId, "member.manage");
   const invitee = ctx.db.select({ id: users.id }).from(users).where(eq(users.id, input.userId)).get();
   if (!invitee) throw new AppError("not_found", "person not found");
+  assertRolesAllowed(ctx.db, input.userId, input.roles);
   if (
     ctx.db
       .select({ userId: projectMembers.userId })
@@ -207,6 +244,20 @@ export function respondToInvitation(
   }
   if (response === "withdrawn" ? !canWithdraw : !isInvitee) throw new AppError("not_found", "invitation not found");
   if (inv.status !== "pending") throw new AppError("invitation_closed", "this invitation is no longer pending", { status: inv.status });
+  if (response === "accepted" && inv.kind === "project" && inv.projectId) {
+    // Freshness (security review F11): the project is still open and the inviter can still invite.
+    const project = ctx.db.select({ status: projects.status }).from(projects).where(eq(projects.id, inv.projectId)).get();
+    let inviterCanInvite = false;
+    try {
+      requireProject(ctx.db, loadSubject(ctx.db, { id: inv.invitedById }), inv.projectId, "member.manage");
+      inviterCanInvite = true;
+    } catch {
+      inviterCanInvite = false;
+    }
+    if (!project || project.status === "archived" || !inviterCanInvite)
+      throw new AppError("invitation_closed", "this invitation is no longer valid");
+    assertRolesAllowed(ctx.db, actor.id, inv.roles);
+  }
   const at = ctx.now().toISOString();
   writeTx(ctx.db, (tx) => {
     tx.update(invitations).set({ status: response, respondedAt: at }).where(eq(invitations.id, inv.id)).run();
@@ -232,7 +283,10 @@ export function respondToInvitation(
 }
 
 export function updateMemberRoles(ctx: Ctx, actor: Actor, projectId: string, userId: string, roles: ProjectRole[]): void {
-  requireProject(ctx.db, loadSubject(ctx.db, actor), projectId, "member.manage");
+  const facts = requireProject(ctx.db, loadSubject(ctx.db, actor), projectId, "member.manage");
+  // Role changes are the owner's call (security review F15): roles grant sign-off power.
+  if (facts.ownerId !== actor.id) throw new AppError("forbidden", "only the project owner changes roles", { capability: "member.manage" });
+  assertRolesAllowed(ctx.db, userId, roles);
   const member = ctx.db
     .select()
     .from(projectMembers)
@@ -279,6 +333,7 @@ export function updateTask(
   const isMember = facts.memberRoles !== null;
   const manages = caps.includes("project.manage") || caps.includes("member.manage");
   if (!isMember) throw new AppError("forbidden", "members only", { capability: "project.view" });
+  if (facts.status === "archived") throw new AppError("forbidden", "the project is archived", { capability: "project.manage" });
   if (patch.assigneeId !== undefined && !manages && patch.assigneeId !== actor.id && patch.assigneeId !== null)
     throw new AppError("forbidden", "only managers assign others", { capability: "member.manage" });
   if (patch.status !== undefined && !manages && task.assigneeId && task.assigneeId !== actor.id)

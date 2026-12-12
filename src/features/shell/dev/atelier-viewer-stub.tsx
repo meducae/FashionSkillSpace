@@ -20,7 +20,7 @@ export default function AtelierViewerStub({ state, className }: AtelierViewerPro
     >
       <p className="font-mono text-label text-ink-3 uppercase">{t("pending")}</p>
       <p className="font-mono text-ui-xs text-ink-3">
-        {state.schema} · {parts} {t("parts")}
+        {state.schema} · {t("parts", { count: parts })}
       </p>
     </div>
   );

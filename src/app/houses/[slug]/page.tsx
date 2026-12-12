@@ -9,9 +9,8 @@ import { PaletteStrip } from "@/features/house/palette";
 import { getBrandBySlug, listBriefs, listPublicPieces } from "@/features/shell/data";
 import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { Monogram } from "@/features/shell/monogram";
-import { PublicShell } from "@/features/shell/public-shell";
 import { RetryButton } from "@/features/shell/retry-button";
-import { routes } from "@/features/shell/routes";
+import { routes, safeExternalUrl } from "@/features/shell/routes";
 import { StatusPage } from "@/features/shell/status-page";
 import { getPublicViewer } from "@/features/shell/viewer";
 
@@ -32,9 +31,9 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
   ]);
   if (!houseResult.ok) {
     return (
-      <PublicShell>
+      <>
         <StatusPage eyebrow={t("eyebrow")} title={t("briefs.error")} body={ts("body")} actions={[]} aside={<RetryButton label={t("retry")} />} />
-      </PublicShell>
+      </>
     );
   }
   const house = houseResult.data;
@@ -48,7 +47,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
   const { identity } = house;
 
   return (
-    <PublicShell>
+    <>
       <header className="border-b border-line">
         <PaletteStrip palette={identity.palette} size="band" />
         <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-14 lg:grid-cols-12 lg:pt-14">
@@ -60,16 +59,16 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
             </p>
             <h1 className="mt-5 font-display text-display-2xl">{house.name}</h1>
             {house.about ? <p className="mt-8 max-w-[62ch] text-body-lg text-ink-2">{house.about}</p> : null}
-            {house.website ? (
+            {safeExternalUrl(house.website) ? (
               <p className="mt-4 text-body-sm">
                 <span className="text-ink-2">{t("website")}: </span>
                 <a
-                  href={house.website}
+                  href={safeExternalUrl(house.website)!}
                   rel="noopener noreferrer nofollow"
                   target="_blank"
                   className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
                 >
-                  {house.website.replace(/^https?:\/\//, "")}
+                  {house.website!.replace(/^https?:\/\//, "")}
                 </a>
               </p>
             ) : null}
@@ -130,8 +129,9 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
 
         <section aria-labelledby="house-team-title" className="border-t border-line py-12 lg:py-16">
           <h2 id="house-team-title" className="font-display text-display-md">
-            {t("team.title")}
+            {t("team.title", { house: house.name })}
           </h2>
+          <p className="mt-2 max-w-[60ch] text-body-sm text-ink-2">{t("team.lede")}</p>
           {house.members.length === 0 ? (
             <p className="mt-6 border-t border-line py-8 text-body-sm text-ink-2">{t("team.empty")}</p>
           ) : (
@@ -152,6 +152,6 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
           )}
         </section>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

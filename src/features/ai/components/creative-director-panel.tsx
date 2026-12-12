@@ -39,6 +39,8 @@ export interface CreativeDirectorPanelProps {
   viewerCapabilities: readonly Capability[];
   /** Part selected in the viewport — offered as the review's focus. */
   selectedPartId?: string | null;
+  /** Display name of the selected part (from the manifest), shown before the context preview loads. */
+  selectedPartName?: string | null;
   /** Render a proposal in the viewport (null stops the preview). */
   onPreview: (preview: CreativeDirectorPreview | null) => void;
   onAccepted: (version: VersionSummary) => void;
@@ -131,6 +133,8 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
     [versionId, canRun, health.status, active, focus, focusPartId],
   );
   const preview = useContextPreview(previewRequest);
+  const focusPartName =
+    props.selectedPartName ?? (preview.context?.kind === "creative_review" ? (preview.context.focusPart?.name ?? null) : null);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
@@ -230,20 +234,13 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   const pinned = new Map((detail?.pinned ?? []).map((p) => [p.observationId, p.noteNumber]));
   const reviewedNumber = cdContext?.version.number ?? versionNumber ?? null;
   const historyRuns = history.runs ?? [];
+  const unavailable = health.status === "unavailable" || health.status === "error";
+  // A finished review is the primary content: the composer moves below it ("Ask again").
+  const composerOnTop = canRun && !active && !review;
 
-  return (
-    <div className={cx("flex min-h-0 flex-col", className)}>
-      <PanelTop />
-
-      {/* ---- availability / composer ---- */}
-      <div className="flex flex-col gap-2.5 px-(--ui-panel-px) pb-3">
-        {health.status === "unavailable" || health.status === "error" ? (
-          <AiUnavailable reason={health.reason} retryAt={health.retryAt} onCheck={() => void health.refresh()} checking={health.checking} />
-        ) : null}
-        {!canRun ? <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("noPermission")}</p> : null}
-
-        {canRun && !active ? (
-          <>
+  const composer =
+    canRun && !active ? (
+      <>
             {workingIsDirty ? (
               <p className="m-0 flex items-start gap-1.5 text-(length:--ui-fs-xs) text-ink-3">
                 <Icon name="info" size={12} className="mt-0.5 shrink-0" />
@@ -259,15 +256,13 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
               maxLength={400}
               isDisabled={health.status !== "available"}
             />
-            {focusPartId ? (
+            {focusPartId && focusPartName ? (
               <div className="flex items-center gap-1 text-(length:--ui-fs-xs) text-ink-2">
                 <Icon name="frame" size={12} className="text-ink-3" />
-                <span className="min-w-0 flex-1 truncate">
-                  {t("focusPartChip", { name: preview.context?.kind === "creative_review" ? (preview.context.focusPart?.name ?? focusPartId) : focusPartId })}
-                </span>
+                <span className="min-w-0 flex-1 truncate">{t("focusPartChip", { name: focusPartName })}</span>
                 <IconButton
                   size="xs"
-                  label={t("clearFocusPart", { name: focusPartId })}
+                  label={t("clearFocusPart", { name: focusPartName })}
                   icon={<Icon name="close" size={12} />}
                   onPress={() => setDismissedPart(focusPartId)}
                 />
@@ -284,7 +279,13 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
             </Button>
             {startError ? <RunErrorLine code={startError} /> : null}
             {health.status === "available" ? (
-              <Disclosure title={tc("title")} level={4} className="-mx-(--ui-panel-px) border-b-0">
+              <Disclosure
+                key={review ? "after-review" : "first-review"}
+                title={tc("title")}
+                level={4}
+                className="-mx-(--ui-panel-px) border-b-0"
+                defaultExpanded={!review}
+              >
                 <div className="px-(--ui-panel-px) pb-2">
                   <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{tc("preview")}</p>
                   {preview.context ? (
@@ -301,15 +302,36 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
                 </div>
               </Disclosure>
             ) : null}
-          </>
-        ) : null}
-      </div>
+      </>
+    ) : null;
+
+  return (
+    <div className={cx("flex min-h-0 flex-col", className)}>
+      <PanelTop />
+
+      {unavailable || !canRun ? (
+        <div className="flex flex-col gap-2.5 px-(--ui-panel-px) pb-3">
+          {unavailable ? (
+            <AiUnavailable reason={health.reason} retryAt={health.retryAt} onCheck={() => void health.refresh()} checking={health.checking} />
+          ) : null}
+          {!canRun ? <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("noPermission")}</p> : null}
+        </div>
+      ) : null}
+
+      {composerOnTop ? <div className="flex flex-col gap-2.5 px-(--ui-panel-px) pb-3">{composer}</div> : null}
 
       {/* ---- the run ---- */}
       {run ? (
         <div className="flex flex-col">
           {active || run.status === "failed" || run.status === "cancelled" ? (
-            <Section title={active ? t("result", { number: reviewedNumber ?? 0 }) : tStatus(run.status)}>
+            <Section
+              title={t("result", { number: reviewedNumber ?? 0 })}
+              meta={
+                <span className={cx("text-(length:--ui-fs-xs)", run.status === "failed" ? "text-danger" : "text-ink-3")}>
+                  {tStatus(run.status)}
+                </span>
+              }
+            >
               <QueueNote position={detail?.queuePosition ?? null} />
               <RunTimeline kind="creative_review" steps={run.steps} status={run.status} />
               {run.error && run.status !== "cancelled" ? <RunErrorLine code={run.error.code} retryAt={detail?.retryAt} /> : null}
@@ -343,15 +365,20 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
                       .map((s) => (
                         <li key={s.criterionId} className="flex flex-col gap-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate text-(length:--ui-fs-sm) text-ink">{s.label}</span>
+                            <span className="min-w-0 flex-1 truncate text-(length:--ui-fs-sm) text-ink">
+                              {s.label}
+                              {!CREATIVE_CRITERIA.includes(s.criterionId as never) ? (
+                                <span className="text-ink-3"> · {t("briefCriterion")}</span>
+                              ) : null}
+                            </span>
                             <ScoreDots score={s.score} />
-                            <span className="w-9 shrink-0 text-right font-mono text-(length:--ui-fs-xs) text-ink-2 tabular-nums">
-                              {t("scoreValue", { score: s.score })}
+                            <span
+                              className="shrink-0 font-mono text-(length:--ui-fs-xs) whitespace-nowrap text-ink-2 tabular-nums"
+                              aria-label={t("scoreValue", { score: s.score })}
+                            >
+                              {t("scoreShort", { score: s.score })}
                             </span>
                           </div>
-                          {!CREATIVE_CRITERIA.includes(s.criterionId as never) ? (
-                            <span className="text-(length:--ui-fs-xs) text-ink-3">{t("briefCriterion")}</span>
-                          ) : null}
                           <p className="m-0 text-(length:--ui-fs-xs) leading-snug text-ink-2">{s.rationale}</p>
                         </li>
                       ))}
@@ -467,6 +494,12 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
                 </Disclosure>
               </div>
             </>
+          ) : null}
+
+          {review && composer ? (
+            <Section title={t("again")}>
+              <div className="flex flex-col gap-2.5">{composer}</div>
+            </Section>
           ) : null}
 
           {historyRuns.length > 1 ? (

@@ -51,17 +51,30 @@ export const changeNoteRequestSchema = z
   })
   .strict();
 
+export const briefCheckRequestSchema = z
+  .object({
+    kind: z.literal("brief_check"),
+    projectId: id,
+    /** The versions the team intends to submit; default: the line head of every piece. */
+    versionIds: z.array(id).min(1).max(12).optional(),
+    /** The submission statement as currently typed (not yet saved). */
+    statement: z.string().trim().max(2000).optional(),
+  })
+  .strict();
+
 export const aiRunRequestSchema = z.discriminatedUnion("kind", [
   creativeReviewRequestSchema,
   projectPlanRequestSchema,
   talentMatchRequestSchema,
   changeNoteRequestSchema,
+  briefCheckRequestSchema,
 ]);
 export type AiRunRequest = z.infer<typeof aiRunRequestSchema>;
 export type CreativeReviewRequest = z.infer<typeof creativeReviewRequestSchema>;
 export type ProjectPlanRequest = z.infer<typeof projectPlanRequestSchema>;
 export type TalentMatchRequest = z.infer<typeof talentMatchRequestSchema>;
 export type ChangeNoteRequest = z.infer<typeof changeNoteRequestSchema>;
+export type BriefCheckRequest = z.infer<typeof briefCheckRequestSchema>;
 
 export const acceptProposalSchema = z.object({ note: z.string().trim().min(1).max(600).optional() }).strict();
 export const rejectProposalSchema = z.object({ reason: z.string().trim().max(400).optional() }).strict();
@@ -134,6 +147,16 @@ export type AiContextSummary =
       kind: "change_note";
       changes: number;
       baseVersion: number | null;
+    }
+  | {
+      kind: "brief_check";
+      brief: { id: string; title: string; house: string };
+      versions: number;
+      items: number;
+      /** Every checklist item of the brief (ids r1…, d1…, criterion ids), so unchecked items stay visible. */
+      checklist: { id: string; kind: "requirement" | "deliverable" | "criterion"; text: string }[];
+      /** version id → "V7 · Column dress" for the citation chips. */
+      versionLabels: Record<string, string>;
     };
 
 export interface AiEvidenceRef {

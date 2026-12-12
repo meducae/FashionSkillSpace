@@ -34,7 +34,8 @@
     "palette": "Brif palitrasi: {colours}",
     "deadline": "Topshirish",
     "compensation": "Imkoniyat",
-    "criteria": "Baholash mezonlari"
+    "criteria": "Baholash mezonlari",
+    "submit": "Brifga topshirish →"
   },
   "line": {
     "title": "Asosiy liniya",
@@ -90,8 +91,9 @@
   "masthead": {
     "title": "Mualliflar",
     "help": "Kim nima qildi, rollar boʻyicha — versiyalar mualliflaridan, faollik sonidan emas.",
-    "counts": "{versions, plural, one {# versiya} other {# versiya}} · {approved, plural, =0 {tasdiqlangani yoʻq} one {# tasdiqlangan} other {# tasdiqlangan}}",
-    "noCredits": "Hali mualliflikdagi versiyalar yoʻq"
+    "noCredits": "Hali mualliflikdagi versiyalar yoʻq",
+    "approved": "{count, plural, one {# tasdiqlangan hissa} other {# tasdiqlangan hissa}}",
+    "credited": "Mualliflar qatorida — hali tasdiqlanmagan"
   },
   "members": {
     "title": "Jamoa",
@@ -188,5 +190,6 @@
   "error": {
     "title": "Loyiha ochilmadi",
     "description": "Yuklashda xatolik yuz berdi. Ishingiz saqlangan."
-  }
+  },
+  "issue": "Nº {n}"
 }

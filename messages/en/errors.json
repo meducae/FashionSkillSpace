@@ -31,6 +31,7 @@
   "capability_field": "Your role cannot change this part of the design.",
   "note_invalid": "This note cannot be saved.",
   "review_closed": "This sign-off is already closed.",
+  "review_exists": "This version already has an open sign-off.",
   "review_self_approval": "You cannot decide your own sign-off request.",
   "reviewer_invalid": "This person cannot sign off in this project.",
   "criteria_invalid": "Score every criterion from 1 to 5.",
@@ -41,10 +42,13 @@
   "submission_decided": "The house has already decided on this submission.",
   "submission_invalid": "Submit versions from this brief's project.",
   "submission_transition": "The submission cannot move to that status.",
+  "conflict_of_interest": "This submission contains your own work, so you cannot decide on it.",
+  "ai_run_invalid": "That AI run does not belong to this brief.",
   "member_exists": "Already a member, or an invitation is pending.",
   "member_invalid": "This person is not a member of the project.",
   "owner_required": "The project owner cannot leave or be removed.",
   "invitation_closed": "This invitation is no longer open.",
+  "role_restricted": "This role is reserved: house representatives must belong to a house, mentors to an education partner.",
   "not_credited": "You can only publish work you are credited on.",
   "portfolio_project_private": "Work from a private project cannot be published. Ask the owner to make the project public first.",
   "portfolio_not_allowed": "The brief's IP terms do not allow publishing this work yet.",
@@ -57,5 +61,6 @@
   "asset_texture_too_large": "A texture is larger than 4096 px.",
   "asset_unsupported_extension": "The file uses an unsupported glTF extension or texture format.",
   "asset_kind_invalid": "Choose whether this is a garment, an accessory or a dress form.",
-  "image_invalid": "Expected a PNG, WebP or JPEG image."
+  "image_invalid": "Expected a PNG, WebP or JPEG image.",
+  "preview_exists": "This view already has a preview; previews cannot be replaced."
 }

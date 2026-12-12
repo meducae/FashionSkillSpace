@@ -7,9 +7,7 @@ import "server-only";
 import type { VersionDetail } from "@/contracts/domain";
 import {
   getBrief,
-  getDesign,
   getDraft,
-  getProjectDetail,
   getVersionDetail,
   getViewer,
   listDesignNotes,
@@ -19,6 +17,7 @@ import {
 import type { WorkspaceBootstrap } from "../data/types";
 import { DEV_FIXTURE_ID, devFixtureBootstrap } from "../dev/fixture";
 import { loadLibrary } from "./library";
+import { designFor, projectFor } from "@/features/project/server/visibility";
 
 /** Version states sent with the page: enough for instant browse/compare of recent history. */
 const PREFETCH_VERSIONS = 24;
@@ -38,12 +37,12 @@ export async function loadWorkspace(args: LoadWorkspaceArgs): Promise<LoadWorksp
     return { kind: "ok", boot: devFixtureBootstrap(args.alternativeId, args.as ?? null) };
   }
 
-  const [viewer, design] = await Promise.all([getViewer(), getDesign(args.designId)]);
+  const [viewer, design] = await Promise.all([getViewer(), designFor(args.designId)]);
   if (!design || design.projectId !== args.projectId) return viewer ? { kind: "not_found" } : { kind: "signin" };
   if (!viewer) return { kind: "signin" };
 
   const [project, versions, notes, reviews, library] = await Promise.all([
-    getProjectDetail(args.projectId),
+    projectFor(args.projectId),
     listDesignVersions(args.designId),
     listDesignNotes(args.designId),
     listDesignReviews(args.designId),

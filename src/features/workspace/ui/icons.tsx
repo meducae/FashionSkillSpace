@@ -50,6 +50,7 @@ export const WS_ICONS = {
   timeline: "timeline",
   chevronDown: "chevron-down",
   chevronRight: "chevron-right",
+  chevronUp: "chevron-up",
   search: "search",
   filter: "filter",
   user: "user",

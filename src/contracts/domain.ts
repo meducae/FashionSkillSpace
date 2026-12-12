@@ -4,7 +4,7 @@
  * All timestamps are ISO strings. Ids are opaque strings. `isSeed` marks demo data (label it in the UI).
  * OWNER: lead.
  */
-import type { AssetLicense, AssetManifest, AssetKind } from "./asset";
+import type { AssetLicense, AssetManifest, AssetKind, LocalizedText } from "./asset";
 import type { AiRunKind, AiRunStatus, AiRunStep, ProjectPlan } from "./ai";
 import type { AnnotationAnchor } from "./viewport";
 import type { DesignState, StandardView, StateChange } from "./design-state";
@@ -88,6 +88,8 @@ export interface BriefDTO {
 }
 
 export interface BrandDetailDTO extends BrandSummary {
+  /** House or education partner (always filled by the platform; optional for older fixtures). */
+  kind?: "house" | "education";
   about: string;
   identity: BrandIdentity;
   website: string | null;
@@ -278,6 +280,14 @@ export interface DesignSummary {
   updatedAt: string;
 }
 
+/** GET /api/designs/:id — a piece with its base asset (incl. manifest), every referenced asset and the viewer's capabilities. */
+export interface DesignDetail extends Omit<DesignSummary, "baseAsset"> {
+  baseAsset: AssetDTO;
+  /** Every asset referenced by any version of this design (garments + accessories). */
+  assets: AssetDTO[];
+  viewerCapabilities: Capability[];
+}
+
 export type NoteKind = "note" | "fit" | "ai";
 
 export interface NoteDTO {
@@ -346,6 +356,27 @@ export interface EvidenceDTO {
   statement: string;
   criteriaScores: { criterionId: string; name: string; score: number }[];
   weight: number;
+  /**
+   * Why this item weighs what it does — the factors multiply into `weight` (D-011/D-012/D-016). Always filled by the
+   * platform from the same computation as the scores; optional only so fixtures written earlier keep compiling.
+   * UI copy examples: "Verifier without verified standing ×0.15", "Repeated verifier ×0.6",
+   * "Critique not yet confirmed by an outcome ×0.1".
+   */
+  weightFactors?: {
+    /** house/education partner 1.0 · mentor 0.7 · team art director 0.6 · other 0.4 · unestablished 0.15 · critique (see `critique`). */
+    tier: "house" | "education_partner" | "mentor" | "team_art_director" | "other" | "unestablished" | "critique";
+    credibility: number;
+    /** Sign-off scores / selection / shortlist / mentor verification. */
+    outcome: number;
+    /** House brief 1 · team project 0.7 · mentored practice 0.6. */
+    scope: number;
+    /** Two-year half-life, floor 0.35. */
+    recency: number;
+    /** 0.6^k when the same verifier already verified this person k times. */
+    repeat: number;
+    /** 0.1 for a critique no independent outcome has confirmed yet, else 1. */
+    critique: number;
+  };
   /**
    * True when the evidence comes from a project the viewer cannot see: project, brief, version, statement and
    * verifier are nulled, but the item still counts in skill scores. UI shows "Private project" (not "no project").
@@ -461,4 +492,47 @@ export interface ActivityDTO {
 /** Standard API error body for every non-2xx JSON response. */
 export interface ApiError {
   error: { code: string; message: string; details?: unknown };
+}
+
+/* ------------------------------------------------------------------ */
+/* Shapes used by UI through src/client (moved from server modules)    */
+/* ------------------------------------------------------------------ */
+
+/** GET /api/library — a curated (public) library asset; id = catalog id, blobHash is in the store. */
+export interface LibraryAssetDTO extends AssetDTO {
+  libraryId: string;
+  category: string; // "dress", "bag", …
+  names: LocalizedText | null;
+  thumbnailUrl: string | null;
+}
+
+/** GET /api/brands — houses and education partners. */
+export interface BrandListItem extends BrandSummary {
+  kind: "house" | "education";
+  openBriefs: number;
+}
+
+/** The viewer's private working state for one lane (debounced autosave). */
+export interface DraftDTO {
+  designId: string;
+  alternativeId: string;
+  state: DesignState;
+  baseVersionId: string | null;
+  updatedAt: string;
+}
+
+/** Studio "Needs your attention" (GET /api/me/attention). */
+export interface AttentionDTO {
+  changesRequested: ReviewDTO[];
+  signOffQueue: ReviewDTO[];
+  openNotes: NoteDTO[];
+  openFitNotes: NoteDTO[];
+  invitations: InvitationDTO[];
+}
+
+/** Project credits masthead (who did what, from version credits — never from activity counts). */
+export interface ProjectCreditDTO {
+  user: UserSummary;
+  role: ProjectRole;
+  contributions: { versionId: string; designId: string; number: number; contribution: string; approved: boolean }[];
 }

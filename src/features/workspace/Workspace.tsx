@@ -116,13 +116,16 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   useEffect(() => {
     const s = store.get();
     if (s.alternativeId === boot.alternativeId) return;
+    actions.cancelAnchorRequest();
     const next = initialWorkspaceState(boot);
     store.set({ ...next, leftOpen: s.leftOpen, rightOpen: s.rightOpen, leftTab: s.leftTab, rightTab: s.rightTab, viewport: s.viewport });
-  }, [boot, store]);
+  }, [boot, store, actions]);
 
   /* ---- private draft autosave, one saver per design × alternative ---- */
+  // A boolean, not the capability Set: the Set is rebuilt on every router.refresh() and must not recreate the saver.
+  const canDraft = EDIT_CAPABILITIES.some((c) => caps.has(c)) && !boot.isFixture;
   useEffect(() => {
-    if (!EDIT_CAPABILITIES.some((c) => caps.has(c)) || boot.isFixture) return;
+    if (!canDraft) return;
     const designId = boot.design.id;
     const alternativeId = boot.alternativeId;
     const s = store.get();
@@ -151,8 +154,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
     document.addEventListener("visibilitychange", hide);
     if (!navigator.onLine) saver.setOnline(false);
     return () => {
-      void saver.flush();
-      saver.dispose();
+      // Leaving this design × alternative: stop reporting, but drain what the server does not have yet.
+      void saver.close();
       live.clearSaver(saver);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
@@ -160,7 +163,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
       document.removeEventListener("visibilitychange", hide);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one saver per design × alternative
-  }, [boot.design.id, boot.alternativeId, caps, store]);
+  }, [boot.design.id, boot.alternativeId, canDraft, store]);
 
   /* ---- the line moved (someone else saved): fast-forward a clean working copy ---- */
   const currentAlt = boot.design.alternatives.find((a) => a.id === boot.alternativeId);
@@ -171,18 +174,36 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
     const head = boot.versions.find((v) => v.id === headId);
     if (!head || head.number < s.base.number) return;
     if (statesEqual(s.history.present, s.base.state)) {
+      const baseId = s.base.id;
+      const altId = s.alternativeId;
       versions.load(headId).then((detail) => {
         const now = store.get();
-        if (now.base && statesEqual(now.history.present, now.base.state)) actions.fastForward(detail);
+        // Still the same lane, still based on the same version, still clean: only then follow the new head.
+        if (now.alternativeId !== altId || now.base?.id !== baseId || detail.alternativeId !== altId) return;
+        if (statesEqual(now.history.present, now.base.state)) actions.fastForward(detail);
       }, () => {});
     }
   }, [headId, boot.alternativeId, boot.versions, store, versions, actions]);
 
   /* ---- realtime: refresh server lists, toast collaborators' saves ---- */
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+    },
+    [],
+  );
   const viewingId = useStore(store, (s) => s.viewing?.id ?? s.base?.id ?? null);
   const { presence } = useProjectStream(boot.project.id, { designId: boot.design.id, versionId: viewingId }, !boot.isFixture, (event: ProjectEvent) => {
-    if (event.type === "presence" || event.type === "ai.run.updated") return; // AI panel tracks its own runs
+    if (event.type === "presence") return;
+    if (event.type === "ai.run.updated") {
+      // The AI panel tracks its own run; the top bar only shows that one is in progress.
+      const running = event.status === "queued" || event.status === "running";
+      const current = store.get().aiRunId;
+      if (running) store.set({ aiRunId: event.runId });
+      else if (current === event.runId) store.set({ aiRunId: null });
+      return;
+    }
     const designId = "designId" in event ? event.designId : null;
     if (designId && designId !== boot.design.id) return;
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
@@ -225,7 +246,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
       case "help":
         return actions.openDialog({ kind: "shortcuts" });
       case "escape":
-        if (s.pendingPin) return actions.cancelPin();
+        if (s.pendingPin || s.anchorRequest) return actions.cancelPin();
         if (s.preview) return actions.previewState(null);
         if (s.compare) return actions.stopCompare();
         if (s.viewing) return actions.backToWorking();
@@ -241,6 +262,14 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   /* ---- panels follow [ and ] ---- */
   const leftRef = usePanelRef();
   const rightRef = usePanelRef();
+  const timelineRef = usePanelRef();
+  const timelineOpen = useStore(store, (s) => s.timelineOpen);
+  useEffect(() => {
+    const p = timelineRef.current;
+    if (!p) return;
+    if (timelineOpen && p.isCollapsed()) p.expand();
+    if (!timelineOpen && !p.isCollapsed()) p.collapse();
+  }, [timelineOpen, timelineRef]);
   const leftOpen = useStore(store, (s) => s.leftOpen);
   const rightOpen = useStore(store, (s) => s.rightOpen);
   useEffect(() => {
@@ -275,7 +304,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                   panelRef={leftRef}
                   defaultSize="280px"
                   minSize="220px"
-                  maxSize="420px"
+                  maxSize="360px"
                   collapsible
                   collapsedSize="0px"
                   groupResizeBehavior="preserve-pixel-size"
@@ -293,7 +322,20 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                       <ViewportStage />
                     </Panel>
                     <ResizeHandle />
-                    <Panel id="timeline" defaultSize="196px" minSize="120px" maxSize="45%" groupResizeBehavior="preserve-pixel-size">
+                    <Panel
+                      id="timeline"
+                      panelRef={timelineRef}
+                      defaultSize="196px"
+                      minSize="120px"
+                      maxSize="45%"
+                      collapsible
+                      collapsedSize="33px"
+                      groupResizeBehavior="preserve-pixel-size"
+                      onResize={(size) => {
+                        const open = size.inPixels > 40;
+                        if (open !== store.get().timelineOpen) store.set({ timelineOpen: open });
+                      }}
+                    >
                       <VersionTimeline />
                     </Panel>
                   </Group>
@@ -304,7 +346,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                   panelRef={rightRef}
                   defaultSize="320px"
                   minSize="260px"
-                  maxSize="480px"
+                  maxSize="380px"
                   collapsible
                   collapsedSize="0px"
                   groupResizeBehavior="preserve-pixel-size"

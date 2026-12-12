@@ -31,3 +31,9 @@ Rules:
 
 Source: generated with HarfBuzz shaping (kerning) and fontTools outlines from the shipped OFL fonts. Logos made
 with OFL fonts are permitted output; the fonts themselves are not embedded.
+
+## Social preview
+
+`og-default.jpg` (1200×630): issue line, wordmark, lede and the CC0 robe image (The Met, obj. 85503). Use it as the
+default Open Graph and Twitter image. Its alt text is the lede: "ATELIER 3D — design garments in real 3D. Every
+change is a version. Every version has authors."

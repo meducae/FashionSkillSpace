@@ -3,8 +3,9 @@
  * Compare: what changed (deterministic diff in human terms), who changed it and why (the versions between the two
  * sides, with authors, roles and design notes). Clicking a part selects it in the viewport.
  */
+import { useDates } from "../ui/dates";
 import { useMemo } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { VersionSummary } from "@/contracts/domain";
 import { diffStates } from "@/lib/design-state";
 import { Button, PanelHeader, PanelSection } from "@/ui";
@@ -31,7 +32,7 @@ function pathBetween(before: string, after: string, version: (id: string) => Ver
 export function ComparePanel() {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
-  const format = useFormatter();
+  const dates = useDates();
   const { boot, store, versions, lookups, actions } = useWorkspace();
   const { compare, working } = useStore(store, (s) => ({ compare: s.compare, working: s.history.present }), shallowEqual);
 
@@ -87,7 +88,7 @@ export function ComparePanel() {
                     <span className="font-mono text-ink-2">V{v.number}</span>
                     <span className="text-ink-2">{v.author.name}</span>
                     <time dateTime={v.createdAt} className="ml-auto">
-                      {format.dateTime(new Date(v.createdAt), { dateStyle: "medium" })}
+                      {dates.date(v.createdAt)}
                     </time>
                   </div>
                   <p className="text-ui-sm text-ink">{v.note || t("comparePanel.noNote")}</p>

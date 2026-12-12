@@ -53,7 +53,8 @@ test.describe("auth", () => {
   });
 
   for (const locale of ["en", "ru", "uz"] as const) {
-    test(`sign-up: a taken handle is reported on the handle field, translated (${locale})`, async ({ page, context }) => {
+    test(`sign-up: a taken handle is reported on the handle field, translated (${locale})`, async ({ page, context, pageErrors }) => {
+      pageErrors.allow(/status of 409/); // Chrome logs the rejected sign-up request itself
       const api = await newApi();
       const taken = (await listPersonas(api))[0].user.handle;
       await api.dispose();
@@ -70,8 +71,10 @@ test.describe("auth", () => {
       if ((await radios.count()) > 0) await radios.first().check({ force: true });
       await page.getByRole("button", { name: msg(locale, "auth", "signup.submit"), exact: true }).click();
 
-      await expect(page.getByText(msg(locale, "auth", "signup.errors.handleTaken"))).toBeVisible();
+      const message = msg(locale, "auth", "signup.errors.handleTaken");
+      // On the field itself (announced with the input), not only in the form-level alert.
       await expect(handle).toHaveAttribute("aria-invalid", "true");
+      await expect(handle).toHaveAccessibleDescription(new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
       expect((await context.cookies()).find((c) => c.name === "atelier_session")).toBeUndefined();
     });
   }

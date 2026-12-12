@@ -57,9 +57,12 @@ function errorCode(error: unknown): string {
 export class DraftSaver {
   private pending: Job | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private inFlight = false;
+  /** Separate from the debounce timer so a new edit can never cancel the offline probe. */
+  private probe: ReturnType<typeof setTimeout> | null = null;
+  private inFlight: Promise<boolean> | null = null;
   private online = true;
-  private disposed = false;
+  /** No status is reported after close (the component moved on); pending work is still drained. */
+  private closed = false;
   private hasServerDraft: boolean;
   private status: DraftStatus;
   private readonly debounceMs: number;
@@ -77,12 +80,12 @@ export class DraftSaver {
 
   private emit(status: DraftStatus) {
     this.status = status;
-    if (!this.disposed) this.deps.onStatus(status);
+    if (!this.closed) this.deps.onStatus(status);
   }
 
   /** Call on every change of the working copy. `clean` = identical to the version it is based on. */
   update(state: DesignState, baseVersionId: string | null, clean: boolean) {
-    if (this.disposed) return;
+    if (this.closed) return;
     if (clean) {
       // Back to the version itself: nothing can be lost. A stale server draft is discarded in the background.
       this.emit({ kind: "clean" });
@@ -98,14 +101,25 @@ export class DraftSaver {
     this.schedule(this.debounceMs);
   }
 
-  /** Save immediately (before "Save version", on page hide). Resolves when the latest state is persisted or parked. */
+  /**
+   * Persist now (before "Save version", on page hide, on leaving the lane): waits for a request in flight, then
+   * sends whatever is still pending, until nothing is left or the network/server refuses (then it stays parked).
+   */
   async flush(): Promise<void> {
     this.clearTimer();
-    await this.run();
+    for (let guard = 0; guard < 8; guard++) {
+      if (this.inFlight) {
+        await this.inFlight;
+        continue;
+      }
+      if (!this.pending) return;
+      if (!(await this.run())) return;
+    }
   }
 
   /** Manual retry from the error/offline state. */
   retry() {
+    this.online = true;
     this.schedule(0);
   }
 
@@ -125,12 +139,20 @@ export class DraftSaver {
 
   /** True while there are changes the server does not have yet. */
   get hasUnsavedChanges(): boolean {
-    return this.pending !== null && !this.pending.clean;
+    return (this.pending !== null && !this.pending.clean) || this.inFlight !== null;
   }
 
+  /** Stop reporting and scheduling, but drain pending work in the background. */
+  close(): Promise<void> {
+    this.closed = true;
+    if (this.probe !== null) clearTimeout(this.probe);
+    this.probe = null;
+    return this.flush();
+  }
+
+  /** @deprecated use close(); kept for callers that only need to stop timers. */
   dispose() {
-    this.disposed = true;
-    this.clearTimer();
+    void this.close();
   }
 
   private clearTimer() {
@@ -139,6 +161,7 @@ export class DraftSaver {
   }
 
   private schedule(ms: number) {
+    if (this.closed) return;
     this.clearTimer();
     this.timer = setTimeout(() => {
       this.timer = null;
@@ -146,16 +169,42 @@ export class DraftSaver {
     }, ms);
   }
 
-  private async run(): Promise<void> {
-    if (this.disposed || this.inFlight || !this.pending) return;
+  private armProbe() {
+    if (this.probe !== null || this.closed) return;
+    // Probe again later even without an `online` event (captive portals, flaky Wi-Fi).
+    this.probe = setTimeout(() => {
+      this.probe = null;
+      this.online = true;
+      if (this.pending) void this.run();
+    }, 8000);
+  }
+
+  /** Send the pending job. Resolves true when it was accepted (or there was nothing to do). */
+  private run(): Promise<boolean> {
+    if (this.inFlight || !this.pending) return Promise.resolve(true);
     if (!this.online) {
       this.emit({ kind: "offline" });
-      return;
+      this.armProbe();
+      return Promise.resolve(false);
     }
     const job = this.pending;
     this.pending = null;
-    this.inFlight = true;
     if (!job.clean) this.emit({ kind: "saving" });
+    const request = this.send(job).finally(() => {
+      this.inFlight = null;
+    });
+    this.inFlight = request;
+    return request.then((ok) => {
+      const next = this.pending as Job | null;
+      if (ok && next) {
+        if (!next.clean) this.emit({ kind: "unsaved" });
+        this.schedule(this.debounceMs);
+      }
+      return ok;
+    });
+  }
+
+  private async send(job: Job): Promise<boolean> {
     try {
       if (job.clean) {
         if (this.hasServerDraft) await this.deps.discard();
@@ -166,30 +215,18 @@ export class DraftSaver {
         this.hasServerDraft = true;
         if (!this.pending) this.emit({ kind: "saved", at: updatedAt });
       }
+      return true;
     } catch (error) {
       // Keep the newest state: a newer pending job (edits made during the request) supersedes the failed one.
       this.pending ??= job;
       if (isNetworkError(error)) {
         this.online = false;
         this.emit({ kind: "offline" });
-        // Probe again later even without an `online` event (captive portals, flaky Wi-Fi).
-        this.clearTimer();
-        this.timer = setTimeout(() => {
-          this.timer = null;
-          this.online = true;
-          void this.run();
-        }, 8000);
+        this.armProbe();
       } else {
         this.emit({ kind: "error", code: errorCode(error) });
       }
-      return;
-    } finally {
-      this.inFlight = false;
-    }
-    const next = this.pending as Job | null;
-    if (next) {
-      if (!next.clean) this.emit({ kind: "unsaved" });
-      this.schedule(this.debounceMs);
+      return false;
     }
   }
 }

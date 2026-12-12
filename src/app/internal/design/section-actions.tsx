@@ -18,7 +18,7 @@ import {
 import { Icon } from "@/icons";
 import { FOCUS_RING, Pair, Row, Section, forced } from "./kit";
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "danger", "link"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "danger", "danger-strong", "link"];
 const STATES = ["none", "hovered", "pressed", "focus", "disabled"] as const;
 
 function PendingDemo() {
@@ -32,7 +32,7 @@ function PendingDemo() {
         window.setTimeout(() => setPending(false), 1600);
       }}
     >
-      Commit version
+      Save version
     </Button>
   );
 }
@@ -45,13 +45,13 @@ function ActionsSpecimen() {
       <Row label="variants">
         {VARIANTS.map((v) => (
           <Button key={v} variant={v}>
-            {v === "link" ? "View brief" : v.charAt(0).toUpperCase() + v.slice(1)}
+            {v === "link" ? "View brief" : v === "danger-strong" ? "Confirm delete" : v.charAt(0).toUpperCase() + v.slice(1)}
           </Button>
         ))}
       </Row>
       {STATES.map((s) => (
         <Row key={s} label={s === "none" ? "rest" : s}>
-          {VARIANTS.slice(0, 4).map((v) =>
+          {VARIANTS.slice(0, 5).map((v) =>
             s === "disabled" ? (
               // Real disabled buttons, so assistive tech (and axe) know they are disabled.
               <Button key={v} variant={v} size="sm" isDisabled>
@@ -87,7 +87,7 @@ function ActionsSpecimen() {
           Approve
         </Button>
         <Button variant="quiet" iconEnd={<Icon name="chevron-down" />}>
-          Line · v12
+          Line · <span className="font-mono">V12</span>
         </Button>
       </Row>
       <Row label="icon buttons">
@@ -132,7 +132,7 @@ function ActionsSpecimen() {
       </Row>
       <Row label="links">
         <p className="m-0 text-[14px] text-ink-2">
-          Read the <Link href="/internal/design#structure">brief requirements</Link> before you commit.
+          Read the <Link href="/internal/design#structure">brief requirements</Link> before you save a version.
         </p>
         <Link variant="quiet" href="/internal/design#tokens">
           Tokens
@@ -144,13 +144,10 @@ function ActionsSpecimen() {
       <Row label="tooltip + kbd">
         <TooltipTrigger>
           <Button variant="quiet">Hover me</Button>
-          <Tooltip shortcut="mod+enter">Commit version</Tooltip>
+          <Tooltip shortcut="mod+s">Save version</Tooltip>
         </TooltipTrigger>
         <Kbd shortcut="mod+shift+z" variant="cap" />
         <Kbd shortcut="alt+arrowup" variant="cap" />
-        <span className="text-[12px] text-ink-3">
-          <Kbd shortcut="mod+k" />
-        </span>
       </Row>
     </div>
   );

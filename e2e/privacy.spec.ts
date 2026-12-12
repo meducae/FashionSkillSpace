@@ -111,12 +111,27 @@ test.describe("privacy · private project", () => {
     expect([400, 404], `POST /api/ai/runs as outsider → ${res.status()}`).toContain(res.status());
   });
 
-  test("outsider: the project page is a 404 and shows nothing of the project", async ({ page, context, pageErrors }) => {
+  test("outsider: the project page is a real 404, identical to a nonexistent project", async ({ page, context, pageErrors }) => {
     needs("projectPage");
     pageErrors.allow(/status of 404/);
     await signInContext(context, fx.outsider.user.handle);
+    const ghost = await page.goto(`/projects/${ghostOf(fx.project.id)}`);
+    const ghostText = (await page.locator("main").innerText()).replace(/\s+/g, " ");
     const res = await page.goto(`/projects/${fx.project.id}`);
+    expect(ghost?.status()).toBe(404);
     expect(res?.status()).toBe(404);
+    await expect(page.locator("body")).not.toContainText(fx.project.title);
+    expect((await page.locator("main").innerText()).replace(/\s+/g, " "), "the page differs from a nonexistent project's").toBe(ghostText);
+  });
+
+  test("anonymous: the project page asks to sign in, identically for a private and a nonexistent project", async ({ page }) => {
+    needs("projectPage");
+    await page.goto(`/projects/${ghostOf(fx.project.id)}`);
+    const ghostUrl = new URL(page.url());
+    await page.goto(`/projects/${fx.project.id}`);
+    const url = new URL(page.url());
+    expect(url.pathname).toBe("/signin");
+    expect(ghostUrl.pathname).toBe("/signin");
     await expect(page.locator("body")).not.toContainText(fx.project.title);
   });
 

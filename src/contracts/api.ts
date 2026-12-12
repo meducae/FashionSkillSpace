@@ -55,7 +55,16 @@ export const annotationAnchorSchema = z
   })
   .strict();
 
-const linkSchema = z.object({ label: requiredText(60), url: z.url().max(400) }).strict();
+/** Only http(s) links (no javascript:, data:, …). */
+export const httpUrlSchema = z
+  .url({ protocol: /^https?$/ })
+  .max(400);
+/** A same-origin path ("/images/…") or an http(s) URL. */
+export const imageUrlSchema = z.union([
+  z.string().max(400).regex(/^\/(?!\/)[A-Za-z0-9._~\-/%]*$/, "expected a same-origin path"),
+  httpUrlSchema,
+]);
+const linkSchema = z.object({ label: requiredText(60), url: httpUrlSchema }).strict();
 
 /* ------------------------------------------------------------------ */
 /* Auth & profile                                                      */
@@ -115,7 +124,7 @@ export const updateProjectInput = z
     description: text(2000).optional(),
     visibility: projectVisibilitySchema.optional(),
     status: z.enum(["active", "archived"]).optional(),
-    coverUrl: z.string().max(400).nullable().optional(),
+    coverUrl: imageUrlSchema.nullable().optional(),
   })
   .strict();
 export type UpdateProjectInput = z.infer<typeof updateProjectInput>;
@@ -287,7 +296,7 @@ export const briefDraftInput = z
       .default({ kind: "recognition", detail: "" }),
     ipTerms: text(2000).default(""),
     portfolioPolicy: z.enum(["allowed", "after_decision", "not_allowed"]).default("after_decision"),
-    coverUrl: z.string().max(400).nullable().default(null),
+    coverUrl: imageUrlSchema.nullable().default(null),
   })
   .strict();
 export type BriefDraftInput = z.input<typeof briefDraftInput>;

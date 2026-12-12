@@ -2,7 +2,7 @@
  * Locale negotiation and switching (architecture §8): cookie ATELIER_LOCALE → Accept-Language → English.
  * Strings are compared with messages/<locale>/*.json, so the test follows copy changes.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
@@ -14,6 +14,18 @@ function message(locale: string, ns: string, key: string): string {
   const value = key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], data);
   if (typeof value !== "string") throw new Error(`missing message ${locale}/${ns}.${key}`);
   return value;
+}
+
+/** Every string value in messages/<locale>/*.json. */
+function allMessages(locale: string): Set<string> {
+  const out = new Set<string>();
+  const walk = (v: unknown) => {
+    if (typeof v === "string") out.add(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  const dir = path.join(ROOT, "messages", locale);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) walk(JSON.parse(readFileSync(path.join(dir, f), "utf8")));
+  return out;
 }
 
 const decode = (s: string) =>
@@ -34,8 +46,10 @@ for (const c of NEGOTIATION) {
     expect(res.status()).toBe(200);
     const html = await res.text();
     expect(/<html[^>]*\slang="([^"]+)"/.exec(html)?.[1]).toBe(c.expected);
+    // The page may use any namespace's description (landing, common…): it must be one of the expected locale's strings.
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
-    expect(description && decode(description)).toBe(message(c.expected, "common", "meta.description"));
+    expect(description, "the page has a meta description").toBeTruthy();
+    expect(allMessages(c.expected), `description is not a ${c.expected} message`).toContain(decode(description!));
   });
 }
 

@@ -20,6 +20,11 @@ export function useProjectStream(
     handler.current = onEvent;
   });
   const [status, setStatus] = useState<StreamStatus>("connecting");
+  // Initial location travels with the connection; later moves are POSTed (no reconnect per version switch).
+  const locationRef = useRef(location);
+  useEffect(() => {
+    locationRef.current = location;
+  });
   const [presence, setPresence] = useState<PresenceUser[]>([]);
 
   useEffect(() => {
@@ -29,8 +34,9 @@ export function useProjectStream(
     let timer: ReturnType<typeof setTimeout> | null = null;
     let closed = false;
     const params = new URLSearchParams();
-    if (location.designId) params.set("designId", location.designId);
-    if (location.versionId) params.set("versionId", location.versionId);
+    const initial = locationRef.current;
+    if (initial.designId) params.set("designId", initial.designId);
+    if (initial.versionId) params.set("versionId", initial.versionId);
     const url = `/api/projects/${encodeURIComponent(projectId)}/events${params.size ? `?${params}` : ""}`;
     const types: ProjectEvent["type"][] = [
       "presence",
@@ -75,7 +81,28 @@ export function useProjectStream(
       if (timer) clearTimeout(timer);
       source?.close();
     };
-  }, [projectId, location.designId, location.versionId, enabled]);
+  }, [projectId, location.designId, enabled]);
+
+  // Move presence when the viewer switches version (debounced; failures are harmless).
+  const versionId = location.versionId;
+  const designId = location.designId;
+  const first = useRef(true);
+  useEffect(() => {
+    if (!enabled) return;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetch(`/api/projects/${encodeURIComponent(projectId)}/presence`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ designId, versionId }),
+      }).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [projectId, designId, versionId, enabled]);
 
   return { status, presence };
 }

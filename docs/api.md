@@ -26,7 +26,14 @@ All read the viewer themselves; `null` = not found / not visible.
 `listSubmissions(briefId)` · `listShortlist(briefId)` · `listBrands()` → `BrandListItem[]` · `getBrandBySlug(slug)` ·
 `listMyHouseBriefs()` · `getFolio(handle)` · `getEvidence(id)` · `listEvidenceForUsers(ids)` ·
 `listTalent({role,skill,minBand,q,limit})` · `listPublicPieces({category,brandId,userId,limit})` ·
-`listMyReviews({as:"reviewer"|"requester",status})` · `listMyInvitations(status?)`.
+`listMyReviews({as:"reviewer"|"requester",status})` · `listMyInvitations(status?)` ·
+`getAttention()` → `AttentionDTO` (changes requested on my work, my sign-off queue, open notes / fit notes, invitations) ·
+`listMyOpenFeedback()` → `{ reviews, notes }`.
+
+**Evidence DTOs** carry `redacted` (project/version/statement hidden when the viewer cannot open the project; verifier,
+`verifierOrg`, skills, criteria scores, weight, date and a published brief stay), `verifierOrg` (the house or school the
+verifier acted for) and `weightFactors` {tier, credibility, outcome, scope, recency, repeat, critique} — the exact factors
+of `weight` (D-011/D-012/D-016), for explaining every number in the UI.
 
 ## Auth
 | Method & path | Body | 2xx |
@@ -42,7 +49,7 @@ All read the viewer themselves; `null` = not found / not visible.
 | | | |
 |---|---|---|
 | GET `/api/projects` | — | `ProjectSummary[]` (mine) |
-| POST `/api/projects` | `createProjectInput` | 201 `ProjectDetail` (brief projects get the brief's plan as milestones/tasks) |
+| POST `/api/projects` | `createProjectInput` | 201 `ProjectDetail` (brief projects get the brief's plan as milestones/tasks) · 422 `role_restricted` (brand_rep needs a house, mentor an education partner) |
 | GET · PATCH `/api/projects/:id` | `updateProjectInput` | `ProjectDetail` |
 | GET `/api/projects/:id/activity?limit=` | — | `ActivityDTO[]` (`summary` = user content; compose sentences from `verb`) |
 | GET · POST `/api/projects/:id/invitations` | `inviteMemberInput` | `InvitationDTO[]` · 201 `InvitationDTO` |
@@ -61,7 +68,7 @@ All read the viewer themselves; `null` = not found / not visible.
 | GET `/api/versions/:id` | — | `VersionDetail` (`changes` vs parent, `integrity` re-verified) |
 | GET `/api/versions/compare?from=&to=` | — | `{ from, to, changes }` |
 | POST `/api/versions/:id/restore` | `restoreVersionInput` | 201 `VersionSummary` (new version, origin `restore`) |
-| POST `/api/versions/:id/previews` | `attachPreviewsInput` | `VersionSummary` |
+| POST `/api/versions/:id/previews` | `attachPreviewsInput` | `VersionSummary` · 409 `preview_exists` (previews are append-only) |
 | POST `/api/designs/:id/alternatives` | `createAlternativeInput` | 201 `AlternativeSummary` |
 | POST `/api/alternatives/:id/adopt` | `adoptAlternativeInput` | 201 `VersionSummary` (line version, origin `adopt`; needs `alternative.adopt`) |
 | POST `/api/alternatives/:id/archive` | — | `AlternativeSummary` |
@@ -76,7 +83,7 @@ garment `asset.import`.
 |---|---|---|
 | GET · POST `/api/designs/:id/notes` | `createNoteInput` (`kind: note|fit`, `anchor`, `parentId` for replies) | `NoteDTO[]` · 201 `NoteDTO` |
 | POST `/api/notes/:id/{resolve|reopen}` | — | `NoteDTO` |
-| GET · POST `/api/designs/:id/reviews` | `requestReviewInput` | `ReviewDTO[]` · 201 `ReviewDTO` |
+| GET · POST `/api/designs/:id/reviews` | `requestReviewInput` | `ReviewDTO[]` · 201 `ReviewDTO` · 409 `review_exists` (one open sign-off per version) · 422 `reviewer_invalid` |
 | GET `/api/reviews/:id` | — | `{ review, evidence: EvidenceDTO[] }` |
 | POST `/api/reviews/:id/decisions` | `decideReviewInput` | 201 `{ review, evidence }` — approval records D-012/D-014 evidence |
 | POST `/api/reviews/:id/withdraw` | — | `ReviewDTO` |
@@ -95,11 +102,11 @@ garment `asset.import`.
 |---|---|---|
 | GET · POST `/api/briefs` | `briefDraftInput` | `BriefDTO[]` · 201 `BriefDTO` (draft) |
 | GET · PATCH `/api/briefs/:id` | `updateBriefInput` | `BriefDTO` |
-| POST `/api/briefs/:id/publish` | `publishBriefInput` | `BriefDTO` (open; roles/criteria/deliverables from the plan) |
+| POST `/api/briefs/:id/publish` | `publishBriefInput` | `BriefDTO` (open; roles/criteria/deliverables from the plan) · 422 `ai_run_invalid` |
 | POST `/api/briefs/:id/status` | `briefStatusInput` | `BriefDTO` |
 | GET `/api/briefs/:id/teams` | — | `{ projects, hiddenCount }` |
 | GET · POST `/api/briefs/:id/submissions` | `submitToBriefInput` | `SubmissionDTO[]` · 201 `SubmissionDTO` |
-| POST `/api/submissions/:id/decision` | `decideSubmissionInput` | `{ submission, evidenceIds }` |
+| POST `/api/submissions/:id/decision` | `decideSubmissionInput` | `{ submission, evidenceIds }` · 403 `conflict_of_interest` (own work in the submission) |
 | GET · POST · DELETE `/api/briefs/:id/shortlist(?userId=)` | `shortlistAddInput` | `ShortlistEntryDTO[]` · 201 · 204 |
 | POST `/api/briefs/:id/invitations` | `briefInvitationInput` | 201 `InvitationDTO` |
 | GET `/api/talent?role=&skill=&minBand=&q=` | — | `TalentCardDTO[]` |
@@ -117,4 +124,11 @@ garment `asset.import`.
 ## Realtime
 `GET /api/projects/:id/events?designId=&versionId=` — SSE (`src/contracts/realtime.ts`), members join presence;
 `POST /api/projects/:id/presence` (`presenceInput`) moves the viewer's location. Client: `useProjectEvents` in
-`src/client/use-project-events.ts`.
+`src/client/use-project-events.ts`. Caps: 8 streams per user, 200 anonymous per project, 2000 total (429).
+
+## Typed client and scripts
+- Client components: `import { api, ApiRequestError, isApiError, blobUrl } from "@/client/api"` (every endpoint above).
+- Scripts (e.g. preview rendering): `attachPreviewImages(ctx, versionId, [{ view, bytes }])` in
+  `src/server/services/assets.ts`; `ctx = { db: getDb(), blobs: getBlobStore(), now: () => new Date(), publish: () => {} }`.
+- Database: `npm run db:migrate` · `npm run db:seed` (idempotent logical reset; product content once
+  `public/library/catalog.json` exists, otherwise the dev content) · dev servers apply new migrations automatically.

@@ -10,12 +10,12 @@ import { AssetValidationError, processAsset } from "@/three/server/process-asset
 import { loadSubject, requireAnyCapability, requireProject } from "../authz";
 import type { Actor, Ctx } from "../context";
 import { writeTx, type Db } from "../db";
-import { assets, blobs } from "../db/schema";
+import { assets, blobs, designs, versions } from "../db/schema";
 import { assetDTOs } from "../dto/versions";
 import { LIMITS } from "../env";
 import { AppError, type ErrorCode } from "../errors";
 import { imageDimensions, sniffContentType } from "../storage/blobs";
-import { addBlobRef } from "./versions";
+import { addBlobRef, attachPreviews } from "./versions";
 
 const PIPELINE_CODES: Record<string, ErrorCode> = {
   not_gltf: "asset_not_gltf",
@@ -168,4 +168,31 @@ export function upsertLibraryAsset(
   if (existing) db.update(assets).set(values).where(eq(assets.id, a.id)).run();
   else db.insert(assets).values(values).run();
   addBlobRef(db, ctx, { hash: a.hash, scope: "public", refType: "asset", refId: a.id });
+}
+
+/**
+ * For scripts (e.g. codex-engine's scripts/3d-render-previews.ts): store rendered views of a version and attach them
+ * as its previews in one call. Images are sniffed (PNG/WebP/JPEG) and scoped to the version's project.
+ *
+ *   await attachPreviewImages(ctx, "v-city-3", [{ view: "front", bytes: png }]);
+ */
+export async function attachPreviewImages(
+  ctx: Ctx,
+  versionId: string,
+  images: { view: "front" | "back" | "left" | "right" | "three_quarter" | "detail"; bytes: Uint8Array }[],
+): Promise<void> {
+  const version = ctx.db.select({ designId: versions.designId }).from(versions).where(eq(versions.id, versionId)).get();
+  if (!version) throw new AppError("not_found", "version not found");
+  const design = ctx.db.select({ projectId: designs.projectId }).from(designs).where(eq(designs.id, version.designId)).get()!;
+  const previews = [];
+  for (const image of images) {
+    const type = sniffContentType(image.bytes);
+    const dims = imageDimensions(image.bytes);
+    if ((type !== "image/png" && type !== "image/webp" && type !== "image/jpeg") || !dims)
+      throw new AppError("image_invalid", `preview ${image.view} is not a PNG, WebP or JPEG image`);
+    const hash = await storeBlob(ctx, image.bytes, type);
+    addBlobRef(ctx.db, ctx, { hash, scope: "project", projectId: design.projectId, refType: "upload", refId: `render:${versionId}` });
+    previews.push({ view: image.view, hash, width: dims.width, height: dims.height });
+  }
+  attachPreviews(ctx, null, versionId, previews);
 }

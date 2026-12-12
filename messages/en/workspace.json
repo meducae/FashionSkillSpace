@@ -24,7 +24,7 @@
     "exportGlb": "Export GLB (for CLO 3D, Blender, Browzwear)",
     "shortcuts": "Keyboard shortcuts",
     "requestSignoff": "Request sign-off",
-    "signoffPending": "Sign-off requested",
+    "signoffPending": "Sign-off requested · open",
     "saveVersion": "Save version"
   },
   "saveState": {
@@ -36,7 +36,8 @@
     "saved": "Draft saved {time}",
     "offline": "Offline — your draft will sync when you reconnect",
     "error": "Draft not saved",
-    "retry": "Retry"
+    "retry": "Retry",
+    "discard": "Discard…"
   },
   "alternatives": {
     "line": "The Line",
@@ -377,7 +378,9 @@
     },
     "approvedParallelHelp": "Approved as a parallel option. Adopting it would replace the line.",
     "noPreview": "No preview yet",
-    "noPreviewHelp": "Previews are captured when a version is saved from the atelier."
+    "noPreviewHelp": "Previews are captured when a version is saved from the atelier.",
+    "collapse": "Collapse the timeline",
+    "expand": "Expand the timeline"
   },
   "changes": {
     "none": "No changes.",
@@ -386,7 +389,7 @@
     "hidden": "hidden",
     "on": "on",
     "off": "off",
-    "default": "Original",
+    "default": "As authored",
     "authoredFabric": "As authored",
     "adjusted": "adjusted",
     "patternValue": "scale {scale} · {rotation}° · offset {u}, {v}",
@@ -443,7 +446,8 @@
     "saved": "V{number} saved",
     "failed": "The version was not saved.",
     "answers": "This version answers",
-    "answersFailed": "{count, plural, one {# note could not be resolved — resolve it in Notes.} other {# notes could not be resolved — resolve them in Notes.}}"
+    "answersFailed": "{count, plural, one {# note could not be resolved — resolve it in Notes.} other {# notes could not be resolved — resolve them in Notes.}}",
+    "noteNeeded": "Add a design note to save"
   },
   "conflict": {
     "title": "The line moved while you worked",
@@ -555,7 +559,8 @@
     "submit": "Request sign-off",
     "sent": "Sign-off requested for V{number}",
     "open": "Open review",
-    "failed": "The request was not sent."
+    "failed": "The request was not sent.",
+    "exists": "A sign-off is already open for this version."
   },
   "pageError": {
     "title": "The atelier could not open",
@@ -569,5 +574,39 @@
     "noNote": "No design note.",
     "workingNote": "Your unsaved changes — not yet a version.",
     "differentLines": "These versions are on different lines; the list shows what separates them, not one person’s edit."
+  },
+  "dates": {
+    "date": "{day} {month} {year}",
+    "justNow": "just now",
+    "past": {
+      "year": "{count, plural, one {# year ago} other {# years ago}}",
+      "month": "{count, plural, one {# month ago} other {# months ago}}",
+      "week": "{count, plural, one {# week ago} other {# weeks ago}}",
+      "day": "{count, plural, one {# day ago} other {# days ago}}",
+      "hour": "{count, plural, one {# hour ago} other {# hours ago}}",
+      "minute": "{count, plural, one {# minute ago} other {# minutes ago}}"
+    },
+    "future": {
+      "year": "{count, plural, one {in # year} other {in # years}}",
+      "month": "{count, plural, one {in # month} other {in # months}}",
+      "week": "{count, plural, one {in # week} other {in # weeks}}",
+      "day": "{count, plural, one {in # day} other {in # days}}",
+      "hour": "{count, plural, one {in # hour} other {in # hours}}",
+      "minute": "{count, plural, one {in # minute} other {in # minutes}}"
+    },
+    "month": {
+      "m1": "Jan",
+      "m2": "Feb",
+      "m3": "Mar",
+      "m4": "Apr",
+      "m5": "May",
+      "m6": "Jun",
+      "m7": "Jul",
+      "m8": "Aug",
+      "m9": "Sep",
+      "m10": "Oct",
+      "m11": "Nov",
+      "m12": "Dec"
+    }
   }
 }

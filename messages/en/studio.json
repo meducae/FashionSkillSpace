@@ -77,7 +77,9 @@
     "notAllowed": "The brief’s IP terms do not allow publishing this yet.",
     "approvedOn": "Approved {date}",
     "viewFolio": "View your Folio",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "notAllowedBy": "{house}’s terms do not allow publishing this work.",
+    "afterDecision": "{house}’s terms: after its decision on {date}."
   },
   "briefs": {
     "title": "Your house’s briefs",
@@ -139,7 +141,10 @@
         "allowed": "Contributors may publish approved work at any time",
         "after_decision": "After the house’s decision",
         "not_allowed": "Not allowed"
-      }
+      },
+      "colourName": "Name for {hex}",
+      "colourNamePlaceholder": "e.g. Brick terracotta",
+      "compensationHint": "Choose what the selected team receives. There is no default."
     },
     "sections": {
       "identity": "Identity",
@@ -168,7 +173,18 @@
     "publish": "Publish the brief",
     "publishing": "Publishing…",
     "publishFailed": "The brief could not be published.",
-    "published": "Brief published."
+    "published": "Brief published.",
+    "publishManual": "Publish with these roles and criteria",
+    "handWritten": "Published without the AI architect: the plan is built from the roles, criteria and deliverables you set, and approved by you.",
+    "needOne": "Add at least one role and one criterion, set the submission deadline and choose the opportunity to publish.",
+    "milestoneSubmission": "Submission",
+    "taskDeliver": "Deliver: {deliverable}",
+    "taskRole": "Work as {role}",
+    "aiSoon": "The AI Project Architect will draft roles, milestones and criteria from this brief here.",
+    "required": "Required",
+    "invalidHex": "Use #rrggbb",
+    "openBrief": "Open the published brief",
+    "draftLoaded": "Continuing draft"
   },
   "talent": {
     "eyebrow": "Talent",
@@ -185,7 +201,7 @@
     "candidates": "Candidates",
     "candidatesLede": "{count, plural, =0 {No one matches} one {# person matches} other {# people match}} — ordered by verified evidence.",
     "recommendations": "AI recommendations",
-    "recommendationsLede": "Runs on the candidates above, with this brief as context. Every claim cites evidence you can open.",
+    "recommendationsLede": "Ranks the people in your search below, with this brief as context. Every claim cites evidence you can open.",
     "shortlist": "Shortlist",
     "shortlisted": "Shortlisted",
     "shortlistEmpty": "No one is shortlisted for this brief yet.",
@@ -202,6 +218,7 @@
     "addedBy": "Added by {name} · {date}",
     "fromAi": "From an AI recommendation",
     "noBriefs": "Your house has no open brief to recruit for yet.",
-    "writeBrief": "Write a brief"
+    "writeBrief": "Write a brief",
+    "briefRoles": "Roles this brief needs"
   }
 }

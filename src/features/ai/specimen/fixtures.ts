@@ -379,3 +379,55 @@ export function noteDetail(): AiRunDetail {
 }
 
 export const specimenState = baseState;
+
+/* ------------------------------------------------------------------ */
+/* Brief check                                                         */
+/* ------------------------------------------------------------------ */
+
+export const checkContext: AiContextSummary = {
+  kind: "brief_check",
+  brief: { id: "specimen-brief", title: "Resort 2028", house: "Maison Aral" },
+  versions: 2,
+  items: 5,
+  checklist: [
+    { id: "r1", kind: "requirement", text: "Three evening looks in the sun-bleached palette" },
+    { id: "r2", kind: "requirement", text: "Breathable natural fabrics for warm evenings" },
+    { id: "d1", kind: "deliverable", text: "Front, back and three-quarter renders of every look" },
+    { id: "c-palette", kind: "criterion", text: "Palette fidelity: stays inside the sun-bleached palette" },
+    { id: "c-silhouette", kind: "criterion", text: "Resort silhouette: ease and length for warm evenings" },
+  ],
+  versionLabels: { "specimen-v8": "V8 · Column dress", "specimen-w3": "V3 · Wrap skirt" },
+};
+
+export function checkDetail(): AiRunDetail {
+  const check = {
+    summary: "Two of the three looks are in the package and both read on-palette; the third look and the renders of the skirt are missing.",
+    items: [
+      { id: "r1", kind: "requirement" as const, text: "", status: "partly" as const, rationale: "Two looks are present (column dress, wrap skirt); the third is not in the package.", versionIds: ["specimen-v8", "specimen-w3"] },
+      { id: "r2", kind: "requirement" as const, text: "", status: "not_evidenced" as const, rationale: "Linen and silk are chosen, but breathability can only be confirmed on a physical sample.", versionIds: [] },
+      { id: "d1", kind: "deliverable" as const, text: "", status: "partly" as const, rationale: "V8 has all three views; the wrap skirt has no back or three-quarter render.", versionIds: ["specimen-v8"] },
+      { id: "c-palette", kind: "criterion" as const, text: "", status: "met" as const, rationale: "Walnut lining and sand waistband in V8 sit inside the palette; approved by the art director.", versionIds: ["specimen-v8"] },
+    ],
+    missing: ["Add the third evening look", "Capture back and three-quarter renders of the wrap skirt", "Book a toile fitting to check breathability and drape"],
+  };
+  return {
+    run: runBase({
+      id: "specimen-check-run",
+      kind: "brief_check",
+      designId: null,
+      versionId: null,
+      briefId: "specimen-brief",
+      steps: steps(8)
+        .filter((s) => s.key !== "views")
+        .map((s) => (s.key === "context" ? { ...s, detail: '{"versions":2,"items":5}' } : s.key === "references" ? { ...s, detail: '{"dropped":1}' } : s)),
+      output: check,
+      dropped: [{ path: "items[4]", reason: "uncited_status:c-silhouette" }],
+    }),
+    queuePosition: null,
+    context: checkContext,
+    proposals: [],
+    pinned: [],
+    retryAt: null,
+    people: [],
+  };
+}

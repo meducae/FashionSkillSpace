@@ -61,22 +61,24 @@ export interface CodexResult {
 const MAX_STDOUT_BYTES = 8 * 1024 * 1024;
 const STDERR_TAIL_BYTES = 8 * 1024;
 
-/** Environment for the child: only what Codex needs. Server secrets never reach the model process. */
-function childEnv(opts: CodexRunnerOptions): NodeJS.ProcessEnv {
+/**
+ * Environment for the child: only what Codex needs. Server secrets never reach the model process, and HOME is
+ * the private run dir, so "~" resolves to an empty folder (auth comes from CODEX_HOME — verified with an
+ * isolated HOME: `codex login status` still reports the ChatGPT login).
+ */
+function childEnv(opts: CodexRunnerOptions, runDir: string): NodeJS.ProcessEnv {
   const pick = (key: string): Record<string, string> => {
     const value = process.env[key];
     return value ? { [key]: value } : {};
   };
   const env: Record<string, string> = {
     ...pick("PATH"),
-    ...pick("HOME"),
     ...pick("TMPDIR"),
-    ...pick("USER"),
-    ...pick("SHELL"),
     ...pick("HTTPS_PROXY"),
     ...pick("HTTP_PROXY"),
     ...pick("NO_PROXY"),
     ...pick("SSL_CERT_FILE"),
+    HOME: runDir,
     LANG: "en_US.UTF-8",
     NO_COLOR: "1",
     CODEX_HOME: opts.codexHome,
@@ -149,7 +151,7 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
     const args = [...(opts.prefixArgs ?? []), ...buildCodexArgs(opts, files, inv.effort)];
     const child = spawn(opts.command, args, {
       cwd: dir,
-      env: childEnv(opts),
+      env: childEnv(opts, dir),
       stdio: ["pipe", "pipe", "pipe"],
       detached: true,
     });
@@ -164,7 +166,9 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
     let lastError: string | null = null;
     let stdoutBytes = 0;
     let stderrTail = "";
-    let ended: "timeout" | "cancelled" | "overflow" | null = null;
+    let ended: "timeout" | "cancelled" | "overflow" | "tool" | null = null;
+    let blockedTool: string | null = null;
+    let hardKill: ReturnType<typeof setTimeout> | null = null;
 
     const handle = (signal: CodexSignal) => {
       switch (signal.kind) {
@@ -181,7 +185,11 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
           warnings.push(signal.message);
           break;
         case "tool":
+          // AI runs must never execute tools (this Codex build keeps its exec tool on regardless of config).
+          // Kill the whole process group at the first tool event: whatever the tool read never reaches an answer.
           warnings.push(`unexpected tool item: ${signal.itemType}`);
+          blockedTool = signal.itemType;
+          stop("tool");
           break;
         case "turn_completed":
           usage = signal.usage;
@@ -212,9 +220,10 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
     const stop = (reason: NonNullable<typeof ended>) => {
       if (ended) return;
       ended = reason;
-      killTree(child.pid, "SIGTERM");
-      const hard = setTimeout(() => killTree(child.pid, "SIGKILL"), opts.killGraceMs ?? 2000);
-      hard.unref();
+      // A blocked tool gets no grace period: the process group dies immediately.
+      killTree(child.pid, reason === "tool" ? "SIGKILL" : "SIGTERM");
+      hardKill = setTimeout(() => killTree(child.pid, "SIGKILL"), opts.killGraceMs ?? 2000);
+      hardKill.unref();
     };
 
     child.stdout.setEncoding("utf8");
@@ -244,8 +253,11 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
       child.stdin.end(inv.prompt, "utf8");
     });
     clearTimeout(timer);
+    if (hardKill) clearTimeout(hardKill); // never fire at a recycled process group later
     inv.signal?.removeEventListener("abort", onAbort);
-    consume(splitter.end());
+    // Reap anything the CLI left in its process group (no-op when the group is already empty).
+    killTree(child.pid, "SIGKILL");
+    if (!ended) consume(splitter.end());
     const durationMs = Date.now() - started;
 
     if (exit.spawnError) {
@@ -260,6 +272,11 @@ export async function runCodexOnce(opts: CodexRunnerOptions, inv: CodexInvocatio
     }
     if (ended === "cancelled") throw new AiError("cancelled", "The run was cancelled.");
     if (ended === "overflow") throw new AiError("codex_failed", "Codex produced too much output.");
+    if (ended === "tool") {
+      throw new AiError("tool_blocked", "The model tried to use a tool; the run was stopped and nothing was kept.", {
+        detail: `tool item: ${blockedTool}`,
+      });
+    }
     if (failure) throw classifyCodexFailure(failure);
 
     const fileText = (await readFile(files.output, "utf8").catch(() => "")).trim();

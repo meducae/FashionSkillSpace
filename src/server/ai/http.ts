@@ -26,6 +26,8 @@ export const AI_ERROR_STATUS: Record<AiErrorCode, number> = {
   proposal_decided: 409,
   interrupted: 500,
   too_many_runs: 429,
+  queue_full: 503,
+  tool_blocked: 502,
   internal: 500,
 };
 

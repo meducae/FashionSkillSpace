@@ -14,6 +14,7 @@ import { getPublicViewer } from "@/features/shell/viewer";
 import { buttonStyles } from "@/ui/button-styles";
 import { IssueLine } from "./issue-line";
 import { LandingMasthead } from "./masthead";
+import { EditorialFigure } from "./imagery";
 import { EvidenceMoment, VersionTrail } from "./moments";
 import { Reveal } from "./reveal";
 import { Workflow } from "./workflow";
@@ -38,8 +39,10 @@ function Chapter({
   title,
   body,
   children,
+  figure,
   flip = false,
 }: {
+  figure?: React.ReactNode;
   id: string;
   issue: string;
   numeral: string;
@@ -64,6 +67,11 @@ function Chapter({
             <p data-reveal className="mt-5 max-w-[50ch] text-body-lg text-ink-2">
               {body}
             </p>
+            {figure ? (
+              <div data-reveal className="mt-10 max-w-[26rem]">
+                {figure}
+              </div>
+            ) : null}
           </div>
           <div data-reveal className={cx("lg:col-span-6", flip ? "lg:order-1 lg:col-start-1" : "lg:col-start-7")}>
             {children}
@@ -91,23 +99,35 @@ export async function LandingPage() {
 
   return (
     <>
-      <LandingMasthead piece={featured} versions={versionList} signedIn={!!viewer} />
+      <LandingMasthead
+        piece={featured}
+        versions={versionList}
+        signedIn={!!viewer}
+        failed={!pieces.ok}
+        figure={<EditorialFigure image="robeIkat" sizes="(min-width: 1024px) 30vw, 100vw" aspect="4 / 5" position="center 28%" priority />}
+      />
 
-      {/* The signature sequence: paper → pattern → 3D piece → atelier (the 3D stage plugs in here, see sequence notes). */}
-      <section id="sequence" aria-labelledby="sequence-title" className="border-y border-ink bg-surface">
-        <Frame className="py-14 lg:py-20">
-          <h2 id="sequence-title" className="font-display text-display-lg font-light font-stretch-condensed text-balance">
-            {t("sequence.title")}
-          </h2>
-          <Reveal className="mt-10 grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {SEQUENCE.map((step, i) => (
-              <div key={step} data-reveal className="border-t border-ink pt-3">
-                <p className="font-mono text-label text-ink-2 uppercase">{String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-2 font-display text-display-sm">{t(`sequence.steps.${step}.name`)}</p>
-                <p className="mt-2 max-w-[34ch] text-body-sm text-ink-2">{t(`sequence.steps.${step}.body`)}</p>
-              </div>
-            ))}
-          </Reveal>
+      {/* Paper → studio: the band turns into the neutral atelier surface (design-system §1, the signature transition).
+          The interactive 3D sequence (@/three/landing, LandingSequenceProps) mounts into this band when it ships. */}
+      <section id="sequence" aria-labelledby="sequence-title" data-surface="atelier" className="bg-bg text-ink">
+        <Frame className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-12 py-16 lg:grid-cols-12 lg:py-24">
+          <div className="flex flex-col lg:col-span-6">
+            <h2 id="sequence-title" className="font-display text-display-lg font-light font-stretch-condensed text-balance">
+              {t("sequence.title")}
+            </h2>
+            <Reveal className="mt-10 grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-8 sm:grid-cols-2 lg:mt-14">
+              {SEQUENCE.map((step, i) => (
+                <div key={step} data-reveal className="border-t border-line-strong pt-3">
+                  <p className="font-mono text-label text-ink-2 uppercase">{String(i + 1).padStart(2, "0")}</p>
+                  <p className="mt-2 font-display text-display-sm">{t(`sequence.steps.${step}.name`)}</p>
+                  <p className="mt-2 max-w-[34ch] text-body-sm text-ink-2">{t(`sequence.steps.${step}.body`)}</p>
+                </div>
+              ))}
+            </Reveal>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <EditorialFigure image="ensembleIkat" tone="studio" aspect="1 / 1" position="center 35%" sizes="(min-width: 1024px) 38vw, 100vw" />
+          </div>
         </Frame>
       </section>
 
@@ -119,6 +139,7 @@ export async function LandingPage() {
         title={t("chapters.create.title")}
         body={t("chapters.create.body")}
       >
+        <EditorialFigure image="coatChoga" sizes="(min-width: 1024px) 45vw, 100vw" className="mb-8" />
         <ol className="border-t border-ink">
           {(["formats", "fabrics", "notes"] as const).map((k, i) => (
             <li key={k} className="grid grid-cols-[3rem_1fr] border-b border-line py-5">
@@ -149,6 +170,7 @@ export async function LandingPage() {
         verb={`${t("chapters.prove.numeral")} / IV`}
         title={t("chapters.prove.title")}
         body={t("chapters.prove.body")}
+        figure={<EditorialFigure image="vestEmbroidered" aspect="4 / 5" sizes="(min-width: 1024px) 26rem, 100vw" />}
       >
         <dl className="grid grid-cols-1 border-t border-ink sm:grid-cols-2">
           <div className="border-b border-line py-4 sm:border-r sm:pr-6">

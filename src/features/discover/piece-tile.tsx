@@ -12,7 +12,7 @@ import { fetchVersionDetail } from "@/features/shell/api-client";
 import { cx, DemoDataMark } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { routes } from "@/features/shell/routes";
-import { ViewerStage } from "@/features/shell/viewer-stage";
+import { VIEWER_READY, ViewerStage } from "@/features/shell/viewer-stage";
 import styles from "./piece-tile.module.css";
 
 function previewOf(piece: PublicPieceDTO) {
@@ -29,38 +29,42 @@ export function PieceTile({ piece, size = "md" }: { piece: PublicPieceDTO; size?
   return (
     <figure className="group flex flex-col">
       <DialogTrigger>
-        <Button
-          aria-label={t("open", { title: piece.design.title })}
-          className={cx(
-            "relative block w-full overflow-hidden bg-surface-2 outline-none",
-            size === "lg" ? "aspect-[4/5] lg:aspect-[5/6]" : "aspect-[4/5]",
-            "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
-          )}
-        >
-          {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- version previews are served by the authorised blob route
-            <img
-              src={preview.url}
-              alt=""
-              width={preview.width}
-              height={preview.height}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-contain transition-transform duration-[var(--a-dur-4)] ease-atelier-out group-hover:scale-[1.02] motion-reduce:transition-none"
-            />
-          ) : (
-            <span aria-hidden="true" className="flex h-full w-full flex-col justify-end p-5 text-left">
+        <div className="relative">
+          <Button
+            aria-label={VIEWER_READY ? t("open", { title: piece.design.title }) : t("openPlain", { title: piece.design.title })}
+            className={cx(
+              "relative block w-full overflow-hidden bg-surface-2 outline-none",
+              size === "lg" ? "aspect-[4/5] lg:aspect-[5/6]" : "aspect-[4/5]",
+              "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus",
+            )}
+          >
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- version previews are served by the authorised blob route
+              <img
+                src={preview.url}
+                alt=""
+                width={preview.width}
+                height={preview.height}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-contain transition-transform duration-[var(--a-dur-4)] ease-atelier-out group-hover:scale-[1.02] motion-reduce:transition-none"
+              />
+            ) : null}
+          </Button>
+          {/* Visible labels sit beside the button, not inside it, so its accessible name stays "Open … in 3D". */}
+          {!preview ? (
+            <span className="pointer-events-none absolute inset-0 flex flex-col justify-end p-5 text-left">
               <span className="font-mono text-label text-ink-3 uppercase">{t("noPreview")}</span>
               <span className="mt-2 font-display text-display-sm text-ink-2">{piece.design.title}</span>
             </span>
-          )}
-          <span aria-hidden="true" className="absolute top-3 left-3 flex items-center gap-2">
+          ) : null}
+          <span className="pointer-events-none absolute top-3 left-3 flex items-center gap-2">
             <span className="bg-bg px-1.5 py-px font-mono text-label text-ink uppercase">
               {t("version", { number: piece.version.number })}
             </span>
             {piece.isSeed ? <DemoDataMark className="bg-bg" /> : null}
           </span>
-        </Button>
+        </div>
         <PieceViewer piece={piece} />
       </DialogTrigger>
       <figcaption className="mt-3 grid grid-cols-[1fr_auto] gap-x-4">
@@ -102,10 +106,21 @@ function PieceViewer({ piece }: { piece: PublicPieceDTO }) {
           {({ close }) => (
             <>
               <div className="relative min-h-[52dvh] bg-surface-2 lg:min-h-0">
-                <ViewerLoader versionId={piece.version.id} />
-                <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-label text-ink-3 uppercase">
-                  {tv("interact")}
-                </p>
+                {VIEWER_READY ? (
+                  <>
+                    <ViewerLoader versionId={piece.version.id} />
+                    <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-label text-ink-3 uppercase">
+                      {tv("interact")}
+                    </p>
+                  </>
+                ) : previewOf(piece) ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- version previews are served by the authorised blob route
+                  <img src={previewOf(piece)!.url} alt="" className="absolute inset-0 h-full w-full object-contain" />
+                ) : (
+                  <p className="absolute inset-0 flex items-center justify-center font-mono text-label text-ink-3 uppercase">
+                    {t("noPreview")}
+                  </p>
+                )}
               </div>
               <div className="flex max-h-[48dvh] flex-col overflow-y-auto border-t border-line bg-bg lg:max-h-none lg:border-t-0 lg:border-l">
                 <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">

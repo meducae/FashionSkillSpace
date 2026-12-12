@@ -2,6 +2,7 @@
  * Foundation smoke: the app answers, declares its language, sends security headers and has a real 404.
  */
 import { test, expect } from "./support/test";
+import { needs, type Feature } from "./support/features";
 
 test.describe("foundation", () => {
   test("home page renders with a document language and title", async ({ page }) => {
@@ -35,4 +36,19 @@ test.describe("foundation", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, "page is wider than the viewport").toBeLessThanOrEqual(0);
   });
+});
+
+test.describe("missing detail pages are real 404s", () => {
+  const cases: { path: string; feature: Feature }[] = [
+    { path: "/briefs/b-qa-does-not-exist", feature: "brief" },
+    { path: "/houses/qa-does-not-exist", feature: "house" },
+    { path: "/u/qa-does-not-exist", feature: "folio" },
+  ];
+  for (const c of cases) {
+    test(`${c.path} answers 404`, async ({ request }) => {
+      needs(c.feature);
+      const res = await request.get(c.path);
+      expect(res.status(), "a missing page must not answer 200 (soft 404)").toBe(404);
+    });
+  }
 });

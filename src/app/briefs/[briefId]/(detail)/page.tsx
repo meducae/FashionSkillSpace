@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BriefBody, BriefMasthead, BriefPlan, BriefTeams, type BriefAction } from "@/features/house/brief-sections";
 import { BriefSubmissions } from "@/features/house/submissions";
-import { getBrief, listBriefTeams, listMyProjects, listSubmissions } from "@/features/shell/data";
+import { SubmitWork, type SubmittableProject } from "@/features/house/submit-work";
+import { getBrief, listBriefTeams, listMyProjects, listProjectDesigns, listSubmissions } from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 import { RetryButton } from "@/features/shell/retry-button";
 import { routes } from "@/features/shell/routes";
 import { StatusPage } from "@/features/shell/status-page";
@@ -32,7 +32,7 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
 
   if (!briefResult.ok) {
     return (
-      <PublicShell>
+      <>
         <StatusPage
           eyebrow={t("eyebrow")}
           title={t("error")}
@@ -40,7 +40,7 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
           actions={[]}
           aside={<RetryButton label={t("retry")} />}
         />
-      </PublicShell>
+      </>
     );
   }
   const brief = briefResult.data;
@@ -54,6 +54,27 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
   const myProjectIds = new Set(mine.map((p) => p.id));
   const showSubmissions = isBrandRep || mine.length > 0;
   const submissions = showSubmissions ? await listSubmissions(brief.id) : null;
+
+  // Team members whose project has not submitted yet can submit while the brief is open (anchor #submit).
+  const submittedProjectIds = new Set(submissions?.ok ? submissions.data.map((x) => x.project.id) : []);
+  const toSubmit = brief.status === "open" ? mine.filter((p) => !submittedProjectIds.has(p.id)) : [];
+  const submittable: SubmittableProject[] = (
+    await Promise.all(
+      toSubmit.map(async (p) => {
+        const designs = await listProjectDesigns(p.id);
+        return {
+          id: p.id,
+          title: p.title,
+          pieces: designs.ok
+            ? designs.data.flatMap((d) =>
+                d.line ? [{ designId: d.id, title: d.title, versionId: d.line.id, number: d.line.number, approved: d.line.approved }] : [],
+              )
+            : [],
+        };
+      }),
+    )
+  ).filter(Boolean);
+  const tsub = await getTranslations("house.brief.submit");
 
   const startHref = `${routes.brief(brief.id)}/start`;
   const action: BriefAction =
@@ -70,7 +91,7 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
               : { kind: "start", href: startHref };
 
   return (
-    <PublicShell>
+    <>
       <BriefMasthead brief={brief} action={action} />
       <BriefBody brief={brief} />
       <BriefPlan brief={brief} />
@@ -82,7 +103,22 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
             {t("error")} <RetryButton label={t("retry")} />
           </p>
         )}
-        {submissions ? (
+        {submittable.length > 0 ? (
+          <section id="submit" aria-labelledby="submit-title" className="scroll-mt-28 border-t border-ink py-14 lg:py-16">
+            <div className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-6 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <h2 id="submit-title" className="font-display text-display-md">
+                  {tsub("title")}
+                </h2>
+                <p className="mt-3 max-w-[44ch] text-body-sm text-ink-2">{tsub("lede")}</p>
+              </div>
+              <div className="lg:col-span-7 lg:col-start-6">
+                <SubmitWork briefId={brief.id} house={brief.brand.name} projects={submittable} />
+              </div>
+            </div>
+          </section>
+        ) : null}
+        {submissions && (isBrandRep || !submissions.ok || submissions.data.length > 0) ? (
           submissions.ok ? (
             <BriefSubmissions submissions={submissions.data} canDecide={isBrandRep} ownOnly={!isBrandRep} />
           ) : (
@@ -92,6 +128,6 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
           )
         ) : null}
       </Frame>
-    </PublicShell>
+    </>
   );
 }

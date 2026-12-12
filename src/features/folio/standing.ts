@@ -10,18 +10,30 @@ export interface Standing {
   items: number;
   projects: number;
   reviewers: number;
+  /** Distinct verifying organisations: houses and schools (the credibility tiers behind the people). */
+  houses: number;
+  schools: number;
 }
 
 export function computeStanding(evidence: readonly EvidenceDTO[]): Standing {
   const projects = new Set<string>();
   let hasHidden = false;
   const reviewers = new Set<string>();
+  const houses = new Set<string>();
+  const schools = new Set<string>();
   for (const e of evidence) {
     if (e.redacted) hasHidden = true;
     else if (e.project) projects.add(e.project.id);
     if (e.verifier) reviewers.add(e.verifier.id);
+    if (e.verifierOrg) (e.verifierOrg.kind === "education" ? schools : houses).add(e.verifierOrg.id);
   }
-  return { items: evidence.length, projects: projects.size + (hasHidden ? 1 : 0), reviewers: reviewers.size };
+  return {
+    items: evidence.length,
+    projects: projects.size + (hasHidden ? 1 : 0),
+    reviewers: reviewers.size,
+    houses: houses.size,
+    schools: schools.size,
+  };
 }
 
 /** Evidence filtered to one skill, newest first (the ledger's reading order). */

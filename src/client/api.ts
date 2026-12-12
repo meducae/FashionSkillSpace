@@ -63,11 +63,9 @@ import type {
   Viewer,
 } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
-import type { DesignDetail, LibraryAssetDTO } from "@/server/read/designs";
-import type { BrandListItem } from "@/server/read/briefs";
-import type { DraftDTO } from "@/server/services/versions";
+import type { AttentionDTO, BrandListItem, DesignDetail, DraftDTO, LibraryAssetDTO } from "@/contracts/domain";
 
-export type { DesignDetail, LibraryAssetDTO, BrandListItem, DraftDTO };
+export type { DesignDetail, LibraryAssetDTO, BrandListItem, DraftDTO, AttentionDTO };
 
 export class ApiRequestError extends Error {
   constructor(
@@ -146,6 +144,7 @@ export const api = {
     demoPersonas: () => request<{ enabled: boolean; personas: DemoPersonaDTO[] }>("GET", "/api/auth/demo"),
     demoSignIn: (handle: string) => request<{ viewer: Viewer }>("POST", "/api/auth/demo", { handle }),
     me: () => request<{ viewer: Viewer | null }>("GET", "/api/me"),
+    attention: () => request<AttentionDTO>("GET", "/api/me/attention"),
     updateProfile: (input: UpdateProfileInput) => request<{ viewer: Viewer }>("PATCH", "/api/me", input),
   },
   projects: {
@@ -154,6 +153,8 @@ export const api = {
     get: (id: string) => request<ProjectDetail>("GET", `/api/projects/${enc(id)}`),
     update: (id: string, input: UpdateProjectInput) => request<ProjectDetail>("PATCH", `/api/projects/${enc(id)}`, input),
     activity: (id: string, limit = 50) => request<ActivityDTO[]>("GET", `/api/projects/${enc(id)}/activity${qs({ limit })}`),
+    /** Line heads of every piece with states (line board). */
+    lineHeads: (id: string) => request<VersionDetail[]>("GET", `/api/projects/${enc(id)}/line`),
     invitations: (id: string) => request<InvitationDTO[]>("GET", `/api/projects/${enc(id)}/invitations`),
     invite: (id: string, input: InviteMemberInput) => request<InvitationDTO>("POST", `/api/projects/${enc(id)}/invitations`, input),
     updateMember: (id: string, userId: string, input: UpdateMemberInput) =>

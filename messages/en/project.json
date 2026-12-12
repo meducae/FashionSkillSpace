@@ -34,7 +34,8 @@
     "palette": "Brief palette: {colours}",
     "deadline": "Submission",
     "compensation": "Opportunity",
-    "criteria": "Judged on"
+    "criteria": "Judged on",
+    "submit": "Submit to the brief →"
   },
   "line": {
     "title": "The line",
@@ -90,8 +91,9 @@
   "masthead": {
     "title": "Credits",
     "help": "Who did what, by role — from version credits, never from activity counts.",
-    "counts": "{versions, plural, one {# version} other {# versions}} · {approved, plural, =0 {none approved} one {# approved} other {# approved}}",
-    "noCredits": "No credited versions yet"
+    "noCredits": "No credited versions yet",
+    "approved": "{count, plural, one {# approved contribution} other {# approved contributions}}",
+    "credited": "Credited — not yet signed off"
   },
   "members": {
     "title": "Team",
@@ -188,5 +190,6 @@
   "error": {
     "title": "The project could not open",
     "description": "Something failed while loading it. Your work is safe."
-  }
+  },
+  "issue": "Nº {n}"
 }

@@ -12,7 +12,12 @@ import { NotesPanel } from "./NotesPanel";
 
 function AiTab() {
   const { boot, store, actions, versions } = useWorkspace();
-  const { base, dirty } = useStore(store, (s) => ({ base: s.base, dirty: isDirty(s) }), shallowEqual);
+  const { base, dirty, selectedPartId } = useStore(
+    store,
+    (s) => ({ base: s.base, dirty: isDirty(s), selectedPartId: s.selectedPartId }),
+    shallowEqual,
+  );
+  const { lookups } = useWorkspace();
   return (
     <CreativeDirectorPanel
       projectId={boot.project.id}
@@ -21,6 +26,9 @@ function AiTab() {
       versionNumber={base?.number ?? null}
       workingIsDirty={dirty}
       viewerCapabilities={boot.project.viewerCapabilities}
+      selectedPartId={selectedPartId}
+      selectedPartName={selectedPartId ? (lookups.part(selectedPartId)?.name ?? null) : null}
+      ensureVersionPreviews={(versionId) => actions.ensureVersionPreviews(versionId)}
       onPreview={(p) =>
         actions.previewState(p ? { state: p.state, label: p.title, sourceId: p.proposalId } : null)
       }

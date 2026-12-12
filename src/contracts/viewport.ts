@@ -31,6 +31,8 @@ export interface ViewportAnnotation {
   label: string;
   kind: ViewportAnnotationKind;
   status: "open" | "resolved";
+  /** Pin colour: the author's presence colour (CSS colour). Engine falls back to a neutral pin when absent. */
+  color?: string;
 }
 
 export interface PresenceMarker {
@@ -142,6 +144,11 @@ export interface AtelierViewerProps {
   /** Allow orbit/zoom; false renders a still, lightweight scene. */
   interactive?: boolean;
   initialView?: StandardView;
+  /**
+   * Override the stage colour (hex) for display only, e.g. "#e3e0d9" on paper surfaces (design-system §11);
+   * defaults to state.presentation.background. Never changes the design state.
+   */
+  background?: string;
   onError?: (error: ViewportError) => void;
   className?: string;
 }

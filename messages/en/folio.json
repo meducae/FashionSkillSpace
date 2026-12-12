@@ -18,7 +18,12 @@
     "disciplines": "Disciplines",
     "links": "Elsewhere",
     "own": "This is your Folio.",
-    "manage": "Manage in Studio"
+    "manage": "Manage in Studio",
+    "items": "{count, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}}",
+    "projects": "{count, plural, one {# project} other {# projects}}",
+    "people": "{count, plural, one {verified by # person} other {verified by # people}}",
+    "houses": "{count, plural, one {# house} other {# houses}}",
+    "schools": "{count, plural, one {# school} other {# schools}}"
   },
   "work": {
     "eyebrow": "Selected work",
@@ -33,7 +38,12 @@
     "more": "More work",
     "show": "Show {title}",
     "interact": "Drag to turn · scroll or pinch to zoom",
-    "noPreview": "No preview"
+    "noPreview": "No preview",
+    "approvedBy": "Approved by {name}",
+    "selectedBy": "Selected by {org}",
+    "verifiedBy": "Verified by {name}",
+    "atOrg": "{who}, {org}",
+    "privateItem": "Private project"
   },
   "skills": {
     "eyebrow": "Proof of Skill",
@@ -64,12 +74,33 @@
     "verifiedBy": "Verified by",
     "criteria": "Criteria",
     "score": "{score} of 5",
-    "skills": "Evidences",
+    "skills": "Counts toward",
     "brief": "Brief",
     "version": "V{number}",
     "empty": "No evidence is visible to you yet.",
     "emptyFiltered": "No visible evidence for this skill.",
-    "count": "{count, plural, one {# item} other {# items}}"
+    "count": "{count, plural, one {# item} other {# items}}",
+    "weights": {
+      "total": "Weighs ×{value}",
+      "tier": {
+        "house": "House",
+        "education_partner": "Education partner",
+        "mentor": "Mentor",
+        "team_art_director": "Team art director",
+        "other": "Other verifier",
+        "unestablished": "Verifier without verified standing",
+        "critique": "Critique"
+      },
+      "outcome": "Outcome",
+      "scopeHouse": "House brief",
+      "scopeTeam": "Team project",
+      "scopeMentored": "Mentored practice",
+      "scope": "Scope",
+      "recency": "Recency",
+      "repeat": "Repeated verifier",
+      "critique": "Critique not yet confirmed by an outcome",
+      "label": "Why this item weighs what it does"
+    }
   },
   "credits": {
     "eyebrow": "Credits",

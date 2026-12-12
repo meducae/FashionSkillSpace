@@ -97,6 +97,45 @@ describe("DraftSaver", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it("flush() waits for a request in flight and then sends the edits made meanwhile", async () => {
+    let resolveFirst: (v: { updatedAt: string }) => void = () => {};
+    const save = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
+      .mockResolvedValue({ updatedAt: "t2" });
+    const { saver } = setup({ save });
+    saver.update(edit(0.1), "v1", false);
+    await vi.advanceTimersByTimeAsync(1000); // first PUT in flight
+    saver.update(edit(0.2), "v1", false); // edit during the request
+    const flushed = saver.flush();
+    resolveFirst({ updatedAt: "t1" });
+    await flushed;
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1]![0].parts.p0?.roughness).toBe(0.2);
+    expect(saver.hasUnsavedChanges).toBe(false);
+  });
+
+  it("close() stops reporting but still drains pending edits", async () => {
+    const { saver, save, statuses } = setup();
+    saver.update(edit(0.7), "v1", false);
+    const before = statuses.length;
+    await saver.close();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(statuses.length).toBe(before);
+  });
+
+  it("an edit while offline does not cancel the reconnection probe", async () => {
+    const save = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue({ updatedAt: "t5" });
+    const { saver, last } = setup({ save });
+    saver.update(edit(0.1), "v1", false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(last()).toEqual({ kind: "offline" });
+    saver.update(edit(0.2), "v1", false); // would have cleared a shared timer
+    await vi.advanceTimersByTimeAsync(9000);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(last()).toEqual({ kind: "saved", at: "t5" });
+  });
+
   it("flush() saves immediately", async () => {
     const { saver, save } = setup();
     saver.update(edit(0.6), "v1", false);

@@ -95,6 +95,8 @@ Rules:
 - Tracking: display sizes carry negative tracking in the token. Caps labels use `tracking-caps`. Never track
   lowercase text.
 - Numbers that change (values, counts, prices) use `tabular-nums`. Identifiers use `font-mono`.
+- Identifiers: versions are `V6` (capital V, no zero padding); hashes show the first 7 characters (`3f2a9c1`);
+  colours are uppercase hex (`#7A2E2A`). All are set in `font-mono`.
 
 ## 5. Colour
 
@@ -188,7 +190,7 @@ Nothing marketing-like appears in the workspace.
 
 - Fashion content is the visual: garments, fabrics, ateliers, pattern pieces, and our own 3D renders.
   No stock smiles, no abstract AI blobs.
-- Sources: CC0 museum open access (The Met Open Access is verified CC0, e.g. 19th-century Bukhara silk ikat
+- Sources: CC0 museum open access (The Met Open Access is verified CC0, e.g. 19th-century silk ikat
   robes on dress forms), Unsplash/Pexels under their licences, and beauty renders of our library garments.
   Every image is recorded in `public/images/CREDITS.md` and captioned in mono where shown editorially.
 - Treatment: no rounded corners, no drop shadows, no duotone filters on garments (colour accuracy).
@@ -210,5 +212,40 @@ Nothing marketing-like appears in the workspace.
 | Keyboard focus ring in chalk blue on every control | Removing outlines; hover-only affordances |
 | Fast, quiet workspace motion; slow, rare editorial motion | Continuous animation, parallax in the workspace, bouncy springs |
 
-## 11. Changelog
+## 11. 3D stage and colour accuracy (direction for codex-engine)
+
+The viewport is where people judge colour and fabric, so the stage must not lie about colour.
+
+- **Tone mapping:** `NeutralToneMapping` (Khronos PBR Neutral, `three` r187 constant). It is designed so base
+  colours under neutral light come out close to their sRGB value. Not ACES Filmic, which shifts hue and
+  saturation, and not AgX, which desaturates highlights. Output colour space is sRGB. Base colours are entered as
+  sRGB hex and converted by three's colour management.
+- **Default light:** a neutral, untinted studio (RoomEnvironment or a neutral CC0 studio HDRI), exposure 1.0.
+  Coloured or sunset environments are presentation choices the photographer makes explicitly, never the default.
+- **Default stage:** `--a-viewport` (#2a2a2a in the atelier, #e3e0d9 for paper previews) with a soft contact shadow.
+  No gradients, no vignette, no bloom in the workspace. `DEFAULT_PRESENTATION.background` is `#2a2a2a`, stored
+  lowercase because that is the canonical form for hashing; it is displayed uppercase. On paper pages (Folio,
+  Discover, house) show garments with `<AtelierViewer background="#e3e0d9" />`. This is a display-only override
+  and never changes the design state.
+- **Selection:** a 2 px screen-space outline in chalk blue (`--a-selection`, #7d95ff on the atelier). Never use
+  a fabric-like colour for it.
+- **Pins:** a circle in the author's presence colour, with its number in Atelier Mono and a 1 px `bg` ring so it
+  reads on any fabric.
+- **Compare:** the same camera, light and exposure on both sides. A 1 px ink split line with a grip. V-labels in
+  mono on `surface/80`.
+- **Acceptance check:** render a flat swatch plane with base colour #7A2E2A (madder shell) at roughness 0.62
+  under the default environment. The sampled lit-face colour should stay within ΔE00 ≈ 5 of the swatch.
+  Treat larger drift as a bug.
+
+## 12. Brand marks
+
+- **Wordmark:** "ATELIER" in condensed Noto Serif Display, with "3D" in Atelier Mono as a top-aligned edition
+  mark (fashion × technology). Use `<Wordmark height />` from `@/icons/wordmark`; it picks the large master
+  at ≥ 32 px and the small one below. Static SVGs are in `public/brand/`. Usage rules: `public/brand/README.md`.
+- **App icon:** "A" + "3D" in paper on ink. The 16 px tab icon is a heavier bare "A".
+- The landing masthead *is* the wordmark (large master). Do not re-type the brand name in display type.
+
+## 13. Changelog
 - v1 (2026-12-13): direction, fonts, tokens, type scale, icons (identity, M1).
+- v1.1 (2026-12-13): wordmark and app icons; Atelier Mono gains ⌘⇧⌥⌃⏎⌫⎋⇥ (from Fira Code, OFL); imagery
+  (The Met CC0) with manifest and credits; identifier formatting rule (V6, 7-character hashes, uppercase hex).

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { PROJECT_ROLES } from "./roles";
 import { STANDARD_VIEWS, designStatePatchSchema } from "./design-state";
 
-export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note"] as const;
+export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note", "brief_check"] as const;
 export type AiRunKind = (typeof AI_RUN_KINDS)[number];
 
 export const AI_RUN_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
@@ -205,3 +205,36 @@ export type TalentMatch = z.infer<typeof talentMatchSchema>;
 
 export const changeNoteSchema = z.object({ note: z.string().max(600) }).strict();
 export type ChangeNote = z.infer<typeof changeNoteSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Brief check (pre-submission compliance checklist, D-017)           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Each requirement / deliverable / criterion of the brief vs the team's submission package (signed-off versions,
+ * previews, credits). `met` and `partly` must cite at least one version id from the package (validated); the
+ * checklist is advisory — it never blocks a submission and never creates evidence.
+ */
+export const briefCheckSchema = z
+  .object({
+    summary: z.string().max(1200),
+    items: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            kind: z.enum(["requirement", "deliverable", "criterion"]),
+            /** The brief's own wording of the item. */
+            text: z.string().max(400),
+            status: z.enum(["met", "partly", "not_evidenced"]),
+            rationale: z.string().max(600),
+            versionIds: z.array(z.string()).max(8),
+          })
+          .strict(),
+      )
+      .max(30),
+    /** What the team could add before submitting. */
+    missing: z.array(z.string().max(300)).max(10),
+  })
+  .strict();
+export type BriefCheck = z.infer<typeof briefCheckSchema>;

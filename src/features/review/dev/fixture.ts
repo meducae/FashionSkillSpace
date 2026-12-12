@@ -4,6 +4,7 @@ import type { EvidenceDTO, ReviewDTO } from "@/contracts/domain";
 import { capabilitiesFor } from "@/contracts/roles";
 import { DEV_FIXTURE_ID, devFixture } from "@/features/workspace/dev/fixture";
 import type { ReviewPageData } from "../data/types";
+import { reviewedSpan } from "../logic/span";
 
 const { at, users, versions, members, review, brief, notes, asset, fabrics, detail } = devFixture;
 
@@ -106,6 +107,7 @@ export function devReviewPage(reviewId: string, as: string | null): ReviewPageDa
     evidence,
     proposed: detail(chosen.version),
     base: chosen.baseVersion ? detail(chosen.baseVersion) : null,
+    span: reviewedSpan(chosen.version.id, chosen.baseVersion?.id ?? null, versions, [devFixture.line, devFixture.inkBone]),
     baseAsset: asset,
     notes: notes.filter((n) => n.versionId === chosen.version.id),
     fabrics,

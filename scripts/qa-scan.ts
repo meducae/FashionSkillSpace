@@ -32,6 +32,8 @@ const isTest = (f: string) => /\.(test|spec)\.tsx?$/.test(f) || f.startsWith("e2
 const isUi = (f: string) =>
   /^src\/(features|ui|icons)\//.test(f) || (/^src\/app\//.test(f) && !/^src\/app\/api\//.test(f));
 const isInternalRoute = (f: string) => /^src\/app\/internal\//.test(f);
+/** Attribution pages quote third-party names and licence ids verbatim (they are not translatable copy). */
+const isAttribution = (f: string) => /^src\/(app|features)\/credits\//.test(f);
 const isStyles = (f: string) => f.startsWith("src/styles/");
 
 /* ------------------------------------------------------------------ */
@@ -46,6 +48,7 @@ const ALLOWED_TEXT = [
   /^atelier( 3d)?$/i, // brand wordmark
   /^3D$/,
   /^(UZ|RU|EN)$/,
+  /^#[0-9a-fA-F]{3,8}$/, // a hex value shown as a format example (colour inputs)
   /^[⌘⇧⌥⌃]*[A-Z0-9?/[\]]$/, // single keycap, optionally with modifier glyphs
   /^[\p{P}\p{S}\p{N}\s×·—–→←↑↓]+$/u, // no letters at all
 ];
@@ -70,7 +73,7 @@ const PURPLE = /\b(purple|violet|fuchsia|indigo)\b/i;
 const DEV_MARKERS = /\b(TODO|FIXME|XXX|HACK)\b/g; // case-sensitive: "todo" is a task status value
 const PLACEHOLDER_COPY = /coming soon|lorem ipsum/gi;
 /** Temporary dev stubs (e.g. src/features/workspace/dev/) are tracked until deleted, not gated. */
-const isDevStub = (f: string) => /\/dev\//.test(f);
+const isDevStub = (f: string) => /\/(dev|specimen)\//.test(f);
 
 const ICON_LIBS =
   /^(lucide-react|lucide|@heroicons\/|react-icons|@tabler\/icons|@phosphor-icons\/|phosphor-react|@radix-ui\/react-icons|iconoir-react|@remixicon\/|remixicon|react-feather|@fortawesome\/|@mui\/icons-material)/;
@@ -123,7 +126,16 @@ function scanTs(file: string, text: string): void {
   const ui = isUi(file);
   const internal = isInternalRoute(file);
   const isClient = /^\s*(["'])use client\1/.test(text.replace(/^(\s*\/\*[\s\S]*?\*\/|\s*\/\/[^\n]*\n)*/, ""));
-  const textSeverity: Severity = internal ? "info" : "error";
+  const textSeverity: Severity = internal || isAttribution(file) ? "info" : "error";
+  // Names declared in this file (a local `confirm` function is not window.confirm).
+  const locallyDeclared = new Set<string>();
+  const collect = (n: ts.Node) => {
+    if ((ts.isFunctionDeclaration(n) || ts.isVariableDeclaration(n) || ts.isParameter(n)) && n.name && ts.isIdentifier(n.name)) {
+      locallyDeclared.add(n.name.text);
+    }
+    ts.forEachChild(n, collect);
+  };
+  collect(sf);
 
   const visit = (node: ts.Node) => {
     // --- imports
@@ -145,7 +157,10 @@ function scanTs(file: string, text: string): void {
       const raw = node.getText(sf).replace(/\s+/g, " ").trim();
       if (raw && /\p{L}/u.test(raw) && !ALLOWED_TEXT.some((re) => re.test(raw))) {
         const tag = jsxTagName(node);
-        add(file, sf, node, "ui/hardcoded-text", tag === "kbd" || raw.length <= 2 ? "warning" : textSeverity, `literal text in <${tag ?? "?"}>`, raw);
+        const letters = raw.replace(/[^\p{L}]/gu, "");
+        // A lone letter next to an expression ("V{n}", "· V") is notation, not copy: track it, do not gate on it.
+        const sev: Severity = letters.length <= 1 ? "info" : tag === "kbd" || raw.length <= 2 ? "warning" : textSeverity;
+        add(file, sf, node, "ui/hardcoded-text", sev, `literal text in <${tag ?? "?"}>`, raw);
       }
       if (EMOJI.test(raw)) add(file, sf, node, "ui/emoji", "error", "emoji in UI text", raw);
     }
@@ -221,7 +236,7 @@ function scanTs(file: string, text: string): void {
       if (/^console\.(log|debug|info|trace)$/.test(callee) && !file.startsWith("scripts/")) {
         add(file, sf, node, "code/console-log", "warning", `${callee} left in product code`);
       }
-      if (/^(window\.)?(alert|confirm|prompt)$/.test(callee) && ui) {
+      if (/^(window\.)?(alert|confirm|prompt)$/.test(callee) && ui && (callee.startsWith("window.") || !locallyDeclared.has(callee))) {
         add(file, sf, node, "ui/native-dialog", "error", `${callee}() blocks the page; use an in-product dialog`);
       }
       if (callee === "eval") add(file, sf, node, "sec/eval", "error", "eval()");
@@ -356,11 +371,13 @@ function scanRouteHandler(file: string, text: string): void {
   const mutating = [...text.matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]);
   if (mutating.length === 0) return;
   const readsBody = /\b(readJson|request\.(json|text|formData|arrayBuffer|blob)|req\.(json|text|formData)|\.body\b)/.test(text);
+  // Sign-up, sign-in, demo access and sign-out authenticate the caller; they authorise nothing.
+  const isAuthRoute = /^src\/app\/api\/auth\//.test(file);
   const checks: [string, RegExp][] = [
     ["Origin check", /origin/i],
     // Validation is only required when the handler reads a body (ids in the path go through parseId).
     ["zod validation", readsBody ? /\.(safeParse|parse|parseAsync|safeParseAsync)\(|readJson\(|zod|Schema\b|schema\b/ : /.*/],
-    ["authorisation", /\b(can|authorize|authorise|assertCan|requireCapability|require[A-Z]\w*|withAuth|withMutation|guard)\w*\(/],
+    ["authorisation", isAuthRoute ? /.*/ : /\b(can|authorize|authorise|assertCan|requireCapability|require[A-Z]\w*|withAuth|withMutation|guard)\w*\(/],
   ];
   const missing = checks.filter(([, re]) => !re.test(text)).map(([label]) => label);
   if (missing.length > 0) {

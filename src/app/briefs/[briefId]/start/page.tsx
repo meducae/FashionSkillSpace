@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 import { StartProject } from "@/features/house/start-project";
 import { getBrief } from "@/features/shell/data";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { PublicShell } from "@/features/shell/public-shell";
 import { RetryButton } from "@/features/shell/retry-button";
 import { routes } from "@/features/shell/routes";
 import { StatusPage } from "@/features/shell/status-page";
@@ -30,16 +29,16 @@ export default async function StartProjectPage({ params }: PageProps<"/briefs/[b
   ]);
   if (!brief.ok) {
     return (
-      <PublicShell>
+      <>
         <StatusPage eyebrow={t("eyebrow")} title={tb("error")} body={ts("body")} actions={[]} aside={<RetryButton label={tb("retry")} />} />
-      </PublicShell>
+      </>
     );
   }
   if (!brief.data) notFound();
   const b = brief.data;
 
   return (
-    <PublicShell>
+    <>
       <Frame className="pt-10 pb-20 lg:pt-14">
         <p className="flex flex-wrap items-center gap-3">
           <Eyebrow as="span">{t("eyebrow")}</Eyebrow>
@@ -57,6 +56,6 @@ export default async function StartProjectPage({ params }: PageProps<"/briefs/[b
           )}
         </div>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

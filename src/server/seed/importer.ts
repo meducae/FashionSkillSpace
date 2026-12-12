@@ -50,8 +50,10 @@ export type Logger = (line: string) => void;
 /** Append-only tables go first: no foreign-key action may ever turn into an UPDATE of them (QA-014). */
 const WIPE_FIRST = ["evidence", "review_decisions", "version_previews", "versions"];
 
-/** Delete every application row (all tables except migrations), inside one transaction. */
+/** Delete every application row (all tables except migrations), inside one transaction. Refused in production. */
 export function wipeDatabase(db: Db): void {
+  if (process.env.NODE_ENV === "production" && process.env.ATELIER_ALLOW_WIPE !== "1")
+    throw new Error("refusing to wipe a production database (set ATELIER_ALLOW_WIPE=1 to override)");
   const client = db.$client;
   const all = (
     client
@@ -218,62 +220,57 @@ export async function importSeedContent(
   const actor = (key: string) => ({ id: key });
   const report: SeedReport = { people: 0, houses: 0, briefs: 0, projects: 0, versions: 0, reviews: 0, events: 0 };
 
-  // People and houses are inserted directly (no verifiable event involved).
+  // People and houses are a prelude (no verifiable event involved; memberships may predate account dates in content),
+  // inserted before the timeline with their own createdAt.
   for (const p of content.people) {
-    push(p.createdAt, `person ${p.key}`, () => {
-      seeded.db
-        .insert(users)
-        .values({
-          id: p.key,
-          email: p.email.toLowerCase(),
-          handle: p.handle.toLowerCase(),
-          name: p.name,
-          passwordHash: null,
-          primaryRole: p.primaryRole,
-          headline: p.headline,
-          location: p.location,
-          bio: p.bio,
-          disciplines: p.disciplines,
-          links: p.links,
-          avatarUrl: null,
-          locale: p.locale,
-          demoStory: p.demo?.story ?? null,
-          demoOrder: p.demo?.order ?? null,
-          demoStep: (p.demo as { step?: number } | undefined)?.step ?? null,
-          isSeed: true,
-          createdAt: clock.toISOString(),
-        })
-        .run();
-      report.people++;
-    });
+    seeded.db
+      .insert(users)
+      .values({
+        id: p.key,
+        email: p.email.toLowerCase(),
+        handle: p.handle.toLowerCase(),
+        name: p.name,
+        passwordHash: null,
+        primaryRole: p.primaryRole,
+        headline: p.headline,
+        location: p.location,
+        bio: p.bio,
+        disciplines: p.disciplines,
+        links: p.links,
+        avatarUrl: null,
+        locale: p.locale,
+        demoStory: p.demo?.story ?? null,
+        demoOrder: p.demo?.order ?? null,
+        demoStep: (p.demo as { step?: number } | undefined)?.step ?? null,
+        isSeed: true,
+        createdAt: new Date(p.createdAt).toISOString(),
+      })
+      .run();
+    report.people++;
   }
   for (const h of content.houses) {
-    push(h.createdAt, `house ${h.key}`, () => {
-      seeded.db
-        .insert(brands)
-        .values({
-          id: h.key,
-          slug: h.slug,
-          name: h.name,
-          city: h.city,
-          logoUrl: null,
-          coverUrl: null,
-          about: h.about,
-          website: h.website,
-          kind: h.kind === "school" ? "education" : "house",
-          verified: true,
-          identity: h.identity,
-          isSeed: true,
-          createdAt: clock.toISOString(),
-        })
-        .run();
-      for (const m of h.members)
-        seeded.db
-          .insert(brandMembers)
-          .values({ brandId: h.key, userId: m.personKey, title: m.title, createdAt: clock.toISOString() })
-          .run();
-      report.houses++;
-    });
+    const at = new Date(h.createdAt).toISOString();
+    seeded.db
+      .insert(brands)
+      .values({
+        id: h.key,
+        slug: h.slug,
+        name: h.name,
+        city: h.city,
+        logoUrl: null,
+        coverUrl: null,
+        about: h.about,
+        website: h.website,
+        kind: h.kind === "school" ? "education" : "house",
+        verified: true,
+        identity: h.identity,
+        isSeed: true,
+        createdAt: at,
+      })
+      .run();
+    for (const m of h.members)
+      seeded.db.insert(brandMembers).values({ brandId: h.key, userId: m.personKey, title: m.title, createdAt: at }).run();
+    report.houses++;
   }
 
   for (const b of content.briefs) {

@@ -5,11 +5,11 @@
     "about": "Moda uyi haqida",
     "website": "Veb-sayt",
     "identity": {
-      "title": "Identitet",
+      "title": "Qiyofa",
       "palette": "Palitra",
       "values": "Qadriyatlar",
-      "voice": "Ovoz",
-      "references": "Referenslar"
+      "voice": "Ohang",
+      "references": "Ilhom manbalari"
     },
     "briefs": {
       "title": "Briflar",
@@ -23,8 +23,9 @@
       "error": "Ishlarni yuklab boʻlmadi."
     },
     "team": {
-      "title": "Jamoa",
-      "empty": "Jamoa hali koʻrsatilmagan."
+      "title": "{house} nomidan kim tasdiqlaydi",
+      "empty": "Jamoa hali koʻrsatilmagan.",
+      "lede": "Bu insonlarning tasdiqlari moda uyi tasdiqlagan dalil sifatida hisobga olinadi."
     },
     "retry": "Qayta urinish"
   },
@@ -36,7 +37,7 @@
       "title": "Muddatlar",
       "opens": "Ochilishi",
       "deadline": "Ishlar qabuli tugaydi",
-      "review": "Saralash",
+      "review": "Qaror",
       "tbd": "Keyinroq eʼlon qilinadi"
     },
     "facts": {
@@ -47,9 +48,9 @@
     "sections": {
       "direction": "Ijodiy yoʻnalish",
       "audience": "Maqsadli auditoriya",
-      "identity": "Brend identiteti",
+      "identity": "Brend qiyofasi",
       "requirements": "Talablar",
-      "deliverables": "Natijalar",
+      "deliverables": "Topshiriladigan ishlar",
       "roles": "Kerakli rollar",
       "criteria": "Baholash mezonlari",
       "compensation": "Mukofot va imkoniyatlar",
@@ -66,7 +67,7 @@
       "roles": "Rollar",
       "milestones": "Bosqichlar",
       "due": "{days}-kun",
-      "dependsOn": "Bundan keyin: {tasks}",
+      "dependsOn": "Avval: {tasks}",
       "risks": "Xatarlar",
       "questions": "Moda uyiga ochiq savollar",
       "none": "Moda uyi bu brif uchun loyiha tuzilmasini eʼlon qilmagan."
@@ -159,6 +160,21 @@
     },
     "notFound": "Bunday brif yoʻq yoki u sizga koʻrinmaydi.",
     "error": "Brifni yuklab boʻlmadi.",
-    "retry": "Qayta urinish"
+    "retry": "Qayta urinish",
+    "submit": {
+      "title": "Jamoa ishini topshirish",
+      "lede": "Brifga javob beradigan versiyalarni tanlang va sababini yozing. Moda uyi aynan shu versiyalarni koʻradi.",
+      "project": "Loyiha",
+      "versions": "Topshiriladigan versiyalar",
+      "noVersions": "Loyihada hali saqlangan versiya yoʻq. Avval atelyeda versiya saqlang.",
+      "approved": "Tasdiqlangan",
+      "statement": "Tavsif",
+      "statementHint": "Nima yaratdingiz, kim uchun va bu brif mezonlariga qanday javob beradi.",
+      "submit": "{house}ga topshirish",
+      "submitting": "Topshirilmoqda…",
+      "submitted": "Ish moda uyiga topshirildi.",
+      "failed": "Topshirib boʻlmadi. Qayta urinib koʻring.",
+      "pickOne": "Kamida bitta versiyani tanlang."
+    }
   }
 }

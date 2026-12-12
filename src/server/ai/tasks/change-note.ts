@@ -36,6 +36,16 @@ function loadTarget(env: TaskEnv, input: ChangeNoteRequest) {
     if (!asset) throw new AppError("not_found", "base asset not found");
     baseState = createInitialState({ assetId: asset.id, blobHash: asset.blobHash });
   }
+  // The working state comes from the client: every asset it names must be one this project may use
+  // (a library asset or this project's own) — otherwise its names would leak into the narration.
+  const assetIds = [...new Set([input.state.base.assetId, ...input.state.accessories.map((a) => a.assetId)])];
+  const usable = loadAssetRows(db, assetIds);
+  for (const assetId of assetIds) {
+    const asset = usable.get(assetId);
+    if (!asset || (asset.projectId !== null && asset.projectId !== design.projectId)) {
+      throw new AppError("invalid_input", "the working state references an asset this project cannot use");
+    }
+  }
   const diff = diffStates(baseState, input.state);
   // Checked before a run exists: there is nothing to narrate.
   if (diff.length === 0) throw new AppError("invalid_input", "nothing changed since the base version");

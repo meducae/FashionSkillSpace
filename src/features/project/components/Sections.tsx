@@ -3,6 +3,7 @@
  */
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ActivityDTO, BriefDTO, ProjectDetail, ReviewDTO, TaskDTO } from "@/contracts/domain";
+import { Icon } from "@/icons";
 import { Avatar } from "@/ui/avatar";
 import { Link } from "@/ui/link";
 import { EmptyState } from "@/ui/states";
@@ -10,20 +11,23 @@ import { StatusTag } from "@/ui/status";
 import { cx } from "@/ui/cx";
 import type { MastheadRole } from "../logic/masthead";
 
-export async function SectionTitle({ id, children, meta }: { id: string; children: React.ReactNode; meta?: React.ReactNode }) {
+export async function SectionTitle({ id, children, meta, issue }: { id: string; children: React.ReactNode; meta?: React.ReactNode; issue?: string }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-line pb-2">
-      <h2 id={id} className="font-display text-display-xs text-ink">
-        {children}
-      </h2>
-      {meta && <span className="text-ui-sm text-ink-3">{meta}</span>}
+    <div className="mb-5 flex flex-col gap-2 border-t border-ink pt-2">
+      {issue && <span className="font-mono text-label text-ink-3 uppercase">{issue}</span>}
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id={id} className="font-display text-display-xs text-ink">
+          {children}
+        </h2>
+        {meta && <span className="text-ui-sm text-ink-3">{meta}</span>}
+      </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
 
-export async function BriefStrip({ brief }: { brief: BriefDTO }) {
+export async function BriefStrip({ brief, canSubmit }: { brief: BriefDTO; canSubmit: boolean }) {
   const t = await getTranslations("project");
   const format = await getFormatter();
   const deadline = new Date(brief.timeline.submissionDeadline);
@@ -39,6 +43,11 @@ export async function BriefStrip({ brief }: { brief: BriefDTO }) {
           </Link>
         </h2>
         <p className="max-w-prose text-body-md text-ink-2">{brief.creativeDirection}</p>
+        {canSubmit && (
+          <Link href={`/briefs/${brief.id}#submit`} variant="quiet" className="self-start text-ui-md">
+            {t("brief.submit")}
+          </Link>
+        )}
         {brief.identity.palette.length > 0 && (
           <div className="flex items-center gap-2" role="img" aria-label={t("brief.palette", { colours: brief.identity.palette.join(", ") })}>
             {brief.identity.palette.map((hex) => (
@@ -86,7 +95,7 @@ export async function PlanBoard({ plan }: { plan: NonNullable<ProjectDetail["pla
 
   return (
     <section aria-labelledby="plan-h">
-      <SectionTitle id="plan-h" meta={t("plan.progress", { done, total: plan.tasks.length })}>
+      <SectionTitle id="plan-h" issue={t("issue", { n: "02" })} meta={t("plan.progress", { done, total: plan.tasks.length })}>
         {t("plan.title")}
       </SectionTitle>
       {plan.tasks.some((x) => x.sourceAiRunId) && <p className="-mt-2 mb-4 text-ui-sm text-ink-3">{t("plan.fromArchitect")}</p>}
@@ -101,20 +110,25 @@ export async function PlanBoard({ plan }: { plan: NonNullable<ProjectDetail["pla
               {[...tasks]
                 .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
                 .map((task) => (
-                  <li key={task.id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-baseline gap-3 border-b border-line py-2 text-ui-md">
+                  <li key={task.id} className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-start gap-3 border-b border-line py-2 text-ui-md">
                     <span
-                      role="img"
-                      aria-label={t(`plan.status.${task.status}`)}
-                      title={t(`plan.status.${task.status}`)}
                       className={cx(
-                        "mt-1 size-2 rounded-pill",
-                        task.status === "done" && "bg-success",
-                        task.status === "review" && "bg-warning",
-                        task.status === "doing" && "bg-ink",
-                        task.status === "todo" && "border border-line-strong",
+                        "mt-0.5",
+                        task.status === "done" && "text-success",
+                        task.status === "review" && "text-warning",
+                        task.status === "doing" && "text-ink",
+                        task.status === "todo" && "text-ink-3",
                       )}
-                    />
-                    <span className={cx("min-w-0", task.status === "done" ? "text-ink-3" : "text-ink")}>{task.title}</span>
+                    >
+                      <Icon
+                        name={task.status === "done" ? "check" : task.status === "review" ? "approve" : task.status === "doing" ? "clock" : "minus"}
+                        size={16}
+                      />
+                    </span>
+                    <span className={cx("min-w-0", task.status === "done" ? "text-ink-3" : "text-ink")}>
+                      {task.title}
+                      <span className="ml-2 text-ui-xs text-ink-3">{t(`plan.status.${task.status}`)}</span>
+                    </span>
                     <span className="flex items-baseline gap-2 text-ui-sm text-ink-3">
                       <span>{tr(`roles.${task.role}.short`)}</span>
                       <span className="text-ink-2">{task.assignee?.name ?? t("plan.unassigned")}</span>
@@ -141,7 +155,7 @@ export async function SignoffQueue({ projectId, reviews, viewerId }: { projectId
     .slice(0, 3);
   return (
     <section aria-labelledby="signoff-h">
-      <SectionTitle id="signoff-h" meta={t("signoff.openCount", { count: open.length })}>
+      <SectionTitle id="signoff-h" issue={t("issue", { n: "04" })} meta={t("signoff.openCount", { count: open.length })}>
         {t("signoff.title")}
       </SectionTitle>
       {open.length === 0 && decided.length === 0 ? (
@@ -182,7 +196,9 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
   const tr = await getTranslations("roles");
   return (
     <section aria-labelledby="masthead-h">
-      <SectionTitle id="masthead-h">{t("masthead.title")}</SectionTitle>
+      <SectionTitle id="masthead-h" issue={t("issue", { n: "05" })}>
+        {t("masthead.title")}
+      </SectionTitle>
       <p className="-mt-2 mb-4 text-ui-sm text-ink-3">{t("masthead.help")}</p>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
         {masthead.map((r) => (
@@ -194,9 +210,7 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
                   {p.user.name}
                 </Link>
                 <span className="text-ui-sm text-ink-3">
-                  {p.versions > 0
-                    ? t("masthead.counts", { versions: p.versions, approved: p.approved })
-                    : t("masthead.noCredits")}
+                  {p.approved > 0 ? t("masthead.approved", { count: p.approved }) : p.versions > 0 ? t("masthead.credited") : t("masthead.noCredits")}
                 </span>
                 {p.highlight && (
                   <span className="text-ui-sm text-ink-2">
@@ -219,7 +233,7 @@ export async function Members({ members, viewerId }: { members: ProjectDetail["m
   const tr = await getTranslations("roles");
   return (
     <section aria-labelledby="members-h">
-      <SectionTitle id="members-h" meta={t("members.count", { count: members.length })}>
+      <SectionTitle id="members-h" issue={t("issue", { n: "06" })} meta={t("members.count", { count: members.length })}>
         {t("members.title")}
       </SectionTitle>
       <ul className="flex flex-col">
@@ -249,7 +263,9 @@ export async function ActivityFeed({ activity }: { activity: ActivityDTO[] }) {
   const format = await getFormatter();
   return (
     <section aria-labelledby="activity-h">
-      <SectionTitle id="activity-h">{t("activity.title")}</SectionTitle>
+      <SectionTitle id="activity-h" issue={t("issue", { n: "03" })}>
+        {t("activity.title")}
+      </SectionTitle>
       {activity.length === 0 ? (
         <EmptyState size="compact" align="start" title={t("activity.empty")} />
       ) : (

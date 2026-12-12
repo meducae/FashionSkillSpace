@@ -178,6 +178,9 @@ export function readTalent(
   return filtered.sort((a, b) => key(b) - key(a) || b.verifiedProjects - a.verifiedProjects).slice(0, Math.min(q.limit ?? 40, 100));
 }
 
+/** Candidate window for public pieces (bounded queries; filters apply within the most recent candidates). */
+const PIECE_CANDIDATES = 1000;
+
 /** Approved work anyone may see: approved versions of public projects + published Folio pieces. */
 export function readPublicPieces(
   ctx: Ctx,
@@ -188,9 +191,16 @@ export function readPublicPieces(
     .from(reviews)
     .innerJoin(projects, eq(projects.id, reviews.projectId))
     .where(and(eq(reviews.status, "approved"), eq(projects.visibility, "public")))
+    .orderBy(desc(reviews.decidedAt))
+    .limit(PIECE_CANDIDATES)
     .all()
     .map((r) => r.versionId);
-  const published = ctx.db.select({ versionId: portfolioItems.versionId, userId: portfolioItems.userId }).from(portfolioItems).all();
+  const published = ctx.db
+    .select({ versionId: portfolioItems.versionId, userId: portfolioItems.userId })
+    .from(portfolioItems)
+    .orderBy(desc(portfolioItems.createdAt))
+    .limit(PIECE_CANDIDATES)
+    .all();
   const versionIds = [...new Set([...approved, ...published.map((p) => p.versionId)])];
   if (!versionIds.length) return [];
   const rows = ctx.db

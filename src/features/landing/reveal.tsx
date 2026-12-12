@@ -1,44 +1,40 @@
 "use client";
 /**
- * Scroll-linked editorial reveal (landing only, GSAP per AGENTS.md). Children marked [data-reveal] rise into place
- * once as their band enters the viewport. Under prefers-reduced-motion nothing moves: final states only.
+ * Editorial reveal (landing only, Motion — decision D-015: no GSAP).
+ * Content is never hidden by default: the server HTML, no-JS readers, print, full-page captures and slow hydration all
+ * show final states. A band animates only when the observer fires while the band is still BELOW the viewport (so the
+ * hide is never visible); bands already on screen stay static. Reduced motion: no animation at all.
  */
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef, type ReactNode } from "react";
+import { stagger, useAnimate, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, type ReactNode } from "react";
+import styles from "./landing.module.css";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+/** --a-ease-editorial = cubic-bezier(0.16, 1, 0.3, 1) */
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
-/** --a-ease-editorial = cubic-bezier(0.16, 1, 0.3, 1) ≈ expo.out */
-const EDITORIAL_EASE = "expo.out";
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  // Fires shortly before the band enters the viewport from below.
+  const inView = useInView(scope, { once: true, margin: "0px 0px 25% 0px" });
+  const reduced = useReducedMotion();
+  const done = useRef(false);
 
-export function Reveal({ children, className, as: As = "div" }: { children: ReactNode; className?: string; as?: "div" | "section" }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const items = root.querySelectorAll<HTMLElement>("[data-reveal]");
-        if (items.length === 0) return;
-        gsap.from(items, {
-          y: 28,
-          opacity: 0,
-          duration: 1,
-          ease: EDITORIAL_EASE,
-          stagger: 0.08,
-          scrollTrigger: { trigger: root, start: "top 82%", once: true },
-        });
-      });
-      return () => mm.revert();
-    },
-    { scope: ref },
-  );
+  useEffect(() => {
+    const el = scope.current;
+    if (!inView || reduced || done.current || !el) return;
+    done.current = true;
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // already visible: never hide what is on screen
+    if (el.querySelectorAll("[data-reveal]").length === 0) return;
+    animate(
+      "[data-reveal]",
+      { opacity: [0, 1], transform: ["translateY(28px)", "translateY(0px)"] },
+      { duration: 1, ease: EDITORIAL_EASE, delay: stagger(0.08) },
+    );
+  }, [inView, reduced, animate, scope]);
+
   return (
-    <As ref={ref} className={className}>
+    <div ref={scope} className={className ? `${styles.reveal} ${className}` : styles.reveal}>
       {children}
-    </As>
+    </div>
   );
 }

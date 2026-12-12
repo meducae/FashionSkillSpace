@@ -1,10 +1,12 @@
 /** Server loader for the sign-off review page. Null = 404 (invisible or missing). */
 import "server-only";
-import { getBrief, getDesign, getProjectDetail, getReview, getVersionDetail, getViewer, listDesignNotes } from "@/server/queries";
+import { getBrief, getVersionDetail, getViewer, listDesignNotes, listDesignVersions } from "@/server/queries";
 import { DEV_FIXTURE_ID } from "@/features/workspace/dev/fixture";
 import { loadLibrary } from "@/features/workspace/server/library";
 import type { ReviewPageData } from "../data/types";
 import { devReviewPage } from "../dev/fixture";
+import { reviewedSpan } from "../logic/span";
+import { designFor, projectFor, reviewFor } from "@/features/project/server/visibility";
 
 export type LoadReviewResult = { kind: "ok"; data: ReviewPageData } | { kind: "not_found" } | { kind: "signin" };
 
@@ -13,16 +15,17 @@ export async function loadReviewPage(args: { projectId: string; reviewId: string
     const data = devReviewPage(args.reviewId, args.as ?? null);
     return data ? { kind: "ok", data } : { kind: "not_found" };
   }
-  const [viewer, found] = await Promise.all([getViewer(), getReview(args.reviewId)]);
+  const [viewer, found] = await Promise.all([getViewer(), reviewFor(args.reviewId)]);
   if (!found || found.review.projectId !== args.projectId) return viewer ? { kind: "not_found" } : { kind: "signin" };
   const { review, evidence } = found;
-  const [project, design, proposed, base, notes, library] = await Promise.all([
-    getProjectDetail(review.projectId),
-    getDesign(review.designId),
+  const [project, design, proposed, base, notes, library, versions] = await Promise.all([
+    projectFor(review.projectId),
+    designFor(review.designId),
     getVersionDetail(review.version.id),
     review.baseVersion ? getVersionDetail(review.baseVersion.id) : Promise.resolve(null),
     listDesignNotes(review.designId),
     loadLibrary(),
+    listDesignVersions(review.designId),
   ]);
   if (!project || !design || !proposed) return { kind: "not_found" };
   const brief = project.brief ? await getBrief(project.brief.id) : null;
@@ -42,6 +45,7 @@ export async function loadReviewPage(args: { projectId: string; reviewId: string
       evidence,
       proposed,
       base: base ?? null,
+      span: reviewedSpan(review.version.id, review.baseVersion?.id ?? null, versions ?? [], design.alternatives),
       baseAsset: design.baseAsset,
       notes: (notes ?? []).filter((n) => n.reviewId === review.id || n.versionId === review.version.id),
       fabrics: library.fabrics,

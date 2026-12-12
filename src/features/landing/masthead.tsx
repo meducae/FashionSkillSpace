@@ -5,6 +5,7 @@ import { cx, DemoDataMark, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { routes } from "@/features/shell/routes";
 import { buttonStyles } from "@/ui/button-styles";
+import { Wordmark as WordmarkMark } from "@/icons/wordmark";
 
 const CHAPTERS = ["create", "collaborate", "prove", "hired"] as const;
 
@@ -18,7 +19,9 @@ export async function LandingMasthead({
   versions,
   signedIn,
   figure,
+  failed = false,
 }: {
+  failed?: boolean;
   piece: PublicPieceDTO | null;
   versions: VersionSummary[];
   signedIn: boolean;
@@ -37,17 +40,12 @@ export async function LandingMasthead({
   return (
     <section aria-labelledby="landing-title" className="pt-6 lg:pt-8">
       <Frame>
-        {/* The nameplate is fitted to the column like a printed masthead: size follows the container width
-            (measured advance of "ATELIER 3D" in Noto Serif Display, extra-condensed light ≈ 4.19 em). */}
-        <div className="[container-type:inline-size]">
-          <h1
-            id="landing-title"
-            className="font-display font-light whitespace-nowrap font-stretch-extra-condensed text-[calc(100cqw/4.24)] leading-[0.8] tracking-[-0.005em]"
-          >
-            {tc("brand")}
-          </h1>
-        </div>
-        <div className="mt-4 grid grid-cols-1 items-baseline gap-x-6 gap-y-1 border-y border-ink py-2 lg:grid-cols-3">
+        {/* The nameplate is the ATELIER 3D wordmark itself (large master, outlined SVG), scaled to the column width. */}
+        <h1 id="landing-title" className="text-ink">
+          <WordmarkMark master="large" decorative style={{ width: "100%", height: "auto" }} />
+          <span className="sr-only">{tc("brand")}</span>
+        </h1>
+        <div className="mt-5 grid grid-cols-1 items-baseline gap-x-6 gap-y-1 border-y border-ink py-2 lg:grid-cols-3">
           <p className="font-mono text-label text-ink uppercase">{t("masthead.issue")}</p>
           <p className="font-mono text-label text-ink-2 uppercase lg:text-center">{t("masthead.dateline")}</p>
           <nav aria-label={t("chapters.label")} className="flex lg:justify-end">
@@ -129,12 +127,12 @@ export async function LandingMasthead({
                     : t("masthead.chainRoot", { to: short(piece.version.hash) })}
                 </p>
               </figure>
-            ) : (
+            ) : failed ? null : (
               <p className="text-body-sm text-ink-2">{t("masthead.noPiece")}</p>
             )}
           </div>
 
-          {figure ? <div className="lg:col-span-4">{figure}</div> : null}
+          {figure ? <div className="order-first lg:order-none lg:col-span-4">{figure}</div> : null}
         </div>
       </Frame>
     </section>

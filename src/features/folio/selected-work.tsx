@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { PortfolioItemDTO, UserSummary } from "@/contracts/domain";
 import { cx, Eyebrow } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
-import { ViewerStage } from "@/features/shell/viewer-stage";
+import { VIEWER_READY, ViewerStage } from "@/features/shell/viewer-stage";
 
 function previewUrl(item: PortfolioItemDTO): string | null {
   const p = item.version.previews;
@@ -20,11 +20,14 @@ export function SelectedWork({
   items,
   people,
   isOwner,
+  evidenceLabels,
 }: {
   items: PortfolioItemDTO[];
   /** userId → person, for resolving version credits to names. */
   people: Record<string, UserSummary>;
   isOwner: boolean;
+  /** evidenceId → "Approved by …, House" (computed on the server from the visible evidence). */
+  evidenceLabels: Record<string, string>;
 }) {
   const t = useTranslations("folio.work");
   const roles = useRoleLabels();
@@ -46,16 +49,25 @@ export function SelectedWork({
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-12">
-          <figure className="lg:col-span-7">
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-2 lg:aspect-square">
-              <ViewerStage key={current.version.id} state={current.version.state} className="absolute inset-0" />
-              <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-label text-ink-2 uppercase">
-                {t("interact")}
-              </p>
-            </div>
-          </figure>
+          {VIEWER_READY ? (
+            <figure className="lg:col-span-7">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-2 lg:aspect-square">
+                <ViewerStage key={current.version.id} state={current.version.state} className="absolute inset-0" />
+                <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-label text-ink-2 uppercase">
+                  {t("interact")}
+                </p>
+              </div>
+            </figure>
+          ) : previewUrl(current) ? (
+            <figure className="lg:col-span-7">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-2 lg:aspect-square">
+                {/* eslint-disable-next-line @next/next/no-img-element -- previews come from the authorised blob route */}
+                <img src={previewUrl(current)!} alt="" className="absolute inset-0 h-full w-full object-contain" />
+              </div>
+            </figure>
+          ) : null}
 
-          <div className="flex flex-col lg:col-span-5">
+          <div className={VIEWER_READY || previewUrl(current) ? "flex flex-col lg:col-span-5" : "flex flex-col lg:col-span-8"}>
             <p className="font-mono text-label text-ink-2 uppercase">
               {t("version", { number: current.version.number })} · {current.design.title}
             </p>
@@ -98,16 +110,18 @@ export function SelectedWork({
               {current.evidenceIds.length > 0 ? (
                 <div className="grid grid-cols-[8rem_1fr] gap-4 py-3">
                   <dt className="font-mono text-label text-ink-2 uppercase">{t("evidence")}</dt>
-                  <dd className="flex flex-wrap gap-2">
-                    {current.evidenceIds.map((id, i) => (
-                      <a
-                        key={id}
-                        href={`#evidence-${id}`}
-                        className="border border-line-strong px-1.5 py-px font-mono text-ui-sm text-ink hover:border-ink"
-                      >
-                        E{String(i + 1).padStart(2, "0")}
-                      </a>
-                    ))}
+                  <dd className="flex flex-col items-start gap-1.5">
+                    {current.evidenceIds
+                      .filter((id) => evidenceLabels[id])
+                      .map((id) => (
+                        <a
+                          key={id}
+                          href={`#evidence-${id}`}
+                          className="border-b border-line-strong text-body-sm text-ink hover:border-ink"
+                        >
+                          {evidenceLabels[id]}
+                        </a>
+                      ))}
                   </dd>
                 </div>
               ) : null}

@@ -3,10 +3,12 @@
  * Notes on the garment: pinned (numbered, on the 3D surface) and general; threads; resolve/reopen.
  * Fit notes come from models (note.fit) and stay visibly distinct until a designer resolves them.
  */
+import { useDates } from "../ui/dates";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useNow, useTranslations } from "next-intl";
 import type { NoteDTO, NoteKind } from "@/contracts/domain";
 import { Button, EmptyState, TextArea, ToggleButton, ToggleButtonGroup } from "@/ui";
+import { presenceClasses } from "@/ui/avatar";
 import { cx } from "@/ui/cx";
 import { api } from "../data/api";
 import { shallowEqual, useStore } from "../state/store";
@@ -16,7 +18,7 @@ import { useWorkspace } from "../WorkspaceContext";
 type Filter = "open" | "resolved" | "all";
 
 const KIND_TONE: Record<NoteKind, string> = {
-  note: "bg-accent text-accent-ink",
+  note: "bg-ink text-ink-inverse",
   fit: "bg-warning text-ink-inverse",
   ai: "bg-ai text-ink-inverse",
 };
@@ -128,7 +130,7 @@ function Composer({
 function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
-  const format = useFormatter();
+  const dates = useDates();
   const now = useNow({ updateInterval: 60_000 });
   const { boot, lookups, actions, caps } = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -181,7 +183,11 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
           onClick={() => actions.focusNote(note.id)}
           className={cx(
             "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-pill px-1 font-mono text-ui-xs",
-            note.anchor ? KIND_TONE[note.kind] : "border border-line-strong text-ink-2",
+            note.anchor
+              ? note.kind === "note" && note.author
+                ? `${presenceClasses(note.author.id).fill} text-ink-inverse ring-1 ring-bg`
+                : `${KIND_TONE[note.kind]} ring-1 ring-bg`
+              : "border border-line-strong text-ink-2",
           )}
           aria-label={note.anchor ? t("notes.flyTo", { number: note.number }) : t("notes.number", { number: note.number })}
         >
@@ -199,7 +205,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
           {role && note.kind !== "ai" && <span className="truncate text-ui-xs text-ink-3">{tr(`roles.${role}.short`)}</span>}
         </h3>
         <time dateTime={note.createdAt} className="shrink-0 text-ui-xs text-ink-3">
-          {format.relativeTime(new Date(note.createdAt), now)}
+          {dates.relative(note.createdAt, now)}
         </time>
       </header>
 
@@ -259,7 +265,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
                 <div className="flex items-baseline gap-1.5 text-ui-xs">
                   <span className="font-medium text-ink">{r.author?.name ?? t("someone")}</span>
                   <time dateTime={r.createdAt} className="text-ink-3">
-                    {format.relativeTime(new Date(r.createdAt), now)}
+                    {dates.relative(r.createdAt, now)}
                   </time>
                 </div>
                 <p className="text-ui-sm whitespace-pre-wrap text-ink">{r.body}</p>

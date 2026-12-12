@@ -8,7 +8,6 @@ import { DiscoverSection } from "@/features/discover/section";
 import { listBriefs } from "@/features/shell/data";
 import { cx, Eyebrow, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
-import { PublicShell } from "@/features/shell/public-shell";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.briefsIndex");
@@ -43,7 +42,7 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
   const state = !briefs.ok ? "error" : briefs.data.length === 0 ? "empty" : "ready";
 
   return (
-    <PublicShell>
+    <>
       <Frame className="pt-10 pb-6 lg:pt-14">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
@@ -110,6 +109,6 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
           </div>
         </DiscoverSection>
       </Frame>
-    </PublicShell>
+    </>
   );
 }

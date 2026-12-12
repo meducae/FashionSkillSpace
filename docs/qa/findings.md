@@ -27,9 +27,16 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-010 | S2 | atelier-components | verified | `<kbd aria-label>`: aria-label is prohibited on an element with no role (shortcut names not announced reliably) |
 | QA-011 | S3 | atelier-components | verified | Danger button hover/pressed text 3.97:1; disabled specimens on /internal/design not marked disabled |
 | QA-012 | S2 | atelier-ai | verified | Talent-match runs are shared with the whole house but built from the requester's personal evidence visibility |
-| QA-013 | S2 | atelier-uipub (+ lead contract) | open | Server field errors never reach the forms: UI expects zod `flatten()` shape, API sends an issue array |
+| QA-013 | S2 | atelier-uipub (+ lead contract) | verified | Server field errors never reach the forms: UI expects zod `flatten()` shape, API sends an issue array |
 | QA-014 | S2 | atelier-platform | verified | `npm run db:seed` fails on any already-seeded database ("evidence is immutable"): demo reset is broken |
-| QA-015 | S2 | atelier-uipub | open | Discover piece tile: `aria-label` excludes the tile's visible text (WCAG 2.5.3, axe serious) |
+| QA-015 | S2 | atelier-uipub | verified | Discover piece tile: `aria-label` excludes the tile's visible text (WCAG 2.5.3, axe serious) |
+| QA-016 | S3 | atelier-uiws | verified | Project page answers 200 (not 404) for invisible or nonexistent projects: `loading.tsx` streams before `notFound()` |
+| QA-017 | S2 | atelier-uipub | verified | Landing "how it works" steps: inactive steps dimmed to ~1.5:1 (18 nodes), unreadable unless scrolled to |
+| QA-018 | S2 | atelier-uipub | verified | Footer "Credits & licences" links to /credits, which is a 404 on every page |
+| QA-019 | S2 | atelier-uiws | verified | Alternative switcher: accessible name "Switch alternative" omits the visible "The Line" (WCAG 2.5.3) |
+| QA-020 | S2 | atelier-uipub | fixed | Account menu button: name "Account menu" omits its visible monogram initials (every signed-in page, WCAG 2.5.3) |
+| QA-021 | S2 | atelier-uiws | fixed | Project line board: piece link named "Open {title} in the atelier" excludes its visible text (WCAG 2.5.3) |
+| QA-022 | S3 | atelier-uipub | open | Missing briefs, houses and Folio handles answer 200 (soft 404): route-level loading.tsx streams before notFound() |
 
 ---
 
@@ -199,7 +206,7 @@ a disabled control), matching the WCAG 1.4.3 exemption; nothing else is filtered
   [brief.brandId]` and no personal memberships (public projects + `brief` projects of this house). Add a service test:
   a run requested by a rep who is a member of a private project must not cite that project's evidence.
 
-### QA-013 · S2 · atelier-uipub (+ lead: contract) · open — server field errors never reach the auth forms
+### QA-013 · S2 · atelier-uipub (+ lead: contract) · verified — server field errors never reach the auth forms
 
 - **Where:** `src/features/auth/api.ts:16-28` `readFieldErrors()` expects `{ fieldErrors: { field: [msg] } }` or a
   `{ field: [msg] }` map. The platform's `src/server/http.ts` (`readJson` → `zodIssues`) sends `invalid_input`
@@ -247,7 +254,7 @@ project) passes. `npx vitest run src/server/ai`: 82 passed.
 NO ACTION (triggers re-created). Seeding a throwaway database twice succeeds, and the immutability probe still
 blocks all 9 rewrite attempts after 0005. E2E runs now also use a fresh data dir per run (`QA_DATA_DIR`).
 
-### QA-015 · S2 · atelier-uipub · open — Discover piece tile fails label-in-name
+### QA-015 · S2 · atelier-uipub · verified — Discover piece tile fails label-in-name
 
 - **Where:** `src/features/discover/piece-tile.tsx:32-33`, the `Button` with `aria-label={t("open", { title })}`
   ("Open {title} in 3D").
@@ -257,3 +264,102 @@ blocks all 9 rewrite attempts after 0005. E2E runs now also use a fresh data dir
 - **Fix:** keep the aria-label and mark the decorative visible text inside the button `aria-hidden="true"` (the title
   and credits are repeated in the figcaption), or drop the aria-label and add visually hidden "Open … in 3D" text
   after the visible title, so the name starts with what sighted voice-control users see.
+
+**QA-013 verified 2026-12-13:** `e2e/auth.spec.ts`: a taken handle shows the translated `handleTaken` message as the
+handle input's accessible description, with `aria-invalid="true"`, in en, ru and uz. No session is created.
+
+**QA-015 not fixed yet (2026-12-13, correction of QA's earlier advice):** after the decorative text was set to
+`aria-hidden`, axe still reports `label-content-name-mismatch`. WCAG 2.5.3 is about the *visible* label, which a
+sighted voice-control user sees whether or not it is hidden from assistive technology. Fix: move the visible text
+(fallback title, version and demo badges) out of the button, into an absolutely positioned sibling overlay with
+`pointer-events-none`. The button then has no visible text and its aria-label stands. Or drop the aria-label so the
+name is computed from the visible text plus sr-only "open in 3D".
+
+### QA-016 · S3 · atelier-uiws · verified — project page answers 200 for invisible or nonexistent projects
+
+- **Where:** `src/app/projects/[projectId]/loading.tsx` + `page.tsx:27` (`if (!data) notFound()`).
+- **Repro:** `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3006/projects/p-study` (anonymous, or signed in as
+  the outsider) → **200** with `<meta name="robots" content="noindex">` and the not-found UI. A nonexistent id answers
+  the same way, so there is no privacy leak (e2e: `privacy.spec.ts` compares both).
+- **Why:** the route-level `loading.tsx` makes Next stream the shell before the page calls `notFound()`, so the
+  status is already 200.
+- **Fix:** resolve visibility before the loading boundary: call `notFound()` from `src/app/projects/[projectId]/layout.tsx`
+  (or drop the route-level loading.tsx and use an inner `<Suspense>` for the slow parts). Then invisible and missing
+  projects answer a real 404. The same applies to `/atelier/[designId]` and `/reviews/[reviewId]` if they have loading frames.
+
+**QA-015 verified 2026-12-13:** the tile button contains only the preview image (or nothing). The visible fallback and
+badges are a sibling overlay, and axe is clean on /discover (desktop and phone) with seed data.
+**QA-016 verified 2026-12-13:** visibility resolves in layouts above every loading boundary. As the outsider,
+`/projects/<private>` and `/projects/<nonexistent>` both answer 404 with identical content. Anonymous visitors get the
+same sign-in redirect for both (`privacy.spec.ts`).
+
+### QA-017 · S2 · atelier-uipub · verified — landing steps dimmed below readable contrast
+
+- **Where:** the landing's scroll-linked "how it works" steps (`[data-step]`, numbers, titles, captions).
+- **Repro:** `QA_FEATURES=landing npx playwright test e2e/a11y.spec.ts -g landing` → axe `color-contrast` (serious) on
+  18 nodes: inactive steps render `#c8c5c0`/`#bbbab6` on `#f3f1ec` (1.5–1.7:1). With `prefers-reduced-motion: reduce`
+  there are 0 violations, so only the animated state fails. At any scroll position most of the section is unreadable.
+- **Fix:** emphasise the active step with weight, size, the accent rule or a marker, and keep inactive steps at a
+  readable contrast (e.g. `ink-3`, 5.5:1), not opacity on `ink-2`.
+
+### QA-018 · S2 · atelier-uipub · verified — dead link: /credits
+
+- **Repro:** `npx playwright test e2e/links.spec.ts` → `/credits → 404 (linked from /)`. The footer's "Credits &
+  licences" (`shell.footer.credits`, `src/features/shell/routes.ts:21`) appears on every public page.
+- **Fix:** build `/credits` (uipub deliverable 9: every third-party asset, font, icon set and image with licence and
+  attribution: `public/library/CREDITS.md`, `public/images/CREDITS.md`, identity docs), or hide the link until it
+  exists. CC-BY imagery and OFL fonts need attribution somewhere public anyway.
+
+### QA-019 · S2 · atelier-uiws · verified — alternative switcher fails label-in-name
+
+- **Where:** the workspace top bar's alternative switcher (menu trigger, `aria-haspopup`): accessible name
+  "Switch alternative", visible text "The Line" (or the alternative's name).
+- **Repro:** `npx playwright test e2e/workspace.spec.ts -g accessibility` → axe `label-content-name-mismatch` (serious).
+- **Fix:** put the visible text first in the name, e.g. `aria-label={`${laneName}, ${t("switchAlternative")}`}`
+  ("The Line, switch alternative"), or drop the aria-label and add sr-only text after the visible name.
+
+**Workspace e2e (2026-12-13, QA server):** the designer sees the piece, all manifest parts and every version. A real
+UI edit (exposure via keyboard) → Save version dialog with a design note → a new version authored and credited to the
+designer, `integrity: verified`, with the exposure change in the deterministic diff, shown in the timeline. An outsider
+gets 404. The narrow-screen read-only mode works. The idle-render check waits for the real viewport (`engine` flag).
+
+**QA-017, QA-018 verified 2026-12-13:** the landing steps keep ink/ink-2 at every scroll position (the "reached" state is
+a filled marker), and axe is clean on `/` on desktop and phone. `/credits` answers 200 with font, icon, image and
+dependency licences, and `e2e/links.spec.ts` finds no dead internal links. `/` and `/credits` are now gated.
+
+**QA-019 verified 2026-12-13:** the switcher's name now starts with the visible lane name ("The Line — Switch alternative").
+axe is clean on the workspace.
+
+**AI e2e (2026-12-13, QA server, test double):** a review from the atelier's AI tab runs on real step keys
+(dispatch → output, all in `AI_STEP_KEYS`), shows the "Test double — not a real AI answer" banner, and records model
+`test-double`. Preview in 3D toggles, and Accept → confirm creates a new version with `origin: "ai_proposal"`,
+`aiRunId` = the run, author = the accepting designer, parent = the reviewed head, `integrity: verified`, a non-empty
+deterministic diff, and the "AI proposal accepted" marker in the timeline. `QA_AI=missing`: the panel shows "AI
+unavailable" with the real reason and no answer at all.
+
+### QA-020 · S2 · atelier-uipub · fixed — account menu fails label-in-name on every signed-in page
+
+- **Where:** `src/features/shell/account-menu.tsx:40-44`: `<Button aria-label={t("label")}>` around `<Monogram>` (visible
+  initials, e.g. "NR").
+- **Repro:** `QA_FEATURES=studio npx playwright test e2e/a11y-app.spec.ts -g studio` → axe `label-content-name-mismatch`
+  (serious) on /studio, /studio/briefs/new, /studio/talent, the project page and the review page.
+- **Fix:** drop the aria-label and add sr-only text after the monogram (`<span className="sr-only">{viewer.name}, {t("label")}</span>`),
+  so the name is "NR Nilufar Rashidova, Account menu": it starts with what is visible and says whose menu it is.
+  `aria-hidden` on the initials does not satisfy axe's check (see QA-015).
+
+### QA-021 · S2 · atelier-uiws · fixed — project line board link fails label-in-name
+
+- **Where:** `src/features/project/components/LineBoard.tsx:106`: a link with `aria-label={t("line.open", { title })}`
+  ("Open City dress in the atelier") that contains visible text.
+- **Repro:** `QA_FEATURES=projectPage npx playwright test e2e/a11y-app.spec.ts -g "project page"`.
+- **Fix:** the same as QA-015. Move the visible text out of the link into a sibling overlay, or drop the aria-label and
+  add sr-only text after the visible title.
+
+### QA-022 · S3 · atelier-uipub · open — soft 404s on /briefs/[id], /houses/[slug], /u/[handle]
+
+- **Repro:** `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3006/u/nope-qa` → 200 (likewise `/briefs/b-nope-qa`,
+  `/houses/nope-qa`). New smoke tests: `npx playwright test e2e/smoke.spec.ts -g "real 404"`.
+- **Why:** the route-level `loading.tsx` added to these segments streams the shell before the page calls `notFound()`
+  (the same mechanism as QA-016). No privacy leak: a draft brief and a missing one look the same.
+- **Fix:** as uiws did for QA-016, resolve existence and visibility in the segment's `layout.tsx` (above the loading
+  boundary) and call `notFound()` there, or replace the route-level loading.tsx with an inner `<Suspense>`.

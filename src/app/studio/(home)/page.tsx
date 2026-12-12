@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import type { EvidenceDTO } from "@/contracts/domain";
-import { getAttention, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
+import { getAttention, getBrief, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
 import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
@@ -43,10 +43,11 @@ export default async function StudioPage() {
   if (!viewer) return null; // the layout renders the signed-out state
   const isRep = viewer.brandIds.length > 0;
 
-  const [t, td, format, roles, attention, projects, folio, houseBriefs, brands] = await Promise.all([
+  const [t, td, format, requestTime, roles, attention, projects, folio, houseBriefs, brands] = await Promise.all([
     getTranslations("studio"),
     getTranslations("discover.brief"),
     getFormatter(),
+    getNow(), // the request's time, from the i18n config (render stays pure)
     getRoleLabels(),
     getAttention(),
     listMyProjects(),
@@ -69,6 +70,28 @@ export default async function StudioPage() {
       candidates.push(e);
     }
   }
+
+  // A brief's IP terms decide when its work may go on a Folio (architecture §5): say so before anyone clicks Publish.
+  const briefIds = [...new Set(candidates.map((e) => e.brief?.id).filter((id): id is string => !!id))];
+  const briefTerms = new Map(
+    (await Promise.all(briefIds.map((id) => getBrief(id)))).flatMap((r) => (r.ok && r.data ? [[r.data.id, r.data] as const] : [])),
+  );
+  const now = requestTime.getTime();
+  const publishBlock = (e: EvidenceDTO): string | null => {
+    const b = e.brief ? briefTerms.get(e.brief.id) : undefined;
+    if (!b) return null;
+    if (b.portfolioPolicy === "not_allowed") return t("publish.notAllowedBy", { house: b.brand.name });
+    if (b.portfolioPolicy === "after_decision") {
+      const decided = b.status === "closed" || (b.decisionAt !== null && new Date(b.decisionAt).getTime() <= now);
+      if (!decided) {
+        return t("publish.afterDecision", {
+          house: b.brand.name,
+          date: b.decisionAt ? format.dateTime(new Date(b.decisionAt), { day: "numeric", month: "short", year: "numeric" }) : "—",
+        });
+      }
+    }
+    return null;
+  };
 
   // The first action follows the person's role and what is waiting for them (product walkthrough P1-5).
   const queue = attention.ok ? attention.data.signOffQueue : [];
@@ -257,7 +280,11 @@ export default async function StudioPage() {
                         </p>
                       </div>
                       {e.version ? (
-                        <PublishDialog versionId={e.version.id} defaultTitle={`${e.project?.title ?? ""} — V${e.version.number}`} />
+                        publishBlock(e) ? (
+                          <p className="max-w-[16rem] text-right text-ui-md text-ink-2">{publishBlock(e)}</p>
+                        ) : (
+                          <PublishDialog versionId={e.version.id} defaultTitle={`${e.project?.title ?? ""} — V${e.version.number}`} />
+                        )
                       ) : null}
                     </li>
                   ))}
