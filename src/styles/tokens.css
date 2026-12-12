@@ -1,0 +1,80 @@
+/*
+ * ATELIER 3D semantic tokens.
+ * The token NAMES are a cross-session contract (lead). The VALUES are owned by `atelier-identity`
+ * and are provisional until the identity direction lands (see docs/design-system.md).
+ * Components and pages must use these names (via the Tailwind theme below) — never raw hex values.
+ *
+ * Two surfaces:
+ *   default            → editorial / public / folio / house (light, paper & ink)
+ *   [data-surface="atelier"] → professional workspace (dark neutral, colour-accurate around the 3D viewport)
+ */
+:root {
+  /* surfaces */
+  --a-bg: #f2f0eb;
+  --a-surface: #faf9f6;
+  --a-surface-2: #e9e6df;
+  --a-surface-inverse: #161514;
+  /* ink */
+  --a-ink: #161514;
+  --a-ink-2: #4b4844;
+  --a-ink-3: #86827b;
+  --a-ink-inverse: #f4f2ed;
+  /* lines */
+  --a-line: #d8d4cb;
+  --a-line-strong: #aaa59b;
+  /* brand accent (single, used sparingly) */
+  --a-accent: #8e2a1e;
+  --a-accent-ink: #fbf7f2;
+  /* interaction */
+  --a-focus: #2b59ff;
+  --a-selection: #2b59ff;
+  /* status */
+  --a-success: #2f6b3f;
+  --a-warning: #9a6a00;
+  --a-danger: #b3261e;
+  --a-info: #2d5b8a;
+  /* AI-attributed content marker — a quiet, non-purple signal */
+  --a-ai: #5d6b5a;
+  /* presence (collaborators), 6 distinguishable hues */
+  --a-presence-1: #c2410c;
+  --a-presence-2: #0f766e;
+  --a-presence-3: #4338ca;
+  --a-presence-4: #a16207;
+  --a-presence-5: #be185d;
+  --a-presence-6: #15803d;
+
+  /* motion */
+  --a-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --a-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --a-dur-1: 120ms;
+  --a-dur-2: 180ms;
+  --a-dur-3: 280ms;
+  --a-dur-4: 480ms;
+
+  /* layout */
+  --a-hairline: 1px;
+  --a-toolbar-h: 40px;
+  --a-panel-header-h: 32px;
+}
+
+[data-surface="atelier"] {
+  --a-bg: #121212;
+  --a-surface: #1a1a19;
+  --a-surface-2: #232321;
+  --a-surface-inverse: #f2f0eb;
+  --a-ink: #ecebe7;
+  --a-ink-2: #b1afa8;
+  --a-ink-3: #7c7a74;
+  --a-ink-inverse: #161514;
+  --a-line: #2c2c2a;
+  --a-line-strong: #3d3d3a;
+  --a-accent: #d0543f;
+  --a-accent-ink: #121212;
+  --a-focus: #6e8bff;
+  --a-selection: #6e8bff;
+  --a-success: #6fbf86;
+  --a-warning: #e0b24a;
+  --a-danger: #f07167;
+  --a-info: #7fb0e6;
+  --a-ai: #a3b39e;
+}

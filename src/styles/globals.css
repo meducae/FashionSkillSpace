@@ -1,10 +1,19 @@
 /*
- * OWNER: design session (initial file by lead).
+ * OWNER: atelier-identity (initial file by lead).
  * Tailwind v4 is used as a utility engine ONLY. The default palette, fonts, radii and shadows are
  * removed so no session can fall back to Tailwind/shadcn defaults: every colour, font, radius and
- * shadow must come from ATELIER tokens defined below by the design session (src/styles/tokens.css).
+ * shadow comes from ATELIER tokens (src/styles/tokens.css → mapped below).
+ *
+ * Utility names available to every session (contract):
+ *   colours  bg|text|border|ring|fill|stroke-{bg,surface,surface-2,surface-inverse,ink,ink-2,ink-3,ink-inverse,
+ *            line,line-strong,accent,accent-ink,focus,selection,success,warning,danger,info,ai,presence-1..6}
+ *   fonts    font-display (editorial) · font-text (UI & reading) · font-mono (data, codes, hashes)
+ *   radius   rounded-none · rounded-xs · rounded-sm · rounded-pill
+ *   shadow   shadow-overlay (popovers/menus/dialogs only)
+ *   motion   ease-atelier-out · ease-atelier-in-out · duration via the --a-dur-* variables
  */
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
   --color-*: initial;
@@ -13,6 +22,68 @@
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
+}
+
+@theme inline {
+  --color-bg: var(--a-bg);
+  --color-surface: var(--a-surface);
+  --color-surface-2: var(--a-surface-2);
+  --color-surface-inverse: var(--a-surface-inverse);
+  --color-ink: var(--a-ink);
+  --color-ink-2: var(--a-ink-2);
+  --color-ink-3: var(--a-ink-3);
+  --color-ink-inverse: var(--a-ink-inverse);
+  --color-line: var(--a-line);
+  --color-line-strong: var(--a-line-strong);
+  --color-accent: var(--a-accent);
+  --color-accent-ink: var(--a-accent-ink);
+  --color-focus: var(--a-focus);
+  --color-selection: var(--a-selection);
+  --color-success: var(--a-success);
+  --color-warning: var(--a-warning);
+  --color-danger: var(--a-danger);
+  --color-info: var(--a-info);
+  --color-ai: var(--a-ai);
+  --color-presence-1: var(--a-presence-1);
+  --color-presence-2: var(--a-presence-2);
+  --color-presence-3: var(--a-presence-3);
+  --color-presence-4: var(--a-presence-4);
+  --color-presence-5: var(--a-presence-5);
+  --color-presence-6: var(--a-presence-6);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* font families come from next/font CSS variables set in src/styles/fonts.ts */
+  --font-display: var(--ff-display, ui-serif, Georgia, serif);
+  --font-text: var(--ff-text, ui-sans-serif, system-ui, sans-serif);
+  --font-mono: var(--ff-mono, ui-monospace, monospace);
+
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-pill: 9999px;
+
+  --shadow-overlay: 0 1px 0 rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.28);
+
+  --ease-atelier-out: var(--a-ease-out);
+  --ease-atelier-in-out: var(--a-ease-in-out);
+}
+
+@layer base {
+  html {
+    background: var(--a-bg);
+    color: var(--a-ink);
+    font-family: var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--a-focus);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--a-selection) 28%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

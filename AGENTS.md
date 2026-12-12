@@ -36,7 +36,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   Never run plain `npm install`/`npm ci`. Log every new dependency in `docs/decisions.md` (why + licence).
 - **Dev server:** your own build dir, port and data dir:
   `NEXT_DIST_DIR=.next-<you> PORT=<port> ATELIER_DATA_DIR=.data/<you> npm run dev`
-  Ports: lead 3000 · uiws 3001 · uipub 3002 · platform 3003 · ai 3004 · design 3005 · codex 3006 · landing 3007 · qa 3009.
+  Ports: lead 3000 · uiws 3001 · uipub 3002 · platform 3003 · ai 3004 · identity 3005 · codex (run by lead) 3006 · landing 3007 · components 3008 · qa 3009 · render service 3099.
   Never run `next build` without `NEXT_DIST_DIR=.next-<you>`.
 - Typecheck with `npx tsc --noEmit`; fix errors in your own paths only and tell owners about theirs.
 - Decisions: append to `docs/decisions.md` as `D-<session>-<n>` (decision, why, alternatives rejected).
