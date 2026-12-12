@@ -3,16 +3,17 @@
  * <a> or Next <Link> as a button: <Link className={buttonStyles({ variant: "primary" })} href="…">.
  *
  * Variants
- *   primary   — ink slab; the one decisive action in a view (commit version, approve, publish brief)
+ *   primary   — ink slab; the one decisive action in a view (save version, approve, publish brief)
  *   secondary — hairline outline; the default
  *   quiet     — no chrome until hover; toolbars, panel headers, dense rows
- *   danger    — destructive confirmation (inside AlertDialog), never a primary navigation action
+ *   danger    — a destructive action, QUIET at rest (danger text, no fill): destruction stays quiet until confirmed
+ *   danger-strong — the filled crimson confirm inside AlertDialog only
  *   link      — inline text action
  * Sizes follow the surface density (src/ui/ui.css): md is 40px on paper, 28px in the atelier.
  */
 import { cx } from "./cx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "link";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "danger-strong" | "link";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const BASE =
@@ -28,9 +29,12 @@ const VARIANT: Record<ButtonVariant, string> = {
     "border-line-strong bg-transparent text-ink data-hovered:border-ink-3 data-hovered:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong)",
   quiet:
     "border-transparent bg-transparent text-ink-2 data-hovered:bg-(color:--ui-wash) data-hovered:text-ink data-pressed:bg-(color:--ui-wash-strong) data-pressed:text-ink",
+  danger:
+    "border-transparent bg-transparent text-danger " +
+    "data-hovered:border-line-strong data-hovered:bg-danger/10 data-pressed:bg-danger/16",
   // Hover/press mix toward ink (never toward transparent): darker on paper, lighter on the dark atelier,
   // so text contrast only ever increases (QA-011).
-  danger:
+  "danger-strong":
     "border-danger bg-danger text-ink-inverse " +
     "data-hovered:border-[color-mix(in_srgb,var(--a-danger)_86%,var(--a-ink))] data-hovered:bg-[color-mix(in_srgb,var(--a-danger)_86%,var(--a-ink))] " +
     "data-pressed:border-[color-mix(in_srgb,var(--a-danger)_74%,var(--a-ink))] data-pressed:bg-[color-mix(in_srgb,var(--a-danger)_74%,var(--a-ink))]",
@@ -65,8 +69,9 @@ export function buttonStyles({ variant = "secondary", size = "md", iconOnly = fa
   return cx(
     BASE,
     VARIANT[variant],
-    // Icons rest at ink-3 and rise to ink on hover (design-system §8).
+    // Icons rest at ink-3 and rise to ink on hover (design-system §8); a destructive icon turns danger on hover.
     iconOnly && variant === "quiet" && "text-ink-3",
+    iconOnly && variant === "danger" && "text-ink-3 data-hovered:border-transparent data-hovered:text-danger",
     variant === "link" ? undefined : SIZE[size],
     iconOnly && ICON_ONLY[size],
     className,

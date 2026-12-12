@@ -9,10 +9,46 @@ import { cx, DemoDataMark } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { routes } from "@/features/shell/routes";
 
-export async function BriefRow({ brief, index, compact = false }: { brief: BriefDTO; index?: number; compact?: boolean }) {
+export async function BriefRow({
+  brief,
+  index,
+  compact = false,
+  layout = "row",
+}: {
+  brief: BriefDTO;
+  index?: number;
+  compact?: boolean;
+  layout?: "row" | "stack";
+}) {
   const [t, format, roles] = await Promise.all([getTranslations("discover.brief"), getFormatter(), getRoleLabels()]);
   const deadline = format.dateTime(new Date(brief.timeline.submissionDeadline), { day: "numeric", month: "short" });
   const roleList = brief.requiredRoles.map((r) => roles.short(r.role)).join(" · ");
+
+  if (layout === "stack") {
+    return (
+      <article className="group relative border-b border-line py-5">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label text-ink-2 uppercase">
+          <span>{brief.brand.name}</span>
+          {brief.brand.city ? <span>{brief.brand.city}</span> : null}
+          {brief.isSeed ? <DemoDataMark /> : null}
+        </p>
+        <h3 className="mt-2 font-display text-display-sm text-balance">
+          <Link
+            href={routes.brief(brief.id)}
+            className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline decoration-1 underline-offset-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus"
+          >
+            {brief.title}
+          </Link>
+        </h3>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui-md text-ink-2">
+          <span>{t(`status.${brief.status}`)}</span>
+          <span className="font-mono">{t("closes", { date: deadline })}</span>
+          {roleList ? <span>{roleList}</span> : null}
+          <span>{t(`compensation.${brief.compensation.kind}`)}</span>
+        </p>
+      </article>
+    );
+  }
 
   return (
     <article className="group relative grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-line py-6 sm:grid-cols-[3rem_1fr_auto] lg:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1fr)_10rem]">

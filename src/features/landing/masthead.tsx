@@ -37,17 +37,21 @@ export async function LandingMasthead({
   return (
     <section aria-labelledby="landing-title" className="pt-6 lg:pt-8">
       <Frame>
-        <h1
-          id="landing-title"
-          className="font-display font-light whitespace-nowrap font-stretch-extra-condensed text-display-2xl leading-[0.84] tracking-[-0.01em]"
-        >
-          {tc("brand")}
-        </h1>
-        <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 border-y border-ink py-2 lg:grid-cols-3">
+        {/* The nameplate is fitted to the column like a printed masthead: size follows the container width
+            (measured advance of "ATELIER 3D" in Noto Serif Display, extra-condensed light ≈ 4.19 em). */}
+        <div className="[container-type:inline-size]">
+          <h1
+            id="landing-title"
+            className="font-display font-light whitespace-nowrap font-stretch-extra-condensed text-[calc(100cqw/4.24)] leading-[0.8] tracking-[-0.005em]"
+          >
+            {tc("brand")}
+          </h1>
+        </div>
+        <div className="mt-4 grid grid-cols-1 items-baseline gap-x-6 gap-y-1 border-y border-ink py-2 lg:grid-cols-3">
           <p className="font-mono text-label text-ink uppercase">{t("masthead.issue")}</p>
           <p className="font-mono text-label text-ink-2 uppercase lg:text-center">{t("masthead.dateline")}</p>
-          <nav aria-label={t("chapters.label")} className="lg:text-right">
-            <ul className="inline-flex flex-wrap gap-x-2 font-mono text-label text-ink uppercase">
+          <nav aria-label={t("chapters.label")} className="flex lg:justify-end">
+            <ul className="flex flex-wrap gap-x-2 font-mono text-label text-ink uppercase">
               {CHAPTERS.map((c, i) => (
                 <li key={c} className="inline-flex gap-2">
                   {i > 0 ? <span aria-hidden="true">·</span> : null}
@@ -60,11 +64,11 @@ export async function LandingMasthead({
           </nav>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-10 pt-8 pb-14 lg:grid-cols-12 lg:pt-10 lg:pb-20">
+        <div className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-10 pt-7 pb-14 lg:grid-cols-12 lg:pt-8 lg:pb-20">
           <div className={cx(figure ? "lg:col-span-5" : "lg:col-span-6")}>
-            <h2 className="font-display text-display-md font-light text-balance">{t("masthead.headline")}</h2>
-            <p className="mt-6 max-w-[46ch] text-body-lg text-ink-2">{t("opening.lede")}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <h2 className="font-display text-display-md font-light">{t("masthead.headline")}</h2>
+            <p className="mt-5 max-w-[54ch] text-body-md text-ink-2">{t("opening.lede")}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link
                 href={signedIn ? routes.studio : routes.signin}
                 className={buttonStyles({ variant: "primary", size: "lg" })}

@@ -297,6 +297,7 @@ const brief: BriefDTO = {
   targetAudience: "Urban professionals, 28–45, who dress for evening events straight from work.",
   identity: {
     palette: ["#1c1c1c", "#6b1e2e", "#7a2a2a", "#e8e1d3", "#1f2a44", "#b89b5e"],
+    paletteNames: ["Night black", "Oxblood", "Brick", "Bone", "Ink", "Brass"],
     values: ["restraint", "craft", "longevity"],
     voice: "Precise, warm, unhurried.",
     references: ["1990s Milanese tailoring", "Suzani embroidery colour", "night markets"],
@@ -318,6 +319,8 @@ const brief: BriefDTO = {
   ],
   compensation: { kind: "internship", detail: "Three-month atelier internship for the selected team." },
   ipTerms: "Designs remain the team's; Maison Dev gets first option to produce.",
+  portfolioPolicy: "after_decision",
+  decisionAt: null,
   status: "open",
   coverUrl: null,
   teamsCount: 4,

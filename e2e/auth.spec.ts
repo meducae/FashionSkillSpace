@@ -20,7 +20,8 @@ function msg(locale: string, ns: string, key: string, vars: Record<string, strin
 test.describe("auth", () => {
   test.beforeEach(() => needs("auth", "demoLogin"));
 
-  test("a wrong password shows a translated error and does not sign in", async ({ page, context }) => {
+  test("a wrong password shows a translated error and does not sign in", async ({ page, context, pageErrors }) => {
+    pageErrors.allow(/status of 401/); // Chrome logs the rejected sign-in request itself
     await page.goto("/signin");
     await page.getByLabel(msg("en", "auth", "signin.email"), { exact: true }).fill("nobody-qa@example.com");
     await page.getByLabel(msg("en", "auth", "signin.password"), { exact: true }).fill("definitely-not-the-password");
@@ -42,13 +43,13 @@ test.describe("auth", () => {
       .toBe(true);
     await page.waitForURL((u) => !u.pathname.startsWith("/signin"));
 
-    const me = await context.request.get(`${BASE_URL}/api/me`);
-    expect(me.status()).toBe(200);
-    expect(((await me.json()) as { handle?: string; viewer?: { handle: string } }).handle ?? "").toBeDefined();
+    const viewerOf = async () =>
+      ((await (await context.request.get(`${BASE_URL}/api/me`)).json()) as { viewer: { handle: string } | null }).viewer;
+    expect((await viewerOf())?.handle).toBe(persona.user.handle);
 
     const out = await context.request.post(`${BASE_URL}/api/auth/signout`, { headers: { Origin: BASE_URL } });
-    expect(out.status()).toBe(200);
-    expect((await context.request.get(`${BASE_URL}/api/me`)).status()).toBe(401);
+    expect(out.ok(), `sign-out → ${out.status()}`).toBe(true);
+    expect(await viewerOf(), "signed out").toBeNull();
   });
 
   for (const locale of ["en", "ru", "uz"] as const) {
@@ -65,7 +66,8 @@ test.describe("auth", () => {
       await page.getByLabel(msg(locale, "auth", "signup.email"), { exact: true }).fill(`qa-${locale}-${Date.now()}@example.com`);
       await page.getByLabel(msg(locale, "auth", "signup.password"), { exact: true }).fill("a-long-enough-password");
       const radios = page.getByRole("radio");
-      if ((await radios.count()) > 0) await radios.first().check();
+      // React Aria renders the radio input visually hidden inside its label.
+      if ((await radios.count()) > 0) await radios.first().check({ force: true });
       await page.getByRole("button", { name: msg(locale, "auth", "signup.submit"), exact: true }).click();
 
       await expect(page.getByText(msg(locale, "auth", "signup.errors.handleTaken"))).toBeVisible();

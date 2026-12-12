@@ -83,6 +83,8 @@ export const users = sqliteTable(
     /** Non-null → offered as a one-click demo persona (story shown on the sign-in page). */
     demoStory: text("demo_story", { mode: "json" }).$type<LocalizedString>(),
     demoOrder: integer("demo_order"),
+    /** Position in the numbered demo path on /signin (1 designer → 2 art director → 3 talent lead). */
+    demoStep: integer("demo_step"),
     isSeed: isSeed(),
     createdAt: created(),
   },
@@ -179,6 +181,8 @@ export const briefs = sqliteTable(
     planApprovedById: text("plan_approved_by_id").references(() => users.id, { onDelete: "set null" }),
     createdById: text("created_by_id").references(() => users.id, { onDelete: "set null" }),
     publishedAt: text("published_at"),
+    /** When the house closed the brief with its decisions. */
+    decidedAt: text("decided_at"),
     isSeed: isSeed(),
     createdAt: created(),
     updatedAt: updated(),

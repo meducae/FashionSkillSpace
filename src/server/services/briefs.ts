@@ -79,6 +79,7 @@ export function createBriefDraft(ctx: Ctx, actor: Actor, input: BriefDraftInput,
       planApprovedById: null,
       createdById: actor.id,
       publishedAt: null,
+      decidedAt: null,
       isSeed: !!ctx.seed,
       createdAt: at,
       updatedAt: at,
@@ -179,7 +180,12 @@ export function setBriefStatus(ctx: Ctx, actor: Actor, briefId: string, status: 
   const allowed: Record<string, string[]> = { open: ["reviewing", "closed"], reviewing: ["closed"] };
   if (!(allowed[brief.status] ?? []).includes(status))
     throw new AppError("brief_transition", `cannot move a ${brief.status} brief to ${status}`);
-  ctx.db.update(briefs).set({ status, updatedAt: ctx.now().toISOString() }).where(eq(briefs.id, brief.id)).run();
+  const at = ctx.now().toISOString();
+  ctx.db
+    .update(briefs)
+    .set({ status, updatedAt: at, ...(status === "closed" ? { decidedAt: at } : {}) })
+    .where(eq(briefs.id, brief.id))
+    .run();
 }
 
 /* ------------------------------------------------------------------ */

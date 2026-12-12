@@ -4,11 +4,12 @@
  * the client. The working state is private, so these runs are visible to their requester only.
  * OWNER: atelier-ai.
  */
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { changeNoteSchema, type ChangeNote } from "@/contracts/ai";
 import { createInitialState, diffStates } from "@/lib/design-state";
 import { requireProject } from "@/server/authz";
-import { assets, designs, versions } from "@/server/db/schema";
+import { assets, designs, notes, projectMembers, versions } from "@/server/db/schema";
+import { loadUserSummaries } from "@/server/dto/people";
 import { loadAssetRows, parseState } from "@/server/dto/versions";
 import { AppError } from "@/server/errors";
 import type { ChangeNoteRequest } from "@/features/ai/api-types";
@@ -70,6 +71,31 @@ export const changeNoteTask: TaskDefinition<ChangeNoteRequest, ChangeNote> = {
       locale: env.locale,
     });
 
+    const noteIds = [...new Set(input.addressesNoteIds ?? [])];
+    const answered = noteIds.length
+      ? db.select().from(notes).where(and(inArray(notes.id, noteIds), eq(notes.designId, design.id))).all()
+      : [];
+    const authors = loadUserSummaries(
+      db,
+      answered.map((n) => n.authorId),
+    );
+    const authorRoles = new Map(
+      answered.length
+        ? db
+            .select({ userId: projectMembers.userId, roles: projectMembers.roles })
+            .from(projectMembers)
+            .where(eq(projectMembers.projectId, design.projectId))
+            .all()
+            .map((m) => [m.userId, m.roles[0] ?? null])
+        : [],
+    );
+    const addresses = answered.map((n) => ({
+      number: n.number,
+      kind: n.kind,
+      author: n.authorId ? (authors.get(n.authorId)?.name ?? null) : null,
+      role: n.authorId ? (authorRoles.get(n.authorId) ?? null) : null,
+      body: n.body.length > 300 ? `${n.body.slice(0, 299)}…` : n.body,
+    }));
     return {
       context: {
         piece: { title: design.title, category: design.category },
@@ -77,6 +103,7 @@ export const changeNoteTask: TaskDefinition<ChangeNoteRequest, ChangeNote> = {
         changes: changes.slice(0, 60),
         moreChanges: Math.max(0, changes.length - 60),
         intent: input.intent || null,
+        addresses,
       },
       views: [],
       stats: { changes: diff.length },

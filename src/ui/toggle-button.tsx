@@ -36,6 +36,11 @@ const SQUARE: Record<Size, string> = {
 };
 
 interface ToggleButtonBaseProps extends Omit<RACToggleButtonProps, "children"> {
+  /**
+   * `plain`: no fill and no tint when selected; the icon itself shows the state (visible/hidden, locked/unlocked).
+   * Use for repeated per-row toggles, so a list never becomes a column of coloured tiles.
+   */
+  appearance?: "default" | "plain";
   icon?: ReactNode;
   shortcut?: string;
   size?: Size;
@@ -49,7 +54,18 @@ export type ToggleButtonProps =
   | (ToggleButtonBaseProps & { iconOnly?: false; label?: string });
 
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
-  { icon, label, iconOnly = false, shortcut, size = "sm", tooltipPlacement = "top", children, className, ...props },
+  {
+    icon,
+    label,
+    iconOnly = false,
+    shortcut,
+    size = "sm",
+    tooltipPlacement = "top",
+    appearance = "default",
+    children,
+    className,
+    ...props
+  },
   ref,
 ) {
   const platform = usePlatform();
@@ -67,9 +83,13 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
           "relative isolate inline-flex shrink-0 select-none items-center justify-center gap-(--ui-gap) rounded-sm in-data-[variant=segmented]:rounded-pill font-text font-medium",
           "cursor-default text-ink-2 transition-colors duration-(--a-dur-1) ease-atelier-out",
           "data-hovered:text-ink data-hovered:not-data-selected:bg-(color:--ui-wash) data-selected:text-ink data-disabled:opacity-40",
-          !travelling && "data-selected:bg-(color:--ui-wash-strong)",
-          // An active tool's icon takes the selection colour (design-system §8); text toggles stay ink.
-          iconOnly && "text-ink-3 data-selected:text-selection data-hovered:data-selected:text-selection",
+          appearance === "plain"
+            ? "text-ink-3 data-selected:text-ink-3 data-hovered:text-ink"
+            : cx(
+                !travelling && "data-selected:bg-(color:--ui-wash-strong)",
+                // An active tool's icon takes the selection colour (design-system §8); text toggles stay ink.
+                iconOnly && "text-ink-3 data-selected:text-selection data-hovered:data-selected:text-selection",
+              ),
           "focus-visible:-outline-offset-1",
           SIZE[size],
           iconOnly && SQUARE[size],

@@ -14,7 +14,7 @@ import type {
 
 export type ValueView =
   | { type: "unset" }
-  | { type: "colour"; hex: string }
+  | { type: "colour"; hex: string; name?: string | null }
   | { type: "fabric"; id: string; name: string; thumbnail: string | null; category: FabricCategory | null }
   | { type: "percent"; value: number }
   | { type: "factor"; value: number }
@@ -68,6 +68,8 @@ export interface DescribeContext {
   /** Accessory display name in the "after" state (or "before" for removed ones). */
   accessoryAssetId(accessoryId: string): string | null;
   accessoryPartName?(accessoryId: string, partId: string): string | null;
+  /** Name of a colour when it is one of the brief's named palette colours ("Brick terracotta"). */
+  colourName?(hex: string): string | null;
 }
 
 const PERCENT_FIELDS = new Set<PartOverrideField>(["roughness", "metalness", "sheen", "sheenRoughness"]);
@@ -86,7 +88,10 @@ function partValue(field: PartOverrideField, value: unknown, ctx: DescribeContex
       category: fabric?.category ?? null,
     };
   }
-  if (field === "color" || field === "sheenColor") return { type: "colour", hex: String(value).toLowerCase() };
+  if (field === "color" || field === "sheenColor") {
+    const hex = String(value).toLowerCase();
+    return { type: "colour", hex, name: ctx.colourName?.(hex) ?? null };
+  }
   if (PERCENT_FIELDS.has(field)) return { type: "percent", value: Number(value) };
   if (field === "pattern") return { type: "pattern", value: value as PatternTransform };
   return { type: "unset" };

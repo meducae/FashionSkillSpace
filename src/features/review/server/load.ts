@@ -1,6 +1,6 @@
 /** Server loader for the sign-off review page. Null = 404 (invisible or missing). */
 import "server-only";
-import { getDesign, getProjectDetail, getReview, getVersionDetail, getViewer, listDesignNotes } from "@/server/queries";
+import { getBrief, getDesign, getProjectDetail, getReview, getVersionDetail, getViewer, listDesignNotes } from "@/server/queries";
 import { DEV_FIXTURE_ID } from "@/features/workspace/dev/fixture";
 import { loadLibrary } from "@/features/workspace/server/library";
 import type { ReviewPageData } from "../data/types";
@@ -25,6 +25,13 @@ export async function loadReviewPage(args: { projectId: string; reviewId: string
     loadLibrary(),
   ]);
   if (!project || !design || !proposed) return { kind: "not_found" };
+  const brief = project.brief ? await getBrief(project.brief.id) : null;
+  const identity = brief?.identity;
+  const colourNames: Record<string, string> = {};
+  identity?.palette.forEach((hex, i) => {
+    const name = identity.paletteNames?.[i];
+    if (name) colourNames[hex.toLowerCase()] = name;
+  });
   return {
     kind: "ok",
     data: {
@@ -39,6 +46,7 @@ export async function loadReviewPage(args: { projectId: string; reviewId: string
       notes: (notes ?? []).filter((n) => n.reviewId === review.id || n.versionId === review.version.id),
       fabrics: library.fabrics,
       assetNames: Object.fromEntries(design.assets.map((a) => [a.id, a.name])),
+      colourNames,
     },
   };
 }

@@ -156,6 +156,9 @@ programmes; individuals are free. Evidence stays the individual's.
 - AI is a credited tool, never an author; nothing AI proposes changes a design until a person accepts it.
 - Visual review ≠ manufacturing or fit validation, and the UI says so.
 - Private by default; publication follows the brief's IP terms.
+- Privacy and proof together: evidence from a project the viewer cannot open still shows who verified it, their role,
+  the published brief, the criteria scores and the date — never the design, the version or the contribution text
+  (platform `EvidenceDTO.redacted`). A house can trust a candidate's work without seeing another house's collection.
 - Every number on a Folio links to the evidence behind it.
 
 ## 8. Change requests (status)

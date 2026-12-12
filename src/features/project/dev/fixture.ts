@@ -104,6 +104,7 @@ export function devProjectPage(as: string | null, newPiece: string | null): Proj
       createdAt: at(10),
       isSeed: false,
       redacted: false,
+      verifierOrg: null,
     },
   ];
 

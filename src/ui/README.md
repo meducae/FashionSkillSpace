@@ -40,9 +40,9 @@ import { buttonStyles } from "@/ui/button-styles";                 // style a pl
 | Group | Exports | Notes |
 |---|---|---|
 | Surface | `Surface`, `SurfaceProvider`, `useSurface`, `useSurfaceAttributes` | `kind="atelier" \| "editorial"`, optional `density` |
-| Actions | `Button` | `variant` primary · secondary (default) · quiet · danger · link; `size` xs–lg; `icon`, `iconEnd`, `isPending` |
+| Actions | `Button` | `variant` primary · secondary (default) · quiet · danger (quiet at rest) · danger-strong (AlertDialog confirm only) · link; `size` xs–lg; `icon`, `iconEnd`, `isPending` |
 | | `IconButton` | **required `label`** (aria-label + tooltip), `icon`, `shortcut`, `variant`, `tooltipPlacement` |
-| | `ToggleButton`, `ToggleButtonGroup` | group `variant="segmented" \| "rail"`, travelling indicator; `iconOnly` + `label` + `shortcut` → tooltip |
+| | `ToggleButton`, `ToggleButtonGroup` | group `variant="segmented" \| "rail"`, travelling indicator; `iconOnly` + `label` (required) + `shortcut` → tooltip; `appearance="plain"` for per-row toggles (visibility, lock) |
 | | `Toolbar`, `ToolbarGroup`, `ToolbarSeparator` | arrow-key roving focus; `orientation="vertical"` for tool rails |
 | | `Link` | Next router via RAC RouterProvider, prefetch on hover/focus; `variant` inline · quiet; `isExternal` |
 | | `Tooltip`, `TooltipTrigger`, `Kbd` | `<Tooltip shortcut="mod+k">`; `<Kbd shortcut variant="plain\|cap">` |
@@ -66,7 +66,7 @@ import { buttonStyles } from "@/ui/button-styles";                 // style a pl
 | | `Avatar`, `AvatarStack`, `presenceIndex`, `presenceClasses` | the same person always gets the same presence colour; `Avatar stacked` = separator ring |
 | | `EmptyState`, `ErrorState`, `InlineAlert` | ErrorState `onRetry` + `isRetrying`; InlineAlert tone info · success · warning · danger · ai |
 | Locale | `LocaleSwitcher` | UZ · RU · EN via the `setLocale` server action + `router.refresh()` |
-| Utils | `cx`, `buttonStyles`, `fieldLayout`, `fieldShell`, `formatShortcut`, `parseShortcut`, `ariaKeyShortcuts`, `matchShortcut`, `usePlatform`, `scrubValue`, `toHex` | |
+| Utils | `swatchRing` (1px inset ring for every colour chip), `cx`, `buttonStyles`, `fieldLayout`, `fieldShell`, `formatShortcut`, `parseShortcut`, `ariaKeyShortcuts`, `matchShortcut`, `usePlatform`, `scrubValue`, `toHex` | |
 
 ## Design-system alignment (docs/design-system.md v1)
 

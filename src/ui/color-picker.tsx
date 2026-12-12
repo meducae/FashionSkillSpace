@@ -34,6 +34,7 @@ import { fieldLayout, fieldShell, inputText, type FieldSize, type LabelPosition 
 import { Glyph } from "./glyphs";
 import { IconButton } from "./icon-button";
 import { Popover } from "./popover";
+import { swatchRing } from "./swatch";
 
 export type PaletteEntry = string | { color: string; name: string };
 
@@ -234,7 +235,7 @@ export function ColorSwatchButton({
             "data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus data-focus-visible:outline-hidden",
           )}
         >
-          <ColorSwatch color={current} className="size-[calc(var(--ui-h-sm)-8px)] shrink-0 rounded-xs ring-1 ring-ink/12 ring-inset" />
+          <ColorSwatch color={current} className={cx("size-[calc(var(--ui-h-sm)-8px)] shrink-0 rounded-xs", swatchRing)} />
           <span id={valueId} className="min-w-0 flex-1 truncate font-mono tracking-wide text-ink uppercase tabular-nums">
             {current}
           </span>

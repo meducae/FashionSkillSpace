@@ -253,10 +253,10 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
     });
   }
 
-  // The reviewer's critique: recorded, but weighted very low until an independent outcome agrees (D-012).
-  const critiqueSkills = SKILLS.filter(
-    (s) => (s === "critique" || s === "art_direction") && ROLE_SKILLS[a.reviewerRole].includes(s),
-  );
+  // The reviewer's critique: recorded, weighted very low until an independent outcome agrees (D-012). It carries
+  // ONLY critique — art direction is never earned from one's own decision, only from outcomes others decide
+  // (a house shortlisting/selecting work the AD directed; product walkthrough rule).
+  const critiqueSkills = SKILLS.filter((s) => s === "critique" && ROLE_SKILLS[a.reviewerRole].includes(s));
   if (critiqueSkills.length) {
     rows.push({
       id: newId("evd"),

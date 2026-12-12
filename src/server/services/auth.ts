@@ -123,6 +123,7 @@ export function demoPersonas(ctx: Ctx, locale: Locale): DemoPersonaDTO[] {
       user: toUserSummary(u),
       brand: membership ? (brands.get(membership.brandId) ?? null) : null,
       story: story ? (story[locale] || story.en) : "",
+      demoStep: u.demoStep ?? null,
     };
   });
 }

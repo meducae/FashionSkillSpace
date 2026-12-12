@@ -32,6 +32,7 @@ export function buildTalentMatchPrompt({ brief, candidates, locale }: TalentProm
       "Who verified it: an art director's or house's sign-off and a house's selection weigh more than a mentor comment; self-verification does not exist here.",
       "Outcome and scores: selected > shortlisted > submitted; use the criteria scores given.",
       "Breadth over volume: items from several projects say more than many items from one project. Recent work weighs a little more.",
+      "Some evidence is redacted for this house (\"redacted\": true) because its project is private: the project and statement are hidden, but who verified it, the scores, the brief and the skills are real. Judge it by those; do not discount it for missing detail and do not speculate about the hidden work. It can be cited like any other item.",
     ]),
     "",
     "# Rules",

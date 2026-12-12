@@ -37,7 +37,7 @@
     "criteria": "Baholash mezonlari"
   },
   "line": {
-    "title": "Liniya",
+    "title": "Asosiy liniya",
     "count": "{count, plural, one {# kiyim} other {# kiyim}}",
     "help": "Barcha kiyimlar liniyaning joriy choʻqqisida yonma-yon — art-direktor liniyani shunday koʻradi. Kiyim ostidagi chiziq uning asosiy ranglarini koʻrsatadi.",
     "emptyTitle": "Hali kiyimlar yoʻq",
@@ -183,5 +183,10 @@
         "help": "Ishlab chiqaruvchiga xos kengaytmalarsiz eksport qiling (Draco va meshopt siqish qoʻllab-quvvatlanadi)."
       }
     }
+  },
+  "loading": "Loyiha yuklanmoqda",
+  "error": {
+    "title": "Loyiha ochilmadi",
+    "description": "Yuklashda xatolik yuz berdi. Ishingiz saqlangan."
   }
 }

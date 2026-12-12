@@ -115,6 +115,7 @@ describe("seed content: briefs", () => {
         expect(b[f].trim().length, `${b.key}.${f}`).toBeGreaterThan(0);
       }
       expect(b.identity.palette.length, b.key).toBeGreaterThan(0);
+      if (b.identity.paletteNames) expect(b.identity.paletteNames.length, `${b.key} palette names`).toBe(b.identity.palette.length);
       expect(b.requirements.length, b.key).toBeGreaterThan(0);
       expect(b.deliverables.length, b.key).toBeGreaterThan(0);
       expect(b.requiredRoles.length, b.key).toBeGreaterThan(0);

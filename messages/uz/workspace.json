@@ -39,11 +39,11 @@
     "retry": "Qayta urinish"
   },
   "alternatives": {
-    "line": "Liniya",
+    "line": "Asosiy liniya",
     "switch": "Muqobilni almashtirish",
     "new": "Shu versiyadan yangi muqobil…",
     "kind": {
-      "main": "Liniya",
+      "main": "Asosiy liniya",
       "colourway": "Rang varianti",
       "fabrication": "Mato varianti",
       "silhouette": "Siluet",
@@ -77,7 +77,7 @@
     "look_compose": "Obrazni aksessuarlar bilan tuzish",
     "scene_present": "Yorugʻlik, fon va kamerani sozlash",
     "note_create": "Izoh yozish va uni kiyimga qadash",
-    "note_fit": "Kiyimning oʻtirishi haqida izoh yozish",
+    "note_fit": "Kiyim oʻtirishi haqida izoh yozish",
     "note_resolve": "Izohlarni yopish",
     "review_request": "Tasdiqlashga yuborish",
     "review_decide": "Tasdiqlash yoki qayta ishlashga qaytarish",
@@ -316,7 +316,7 @@
     "kind": "Izoh turi",
     "kinds": {
       "note": "Izoh",
-      "fit": "Oʻtirish haqida",
+      "fit": "Kiyim oʻtirishi",
       "ai": "AI"
     },
     "anchorRequest": "«{title}» izohi turishi kerak boʻlgan joyda kiyimni bosing.",
@@ -336,7 +336,7 @@
     "flyTo": "{number}-izohni kiyimda koʻrsatish",
     "number": "{number}-izoh",
     "aiAuthor": "AI kreativ direktor",
-    "fitLabel": "Oʻtirish haqida izoh — dizayner yopadi",
+    "fitLabel": "Kiyim oʻtirishi haqida izoh — dizayner yopadi",
     "emptyTitle": "Ochiq izohlar yoʻq",
     "emptyResolved": "Hali yopilgan izohlar yoʻq",
     "emptyHint": "Izohni kerakli joyga qadash uchun N ni, keyin kiyimni bosing.",
@@ -441,7 +441,9 @@
     },
     "submit": "V{number} ni saqlash",
     "saved": "V{number} saqlandi",
-    "failed": "Versiya saqlanmadi."
+    "failed": "Versiya saqlanmadi.",
+    "answers": "Bu versiya javob beradi",
+    "answersFailed": "{count, plural, one {# izohni yopib boʻlmadi — uni «Izohlar»da yoping.} other {# izohni yopib boʻlmadi — ularni «Izohlar»da yoping.}}"
   },
   "conflict": {
     "title": "Siz ishlayotganingizda liniya oʻzgardi",

@@ -21,6 +21,7 @@ export const HOUSES = {
     website: null,
     identity: {
       palette: ["#1f1d1b", COLOUR.chalk, COLOUR.concreteSand, COLOUR.brickTerracotta],
+      paletteNames: ["Ink", "Chalk", "Concrete sand", "Brick terracotta"],
       values: ["Made in Tashkent, from fibre to finish", "Fewer, better pieces", "Straight cuts, honest cloth"],
       voice: "Plain, precise and warm. We say what a garment is made of and where.",
       references: [
@@ -46,6 +47,7 @@ export const HOUSES = {
     website: null,
     identity: {
       palette: [COLOUR.eveningGround, COLOUR.bottleBlack, COLOUR.oldGold, "#e9e4dc"],
+      paletteNames: ["Night", "Bottle black", "Old gold", "Bone"],
       values: ["The archive first", "Restraint over effect", "Made to be repaired"],
       voice: "Quiet and exact. Fewer adjectives, more facts about the cloth.",
       references: ["Scandinavian evening tailoring", "Darned and mended textiles", "Candle-lit interiors"],
@@ -67,6 +69,7 @@ export const HOUSES = {
     website: null,
     identity: {
       palette: [COLOUR.olive, COLOUR.milk, COLOUR.graphite, "#8c6a4f"],
+      paletteNames: ["Zaytun", "Sut rang", "Grafit", "Yongʻoq"],
       values: ["Vodiyda tayyorlangan", "Har kuni kiyiladigan sifat", "Halol narx"],
       voice: "Oddiy va aniq. Mato, ip va bichim haqida gapiramiz.",
       references: ["Fargʻona vodiysi paxtasi", "Sport trikotaji", "Toshkent koʻchalaridagi ish kiyimi"],
@@ -85,6 +88,7 @@ export const HOUSES = {
     website: null,
     identity: {
       palette: ["#2c2a26", "#f1ede4", COLOUR.saffron, COLOUR.slateBlue],
+      paletteNames: ["Charcoal", "Paper", "Saffron", "Slate blue"],
       values: ["Ustoz–shogird: learning next to a master", "Industry-reviewed work", "Evidence over certificates"],
       voice: "Encouraging and exact. We name what is good and what is not ready yet.",
       references: ["Atelier apprenticeship", "Live briefs from houses"],

@@ -22,6 +22,7 @@ export const PEOPLE = {
     locale: "en",
     demo: {
       order: 1,
+      step: 1,
       story: {
         en: "Graduated in 2026. Opens TOLA's coat in the atelier, answers the art director's note, saves a version and asks for sign-off.",
         ru: "Выпускница 2026 года. Открывает пальто TOLA в ателье, отвечает на замечание арт-директора, сохраняет версию и отправляет её на утверждение.",
@@ -44,6 +45,7 @@ export const PEOPLE = {
     locale: "en",
     demo: {
       order: 2,
+      step: 2,
       story: {
         en: "TOLA's art director. Reviews Nilufar's version against the brief's criteria, scores it and signs it off: the moment that becomes evidence.",
         ru: "Арт-директор TOLA. Сравнивает версию Нилуфар с критериями брифа, ставит оценки и утверждает её. Именно это становится подтверждением навыка.",
@@ -66,6 +68,7 @@ export const PEOPLE = {
     locale: "en",
     demo: {
       order: 3,
+      step: 3,
       story: {
         en: "Halde Mørk's talent lead in Copenhagen. Looks for a designer for the Archive Tailoring brief and finds one through verified work, not a CV.",
         ru: "Руководитель по работе с талантами Halde Mørk в Копенгагене. Ищет дизайнера для брифа Archive Tailoring и находит его по подтверждённым работам, а не по резюме.",

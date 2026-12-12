@@ -17,7 +17,7 @@ function Value({ value, field }: { value: ValueView; field: ChangeField }) {
       return (
         <span className="inline-flex items-center gap-1.5">
           <Swatch color={value.hex} size={14} />
-          <span className="font-mono">{value.hex}</span>
+          {value.name ? <span>{value.name}</span> : <span className="font-mono">{value.hex}</span>}
         </span>
       );
     case "fabric":
@@ -135,7 +135,7 @@ export function useChangeSummary() {
           value: (v) => {
             switch (v.type) {
               case "colour":
-                return v.hex;
+                return v.name ?? v.hex;
               case "fabric":
                 return v.name;
               case "percent":

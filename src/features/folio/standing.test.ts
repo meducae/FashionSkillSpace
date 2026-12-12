@@ -24,6 +24,7 @@ const ev = (id: string, over: Partial<EvidenceDTO>): EvidenceDTO => ({
   version: null,
   verifier: person("ad1"),
   verifierRole: "art_director",
+  verifierOrg: null,
   statement: "",
   criteriaScores: [],
   weight: 1,

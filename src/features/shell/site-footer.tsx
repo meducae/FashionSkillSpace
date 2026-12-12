@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Frame } from "./editorial";
+import { Wordmark } from "./wordmark";
 import { LocaleSwitch } from "./locale-switch";
 import { routes } from "./routes";
 import type { ShellViewer } from "./types";
@@ -27,9 +28,7 @@ export async function SiteFooter({ viewer }: { viewer: ShellViewer | null }) {
 
         <div className="mt-16 grid grid-cols-1 gap-10 border-t border-ink-inverse/15 pt-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="font-display text-display-xs tracking-[0.2em] uppercase">
-              Atelier <span className="align-top font-mono text-label">3D</span>
-            </p>
+            <Wordmark tone="inverse" height={40} />
             <p className="mt-4 max-w-[46ch] text-body-sm text-ink-inverse/70">{t("footer.statement")}</p>
           </div>
           <nav aria-label={t("footer.explore")} className="lg:col-span-2">

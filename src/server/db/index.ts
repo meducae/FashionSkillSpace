@@ -58,14 +58,33 @@ export function openDatabase(file: string, opts: { migrate?: boolean; readonly?:
   return drizzle({ client, schema }) as Db;
 }
 
-type DbHolder = { file: string; db: Db };
+type DbHolder = { file: string; db: Db; journalMtimeMs: number };
 const holder = globalThis as typeof globalThis & { __atelierDb?: DbHolder };
 
-/** The process-wide connection for the configured data dir. */
+function journalMtime(): number {
+  try {
+    return fs.statSync(path.join(migrationsDir(), "meta", "_journal.json")).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * The process-wide connection for the configured data dir. Outside production, migrations added while the
+ * server runs (a new drizzle/NNNN_*.sql) are applied on the next call, so long-running dev servers never hit
+ * "no such column" after a schema change.
+ */
 export function getDb(): Db {
   const file = dbFile();
   if (!holder.__atelierDb || holder.__atelierDb.file !== file) {
-    holder.__atelierDb = { file, db: openDatabase(file) };
+    holder.__atelierDb = { file, db: openDatabase(file), journalMtimeMs: journalMtime() };
+  } else if (process.env.NODE_ENV !== "production") {
+    const mtime = journalMtime();
+    if (mtime !== holder.__atelierDb.journalMtimeMs) {
+      holder.__atelierDb.journalMtimeMs = mtime;
+      const applied = migrateDatabase(holder.__atelierDb.db.$client);
+      if (applied) console.log(`[db] applied ${applied} new migration(s) to ${file}`);
+    }
   }
   return holder.__atelierDb.db;
 }

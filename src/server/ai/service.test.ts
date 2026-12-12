@@ -411,7 +411,7 @@ describe("project plan and talent", () => {
     db.insert(t.evidence)
       .values([
         { id: "ev_pub", userId: designer.id, kind: "approved_version", role: "designer", skills: ["colour_direction"], projectId: "pr_pub", credibility: 1, outcome: 1, scope: 1, sourceKey: "s1", createdAt: at },
-        { id: "ev_private", userId: director.id, kind: "review_given", role: "art_director", skills: ["critique"], projectId: "pr_1", credibility: 1, outcome: 1, scope: 1, sourceKey: "s2", createdAt: at },
+        { id: "ev_private", userId: director.id, kind: "review_given", role: "art_director", skills: ["critique"], projectId: "pr_1", statement: "Private statement about the capsule", credibility: 1, outcome: 1, scope: 1, sourceKey: "s2", createdAt: at },
       ])
       .run();
     const match: TalentMatch = {
@@ -435,22 +435,24 @@ describe("project plan and talent", () => {
     );
     expect(run.run.status).toBe("succeeded");
     const out = run.run.output as TalentMatch;
-    expect(out.recommendations.map((r) => r.userId)).toEqual([designer.id]);
+    // The director's own private-project item is part of their record as REDACTED proof → citable;
+    // the designer's claim borrowing it is not (foreign evidence).
+    expect(out.recommendations.map((r) => r.userId)).toEqual([designer.id, director.id]);
     expect(out.recommendations[0].reasons.map((r) => r.claim)).toEqual(["own"]);
-    expect(run.run.dropped.map((d) => d.reason)).toEqual([
-      "foreign_evidence:ev_private",
-      "no_valid_reasons:u_director",
-      "foreign_evidence:ev_private",
-      "unknown_candidate:u_stranger",
-    ]);
-    expect(run.context).toMatchObject({ kind: "talent_match", brief: { id: "br_1", title: "Quiet resort", house: "Maison Test" }, candidates: 2, evidence: 1, candidateIds: [designer.id, director.id] });
-    expect(run.context?.kind === "talent_match" && run.context.evidenceIndex.ev_pub).toMatchObject({ userId: designer.id, kind: "approved_version", project: "Public archive" });
+    expect(run.run.dropped.map((d) => d.reason)).toEqual(["foreign_evidence:ev_private", "unknown_candidate:u_stranger"]);
+    expect(run.context).toMatchObject({ kind: "talent_match", brief: { id: "br_1", title: "Quiet resort", house: "Maison Test" }, candidates: 2, evidence: 2, candidateIds: [designer.id, director.id] });
+    if (run.context?.kind !== "talent_match") throw new Error("context");
+    expect(run.context.evidenceIndex.ev_pub).toMatchObject({ userId: designer.id, kind: "approved_version", project: "Public archive", redacted: false });
+    expect(run.context.evidenceIndex.ev_private).toMatchObject({ userId: director.id, redacted: true, project: null });
     expect(run.people.map((p) => p.name)).toEqual(["Person designer", "Person director"]);
-    // The model saw the public evidence only, and no names.
+    // QA-012: even though the rep can personally open the private project, the shared run never contains its
+    // title or statement — only the redacted proof any outsider sees on the Folio. And no candidate names.
     const { readFile } = await import("node:fs/promises");
     const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
     expect(call.prompt).toContain("ev_pub");
-    expect(call.prompt).not.toContain("ev_private");
+    expect(call.prompt).toContain("ev_private");
+    expect(call.prompt).not.toContain("Resort capsule");
+    expect(call.prompt).not.toContain("Private statement");
     expect(call.prompt).not.toContain("Person ");
   });
 });
@@ -476,7 +478,8 @@ describe("e2e test double (FAKE_CODEX_SCENARIO=auto)", () => {
       houseRep,
     );
     expect(talent.run.status).toBe("succeeded");
-    expect((talent.run.output as TalentMatch).recommendations.map((r) => r.userId)).toEqual([designer.id]);
+    // the director's private-project item is included as redacted proof, so both are rankable
+    expect((talent.run.output as TalentMatch).recommendations.map((r) => r.userId)).toEqual([designer.id, director.id]);
 
     const base = db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!;
     const state = { ...parseState(base), parts: { "p1-lining": { color: "#1f3a5f" } } };

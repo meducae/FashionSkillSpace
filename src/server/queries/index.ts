@@ -194,6 +194,12 @@ export async function listMyReviews(opts: { as: "reviewer" | "requester"; status
   const { ctx, actor } = await ctxAndActor();
   return projectsRead.readMyReviews(ctx, actor, opts);
 }
+/** Open feedback on my work: request_changes sign-offs on versions I authored or am credited on + open reviewer and fit notes on my pieces. */
+export async function listMyOpenFeedback(limit = 20) {
+  const { ctx, actor } = await ctxAndActor();
+  const a = projectsRead.readAttention(ctx, actor, limit);
+  return { reviews: a.changesRequested, notes: [...a.openNotes, ...a.openFitNotes].sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1)) };
+}
 /** Studio "Needs your attention": changes requested on my work, my sign-off queue, open notes / fit notes on my pieces, invitations. */
 export async function getAttention(limit = 20) {
   const { ctx, actor } = await ctxAndActor();

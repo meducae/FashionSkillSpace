@@ -1,8 +1,8 @@
 "use client";
 /**
- * Toasts — brief confirmations of real events ("Version 12 committed", "Sign-off requested").
+ * Toasts — brief confirmations of real events ("V12 saved", "Sign-off requested").
  *   toast("Saved")                                   neutral, 5 s
- *   toast.success("Version 12 committed")            5 s
+ *   toast.success("V12 saved")                       5 s
  *   toast.error("Upload failed", { description })    stays until dismissed
  *   toast({ title, action: { label: "Undo", onAction } })   8 s
  * <Toaster /> is mounted once in src/app/providers.tsx (lead). Toasts render on the dark atelier surface so

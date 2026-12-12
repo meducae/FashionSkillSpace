@@ -103,7 +103,11 @@ function PartInspector({ partId }: { partId: string }) {
   if (!part) return null;
   const r = resolvePart(part, shown, lookups);
   const editable = canEditScope(caps, "part") && !viewing;
-  const palette = boot.brief?.identity.palette ?? [];
+  const identity = boot.brief?.identity;
+  const palette = (identity?.palette ?? []).map((color, i) => {
+    const name = identity?.paletteNames?.[i];
+    return name ? { color, name } : color;
+  });
   const pattern = r.override.pattern ?? DEFAULT_PATTERN;
   const showMetal = r.fabric?.category === "metal" || r.override.metalness !== undefined || !r.fabric;
   const set = (patch: Parameters<typeof setPartFields>[2], key?: string) =>

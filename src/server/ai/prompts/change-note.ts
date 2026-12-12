@@ -21,6 +21,7 @@ export function buildChangeNotePrompt({ context, locale }: ChangeNotePromptInput
       "Use the part names and fabric names from CONTEXT. Name colours in words with the hex in brackets.",
       "Mention every change, grouping similar ones. When there are many, summarise by part.",
       "Do not invent reasons or intentions. If CONTEXT.intent is given, weave it in as the author's reason.",
+      "If CONTEXT.addresses lists notes this version answers, say so briefly by author and subject (e.g. \"answering Akmal's note on the neckline\"). Notes may be in another language; refer to them in the answer language.",
       "No marketing language, no emoji. At most 600 characters.",
       languageInstruction(locale),
     ]),

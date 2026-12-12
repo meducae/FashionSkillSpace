@@ -55,7 +55,7 @@ export function StatusTag(props: StatusTagProps) {
   const glyph: GlyphName | undefined = props.status ? STATUS_GLYPH[props.status] : (props.icon ?? (tone === "ai" ? "ai" : undefined));
   const label = props.status ? t(props.status) : props.children;
   return (
-    <span className={cx(tagBase, tone === "muted" ? "text-ink-3" : "text-ink-2", props.className)}>
+    <span className={cx(tagBase, "text-ink-2", props.className)}>
       {glyph ? (
         <Glyph name={glyph} size={12} className={cx("shrink-0", TONE_INK[tone])} />
       ) : (

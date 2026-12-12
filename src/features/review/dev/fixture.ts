@@ -69,6 +69,7 @@ export function devReviewPage(reviewId: string, as: string | null): ReviewPageDa
             createdAt: at(9),
             isSeed: false,
             redacted: false,
+            verifierOrg: null,
           },
           {
             id: "e2",
@@ -87,6 +88,7 @@ export function devReviewPage(reviewId: string, as: string | null): ReviewPageDa
             createdAt: at(9),
             isSeed: false,
             redacted: false,
+            verifierOrg: null,
           },
         ]
       : [];
@@ -108,6 +110,7 @@ export function devReviewPage(reviewId: string, as: string | null): ReviewPageDa
     notes: notes.filter((n) => n.versionId === chosen.version.id),
     fabrics,
     assetNames: {},
+    colourNames: Object.fromEntries(brief.identity.palette.map((hex, i) => [hex.toLowerCase(), brief.identity.paletteNames?.[i] ?? hex])),
     isFixture: true,
   };
 }

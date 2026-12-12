@@ -78,6 +78,9 @@ export function briefDTOs(db: Db, rows: BriefRow[]): BriefDTO[] {
     evaluationCriteria: b.evaluationCriteria,
     compensation: b.compensation,
     ipTerms: b.ipTerms,
+    portfolioPolicy: b.portfolioPolicy,
+    // For "after_decision": the actual decision when the house closed the brief, else the planned review date.
+    decisionAt: b.portfolioPolicy === "after_decision" ? (b.decidedAt ?? b.reviewDate ?? null) : null,
     status: b.status,
     coverUrl: b.coverUrl,
     teamsCount: teams.get(b.id) ?? 0,

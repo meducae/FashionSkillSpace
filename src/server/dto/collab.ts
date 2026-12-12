@@ -1,6 +1,7 @@
 /** Mappers for notes, sign-off reviews and evidence. OWNER: atelier-platform. */
 import { and, eq, inArray } from "drizzle-orm";
 import type {
+  BrandSummary,
   EvidenceDTO,
   NoteDTO,
   ReviewDecisionDTO,
@@ -10,6 +11,8 @@ import type {
 import { canViewProject, type Subject, loadProjectFactsMany } from "../authz";
 import type { Db } from "../db";
 import {
+  brandMembers,
+  brands as brandsTable,
   briefs,
   evidence,
   notes,
@@ -21,7 +24,7 @@ import {
   versions,
 } from "../db/schema";
 import { loadWeights } from "../services/evidence";
-import { loadBrandSummaries, loadUserSummaries, mustUser } from "./people";
+import { loadBrandSummaries, loadUserSummaries, mustUser, toBrandSummary } from "./people";
 import { versionSummaries } from "./versions";
 
 export type NoteRow = typeof notes.$inferSelect;
@@ -197,6 +200,32 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
       : [],
   );
   const people = loadUserSummaries(db, [...rows.map((r) => r.userId), ...rows.map((r) => r.verifierId)]);
+  // The institution each verifier acted for (D-012 credibility tier): the brief's house, or a mentor's school.
+  const verifierIds = [...new Set(rows.map((r) => r.verifierId).filter((x): x is string => !!x))];
+  const orgsByVerifier = new Map<string, (BrandSummary & { kind: "house" | "education"; verified: boolean })[]>();
+  if (verifierIds.length)
+    for (const m of db
+      .select({ userId: brandMembers.userId, brand: brandsTable })
+      .from(brandMembers)
+      .innerJoin(brandsTable, eq(brandsTable.id, brandMembers.brandId))
+      .where(inArray(brandMembers.userId, verifierIds))
+      .all())
+      orgsByVerifier.set(m.userId, [
+        ...(orgsByVerifier.get(m.userId) ?? []),
+        { ...toBrandSummary(m.brand), kind: m.brand.kind, verified: m.brand.verified },
+      ]);
+  const verifierOrg = (r: EvidenceRow): (BrandSummary & { kind: "house" | "education" }) | null => {
+    if (!r.verifierId) return null;
+    const orgs = orgsByVerifier.get(r.verifierId) ?? [];
+    const briefBrandId = r.briefId ? briefRows.get(r.briefId)?.brandId : undefined;
+    const pick =
+      (briefBrandId ? orgs.find((o) => o.id === briefBrandId) : undefined) ??
+      (r.kind === "mentor_verification" ? (orgs.find((o) => o.kind === "education" && o.verified) ?? orgs.find((o) => o.kind === "education")) : undefined);
+    if (!pick) return null;
+    const { verified: _verified, ...org } = pick;
+    void _verified;
+    return org;
+  };
   return shown.map(({ row: r, open }) => {
     const project = open && r.projectId ? projectRows.get(r.projectId) : undefined;
     const briefRow = r.briefId ? briefRows.get(r.briefId) : undefined;
@@ -213,6 +242,7 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
       version: open && r.versionId ? (versionMap.get(r.versionId) ?? null) : null,
       verifier: r.verifierId ? (people.get(r.verifierId) ?? null) : null,
       verifierRole: r.verifierRole,
+      verifierOrg: verifierOrg(r),
       statement: open ? r.statement : "",
       criteriaScores: r.criteriaScores,
       weight: weights.get(r.id) ?? 0,

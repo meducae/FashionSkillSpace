@@ -57,6 +57,11 @@ describe("describeChanges", () => {
     expect(groups[2]!.items[0]).toMatchObject({ field: "color", to: { type: "unset" } });
   });
 
+  it("names brief palette colours in fashion words", () => {
+    const named = describeChanges(diffStates(before(), after), { ...ctx, colourName: (hex) => (hex === "#6b1e2e" ? "Oxblood" : null) });
+    expect(named[0]!.items[1]).toMatchObject({ to: { type: "colour", hex: "#6b1e2e", name: "Oxblood" } });
+  });
+
   it("summarizes in plain words for credits and design notes", () => {
     const fmt: SummaryFormat = {
       field: (f) => ({ material: "fabric", color: "colour", visible: "visible", environment: "light", exposure: "exposure" })[f as string] ?? f,
@@ -88,7 +93,7 @@ describe("describeChanges", () => {
     const [g] = describeChanges(diffStates(a, b), { ...ctx, accessoryPartName: () => "Strap" });
     expect(g).toMatchObject({ scope: "accessory", subjectName: "Leather tote" });
     expect(g!.items).toEqual([
-      expect.objectContaining({ field: "color", qualifier: "Strap", to: { type: "colour", hex: "#3a2a1a" } }),
+      expect.objectContaining({ field: "color", qualifier: "Strap", to: { type: "colour", hex: "#3a2a1a", name: null } }),
     ]);
   });
 });

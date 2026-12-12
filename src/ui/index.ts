@@ -64,6 +64,7 @@ export type { ListBoxItemProps } from "./list-box";
 export { Checkbox, CheckboxGroup, Switch, RadioGroup, Radio } from "./choice";
 export type { CheckboxGroupProps, CheckboxProps, RadioGroupProps, SwitchProps } from "./choice";
 export { ColorPicker, ColorSwatchButton, toHex } from "./color-picker";
+export { swatchRing } from "./swatch";
 export type { ColorPickerProps, ColorSwatchButtonProps, PaletteEntry } from "./color-picker";
 
 // overlays

@@ -441,7 +441,9 @@
     },
     "submit": "Save V{number}",
     "saved": "V{number} saved",
-    "failed": "The version was not saved."
+    "failed": "The version was not saved.",
+    "answers": "This version answers",
+    "answersFailed": "{count, plural, one {# note could not be resolved — resolve it in Notes.} other {# notes could not be resolved — resolve them in Notes.}}"
   },
   "conflict": {
     "title": "The line moved while you worked",

@@ -1,12 +1,21 @@
 import Link from "next/link";
+import { Wordmark as WordmarkMark } from "@/icons/wordmark";
 import { cx } from "./editorial";
 import { routes } from "./routes";
 
 /**
- * Typographic placeholder for the ATELIER 3D wordmark (atelier-identity delivers the outlined SVG mark in
- * public/brand). The link's accessible name comes from its visible text, "Atelier 3D" (WCAG 2.5.3 label in name).
+ * The ATELIER 3D wordmark (atelier-identity's outlined SVG, currentColor) as the home link. The accessible name is the
+ * screen-reader text "ATELIER 3D", matching the visible mark (WCAG 2.5.3 label in name).
  */
-export function Wordmark({ className, tone = "ink" }: { className?: string; tone?: "ink" | "inverse" }) {
+export function Wordmark({
+  className,
+  tone = "ink",
+  height = 15,
+}: {
+  className?: string;
+  tone?: "ink" | "inverse";
+  height?: number;
+}) {
   return (
     <Link
       href={routes.home}
@@ -16,7 +25,8 @@ export function Wordmark({ className, tone = "ink" }: { className?: string; tone
         className,
       )}
     >
-      <span className="font-text text-ui-lg font-semibold tracking-[0.16em] uppercase">Atelier 3D</span>
+      <WordmarkMark height={height} decorative />
+      <span className="sr-only">ATELIER 3D</span>
     </Link>
   );
 }

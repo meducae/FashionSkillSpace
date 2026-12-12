@@ -4,10 +4,11 @@
  * headlines and locations are deliberately NOT sent to the model (they are not evidence and invite bias).
  * OWNER: atelier-ai.
  */
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { talentMatchSchema, type TalentMatch } from "@/contracts/ai";
-import { canViewProject, loadProjectFactsMany } from "@/server/authz";
-import { brands, briefs, evidence, projects, users } from "@/server/db/schema";
+import type { EvidenceDTO } from "@/contracts/domain";
+import { users } from "@/server/db/schema";
+import { evidenceDTOs, evidenceForUsers } from "@/server/dto/collab";
 import { AppError } from "@/server/errors";
 import type { AiEvidenceRef, TalentMatchRequest } from "@/features/ai/api-types";
 import { buildTalentMatchPrompt } from "../prompts/talent-match";
@@ -31,22 +32,16 @@ function candidateRows(env: TaskEnv, ids: readonly string[]) {
 }
 
 /**
- * Evidence the HOUSE may see — evaluated as the house, never as the requesting person. The run is readable by
- * every member of the house, so personal access (a rep who is also a member or mentor of a private project)
- * must not pull that project's evidence into a shared run (QA-012). Counts: public projects and projects
- * answering one of this house's briefs; evidence without a project (e.g. mentor verification) is public.
+ * Evidence as the HOUSE sees it — never as the requesting person. Talent runs are readable by every member of
+ * the house, so personal access (a rep who is also a member or mentor of a private project) must not pull
+ * private details into a shared run (QA-012). The platform's own redaction (dto/collab.ts evidenceDTOs) is
+ * applied with the house as the subject: evidence from projects the house cannot open stays as proof
+ * (verifier role, kind, skills, criteria scores, date, a published brief) with project, version and statement
+ * hidden — exactly what any outsider sees on the person's Folio.
  */
-function houseVisibleEvidence(env: TaskEnv, brandId: string, userIds: string[]) {
-  const db = env.ctx.db;
-  const rows = userIds.length ? db.select().from(evidence).where(inArray(evidence.userId, userIds)).all() : [];
-  const projectIds = rows.map((r) => r.projectId).filter((x): x is string => !!x);
+function houseEvidence(env: TaskEnv, brandId: string, userIds: string[]): EvidenceDTO[] {
   const house = { id: `house:${brandId}`, brandIds: [brandId] };
-  const facts = loadProjectFactsMany(db, null, projectIds);
-  return rows.filter((r) => {
-    if (!r.projectId) return true;
-    const f = facts.get(r.projectId);
-    return !!f && canViewProject(house, f);
-  });
+  return evidenceDTOs(env.ctx.db, evidenceForUsers(env.ctx.db, userIds), house, env.ctx.now());
 }
 
 export const talentMatchTask: TaskDefinition<TalentMatchRequest, TalentMatch> = {
@@ -61,62 +56,39 @@ export const talentMatchTask: TaskDefinition<TalentMatchRequest, TalentMatch> = 
   },
 
   async build(env, input) {
-    const db = env.ctx.db;
     const { brief: b, house } = loadBriefForHouse(env, input.briefId, "talent.search");
     const people = candidateRows(env, input.candidateIds);
-    const items = houseVisibleEvidence(
+    const items = houseEvidence(
       env,
       b.brandId,
       people.map((p) => p.id),
     );
 
-    const projectTitles = new Map(
-      items.some((i) => i.projectId)
-        ? db
-            .select({ id: projects.id, title: projects.title })
-            .from(projects)
-            .where(inArray(projects.id, items.map((i) => i.projectId).filter((x): x is string => !!x)))
-            .all()
-            .map((p) => [p.id, p.title])
-        : [],
-    );
-    const briefIds = items.map((i) => i.briefId).filter((x): x is string => !!x);
-    const briefInfo = new Map(
-      briefIds.length
-        ? db
-            .select({ id: briefs.id, title: briefs.title, house: brands.name })
-            .from(briefs)
-            .innerJoin(brands, eq(brands.id, briefs.brandId))
-            .where(inArray(briefs.id, briefIds))
-            .all()
-            .map((r) => [r.id, { title: r.title, house: r.house }])
-        : [],
-    );
-
     const evidenceByCandidate: Array<[string, string[]]> = [];
     const candidates = people.map((person) => {
       const own = items
-        .filter((i) => i.userId === person.id)
-        .map((i) => ({ row: i, weight: i.credibility * i.outcome * i.scope }))
-        .sort((a, b) => b.weight - a.weight || (a.row.createdAt < b.row.createdAt ? 1 : -1))
+        .filter((e) => e.user.id === person.id)
+        .sort((a, b) => b.weight - a.weight || (a.createdAt < b.createdAt ? 1 : -1))
         .slice(0, MAX_EVIDENCE_PER_CANDIDATE);
-      evidenceByCandidate.push([person.id, own.map((e) => e.row.id)]);
+      evidenceByCandidate.push([person.id, own.map((e) => e.id)]);
       return {
         userId: person.id,
         primaryRole: person.primaryRole,
         disciplines: person.disciplines.slice(0, 8),
-        evidence: own.map(({ row, weight }) => ({
-          id: row.id,
-          kind: row.kind,
-          role: row.role,
-          skills: row.skills,
-          project: row.projectId ? (projectTitles.get(row.projectId) ?? null) : null,
-          brief: row.briefId ? (briefInfo.get(row.briefId) ?? null) : null,
-          verifiedBy: row.verifierRole,
-          scores: row.criteriaScores.map((s) => ({ criterion: s.name, score: s.score })),
-          statement: clip(row.statement, 280),
-          date: row.createdAt.slice(0, 10),
-          weight: Math.round(weight * 100) / 100,
+        evidence: own.map((e) => ({
+          id: e.id,
+          kind: e.kind,
+          role: e.role,
+          skills: e.skills,
+          redacted: e.redacted,
+          project: e.redacted ? null : (e.project?.title ?? null),
+          brief: e.brief ? { title: e.brief.title, house: e.brief.brand.name } : null,
+          verifiedBy: e.verifierRole,
+          verifierOrg: e.verifierOrg ? { name: e.verifierOrg.name, kind: e.verifierOrg.kind } : null,
+          scores: e.criteriaScores.map((s) => ({ criterion: s.name, score: s.score })),
+          statement: e.redacted ? "" : clip(e.statement, 280),
+          date: e.createdAt.slice(0, 10),
+          weight: Math.round(e.weight * 100) / 100,
         })),
       };
     });
@@ -163,6 +135,7 @@ export const talentMatchTask: TaskDefinition<TalentMatchRequest, TalentMatch> = 
           id: string;
           kind: AiEvidenceRef["kind"];
           role: AiEvidenceRef["role"];
+          redacted?: boolean;
           project: string | null;
           brief: { title: string; house: string } | null;
           verifiedBy: AiEvidenceRef["verifiedBy"];
@@ -173,7 +146,16 @@ export const talentMatchTask: TaskDefinition<TalentMatchRequest, TalentMatch> = 
     const evidenceIndex: Record<string, AiEvidenceRef> = {};
     for (const candidate of c.candidates)
       for (const e of candidate.evidence)
-        evidenceIndex[e.id] = { userId: candidate.userId, kind: e.kind, role: e.role, project: e.project, brief: e.brief, verifiedBy: e.verifiedBy, date: e.date };
+        evidenceIndex[e.id] = {
+          userId: candidate.userId,
+          kind: e.kind,
+          role: e.role,
+          redacted: !!e.redacted,
+          project: e.project,
+          brief: e.brief,
+          verifiedBy: e.verifiedBy,
+          date: e.date,
+        };
     return {
       kind: "talent_match",
       brief: c.refs.brief,

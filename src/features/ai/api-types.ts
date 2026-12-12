@@ -44,7 +44,10 @@ export const changeNoteRequestSchema = z
     designId: id,
     baseVersionId: id.nullable(),
     state: designStateSchema,
+    /** The author's one-line "why" from the save dialog. */
     intent: z.string().trim().max(300).optional(),
+    /** Notes this version answers ("answers note #N" in the save dialog). */
+    addressesNoteIds: z.array(id).max(12).optional(),
   })
   .strict();
 
@@ -137,6 +140,8 @@ export interface AiEvidenceRef {
   userId: string;
   kind: EvidenceKind;
   role: ProjectRole;
+  /** From a project the house cannot open: project and statement hidden, the proof itself counts. */
+  redacted: boolean;
   project: string | null;
   brief: { title: string; house: string } | null;
   verifiedBy: ProjectRole | null;

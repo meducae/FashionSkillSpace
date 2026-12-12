@@ -74,6 +74,12 @@ Version, so the subset files are renamed internally to **"Atelier Mono"** (name 
 copyright and the OFL text are kept unchanged (`atelier-mono/OFL.txt`), and the description field states the
 origin. Noto Serif Display and Onest have no RFN.
 
+**Keyboard symbols.** Plex Mono has no ⌘ ⇧ ⌥ ⌃ ⏎ ⌫ ⎋ ⇥, which the shortcut UI needs. These 8 glyphs are merged
+into Atelier Mono from **Fira Code 5.002** (OFL-1.1, no RFN; licence kept as `atelier-mono/OFL-FiraCode.txt`).
+Fira Code was picked because, of the OFL monos checked, it covers 8 of the 9 symbols needed. They are scaled
+2000→1000 upm with the same 600-unit advance and weight-matched: Light←Light, Regular/Italic←Regular,
+Medium←Medium.
+
 Rebuild (scratch scripts, reproducible):
 1. Download the family from the Google Fonts `download/list` API.
 2. Run `fontTools.varLib.instancer` (display axes), then `fontTools.subset` with the unicodes above,

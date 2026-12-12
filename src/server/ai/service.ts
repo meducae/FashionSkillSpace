@@ -257,7 +257,10 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
       ...scope,
       parentRunId: request.kind === "project_plan" ? (request.previousRunId ?? null) : null,
       locale: viewer.locale,
-      input: kind === "change_note" ? { designId: request.designId, baseVersionId: request.baseVersionId, intent: request.intent ?? null } : input,
+      input:
+        kind === "change_note"
+          ? { designId: request.designId, baseVersionId: request.baseVersionId, intent: request.intent ?? null, addressesNoteIds: request.addressesNoteIds ?? [] }
+          : input,
       createdAt: now,
       updatedAt: now,
       heartbeatAt: now,

@@ -6,7 +6,7 @@
  * physical sample, and what validation removed. Never a chat. OWNER: atelier-ai.
  */
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CREATIVE_CRITERIA, type CreativeReview } from "@/contracts/ai";
 import type { VersionSummary } from "@/contracts/domain";
 import type { DesignState } from "@/contracts/design-state";
@@ -68,7 +68,7 @@ function ScoreDots({ score }: { score: number }) {
   );
 }
 
-function Section({ title, children, meta }: { title: string; children: React.ReactNode; meta?: React.ReactNode }) {
+function Section({ title, children, meta }: { title: string; children: ReactNode; meta?: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 border-t border-line px-(--ui-panel-px) py-3">
       <header className="flex items-baseline gap-2">
@@ -97,6 +97,8 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   } = props;
   const t = useTranslations("ai.cd");
   const ta = useTranslations("ai.actions");
+  const tc = useTranslations("ai.context");
+  const tt = useTranslations("ai.timeline");
   const tStatus = useTranslations("ai.status");
   const format = useFormatter();
   const source = useAiSource();
@@ -282,9 +284,9 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
             </Button>
             {startError ? <RunErrorLine code={startError} /> : null}
             {health.status === "available" ? (
-              <Disclosure title={useTranslations("ai.context")("title")} level={4} className="-mx-(--ui-panel-px) border-b-0">
+              <Disclosure title={tc("title")} level={4} className="-mx-(--ui-panel-px) border-b-0">
                 <div className="px-(--ui-panel-px) pb-2">
-                  <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{useTranslations("ai.context")("preview")}</p>
+                  <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{tc("preview")}</p>
                   {preview.context ? (
                     <ContextChips context={preview.context} />
                   ) : preview.error ? (
@@ -348,7 +350,7 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
                             </span>
                           </div>
                           {!CREATIVE_CRITERIA.includes(s.criterionId as never) ? (
-                            <span className="text-(length:--ui-fs-xs) text-ink-3">{t("briefCriterion", { weight: "" }).replace(/\s·\s.*$/, "")}</span>
+                            <span className="text-(length:--ui-fs-xs) text-ink-3">{t("briefCriterion")}</span>
                           ) : null}
                           <p className="m-0 text-(length:--ui-fs-xs) leading-snug text-ink-2">{s.rationale}</p>
                         </li>
@@ -451,14 +453,14 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
               <div className="border-t border-line">
                 <DroppedItems dropped={run.dropped} />
                 {cdContext ? (
-                  <Disclosure title={useTranslations("ai.context")("title")} level={4}>
+                  <Disclosure title={tc("title")} level={4}>
                     <div className="px-(--ui-panel-px) pb-3">
-                      <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{useTranslations("ai.context")("frozen")}</p>
+                      <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{tc("frozen")}</p>
                       <ContextChips context={cdContext} />
                     </div>
                   </Disclosure>
                 ) : null}
-                <Disclosure title={useTranslations("ai.timeline")("label")} level={4}>
+                <Disclosure title={tt("label")} level={4}>
                   <div className="px-(--ui-panel-px) pb-3">
                     <RunTimeline kind="creative_review" steps={run.steps} status={run.status} />
                   </div>

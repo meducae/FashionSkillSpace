@@ -55,7 +55,13 @@ export async function loadProjectPage(args: { projectId: string; as?: string | n
 
   // Mentor verifications recorded in this project (the Folio shows them too; here they are the project's record).
   const memberIds = project.members.map((m) => m.user.id);
-  const byUser = memberIds.length ? await listEvidenceForUsers(memberIds) : null;
+  // Optional section: a failing evidence lookup must not take the whole project page down.
+  const byUser = memberIds.length
+    ? await listEvidenceForUsers(memberIds).catch((err: unknown) => {
+        console.error("[project] mentor evidence unavailable", err);
+        return null;
+      })
+    : null;
   const evidence = byUser ? [...byUser.values()].flat() : [];
   const mentorEvidence = evidence.filter((e) => e.kind === "mentor_verification" && e.project?.id === project.id && !e.redacted);
 

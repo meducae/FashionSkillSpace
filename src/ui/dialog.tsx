@@ -204,7 +204,7 @@ export function AlertDialog({
                 {cancelLabel ?? t("cancel")}
               </Button>
               <Button
-                variant={tone === "danger" ? "danger" : "primary"}
+                variant={tone === "danger" ? "danger-strong" : "primary"}
                 size="sm"
                 isPending={pending}
                 autoFocus={tone !== "danger"}

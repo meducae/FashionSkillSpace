@@ -55,7 +55,7 @@ export interface SeedPerson {
   links: { label: string; url: string }[];
   locale: Locale;
   /** One-click demo access on /signin (users.demoStory / demoOrder → DemoPersonaDTO). Omit to hide. */
-  demo?: { order: number; story: LocalizedText };
+  demo?: { order: number; story: LocalizedText; /** Position on the numbered demo path (1 → 3), omit otherwise. */ step?: number };
   createdAt: Iso;
 }
 

@@ -38,6 +38,10 @@ export function buildLookups(boot: WorkspaceBootstrap, locale: Locale): Lookups 
   const versions = new Map(boot.versions.map((v) => [v.id, v]));
   const alternatives = new Map(boot.design.alternatives.map((a) => [a.id, a]));
   const localized = (text: { en: string; uz: string; ru: string }) => text[locale] || text.en;
+  const identity = boot.brief?.identity;
+  const paletteNames = new Map(
+    (identity?.palette ?? []).map((hex, i) => [hex.toLowerCase(), identity?.paletteNames?.[i] ?? null] as const),
+  );
 
   const assetName = (assetId: string): string | null => {
     const item = byAsset.get(assetId);
@@ -75,6 +79,7 @@ export function buildLookups(boot: WorkspaceBootstrap, locale: Locale): Lookups 
         },
         assetName,
         accessoryAssetId: (accessoryId) => state?.accessories.find((a) => a.id === accessoryId)?.assetId ?? null,
+        colourName: (hex) => paletteNames.get(hex.toLowerCase()) ?? null,
       };
     },
   };

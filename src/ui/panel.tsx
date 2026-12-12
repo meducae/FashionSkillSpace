@@ -12,7 +12,7 @@ import { Disclosure, type DisclosureProps } from "./disclosure";
 
 export interface PanelHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   title: ReactNode;
-  /** Small secondary text after the title (a count, a version number). */
+  /** Small secondary text after the title, set in mono (a version id "V12", a count). */
   meta?: ReactNode;
   actions?: ReactNode;
   level?: 2 | 3 | 4;
@@ -29,7 +29,7 @@ export function PanelHeader({ title, meta, actions, level = 2, className, ...res
       )}
     >
       <H className="m-0 min-w-0 truncate font-text text-(length:--ui-fs-sm) font-semibold text-ink">{title}</H>
-      {meta ? <span className="shrink-0 text-(length:--ui-label-fs) text-ink-3 tabular-nums">{meta}</span> : null}
+      {meta ? <span className="shrink-0 font-mono text-(length:--ui-label-fs) text-ink-3">{meta}</span> : null}
       <span className="flex-1" />
       {actions ? <div className="-mr-1 flex shrink-0 items-center gap-0.5">{actions}</div> : null}
     </div>

@@ -58,7 +58,7 @@ export function buildProjectPlanPrompt({ brief, daysToDeadline, instructions, pr
       "roles — who is needed, how many, their concrete responsibility in THIS brief and why the brief needs them. Cover the brief's required roles; add one only with a clear reason.",
       `milestones — keys m1, m2, … in order, with dueInDays counted from the project start and concrete deliverables. ${timeline}`,
       "tasks — 8 to 24 concrete tasks (keys t1, t2, …) in the ATELIER workflow, each owned by one role and attached to a milestone; dependsOn lists only EARLIER task keys. Include sign-off steps by the art director, and — when the brief implies production — a physical sample or fitting step (outside ATELIER).",
-      "evaluationCriteria — when the brief lists criteria, reuse them (same names, keys c1, c2, …, same weights); otherwise propose 3 to 6 that a house would really judge, with weights summing to 100.",
+      "evaluationCriteria — when the brief lists criteria, reuse them: the same names and weights, and each criterion's id from the brief as its key, so plans, sign-offs and evidence point at the same criteria. Otherwise propose 3 to 6 that a house would really judge (keys c1, c2, …), with weights summing to 100.",
       "deliverables — concrete outputs (e.g. signed-off looks with front, back and three-quarter renders; colourway alternatives; GLB exports for CLO 3D or Blender; a lookbook selection).",
       "risks — specific to this brief: scope, timeline, materials, the gap between digital approximation and physical fabric.",
       "questionsForBrand — what is missing or ambiguous in the brief.",
@@ -67,7 +67,7 @@ export function buildProjectPlanPrompt({ brief, daysToDeadline, instructions, pr
     "# Rules",
     bullets([
       "Use only facts from the brief. Do not invent budgets, fees, dates, brand history or statistics.",
-      "Keys are ASCII (m1, t1, c1). Task dependencies point to earlier tasks only.",
+      "Keys are ASCII (m1, t1, and criterion keys as described). Task dependencies point to earlier tasks only.",
       STYLE_RULES,
       languageInstruction(locale),
     ]),

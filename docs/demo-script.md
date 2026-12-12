@@ -16,7 +16,7 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
    sandboxes), so the timeline, Discover and Folio show garments instead of "No preview yet".
 2. **AI health**: open `/api/ai/health` → it must say the AI is available. If not, use the fallbacks in §6.
 3. **Three browser windows**, each its own profile or incognito session, signed in from `/signin` → *Demo access*:
-   - **A: Nilufar Ergasheva** (Talent), opened on the atelier for *Look 01 — Coat*.
+   - **A: Nilufar Ergasheva** (Talent), opened on her Studio (*Needs your attention* shows Akmal's changes request).
    - **B: Akmal Yunusov** (Direction & sign-off), opened on Studio → *Overview* (sign-off queue).
    - **C: Freja Holm** (Houses), opened on Studio → *Talent*, brief *Archive Tailoring — SS27* selected.
 4. **Start two real AI runs about two minutes before you speak**, so they finish while you talk. Both are real; say so
@@ -31,16 +31,17 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 
 ## 1. Live-build status (update before rehearsal)
 
-| Step | Route / screen | Status at 13 Dec, 01:30 | Fallback if missing |
+| Step | Route / screen | Status at 13 Dec, 01:50 | Fallback if missing |
 |---|---|---|---|
 | Demo access | `/signin` → Demo access | page built | — |
 | Atelier: notes, inspector, Save version, Request sign-off, Compare | `/projects/p-concrete-clay/atelier/d-cc-coat` | page built; check save dialog + AI note draft | type the design note by hand |
-| Sign-off review page | `/projects/p-concrete-clay/reviews/<new review>` | **in build** (uiws) | review panel inside the atelier |
-| Studio overview / sign-off queue | `/studio` | **in build** (uipub) | open the review link from the atelier |
+| Sign-off review page | `/projects/p-concrete-clay/reviews/<new review>` | built (01:50): compare, what changed, why, decisions, **Evidence recorded** per person | review panel inside the atelier |
+| Studio overview / sign-off queue | `/studio` | built: *Needs your attention* lists sign-off requests (reviewer) and changes requested (designer, via `getAttention`) | open the review link from the atelier |
 | Folio | `/u/nilufar`, `/u/sevara`, `/u/jasur` | page built | — |
-| Talent search + AI recommendations | `/studio/talent` | **in build** (uipub + ai) | Folio comparison only, say discovery is next |
-| Brief draft + Project Architect | `/studio/briefs/new` or the brief's edit view | **in build** (uipub + ai) | show the approved TOLA plan (human-approved; say so) |
+| Talent search + AI recommendations | `/studio/talent` | **in build** (uipub + ai); link hidden until ready | Folio comparison only, say discovery is next |
+| Brief draft + Project Architect | `/studio/briefs/new` or the brief's edit view | **in build** (uipub + ai); link hidden until ready | show the approved TOLA plan (human-approved; say so) |
 | Creative Director panel | atelier → AI tab | **in build** (ai) | skip §3.1 |
+| Project page with the line board | `/projects/p-concrete-clay` | built: brief summary, criteria, *The line* (pieces side by side with colour strips) | — |
 
 ---
 
@@ -61,7 +62,8 @@ Timings are cumulative. **Click** = what you do; *Say* = what you say (keep it c
 
 ### 0:30–1:30 · Create: a version answers feedback on the garment (window A, Nilufar)
 
-**Click:** window A is already in the atelier on *Look 01 — Coat* (project *Concrete & Clay — TOLA AW27*).
+**Click:** window A shows Nilufar's Studio → *Needs your attention* → *Changes requested: Look 01 — Coat* (Akmal) →
+the atelier opens on the coat (project *Concrete & Clay — TOLA AW27*).
 
 *Say:*
 > "Nilufar graduated this summer. Her team is answering a real brief from TOLA, a Tashkent label that used to sew
@@ -197,6 +199,7 @@ Bosish ketma-ketligi yuqoridagi bilan bir xil. Interfeys tili **Oʻzbekcha** bo�
 > Mana bitta palto: izohdan ish taklifigacha."
 
 ### 0:30–1:30 · Yaratish (A oynasi, Nilufar)
+Studio → *Needs your attention* → Akmalning *Look 01 — Coat* boʻyicha oʻzgartirish soʻrovi → atelye ochiladi.
 > "Nilufar bu yil oʻqishni bitirdi. Uning jamoasi TOLA brifi ustida ishlayapti. TOLA — avval Yevropa brendlari uchun
 > tikkan, endi oʻz kiyimlarini chiqaradigan Toshkent brendi. TOLA art-direktori yoqa ustiga izoh qoldirgan."
 

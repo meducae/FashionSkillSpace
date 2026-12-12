@@ -49,8 +49,9 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
       },
       assetName: (id) => data.assetNames[id] ?? (id === baseAsset.id ? baseAsset.name : null),
       accessoryAssetId: (accId) => proposed.state.accessories.find((a) => a.id === accId)?.assetId ?? null,
+      colourName: (hex) => data.colourNames[hex.toLowerCase()] ?? null,
     }),
-    [parts, fabrics, locale, data.assetNames, baseAsset, proposed.state.accessories],
+    [parts, fabrics, locale, data.assetNames, data.colourNames, baseAsset, proposed.state.accessories],
   );
   const groups = useMemo(() => (base ? describeChanges(diffStates(base.state, proposed.state), ctx) : []), [base, proposed, ctx]);
 
@@ -230,7 +231,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                           ) : null,
                         )}
                         <dt className="text-ink-2">{t("decision.weighted")}</dt>
-                        <dd className="font-mono text-ink">{weightedScore(criteria, scoreMap)}</dd>
+                        <dd className="font-mono text-ink">{format.number(weightedScore(criteria, scoreMap), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
                       </dl>
                     )}
                     <p className="text-ui-xs text-ink-3">{format.dateTime(new Date(d.createdAt), { dateStyle: "medium", timeStyle: "short" })}</p>
@@ -252,7 +253,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                 <fieldset className="flex flex-col gap-4">
                   <legend className="mb-2 flex w-full items-baseline justify-between text-ui-sm text-ink-2">
                     <span>{t("decision.criteria")}</span>
-                    <span className="font-mono text-ink">{total > 0 ? `${total} / ${SCORE_MAX}` : "—"}</span>
+                    <span className="font-mono text-ink">{total > 0 ? `${format.number(total, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${SCORE_MAX}` : "—"}</span>
                   </legend>
                   {criteria.map((c) => (
                     <div key={c.id} className="flex flex-col gap-1.5">
@@ -262,6 +263,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                       </div>
                       {c.description && <p className="text-ui-xs text-ink-3">{c.description}</p>}
                       <ToggleButtonGroup
+                        className="w-full"
                         aria-label={t("decision.scoreFor", { name: c.name })}
                         selectionMode="single"
                         selectedKeys={scores[c.id] !== undefined ? [String(scores[c.id])] : []}
@@ -271,7 +273,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                         }}
                       >
                         {Array.from({ length: SCORE_MAX - SCORE_MIN + 1 }, (_, i) => String(SCORE_MIN + i)).map((v) => (
-                          <ToggleButton key={v} id={v} size="sm" aria-label={t("decision.scoreLabel", { score: v, max: SCORE_MAX })}>
+                          <ToggleButton key={v} id={v} size="sm" className="flex-1" aria-label={t("decision.scoreLabel", { score: v, max: SCORE_MAX })}>
                             {v}
                           </ToggleButton>
                         ))}

@@ -239,6 +239,7 @@ export async function importSeedContent(
           locale: p.locale,
           demoStory: p.demo?.story ?? null,
           demoOrder: p.demo?.order ?? null,
+          demoStep: (p.demo as { step?: number } | undefined)?.step ?? null,
           isSeed: true,
           createdAt: clock.toISOString(),
         })
@@ -602,7 +603,11 @@ export async function importSeedContent(
   for (const f of finals) f();
   for (const b of content.briefs) {
     if (b.status === "reviewing" || b.status === "closed")
-      seeded.db.update(briefs).set({ status: b.status }).where(eq(briefs.id, b.key)).run();
+      seeded.db
+        .update(briefs)
+        .set({ status: b.status, ...(b.status === "closed" ? { decidedAt: b.timeline.reviewDate ? new Date(b.timeline.reviewDate).toISOString() : clock.toISOString() } : {}) })
+        .where(eq(briefs.id, b.key))
+        .run();
   }
   return report;
 }

@@ -23,7 +23,7 @@ import type { ProjectRole } from "@/contracts/roles";
 import type { SkillBand, SkillId } from "@/contracts/skills";
 import { unstable_rethrow } from "next/navigation";
 import * as q from "@/server/queries";
-import type { BrandListItem } from "@/server/queries";
+import type { AttentionDTO, BrandListItem } from "@/server/queries";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -135,4 +135,9 @@ export async function listShortlist(briefId: string): Promise<Result<ShortlistEn
 
 export async function listMyHouseBriefs(): Promise<Result<BriefDTO[]>> {
   return attempt("listMyHouseBriefs", () => q.listMyHouseBriefs());
+}
+
+/** Everything waiting for the viewer: sign-offs to decide, changes asked of them, open notes, fit notes, invitations. */
+export async function getAttention(limit = 20): Promise<Result<AttentionDTO>> {
+  return attempt("getAttention", () => q.getAttention(limit));
 }

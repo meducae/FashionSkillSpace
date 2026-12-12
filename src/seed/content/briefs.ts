@@ -251,6 +251,7 @@ const tashkentModernism: SeedBrief = {
     "Women aged 25 to 40 in Tashkent, Almaty and Istanbul who work in offices and studios, buy a few pieces a season and keep them for years. Their outerwear has to handle a Tashkent winter (cold mornings, mild afternoons) and still look considered at dinner.",
   identity: {
     palette: [COLOUR.concreteSand, COLOUR.brickTerracotta, COLOUR.mosaicTeal, COLOUR.ochre, COLOUR.indigoNight, COLOUR.chalk],
+    paletteNames: ["Concrete sand", "Brick terracotta", "Mosaic teal", "Ochre", "Indigo night", "Chalk"],
     values: ["Made in Tashkent, from fibre to finish", "Fewer, better pieces", "Straight cuts, honest cloth"],
     voice: "Plain, precise and warm.",
     references: [
@@ -320,6 +321,7 @@ const courtyardLinen: SeedBrief = {
   targetAudience: "Women and men aged 25 to 45 in Tashkent who spend July at 40 °C and still go to work.",
   identity: {
     palette: [COLOUR.courtyardWhite, COLOUR.clay, COLOUR.shade, COLOUR.chalk],
+    paletteNames: ["Courtyard white", "Clay", "Vine shade", "Chalk"],
     values: ["Made in Tashkent, from fibre to finish", "Fewer, better pieces"],
     voice: "Plain, precise and warm.",
     references: ["Courtyard houses of the old city", "Vine shade (ishkom)", "Unbleached linen"],
@@ -381,6 +383,7 @@ const secondLife: SeedBrief = {
   targetAudience: "Women aged 30 to 55 in Copenhagen, Stockholm and Berlin who buy an evening piece to wear for a decade.",
   identity: {
     palette: [COLOUR.aubergine, COLOUR.bottleBlack, COLOUR.oxblood, COLOUR.oldGold, COLOUR.eveningGround],
+    paletteNames: ["Aubergine", "Bottle black", "Oxblood", "Old gold", "Night"],
     values: ["The archive first", "Restraint over effect", "Made to be repaired"],
     voice: "Quiet and exact.",
     references: ["Candle-lit interiors", "Darned and mended textiles", "Scandinavian evening tailoring"],
@@ -449,6 +452,7 @@ const archiveTailoring: SeedBrief = {
     "Women and men aged 30 to 50 who wear tailoring to work three days a week and want it to feel like weekend clothes.",
   identity: {
     palette: ["#d9d2c3", "#9aa79b", "#5d6b6a", "#2a2b2a"],
+    paletteNames: ["Dry stone", "Sea glass", "Slate", "Charcoal"],
     values: ["The archive first", "Restraint over effect", "Made to be repaired"],
     voice: "Quiet and exact.",
     references: ["Dry stone walls", "Sea glass", "Unlined summer tailoring"],
@@ -504,6 +508,7 @@ const resortDraft: SeedBrief = {
   targetAudience: "Travellers aged 30 to 60 who pack light and still dress for dinner.",
   identity: {
     palette: ["#e7dccb", "#c9b79c", "#8aa1a6", "#b8452f"],
+    paletteNames: ["Sun-bleached sand", "Driftwood", "Faded sea", "Terracotta pot"],
     values: ["The archive first", "Restraint over effect", "Made to be repaired"],
     voice: "Quiet and exact.",
     references: ["Sun-faded beach towels", "Fishermen's jerseys", "Terracotta pots on a white wall"],
@@ -561,6 +566,7 @@ const knitEssentials: SeedBrief = {
   targetAudience: "Мужчины 22–40 лет в Ташкенте и регионах; покупают на маркетплейсах и ценят качество трикотажа.",
   identity: {
     palette: [COLOUR.olive, COLOUR.milk, COLOUR.graphite, "#8c6a4f"],
+    paletteNames: ["Олива", "Молочный", "Графит", "Орех"],
     values: ["Сделано в долине", "Качество на каждый день", "Честная цена"],
     voice: "Просто и по делу.",
     references: ["Хлопок Ферганской долины", "Спортивный трикотаж 1990-х"],
@@ -620,6 +626,7 @@ const ownLabel: SeedBrief = {
     "Toshkent va viloyatlardagi 22–40 yoshli erkaklar; marketpleyslardan xarid qiladi va trikotaj sifatini qadrlaydi.",
   identity: {
     palette: [COLOUR.olive, COLOUR.milk, COLOUR.graphite, "#8c6a4f"],
+    paletteNames: ["Zaytun", "Sut rang", "Grafit", "Yongʻoq"],
     values: ["Vodiyda tayyorlangan", "Har kuni kiyiladigan sifat", "Halol narx"],
     voice: "Oddiy va aniq.",
     references: ["Fargʻona vodiysi paxtasi", "Ustaxona ish kiyimi", "Sport trikotaji"],

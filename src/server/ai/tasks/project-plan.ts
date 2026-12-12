@@ -77,7 +77,7 @@ export const projectPlanTask: TaskDefinition<ProjectPlanRequest, ProjectPlan> = 
         reviewDate: b.reviewDate?.slice(0, 10) ?? null,
       },
       requiredRoles: b.requiredRoles,
-      evaluationCriteria: b.evaluationCriteria.map((c) => ({ name: c.name, description: clip(c.description, 300), weight: c.weight })),
+      evaluationCriteria: b.evaluationCriteria.map((c) => ({ id: c.id, name: c.name, description: clip(c.description, 300), weight: c.weight })),
       compensation: b.compensation,
       ipTerms: clip(b.ipTerms, 600),
     };

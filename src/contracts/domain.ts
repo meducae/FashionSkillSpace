@@ -41,6 +41,8 @@ export interface BrandSummary {
 
 export interface BrandIdentity {
   palette: string[]; // hex
+  /** Optional colour names parallel to `palette` ("brick terracotta"), as fashion teams speak (CR-7). */
+  paletteNames?: string[];
   values: string[];
   voice: string;
   references: string[]; // free text (eras, artists, materials)
@@ -70,6 +72,10 @@ export interface BriefDTO {
   evaluationCriteria: Criterion[];
   compensation: { kind: "paid" | "internship" | "production" | "recognition"; detail: string };
   ipTerms: string;
+  /** Whether participants may publish brief work to their Folio, and when (drives the Publish control). */
+  portfolioPolicy: "allowed" | "after_decision" | "not_allowed";
+  /** The house's decision date for "after_decision" (ISO), null otherwise. */
+  decisionAt: string | null;
   status: BriefStatus;
   coverUrl: string | null;
   teamsCount: number;
@@ -138,6 +144,8 @@ export interface DemoPersonaDTO {
   user: UserSummary;
   brand: BrandSummary | null;
   story: string;
+  /** Position in the numbered demo path on /signin (1 designer → 2 art director → 3 talent lead), null if not on it. */
+  demoStep: number | null;
 }
 
 export type ProjectVisibility = "private" | "brief" | "public";
@@ -333,6 +341,8 @@ export interface EvidenceDTO {
   version: VersionSummary | null;
   verifier: UserSummary | null;
   verifierRole: ProjectRole | null;
+  /** The institution the verifier acted for — the credibility tier ("Mentor · Ustaxona School…"). */
+  verifierOrg: (BrandSummary & { kind: "house" | "education" }) | null;
   statement: string;
   criteriaScores: { criterionId: string; name: string; score: number }[];
   weight: number;

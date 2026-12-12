@@ -1,38 +1,20 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { EvidenceDTO } from "@/contracts/domain";
-import {
-  getFolio,
-  listBrands,
-  listMyHouseBriefs,
-  listMyInvitations,
-  listMyProjects,
-  listMyReviews,
-  type Result,
-} from "@/features/shell/data";
-import { cx, DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { getAttention, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
+import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
 import { RetryButton } from "@/features/shell/retry-button";
 import { routes } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
-import { InvitationActions } from "@/features/studio/invitation-actions";
+import { AttentionList, attentionCount } from "@/features/studio/attention";
 import { STUDIO_TOOLS } from "@/features/studio/flags";
 import { PublishDialog } from "@/features/studio/publish-dialog";
 import { buttonStyles } from "@/ui/button-styles";
 import { StatusTag } from "@/ui/status";
 
-function Block({
-  id,
-  title,
-  children,
-  aside,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-  aside?: React.ReactNode;
-}) {
+function Block({ id, title, children, aside }: { id: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <section aria-labelledby={`${id}-title`} className="py-8">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ink pb-3">
@@ -47,8 +29,8 @@ function Block({
 }
 
 async function Failed({ result }: { result: Result<unknown> }) {
-  const t = await getTranslations("studio");
   if (result.ok) return null;
+  const t = await getTranslations("studio");
   return (
     <p role="alert" className="flex flex-wrap items-center gap-3 py-6 text-body-sm text-ink-2">
       {t("error")} <RetryButton label={t("retry")} />
@@ -61,21 +43,19 @@ export default async function StudioPage() {
   if (!viewer) return null; // the layout renders the signed-out state
   const isRep = viewer.brandIds.length > 0;
 
-  const [t, format, roles, reviews, invitations, projects, folio, houseBriefs, brands] = await Promise.all([
+  const [t, td, format, roles, attention, projects, folio, houseBriefs, brands] = await Promise.all([
     getTranslations("studio"),
+    getTranslations("discover.brief"),
     getFormatter(),
     getRoleLabels(),
-    listMyReviews("reviewer"),
-    listMyInvitations(),
+    getAttention(),
     listMyProjects(),
     getFolio(viewer.handle),
     isRep ? listMyHouseBriefs() : null,
     isRep ? listBrands() : null,
   ]);
-  const td = await getTranslations("discover.brief");
   const date = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "short", year: "numeric" });
-  const houseNames =
-    brands?.ok ? brands.data.filter((b) => viewer.brandIds.includes(b.id)).map((b) => b.name) : [];
+  const houseNames = brands?.ok ? brands.data.filter((b) => viewer.brandIds.includes(b.id)).map((b) => b.name) : [];
 
   // Approved versions the viewer is credited on that are not yet on their Folio.
   const published = new Set(folio.ok && folio.data ? folio.data.portfolio.map((p) => p.version.id) : []);
@@ -89,12 +69,31 @@ export default async function StudioPage() {
       candidates.push(e);
     }
   }
-  const attentionCount = (reviews.ok ? reviews.data.length : 0) + (invitations.ok ? invitations.data.length : 0);
+
+  // The first action follows the person's role and what is waiting for them (product walkthrough P1-5).
+  const queue = attention.ok ? attention.data.signOffQueue : [];
+  const changes = attention.ok ? attention.data.changesRequested : [];
+  const primary =
+    queue.length > 0
+      ? { href: routes.review(queue[0]!.projectId, queue[0]!.id), label: t("header.reviewQueue", { count: queue.length }) }
+      : changes.length > 0
+        ? { href: routes.atelier(changes[0]!.projectId, changes[0]!.designId), label: t("header.continuePiece") }
+        : isRep && STUDIO_TOOLS.newBrief
+          ? { href: routes.studioNewBrief, label: t("briefs.write") }
+          : !isRep
+            ? { href: routes.briefs, label: t("header.findBrief") }
+            : null;
+  const secondary =
+    isRep && STUDIO_TOOLS.talent
+      ? { href: routes.studioTalent, label: t("briefs.talent") }
+      : !isRep
+        ? { href: routes.folio(viewer.handle), label: t("publish.viewFolio") }
+        : null;
 
   return (
     <>
       <Frame className="grid grid-cols-1 gap-6 border-b border-line pt-10 pb-10 lg:grid-cols-12 lg:items-end lg:pt-14">
-        <div className="flex items-center gap-5 lg:col-span-8">
+        <div className="flex items-center gap-5 lg:col-span-7">
           <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={72} className="text-display-xs" />
           <div className="min-w-0">
             <Eyebrow>{t("header.eyebrow")}</Eyebrow>
@@ -105,30 +104,17 @@ export default async function StudioPage() {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-          {isRep && (STUDIO_TOOLS.newBrief || STUDIO_TOOLS.talent) ? (
-            <>
-              {STUDIO_TOOLS.newBrief ? (
-                <Link href={routes.studioNewBrief} className={buttonStyles({ variant: "primary", size: "lg" })}>
-                  {t("briefs.write")}
-                </Link>
-              ) : null}
-              {STUDIO_TOOLS.talent ? (
-                <Link href={routes.studioTalent} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-                  {t("briefs.talent")}
-                </Link>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <Link href={routes.briefs} className={buttonStyles({ variant: "primary", size: "lg" })}>
-                {t("header.findBrief")}
-              </Link>
-              <Link href={routes.folio(viewer.handle)} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-                {t("publish.viewFolio")}
-              </Link>
-            </>
-          )}
+        <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+          {primary ? (
+            <Link href={primary.href} className={buttonStyles({ variant: "primary", size: "lg" })}>
+              {primary.label}
+            </Link>
+          ) : null}
+          {secondary ? (
+            <Link href={secondary.href} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+              {secondary.label}
+            </Link>
+          ) : null}
         </div>
       </Frame>
 
@@ -215,12 +201,17 @@ export default async function StudioPage() {
                         <StatusTag tone={p.status === "active" ? "info" : p.status === "submitted" ? "success" : "muted"}>
                           {t(`projects.status.${p.status}`)}
                         </StatusTag>
-                        <ul className="flex -space-x-1.5" aria-label={p.members.map((m) => m.user.name).join(", ")}>
-                          {p.members.slice(0, 5).map((m) => (
+                        <ul className="flex items-center gap-1" aria-label={p.members.map((m) => m.user.name).join(", ")}>
+                          {p.members.slice(0, 3).map((m) => (
                             <li key={m.user.id}>
-                              <Monogram name={m.user.name} avatarUrl={m.user.avatarUrl} size={22} className="ring-2 ring-bg" />
+                              <Monogram name={m.user.name} avatarUrl={m.user.avatarUrl} size={24} />
                             </li>
                           ))}
+                          {p.members.length > 3 ? (
+                            <li aria-hidden="true" className="pl-1 font-mono text-ui-sm text-ink-2">
+                              +{p.members.length - 3}
+                            </li>
+                          ) : null}
                         </ul>
                         {p.isSeed ? <DemoDataMark /> : null}
                       </div>
@@ -236,62 +227,14 @@ export default async function StudioPage() {
           <Block
             id="attention"
             title={t("attention.title")}
-            aside={attentionCount > 0 ? <span className="font-mono text-ui-sm text-ink">{attentionCount}</span> : null}
+            aside={
+              attention.ok && attentionCount(attention.data) > 0 ? (
+                <span className="font-mono text-ui-sm text-ink">{attentionCount(attention.data)}</span>
+              ) : null
+            }
           >
-            <Failed result={reviews} />
-            <Failed result={invitations} />
-            {attentionCount === 0 && reviews.ok && invitations.ok ? (
-              <p className="py-6 text-body-sm text-ink-2">{t("attention.empty")}</p>
-            ) : null}
-            {reviews.ok && reviews.data.length > 0 ? (
-              <div className="pt-4">
-                <Eyebrow as="h3">{t("attention.reviews")}</Eyebrow>
-                <ul className="mt-2">
-                  {reviews.data.map((r) => (
-                    <li key={r.id} className="border-b border-line py-3">
-                      <Link href={routes.review(r.projectId, r.id)} className="text-body-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
-                        {r.title}
-                      </Link>
-                      <p className="mt-0.5 text-ui-md text-ink-2">
-                        {t("attention.version", { number: r.version.number })} · {t("attention.requestedBy", { name: r.requestedBy.name })} ·{" "}
-                        {date(r.createdAt)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {invitations.ok && invitations.data.length > 0 ? (
-              <div className="pt-6">
-                <Eyebrow as="h3">{t("attention.invitations")}</Eyebrow>
-                <ul className="mt-2">
-                  {invitations.data.map((inv) => {
-                    const href =
-                      inv.kind === "project" && inv.project
-                        ? routes.project(inv.project.id)
-                        : inv.brief
-                          ? `${routes.brief(inv.brief.id)}/start`
-                          : routes.studio;
-                    return (
-                      <li key={inv.id} className="flex flex-col gap-2 border-b border-line py-3">
-                        <p className="text-body-sm text-ink">
-                          {inv.kind === "project"
-                            ? t("invitation.toProject", { name: inv.invitedBy.name })
-                            : t("invitation.toBrief", { house: inv.brief?.brand.name ?? inv.invitedBy.name })}{" "}
-                          <span className="font-display">{inv.project?.title ?? inv.brief?.title}</span>
-                        </p>
-                        <p className="text-ui-md text-ink-2">
-                          {t("invitation.as", { roles: inv.roles.map((r) => roles.name(r)).join(", ") })}
-                          {inv.isSeed ? <DemoDataMark className="ml-2" /> : null}
-                        </p>
-                        {inv.message ? <p className="border-l border-line-strong pl-3 text-ui-md text-ink-2">{inv.message}</p> : null}
-                        <InvitationActions invitationId={inv.id} openHref={href} />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ) : null}
+            <Failed result={attention} />
+            {attention.ok ? <AttentionList attention={attention.data} /> : null}
           </Block>
 
           <Block id="publish" title={t("publish.title")}>
@@ -308,7 +251,7 @@ export default async function StudioPage() {
                         <p className="text-body-sm text-ink">
                           {e.project?.title} <span className="font-mono text-ui-sm text-ink-2">V{e.version?.number}</span>
                         </p>
-                        <p className={cx("text-ui-md text-ink-2")}>
+                        <p className="text-ui-md text-ink-2">
                           {t("publish.approvedOn", { date: date(e.createdAt) })}
                           {e.verifier ? ` · ${e.verifier.name}` : ""}
                         </p>

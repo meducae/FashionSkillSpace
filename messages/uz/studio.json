@@ -13,7 +13,9 @@
   "header": {
     "eyebrow": "Studiya",
     "house": "{house} vakili",
-    "findBrief": "Brif topish"
+    "findBrief": "Brif topish",
+    "reviewQueue": "Tasdiqlash soʻrovlarini koʻrib chiqish ({count})",
+    "continuePiece": "Buyum ustida ishni davom ettirish"
   },
   "attention": {
     "title": "Eʼtiboringizni kutmoqda",
@@ -22,7 +24,14 @@
     "requestedBy": "Soʻradi: {name}",
     "version": "V{number}",
     "openReview": "Baholashni ochish",
-    "invitations": "Takliflar"
+    "invitations": "Takliflar",
+    "changesRequested": "Qayta ishlash soʻralgan",
+    "decidedBy": "{name} qayta ishlashga qaytardi",
+    "notes": "Buyumlaringizdagi ochiq izohlar",
+    "fitNotes": "Kiyib koʻrish izohlari",
+    "openPiece": "Buyumni ochish",
+    "noteBy": "{number}-izoh · {name}",
+    "aiAuthor": "SI"
   },
   "invitation": {
     "toProject": "{name} sizni loyihaga taklif qilmoqda",

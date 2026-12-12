@@ -13,7 +13,9 @@
   "header": {
     "eyebrow": "Studio",
     "house": "Representing {house}",
-    "findBrief": "Find a brief"
+    "findBrief": "Find a brief",
+    "reviewQueue": "Review sign-off requests ({count})",
+    "continuePiece": "Continue the piece"
   },
   "attention": {
     "title": "Needs your attention",
@@ -22,7 +24,14 @@
     "requestedBy": "Requested by {name}",
     "version": "V{number}",
     "openReview": "Open the review",
-    "invitations": "Invitations"
+    "invitations": "Invitations",
+    "changesRequested": "Changes requested",
+    "decidedBy": "{name} asked for changes",
+    "notes": "Open notes on your pieces",
+    "fitNotes": "Fit notes",
+    "openPiece": "Open the piece",
+    "noteBy": "Note {number} · {name}",
+    "aiAuthor": "AI"
   },
   "invitation": {
     "toProject": "{name} invites you to the project",

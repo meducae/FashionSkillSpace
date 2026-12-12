@@ -259,6 +259,7 @@ export type DecideReviewInput = z.input<typeof decideReviewInput>;
 const brandIdentityInput = z
   .object({
     palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).max(12),
+    paletteNames: z.array(z.string().trim().max(60)).max(12).optional(),
     values: z.array(requiredText(80)).max(10),
     voice: text(600),
     references: z.array(requiredText(160)).max(12),

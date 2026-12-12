@@ -216,7 +216,7 @@
     "summary": "Verdict",
     "scores": "Against the criteria",
     "scoreValue": "{score} of 5",
-    "briefCriterion": "Brief criterion · weight {weight}",
+    "briefCriterion": "Brief criterion",
     "observations": "Observations",
     "observationsEmpty": "No observations.",
     "kind": {

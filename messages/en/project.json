@@ -183,5 +183,10 @@
         "help": "Export without vendor-specific extensions (Draco and meshopt compression are supported)."
       }
     }
+  },
+  "loading": "Loading the project",
+  "error": {
+    "title": "The project could not open",
+    "description": "Something failed while loading it. Your work is safe."
   }
 }

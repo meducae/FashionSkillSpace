@@ -13,7 +13,9 @@
   "header": {
     "eyebrow": "Студия",
     "house": "Представляете {house}",
-    "findBrief": "Найти бриф"
+    "findBrief": "Найти бриф",
+    "reviewQueue": "Рассмотреть запросы на утверждение ({count})",
+    "continuePiece": "Продолжить работу над изделием"
   },
   "attention": {
     "title": "Требует вашего внимания",
@@ -22,7 +24,14 @@
     "requestedBy": "Запросил(а) {name}",
     "version": "V{number}",
     "openReview": "Открыть ревью",
-    "invitations": "Приглашения"
+    "invitations": "Приглашения",
+    "changesRequested": "Нужны доработки",
+    "decidedBy": "{name} отправил(а) на доработку",
+    "notes": "Открытые заметки к вашим изделиям",
+    "fitNotes": "Замечания по посадке",
+    "openPiece": "Открыть изделие",
+    "noteBy": "Заметка {number} · {name}",
+    "aiAuthor": "ИИ"
   },
   "invitation": {
     "toProject": "{name} приглашает вас в проект",

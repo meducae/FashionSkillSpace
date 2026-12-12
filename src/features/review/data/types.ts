@@ -17,5 +17,7 @@ export interface ReviewPageData {
   notes: NoteDTO[];
   fabrics: LibraryFabric[];
   assetNames: Record<string, string>;
+  /** The brief's named palette colours (lowercase hex → name), for change lists in fashion words. */
+  colourNames: Record<string, string>;
   isFixture?: boolean;
 }

@@ -16,6 +16,7 @@ import {
 } from "react-aria-components";
 import { forwardRef } from "react";
 import { cx } from "./cx";
+import { Glyph } from "./glyphs";
 
 export type FieldSize = "sm" | "md" | "lg";
 type ShellSize = FieldSize | "auto";
@@ -44,12 +45,27 @@ export function Description({ className, ...props }: TextProps) {
   );
 }
 
-export function FieldError({ className, ...props }: FieldErrorProps) {
+/** Shown only when the field is invalid: an error mark + the message (never colour alone). */
+export function FieldError({ className, children, ...props }: FieldErrorProps) {
   return (
     <RACFieldError
       {...props}
-      className={composeRenderProps(className, (cn) => cx("font-text text-(length:--ui-help-fs) leading-snug text-danger", cn))}
-    />
+      className={composeRenderProps(className, (cn) =>
+        cx("flex items-start gap-1 font-text text-(length:--ui-help-fs) leading-snug text-danger", cn),
+      )}
+    >
+      {(validation) => {
+        const content =
+          typeof children === "function" ? children(validation) : (children ?? validation.validationErrors.join(" "));
+        if (content == null || content === "") return null;
+        return (
+          <>
+            <Glyph name="error" size={12} className="mt-[0.15em] shrink-0" />
+            <span className="min-w-0">{content}</span>
+          </>
+        );
+      }}
+    </RACFieldError>
   );
 }
 

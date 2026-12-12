@@ -9,8 +9,9 @@ import { ChangeNoteSuggestion } from "../integrations/ai";
 import type { VersionCredit } from "@/contracts/domain";
 import { ROLE_CAPABILITIES, type ProjectRole } from "@/contracts/roles";
 import { diffStates } from "@/lib/design-state";
-import { Button, ComboBox, ComboBoxItem, Dialog, Disclosure, IconButton, Modal, Select, SelectItem, TextArea, TextField } from "@/ui";
+import { Button, Checkbox, ComboBox, ComboBoxItem, Dialog, Disclosure, IconButton, Modal, Select, SelectItem, TextArea, TextField, toast } from "@/ui";
 import { ChangeList, useChangeSummary } from "../changes/ChangeList";
+import { api } from "../data/api";
 import { countItems, describeChanges } from "../changes/describe";
 import { suggestCreditRole } from "../state/credits";
 import { shallowEqual, useStore } from "../state/store";
@@ -28,7 +29,7 @@ const NOTE_MAX = 1000;
 export function SaveVersionDialog() {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
-  const { boot, store, lookups, actions } = useWorkspace();
+  const { boot, store, lookups, actions, caps } = useWorkspace();
   const { working, base, alternativeId } = useStore(
     store,
     (s) => ({ working: s.history.present, base: s.base, alternativeId: s.alternativeId }),
@@ -51,6 +52,9 @@ export function SaveVersionDialog() {
   const [warning, setWarning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
+  // Notes this version answers: resolved together with the save (fix and feedback travel together).
+  const openNotes = caps.has("note.resolve") ? boot.notes.filter((n) => !n.parentId && !n.resolvedAt) : [];
+  const [answers, setAnswers] = useState<string[]>([]);
 
   const alt = boot.design.alternatives.find((a) => a.id === alternativeId);
   const nextNumber = (boot.versions.reduce((n, v) => Math.max(n, v.number), 0) || 0) + 1;
@@ -80,6 +84,11 @@ export function SaveVersionDialog() {
       credits: credits.map(({ userId, role, contribution }) => ({ userId, role, contribution: contribution.trim() })),
       previews,
     });
+    if (result.ok && answers.length > 0) {
+      const failed = (await Promise.allSettled(answers.map((id) => api.resolveNote(id)))).filter((r) => r.status === "rejected").length;
+      if (failed > 0) toast({ title: t("save.answersFailed", { count: failed }), tone: "danger" });
+      actions.refresh();
+    }
     setPhase("idle");
     if (!result.ok && !result.conflict) setError(t("save.failed"));
   }
@@ -216,6 +225,34 @@ export function SaveVersionDialog() {
               </ComboBox>
             )}
           </section>
+
+          {openNotes.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-label text-ink-3 uppercase">{t("save.answers")}</h3>
+              <ul className="flex flex-col gap-1.5">
+                {openNotes.map((n) => {
+                  const member = n.author ? lookups.member(n.author.id) : undefined;
+                  const role = member?.roles[0];
+                  return (
+                    <li key={n.id}>
+                      <Checkbox
+                        isSelected={answers.includes(n.id)}
+                        onChange={(on: boolean) => setAnswers((a) => (on ? [...a, n.id] : a.filter((x) => x !== n.id)))}
+                      >
+                        <span className="text-ui-sm">
+                          <span className="font-mono text-ink-2">#{n.number}</span>{" "}
+                          <span className="text-ink">{n.kind === "ai" ? t("notes.aiAuthor") : (n.author?.name ?? t("someone"))}</span>
+                          {role && n.kind !== "ai" && <span className="text-ink-3"> · {tr(`roles.${role}.short`)}</span>}
+                          {n.kind === "fit" && <span className="text-warning"> · {t("notes.kinds.fit")}</span>}
+                          <span className="block max-w-[52ch] truncate text-ink-3">{n.body}</span>
+                        </span>
+                      </Checkbox>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           <section className="flex items-start gap-2 text-ui-xs text-ink-3">
             <WsIcon name="views" className="mt-0.5 shrink-0" />

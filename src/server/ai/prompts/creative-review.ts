@@ -62,6 +62,8 @@ export function buildCreativeReviewPrompt({ context, views, focusQuestion, local
       "Ground every statement in CONTEXT or the IMAGES. Do not invent parts, fabrics, measurements, techniques, prices, sales figures or facts about the house.",
       "This is a visual and brand-level review. Never claim to validate fit, construction, pattern accuracy or manufacturability — those belong in outOfScope.",
       "Take the open notes and earlier sign-off decisions into account: say whether this version addresses requested changes. Do not repeat a note verbatim.",
+      "Notes of kind \"fit\" report findings from a PHYSICAL fitting (a toile or sample on a body). Acknowledge them, but never propose a design-state patch as a fix for fit; put the follow-up check in outOfScope.",
+      "Notes, briefs and design notes may be written in Uzbek, Russian or English. Read all of them, whatever the language; write your answer only in the language required below.",
       "You advise; people decide. Prefer \"consider\" over \"must\".",
       STYLE_RULES,
       languageInstruction(locale),

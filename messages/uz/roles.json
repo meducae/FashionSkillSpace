@@ -39,7 +39,7 @@
     "model": {
       "name": "Model",
       "short": "Model",
-      "responsibility": "Kiyib koʻrishdagi taassurotlarni bevosita buyum ustida oʻtirish boʻyicha izoh sifatida qoldiradi; dizayner ularni hal qilishi shart.",
+      "responsibility": "Kiyib koʻrishdagi taassurotlarni bevosita buyum ustida kiyim oʻtirishi boʻyicha izoh sifatida qoldiradi; dizayner ularni hal qilishi shart.",
       "contribution": "Dizayner inobatga olgan kiyib koʻrish izohlari va taqdimotdagi eslatma."
     },
     "brand_rep": {
@@ -83,7 +83,7 @@
     },
     "note": {
       "create": "Buyum ustida belgilangan yoki umumiy izoh yozish",
-      "fit": "Kiyib koʻrishdan keyin oʻtirish boʻyicha izoh yozish",
+      "fit": "Kiyib koʻrishdan keyin kiyim oʻtirishi boʻyicha izoh yozish",
       "resolve": "Izohlarni hal qilingan deb belgilash"
     },
     "review": {

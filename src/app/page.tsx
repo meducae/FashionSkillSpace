@@ -1,13 +1,17 @@
-/** Temporary placeholder (lead). The ui-public session replaces this with the editorial landing. */
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { LandingPage } from "@/features/landing/landing-page";
+import { PublicShell } from "@/features/shell/public-shell";
 
-export default async function Home() {
-  const t = await getTranslations("common");
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("landing.meta");
+  return { title: { absolute: `ATELIER 3D — ${t("title")}` }, description: t("description") };
+}
+
+export default function Home() {
   return (
-    <main className="min-h-dvh bg-bg text-ink p-10">
-      <h1 className="font-display text-5xl">ATELIER 3D</h1>
-      <p className="font-text text-ink-2 mt-4 border-t border-line pt-4">{t("meta.description")}</p>
-      <p className="font-mono text-ink-3 mt-2 text-xs">{t("tagline")}</p>
-    </main>
+    <PublicShell>
+      <LandingPage />
+    </PublicShell>
   );
 }
