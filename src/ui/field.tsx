@@ -77,8 +77,8 @@ const SHELL_SIZE: Record<ShellSize, string> = {
 /** Shared box styles; `focus` selects which data attribute shows the focus state. */
 export function fieldShell(size: ShellSize = "md", focus: "focused" | "focus-within" = "focused") {
   return cx(
-    "w-full min-w-0 rounded-xs border bg-(color:--ui-field-bg) text-ink outline-hidden",
-    "border-(color:--ui-field-border) transition-[border-color,box-shadow,background-color] duration-(--a-dur-1) ease-atelier-out",
+    "w-full min-w-0 rounded-(--ui-field-radius) border bg-(color:--ui-field-bg) text-ink outline-hidden",
+    "border-(color:--ui-field-border) border-b-(color:--ui-field-rule) transition-[border-color,box-shadow,background-color] duration-(--a-dur-1) ease-atelier-out",
     "data-hovered:border-(color:--ui-field-border-hover)",
     focus === "focused"
       ? "data-focused:border-focus data-focused:ring-1 data-focused:ring-focus"

@@ -117,10 +117,12 @@
 /* ---------------------------------------------------------------- surface-dependent component colours */
 :root,
 [data-surface] {
-  /* fields: a hairline box on paper */
+  /* fields: a hairline box on paper (line-strong ≥ 3:1 is the control boundary, design-system §5) */
   --ui-field-bg: var(--a-surface);
   --ui-field-border: var(--a-line-strong);
+  --ui-field-rule: var(--a-line-strong);
   --ui-field-border-hover: var(--a-ink-3);
+  --ui-field-radius: 4px;
   /* overlays (popover, menu, select, dialog) */
   --ui-overlay-bg: var(--a-surface);
   --ui-overlay-border: var(--a-line);
@@ -137,10 +139,12 @@
 }
 
 [data-surface="atelier"] {
-  /* fields: filled, borderless until hover (pro-tool convention) */
+  /* fields: filled with a line-strong bottom rule (the ≥ 3:1 boundary); the full box appears on hover */
   --ui-field-bg: var(--a-surface-2);
   --ui-field-border: transparent;
+  --ui-field-rule: var(--a-line-strong);
   --ui-field-border-hover: var(--a-line-strong);
+  --ui-field-radius: 4px 4px 0 0;
   --ui-overlay-bg: var(--a-surface-2);
   --ui-overlay-border: var(--a-line-strong);
   /* tooltip: raised dark chip, not a bright slab over the viewport */

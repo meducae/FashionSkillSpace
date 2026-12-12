@@ -174,5 +174,54 @@
     "body": "Demo personalardan biri sifatida kiring va brifni moda uyining birinchi qoralamasidan dizaynerning tasdiqlangan portfoliosigacha kuzatib boring.",
     "primary": "Atelyega kirish",
     "secondary": "Ishlarni koʻrish"
+  },
+  "masthead": {
+    "issue": "№ 01 — Moda uchun professional 3D atelye",
+    "dateline": "Toshkent · 2026-yil dekabr",
+    "headline": "Toʻgʻridan-toʻgʻri buyumning oʻzida ishlang. Har bir oʻzgarish — versiya. Har bir versiyaning mualliflari bor.",
+    "creditsTitle": "Mualliflik: {piece} · V{number}",
+    "signoff": "Tasdiqlash",
+    "chain": "{from} → {to} · xesh-zanjir",
+    "chainRoot": "{to} · birinchi versiya",
+    "noPiece": "Ochiq buyum tasdiqlangach, mualliflik shu yerda paydo boʻladi.",
+    "imageAlt": "Studiyadagi buyum"
+  },
+  "issue": "№ {n} — {title}",
+  "sequence": {
+    "title": "Modaga qarashdan uni yaratishgacha",
+    "steps": {
+      "image": {
+        "name": "Surat",
+        "body": "Buyum dunyo uni birinchi koʻrgandagidek: tahririy fotosurat."
+      },
+      "pattern": {
+        "name": "Andoza",
+        "body": "Oʻsha buyum andoza boʻlaklari sifatida tekis yoyilgan — xuddi bichilgandek."
+      },
+      "piece": {
+        "name": "Buyum",
+        "body": "3D formatda qayta tikilgan — har bir boʻlak oʻzgartirish mumkin boʻlgan qism."
+      },
+      "atelier": {
+        "name": "Atelye",
+        "body": "Jamoa uni birgalikda, versiyama-versiya oʻzgartiradigan joy."
+      }
+    },
+    "pending": "Interaktiv sahna 3D dvigatel bilan birga keladi."
+  },
+  "versions": {
+    "approvedMark": "Tasdiqlangan",
+    "origin": {
+      "manual": "Tahrirlangan",
+      "ai_proposal": "SI taklifi, inson tomonidan qabul qilingan",
+      "restore": "Tiklangan",
+      "adopt": "Liniyaga qabul qilingan",
+      "import": "Import qilingan"
+    },
+    "openFolio": "Dizayner portfoliosini koʻrish"
+  },
+  "evidence": {
+    "verifiedBy": "Tasdiqladi: {name}, {role}",
+    "openFolio": "Dalillar reyestrini ochish"
   }
 }

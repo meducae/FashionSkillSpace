@@ -45,8 +45,8 @@ export function ProgressBar({ label, showValue = true, className, ...props }: Pr
               <div className="absolute inset-y-0 w-2/5 animate-[ui-indeterminate_1.4s_var(--a-ease-in-out)_infinite] rounded-pill bg-ink" />
             ) : (
               <div
-                className="absolute inset-y-0 left-0 rounded-pill bg-ink transition-[width] duration-(--a-dur-2) ease-atelier-out"
-                style={{ width: `${percentage ?? 0}%` }}
+                className="absolute inset-0 origin-left rounded-pill bg-ink transition-transform duration-(--a-dur-2) ease-atelier-out"
+                style={{ transform: `scaleX(${(percentage ?? 0) / 100})` }}
               />
             )}
           </div>

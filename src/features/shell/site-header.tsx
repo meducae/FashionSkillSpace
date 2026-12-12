@@ -20,7 +20,7 @@ export async function SiteHeader({ viewer }: { viewer: ShellViewer | null }) {
   return (
     <>
       <SkipLink label={t("skipToContent")} />
-      <header className="sticky top-0 z-40 border-b border-line bg-bg">
+      <header className="sticky top-0 z-40 border-b border-ink bg-bg">
         <HeaderBar viewer={viewer} />
       </header>
     </>

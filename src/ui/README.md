@@ -68,6 +68,13 @@ import { buttonStyles } from "@/ui/button-styles";                 // style a pl
 | Locale | `LocaleSwitcher` | UZ · RU · EN via the `setLocale` server action + `router.refresh()` |
 | Utils | `cx`, `buttonStyles`, `fieldLayout`, `fieldShell`, `formatShortcut`, `parseShortcut`, `ariaKeyShortcuts`, `matchShortcut`, `usePlatform`, `scrubValue`, `toHex` | |
 
+## Design-system alignment (docs/design-system.md v1)
+
+Radii are sm for controls and pill for segmented toggles. Control boundaries are line-strong (workspace fields: a
+bottom rule). The workspace never loops or animates layout: Disclosure opens instantly, Skeleton is static, and
+progress uses transforms. Statuses carry icon + word, and AI always shows the `ai` glyph. Icons rest at ink-3; an
+active tool is `selection`.
+
 ## Tests
 
 `npx vitest run src/ui` covers scrub maths and the shortcut notation. Interaction behaviour (scrubbing, Esc cancel,

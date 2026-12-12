@@ -82,7 +82,7 @@ function FinishSlider({
       {value === null && <p className="text-ui-xs text-ink-3">{t("inspector.asAuthoredHint")}</p>}
       {overridden && editable && (
         <Button
-          variant="link"
+          variant="quiet"
           size="xs"
           className="self-end"
           onPress={() => actions.edit((s) => clearPartFields(s, partId, [field]), undefined, "part")}

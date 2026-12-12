@@ -149,6 +149,9 @@ export interface AiProposalView extends AiProposalDTO {
   changedPartIds: string[];
   /** Base state + patch (validated at creation); null if the base version can no longer be read. */
   previewState: DesignState | null;
+  /** Number of the reviewed version (V7) and of the version created on acceptance (V8). */
+  baseVersionNumber: number | null;
+  resultingVersionNumber: number | null;
 }
 
 export interface AiPinnedObservation {

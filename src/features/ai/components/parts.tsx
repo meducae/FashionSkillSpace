@@ -269,6 +269,7 @@ export function AiUnavailable({
   className?: string;
 }) {
   const t = useTranslations("ai.unavailable");
+  const ta = useTranslations("ai.actions");
   const format = useFormatter();
   const known = reason && ["ai_disabled", "codex_missing", "auth_required", "usage_limited"].includes(reason) ? reason : "unknown";
   const until = retryAt ? format.dateTime(new Date(retryAt), { hour: "2-digit", minute: "2-digit" }) : null;
@@ -291,7 +292,7 @@ export function AiUnavailable({
       action={
         onCheck ? (
           <Button size="xs" variant="quiet" onPress={onCheck} isPending={checking}>
-            {useTranslations("ai.actions")("checkAgain")}
+            {ta("checkAgain")}
           </Button>
         ) : undefined
       }
@@ -329,10 +330,12 @@ export function TestDoubleBanner({ model, className }: { model: string; classNam
   );
 }
 
-/** "gpt-6.2-astra · medium effort · 38 s" — what actually ran, for transparency. */
-export function RunMeta({ run, effort, className }: { run: AiRunDTO; effort?: string | null; className?: string }) {
+/** "gpt-6.2-astra · medium effort · 38 s" — what actually ran, for transparency (effort from the dispatch step). */
+export function RunMeta({ run, className }: { run: AiRunDTO; className?: string }) {
   const t = useTranslations("ai");
   const format = useFormatter();
+  const dispatch = run.steps.find((s) => s.key === "dispatch");
+  const effort = dispatch ? parseStepDetail(dispatch.detail).effort : undefined;
   const seconds =
     run.startedAt && run.finishedAt ? Math.max(0, Math.round((Date.parse(run.finishedAt) - Date.parse(run.startedAt)) / 1000)) : null;
   const when = run.finishedAt ?? run.createdAt;
@@ -341,7 +344,7 @@ export function RunMeta({ run, effort, className }: { run: AiRunDTO; effort?: st
       <span>{format.dateTime(new Date(when), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
       <span aria-hidden>·</span>
       <span>{run.model}</span>
-      {effort ? (
+      {typeof effort === "string" ? (
         <>
           <span aria-hidden>·</span>
           <span>{t("stepNote.effort", { effort: t(`effort.${effort}`) })}</span>

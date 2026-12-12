@@ -17,7 +17,7 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const BASE =
   "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-text font-medium " +
-  "rounded-xs border transition-[background-color,border-color,color,opacity,text-decoration-color] " +
+  "rounded-sm border transition-[background-color,border-color,color,opacity,text-decoration-color] " +
   "duration-(--a-dur-1) ease-atelier-out cursor-default " +
   "data-disabled:opacity-40 data-pending:cursor-progress";
 
@@ -62,5 +62,13 @@ export interface ButtonStyleOptions {
 }
 
 export function buttonStyles({ variant = "secondary", size = "md", iconOnly = false, className }: ButtonStyleOptions = {}) {
-  return cx(BASE, VARIANT[variant], variant === "link" ? undefined : SIZE[size], iconOnly && ICON_ONLY[size], className);
+  return cx(
+    BASE,
+    VARIANT[variant],
+    // Icons rest at ink-3 and rise to ink on hover (design-system §8).
+    iconOnly && variant === "quiet" && "text-ink-3",
+    variant === "link" ? undefined : SIZE[size],
+    iconOnly && ICON_ONLY[size],
+    className,
+  );
 }

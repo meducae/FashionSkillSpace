@@ -26,6 +26,12 @@ export type GlyphName = Extract<
   | "external-link"
   | "grip"
   | "ai"
+  | "edit"
+  | "clock"
+  | "approve"
+  | "request-changes"
+  | "history"
+  | "close"
 >;
 
 export type GlyphProps = Omit<IconProps, "name"> & { name: GlyphName };

@@ -64,6 +64,8 @@ export function DisclosurePanel({ className, ...props }: DisclosurePanelProps) {
       className={composeRenderProps(className, (cn) =>
         cx(
           "h-(--disclosure-panel-height) overflow-clip transition-[height] duration-(--a-dur-2) ease-atelier-out",
+          // Workspace: never animate layout properties (design-system §7) — sections open instantly.
+          "in-data-[density=workspace]:transition-none",
           cn,
         ),
       )}

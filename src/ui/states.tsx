@@ -15,6 +15,8 @@ export function Skeleton({ className, style }: { className?: string; style?: CSS
       style={style}
       className={cx(
         "block rounded-xs bg-(color:--ui-skeleton) animate-[ui-breathe_1.8s_ease-in-out_infinite]",
+        // Nothing loops in the workspace (design-system §7): a static placeholder there.
+        "in-data-[density=workspace]:animate-none",
         className,
       )}
     />
@@ -81,7 +83,7 @@ const ALERT: Record<AlertTone, { glyph: GlyphName; rule: string; ink: string }> 
   success: { glyph: "success", rule: "before:bg-success", ink: "text-success" },
   warning: { glyph: "warning", rule: "before:bg-warning", ink: "text-warning" },
   danger: { glyph: "error", rule: "before:bg-danger", ink: "text-danger" },
-  ai: { glyph: "info", rule: "before:bg-ai", ink: "text-ai" },
+  ai: { glyph: "ai", rule: "before:bg-ai", ink: "text-ai" },
 };
 
 export interface InlineAlertProps {

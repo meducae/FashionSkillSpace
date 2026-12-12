@@ -1,6 +1,6 @@
 "use client";
 /** Data hooks for the AI components. Real state only: every value comes from /api/ai/** (or the specimen fixtures). */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AiRunDTO } from "@/contracts/domain";
 import type { AiContextSummary, AiHealth, AiRunDetail, AiRunRequest } from "./api-types";
 import { applyUpdate, isTerminal } from "./run-update";
@@ -113,148 +113,197 @@ export function useAiHealth(): AiHealthState & { refresh: () => Promise<void>; m
 export const UNAVAILABLE_CODES: ReadonlySet<string> = new Set(["ai_disabled", "codex_missing", "auth_required", "usage_limited"]);
 
 /* ------------------------------------------------------------------ */
-/* One run, followed live                                              */
+/* One run, followed live (external store per run: SSE → polling → final refetch) */
 /* ------------------------------------------------------------------ */
 
+interface RunSnapshot {
+  detail: AiRunDetail | null;
+  error: AiRequestError | null;
+}
+
+const EMPTY_RUN: RunSnapshot = { detail: null, error: null };
+
+function asRequestError(err: unknown): AiRequestError {
+  return err instanceof AiRequestError ? err : new AiRequestError("unknown", String(err), 0);
+}
+
+class RunStore {
+  private snapshot: RunSnapshot = EMPTY_RUN;
+  private listeners = new Set<() => void>();
+  private unsubscribe: () => void = () => undefined;
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private active = false;
+
+  constructor(
+    private readonly source: AiSource,
+    readonly runId: string,
+  ) {}
+
+  /** Seed with a detail the caller already has (e.g. returned by start). Only fills an empty store. */
+  seed(detail: AiRunDetail | null | undefined): this {
+    if (detail && detail.run.id === this.runId && !this.snapshot.detail) this.snapshot = { detail, error: null };
+    return this;
+  }
+
+  getSnapshot = (): RunSnapshot => this.snapshot;
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    if (this.listeners.size === 1) this.start();
+    return () => {
+      this.listeners.delete(listener);
+      if (this.listeners.size === 0) this.stop();
+    };
+  };
+
+  private emit(next: Partial<RunSnapshot>) {
+    this.snapshot = { ...this.snapshot, ...next };
+    for (const l of this.listeners) l();
+  }
+
+  private start() {
+    this.active = true;
+    const current = this.snapshot.detail;
+    if (current && isTerminal(current.run.status)) return;
+    if (current) this.follow();
+    else void this.fetch().then((d) => d && !isTerminal(d.run.status) && this.follow());
+  }
+
+  private stop() {
+    this.active = false;
+    this.unsubscribe();
+    this.unsubscribe = () => undefined;
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    this.pollTimer = null;
+  }
+
+  async fetch(): Promise<AiRunDetail | null> {
+    try {
+      const detail = await this.source.get(this.runId);
+      this.emit({ detail, error: null });
+      return detail;
+    } catch (err) {
+      this.emit({ error: asRequestError(err) });
+      return null;
+    }
+  }
+
+  private poll() {
+    if (!this.active) return;
+    this.pollTimer = setTimeout(async () => {
+      const d = await this.fetch();
+      if (this.active && (!d || !isTerminal(d.run.status))) this.poll();
+    }, 2000);
+  }
+
+  private follow() {
+    this.unsubscribe();
+    this.unsubscribe = this.source.subscribe(
+      this.runId,
+      (update) => {
+        const detail = this.snapshot.detail;
+        if (detail) this.emit({ detail: applyUpdate(detail, update) });
+        if (isTerminal(update.status)) {
+          this.unsubscribe();
+          void this.fetch(); // output, proposals and the frozen context arrive with the final detail
+        }
+      },
+      () => this.poll(),
+    );
+  }
+
+  /** Local update after a mutation that returned fresh data (accept/reject/pin). */
+  set(detail: AiRunDetail) {
+    this.emit({ detail, error: null });
+  }
+}
+
+const runStores = new WeakMap<AiSource, Map<string, RunStore>>();
+function runStoreFor(source: AiSource, runId: string): RunStore {
+  let map = runStores.get(source);
+  if (!map) runStores.set(source, (map = new Map()));
+  let store = map.get(runId);
+  if (!store) map.set(runId, (store = new RunStore(source, runId)));
+  return store;
+}
+
+const noopSubscribe = () => () => undefined;
+const emptyRunSnapshot = () => EMPTY_RUN;
+
+/**
+ * Follow one run: the detail (seeded when you already have it, e.g. from start) plus live updates until it
+ * ends. Works for runs that finished while nobody watched (loads by id).
+ */
 export function useAiRun(runId: string | null, initial?: AiRunDetail | null) {
   const source = useAiSource();
-  const [detail, setDetail] = useState<AiRunDetail | null>(initial && initial.run.id === runId ? initial : null);
-  const [error, setError] = useState<AiRequestError | null>(null);
-  const initialRef = useRef(initial);
-  initialRef.current = initial;
-
-  useEffect(() => {
-    if (!runId) {
-      setDetail(null);
-      setError(null);
-      return;
-    }
-    let cancelled = false;
-    let unsubscribe: () => void = () => undefined;
-    let pollTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const fetchDetail = async (): Promise<AiRunDetail | null> => {
-      try {
-        const d = await source.get(runId);
-        if (!cancelled) {
-          setDetail(d);
-          setError(null);
-        }
-        return d;
-      } catch (err) {
-        if (!cancelled) setError(err instanceof AiRequestError ? err : new AiRequestError("unknown", String(err), 0));
-        return null;
-      }
-    };
-    const poll = () => {
-      pollTimer = setTimeout(async () => {
-        const d = await fetchDetail();
-        if (!cancelled && (!d || !isTerminal(d.run.status))) poll();
-      }, 2000);
-    };
-    const follow = () => {
-      unsubscribe();
-      unsubscribe = source.subscribe(
-        runId,
-        (update) => {
-          if (cancelled) return;
-          setDetail((prev) => (prev ? applyUpdate(prev, update) : prev));
-          if (isTerminal(update.status)) {
-            unsubscribe();
-            void fetchDetail(); // output, proposals, context arrive with the final detail
-          }
-        },
-        () => {
-          if (!cancelled) poll();
-        },
-      );
-    };
-
-    const seed = initialRef.current;
-    if (seed && seed.run.id === runId) {
-      setDetail(seed);
-      if (!isTerminal(seed.run.status)) follow();
-    } else {
-      setDetail(null);
-      void fetchDetail().then((d) => {
-        if (!cancelled && d && !isTerminal(d.run.status)) follow();
-      });
-    }
-    return () => {
-      cancelled = true;
-      unsubscribe();
-      if (pollTimer) clearTimeout(pollTimer);
-    };
-  }, [runId, source]);
-
+  const store = useMemo(() => (runId ? runStoreFor(source, runId).seed(initial) : null), [source, runId, initial]);
+  const snapshot = useSyncExternalStore(
+    store ? store.subscribe : noopSubscribe,
+    store ? store.getSnapshot : emptyRunSnapshot,
+    emptyRunSnapshot,
+  );
   const refresh = useCallback(async () => {
-    if (!runId) return;
-    try {
-      setDetail(await source.get(runId));
-    } catch (err) {
-      setError(err instanceof AiRequestError ? err : new AiRequestError("unknown", String(err), 0));
-    }
-  }, [runId, source]);
-
-  return { detail, error, refresh, setDetail };
+    await store?.fetch();
+  }, [store]);
+  const setDetail = useCallback((detail: AiRunDetail) => store?.set(detail), [store]);
+  return { detail: snapshot.detail, error: snapshot.error, refresh, setDetail };
 }
 
 /* ------------------------------------------------------------------ */
-/* History and context preview                                         */
+/* History and context preview (keyed results: stale data is never shown for a new key) */
 /* ------------------------------------------------------------------ */
 
 export function useRunHistory(filter: { versionId?: string; briefId?: string; designId?: string; kind: AiRunDTO["kind"] } | null) {
   const source = useAiSource();
-  const [runs, setRuns] = useState<AiRunDTO[] | null>(null);
-  const [error, setError] = useState<AiRequestError | null>(null);
   const key = filter ? JSON.stringify(filter) : null;
-
-  const load = useCallback(async () => {
-    if (!key) return;
-    try {
-      setRuns(await source.list({ ...(JSON.parse(key) as object), limit: 10 }));
-      setError(null);
-    } catch (err) {
-      setError(err instanceof AiRequestError ? err : new AiRequestError("unknown", String(err), 0));
-    }
-  }, [key, source]);
+  const [state, setState] = useState<{ key: string | null; runs: AiRunDTO[] | null; error: AiRequestError | null }>({
+    key: null,
+    runs: null,
+    error: null,
+  });
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    setRuns(null);
-    void load();
-  }, [load]);
+    if (!key) return;
+    let cancelled = false;
+    source
+      .list({ ...(JSON.parse(key) as object), limit: 10 })
+      .then((runs) => {
+        if (!cancelled) setState({ key, runs, error: null });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setState({ key, runs: null, error: asRequestError(err) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [key, source, version]);
 
-  return { runs, error, reload: load };
+  const current = state.key === key ? state : { runs: null, error: null };
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { runs: current.runs, error: current.error, loading: !!key && state.key !== key, reload };
 }
 
 export function useContextPreview(request: AiRunRequest | null) {
   const source = useAiSource();
-  const [context, setContext] = useState<AiContextSummary | null>(null);
-  const [error, setError] = useState<AiRequestError | null>(null);
-  const [loading, setLoading] = useState(false);
   const key = useMemo(() => (request ? JSON.stringify(request) : null), [request]);
+  const [state, setState] = useState<{ key: string | null; context: AiContextSummary | null; error: AiRequestError | null }>({
+    key: null,
+    context: null,
+    error: null,
+  });
 
   useEffect(() => {
-    if (!key) {
-      setContext(null);
-      return;
-    }
+    if (!key) return;
     let cancelled = false;
-    setLoading(true);
     const timer = setTimeout(() => {
       source
         .context(JSON.parse(key) as AiRunRequest)
-        .then((c) => {
-          if (!cancelled) {
-            setContext(c);
-            setError(null);
-          }
+        .then((context) => {
+          if (!cancelled) setState({ key, context, error: null });
         })
         .catch((err: unknown) => {
-          if (!cancelled) setError(err instanceof AiRequestError ? err : new AiRequestError("unknown", String(err), 0));
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
+          if (!cancelled) setState({ key, context: null, error: asRequestError(err) });
         });
     }, 250);
     return () => {
@@ -263,19 +312,42 @@ export function useContextPreview(request: AiRunRequest | null) {
     };
   }, [key, source]);
 
-  return { context, error, loading };
+  const fresh = state.key === key;
+  return { context: fresh ? state.context : null, error: fresh ? state.error : null, loading: !!key && !fresh };
 }
+
+/* ------------------------------------------------------------------ */
+/* A shared one-second clock for elapsed timers                        */
+/* ------------------------------------------------------------------ */
+
+const clock = {
+  now: 0,
+  listeners: new Set<() => void>(),
+  timer: null as ReturnType<typeof setInterval> | null,
+  subscribe(listener: () => void) {
+    clock.listeners.add(listener);
+    if (!clock.timer) {
+      clock.now = Date.now();
+      clock.timer = setInterval(() => {
+        clock.now = Date.now();
+        for (const l of clock.listeners) l();
+      }, 1000);
+    }
+    return () => {
+      clock.listeners.delete(listener);
+      if (clock.listeners.size === 0 && clock.timer) {
+        clearInterval(clock.timer);
+        clock.timer = null;
+      }
+    };
+  },
+  snapshot: () => clock.now,
+};
 
 /** Seconds since `since`, ticking once a second while `active`. */
 export function useElapsed(since: string | null, active: boolean): number | null {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active) return;
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [active]);
-  if (!since) return null;
+  const now = useSyncExternalStore(active ? clock.subscribe : noopSubscribe, clock.snapshot, () => 0);
+  if (!since || !now) return null;
   const start = Date.parse(since);
   return Number.isFinite(start) ? Math.max(0, Math.round((now - start) / 1000)) : null;
 }

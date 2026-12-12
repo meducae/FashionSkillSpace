@@ -10,6 +10,7 @@ import type {
   Viewer,
 } from "@/contracts/domain";
 import type { LibraryItem } from "@/features/workspace/data/types";
+import type { MastheadRole } from "../logic/masthead";
 import type { PaletteSwatch } from "../logic/palette";
 
 export interface ProjectPiece {
@@ -23,8 +24,10 @@ export interface ProjectPageData {
   project: ProjectDetail;
   brief: BriefDTO | null;
   pieces: ProjectPiece[];
-  /** Every version in the project (summaries) — the masthead is built from their credits. */
+  /** Every version in the project (summaries): approval marks of alternative heads on the Line board. */
   versions: VersionSummary[];
+  /** Credits masthead (who did what, per role). */
+  masthead: MastheadRole[];
   reviews: ReviewDTO[];
   activity: ActivityDTO[];
   /** Mentor verifications recorded in this project (visible to members). */

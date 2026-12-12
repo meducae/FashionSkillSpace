@@ -24,7 +24,15 @@ import { Button } from "./button";
 import { cx } from "./cx";
 import { Glyph } from "./glyphs";
 import { IconButton } from "./icon-button";
-import { useSurfaceAttributes } from "./surface";
+import { useSurface, useSurfaceAttributes } from "./surface";
+
+/** Dialog titles: editorial display on paper; UI type in the workspace (no display type there, design-system §10). */
+function useTitleClass() {
+  const { density } = useSurface();
+  return density === "workspace"
+    ? "font-text text-(length:--ui-fs-lg) leading-snug font-semibold"
+    : "font-display text-display-xs font-normal";
+}
 
 export function DialogTrigger(props: DialogTriggerProps) {
   return <RACDialogTrigger {...props} />;
@@ -104,6 +112,7 @@ export interface DialogProps extends Omit<RACDialogProps, "children"> {
 
 export function Dialog({ title, description, footer, hideClose = false, children, className, ...props }: DialogProps) {
   const t = useTranslations("ui");
+  const titleClass = useTitleClass();
   return (
     <RACDialog
       {...props}
@@ -115,7 +124,7 @@ export function Dialog({ title, description, footer, hideClose = false, children
             <div className="flex shrink-0 items-start gap-3 border-b border-line px-5 py-3.5">
               <div className="min-w-0 flex-1">
                 {title ? (
-                  <Heading slot="title" className="m-0 font-text text-(length:--ui-fs-lg) leading-snug font-semibold text-ink">
+                  <Heading slot="title" className={cx("m-0 text-ink", titleClass)}>
                     {title}
                   </Heading>
                 ) : null}
@@ -169,6 +178,7 @@ export function AlertDialog({
 }: AlertDialogProps) {
   const t = useTranslations("ui");
   const [busy, setBusy] = useState(false);
+  const titleClass = useTitleClass();
   const pending = isPending || busy;
   return (
     <Modal
@@ -183,7 +193,7 @@ export function AlertDialog({
         {({ close }) => (
           <>
             <div className="px-5 pt-5 pb-4">
-              <Heading slot="title" className="m-0 text-(length:--ui-fs-lg) leading-snug font-semibold text-ink">
+              <Heading slot="title" className={cx("m-0 text-ink", titleClass)}>
                 {title}
               </Heading>
               {description ? <p className="m-0 mt-2 text-(length:--ui-fs-md) leading-normal text-ink-2">{description}</p> : null}

@@ -294,3 +294,15 @@ Evaluated against 104 semantic names:
   selection clashes with fabrics.
 - "Darkroom" for public pages: the "black screen with white text" the brief warns against.
 - A sage AI colour: too close to success green.
+
+**D-components-7 · Components aligned to design-system v1 ("Paper, Ink & Studio")**
+- Radii: `rounded-sm` (4 px) for buttons, inputs and menus; `rounded-pill` for segmented toggles.
+- Control boundaries are `line-strong` (≥3:1). Workspace fields keep the filled look but carry a line-strong bottom
+  rule, so the boundary never depends on a low-contrast fill.
+- No hover-only affordances: Tree row actions are always visible.
+- Workspace motion follows the rules: Disclosure opens instantly there (no animated height, so no layout animation),
+  Skeleton does not loop, and ProgressBar fills with `scaleX`.
+- Dialog titles use `display-xs` on paper and UI type in the workspace. Kbd is set in mono.
+- Icons rest at `ink-3`; an active icon toggle takes `selection`.
+- Statuses carry an icon and a word, and AI tones always use the `ai` glyph.
+*Rejected:* outlined boxes for workspace fields (busier inspector for the same contrast gain).

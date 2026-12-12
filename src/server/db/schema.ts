@@ -587,16 +587,17 @@ export const evidence = sqliteTable(
     id: text("id").primaryKey(),
     userId: text("user_id")
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+      .references(() => users.id),
     kind: text("kind").$type<EvidenceKind>().notNull(),
     role: text("role").$type<ProjectRole>().notNull(),
     skills: jsonArray<SkillId>("skills"),
-    projectId: text("project_id").references(() => projects.id, { onDelete: "cascade" }),
-    briefId: text("brief_id").references(() => briefs.id, { onDelete: "set null" }),
+    // Evidence is never silently unlinked: deleting what it points to is refused while evidence exists (QA-014).
+    projectId: text("project_id").references(() => projects.id),
+    briefId: text("brief_id").references(() => briefs.id),
     versionId: text("version_id").references(() => versions.id),
-    reviewId: text("review_id").references(() => reviews.id, { onDelete: "set null" }),
+    reviewId: text("review_id").references(() => reviews.id),
     decisionId: text("decision_id").references(() => reviewDecisions.id),
-    submissionId: text("submission_id").references((): AnySQLiteColumn => submissions.id, { onDelete: "set null" }),
+    submissionId: text("submission_id").references((): AnySQLiteColumn => submissions.id),
     verifierId: text("verifier_id").references(() => users.id),
     verifierRole: text("verifier_role").$type<ProjectRole>(),
     statement: text("statement").notNull().default(""),

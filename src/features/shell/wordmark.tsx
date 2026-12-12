@@ -11,13 +11,12 @@ export function Wordmark({ className, tone = "ink" }: { className?: string; tone
     <Link
       href={routes.home}
       className={cx(
-        "group inline-flex shrink-0 items-start gap-1 leading-none",
+        "group inline-flex shrink-0 items-center leading-none",
         tone === "inverse" ? "text-ink-inverse" : "text-ink",
         className,
       )}
     >
-      <span className="font-display text-[19px] tracking-[0.2em] uppercase">Atelier</span>{" "}
-      <span className="-mt-0.5 font-mono text-[9px] tracking-caps">3D</span>
+      <span className="font-text text-ui-lg font-semibold tracking-[0.16em] uppercase">Atelier 3D</span>
     </Link>
   );
 }

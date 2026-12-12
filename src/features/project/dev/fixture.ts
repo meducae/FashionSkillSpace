@@ -4,6 +4,7 @@ import type { ActivityDTO, DesignSummary, EvidenceDTO, VersionSummary } from "@/
 import { capabilitiesFor } from "@/contracts/roles";
 import { createInitialState } from "@/lib/design-state";
 import { DEV_FIXTURE_ID, devFixture } from "@/features/workspace/dev/fixture";
+import { buildMasthead } from "../logic/masthead";
 import { dominantPalette } from "../logic/palette";
 import type { ProjectPageData } from "../data/types";
 
@@ -128,6 +129,7 @@ export function devProjectPage(as: string | null, newPiece: string | null): Proj
     brief,
     pieces: [coat, dress, trouser],
     versions: [...versions, dressHead],
+    masthead: buildMasthead([...versions, dressHead], allMembers, (id) => allMembers.find((m) => m.user.id === id)?.user),
     reviews: [
       review,
       {

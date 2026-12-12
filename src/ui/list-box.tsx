@@ -36,7 +36,7 @@ export interface ListBoxItemProps<T> extends Omit<RACListBoxItemProps<T>, "child
 }
 
 export const listRow = cx(
-  "relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-xs px-(--ui-row-px) outline-hidden",
+  "relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-sm px-(--ui-row-px) outline-hidden",
   "text-(length:--ui-row-fs) text-ink",
   "data-focused:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong) data-disabled:opacity-40",
   "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",

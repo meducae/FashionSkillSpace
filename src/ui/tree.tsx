@@ -78,7 +78,7 @@ export function TreeItem<T extends object>({ title, textValue, icon, meta, actio
             <span className="min-w-0 flex-1 truncate">{title}</span>
             {meta ? <span className="shrink-0 text-(length:--ui-label-fs) text-ink-3 tabular-nums">{meta}</span> : null}
             {actions ? (
-              <span className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-(--a-dur-1) group-data-hovered/row:opacity-100 group-data-focus-visible-within/row:opacity-100 group-data-selected/row:opacity-100 has-data-selected:opacity-100">
+              <span className="flex shrink-0 items-center gap-0.5 text-ink-3">
                 {actions}
               </span>
             ) : null}

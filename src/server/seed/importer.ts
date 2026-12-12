@@ -47,16 +47,20 @@ export type Logger = (line: string) => void;
 /* Reset                                                               */
 /* ------------------------------------------------------------------ */
 
+/** Append-only tables go first: no foreign-key action may ever turn into an UPDATE of them (QA-014). */
+const WIPE_FIRST = ["evidence", "review_decisions", "version_previews", "versions"];
+
 /** Delete every application row (all tables except migrations), inside one transaction. */
 export function wipeDatabase(db: Db): void {
   const client = db.$client;
-  const tables = (
+  const all = (
     client
       .prepare(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('__drizzle_migrations', 'maintenance')",
       )
       .all() as { name: string }[]
   ).map((t) => t.name);
+  const tables = [...WIPE_FIRST.filter((t) => all.includes(t)), ...all.filter((t) => !WIPE_FIRST.includes(t))];
   const wipe = client.transaction(() => {
     client.pragma("defer_foreign_keys = ON");
     client.prepare("UPDATE maintenance SET enabled = 1 WHERE id = 1").run();

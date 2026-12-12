@@ -65,13 +65,34 @@
     "eyebrow": "The workflow",
     "title": "How a piece moves through ATELIER 3D",
     "steps": {
-      "brief": { "name": "Brief", "body": "A house publishes what it needs and how the work will be judged." },
-      "plan": { "name": "Plan", "body": "AI drafts roles, milestones and criteria; the house edits and approves them." },
-      "piece": { "name": "Piece", "body": "The team builds the garment in the 3D atelier." },
-      "versions": { "name": "Versions", "body": "Every change is saved with its authors, a design note and a before and after." },
-      "signoff": { "name": "Sign-off", "body": "The art director approves a version against the brief’s criteria." },
-      "evidence": { "name": "Evidence", "body": "The approval becomes verified evidence on each contributor’s Folio." },
-      "hired": { "name": "Hired", "body": "The house finds talent through that evidence and makes the call." }
+      "brief": {
+        "name": "Brief",
+        "body": "A house publishes what it needs and how the work will be judged."
+      },
+      "plan": {
+        "name": "Plan",
+        "body": "AI drafts roles, milestones and criteria; the house edits and approves them."
+      },
+      "piece": {
+        "name": "Piece",
+        "body": "The team builds the garment in the 3D atelier."
+      },
+      "versions": {
+        "name": "Versions",
+        "body": "Every change is saved with its authors, a design note and a before and after."
+      },
+      "signoff": {
+        "name": "Sign-off",
+        "body": "The art director approves a version against the brief’s criteria."
+      },
+      "evidence": {
+        "name": "Evidence",
+        "body": "The approval becomes verified evidence on each contributor’s Folio."
+      },
+      "hired": {
+        "name": "Hired",
+        "body": "The house finds talent through that evidence and makes the call."
+      }
     }
   },
   "audiences": {
@@ -153,5 +174,54 @@
     "body": "Sign in as one of the demo personas to follow a brief from the house’s first draft to the designer’s verified Folio.",
     "primary": "Enter the atelier",
     "secondary": "Explore the work"
+  },
+  "masthead": {
+    "issue": "Nº 01 — The professional 3D atelier for fashion",
+    "dateline": "Tashkent · December 2026",
+    "headline": "Design on the garment itself. Every change is a version. Every version has authors.",
+    "creditsTitle": "Credits, {piece} · V{number}",
+    "signoff": "Sign-off",
+    "chain": "{from} → {to} · hash-chained",
+    "chainRoot": "{to} · first version",
+    "noPiece": "Credits appear here once a public piece has been signed off.",
+    "imageAlt": "A garment shown in the studio"
+  },
+  "issue": "Nº {n} — {title}",
+  "sequence": {
+    "title": "From observing fashion to making it",
+    "steps": {
+      "image": {
+        "name": "The image",
+        "body": "A garment as the world first meets it: an editorial photograph."
+      },
+      "pattern": {
+        "name": "The pattern",
+        "body": "The same garment laid flat as pattern pieces, the way it is cut."
+      },
+      "piece": {
+        "name": "The piece",
+        "body": "Sewn back together in 3D — every panel a part you can change."
+      },
+      "atelier": {
+        "name": "The atelier",
+        "body": "Where a team changes it together, version by version."
+      }
+    },
+    "pending": "The interactive sequence arrives with the 3D engine."
+  },
+  "versions": {
+    "approvedMark": "Approved",
+    "origin": {
+      "manual": "Edited",
+      "ai_proposal": "AI proposal, accepted by a person",
+      "restore": "Restored",
+      "adopt": "Adopted into the Line",
+      "import": "Imported"
+    },
+    "openFolio": "See the designer’s Folio"
+  },
+  "evidence": {
+    "verifiedBy": "Verified by {name}, {role}",
+    "openFolio": "Open the evidence ledger"
   }
 }

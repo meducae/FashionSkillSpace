@@ -75,7 +75,7 @@ const TONE_GLYPH: Record<ToastTone, GlyphName | null> = {
   neutral: null,
   success: "success",
   danger: "error",
-  ai: "info",
+  ai: "ai",
 };
 const TONE_CLASS: Record<ToastTone, string> = {
   neutral: "text-ink-2",
@@ -163,7 +163,7 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
                   c.action?.onAction();
                   toastQueue.close(queued.key);
                 }}
-                className="h-6 shrink-0 cursor-default rounded-xs px-2 text-(length:--ui-fs-sm) font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:decoration-ink"
+                className="h-6 shrink-0 cursor-default rounded-sm px-2 text-(length:--ui-fs-sm) font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:decoration-ink"
               >
                 {c.action.label}
               </Button>
@@ -171,7 +171,7 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
             <Button
               slot="close"
               aria-label={t("dismiss")}
-              className="flex size-6 shrink-0 cursor-default items-center justify-center rounded-xs text-ink-3 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink"
+              className="flex size-6 shrink-0 cursor-default items-center justify-center rounded-sm text-ink-3 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink"
             >
               <Glyph name="close" className="size-3.5" />
             </Button>

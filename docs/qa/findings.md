@@ -28,7 +28,8 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-011 | S3 | atelier-components | verified | Danger button hover/pressed text 3.97:1; disabled specimens on /internal/design not marked disabled |
 | QA-012 | S2 | atelier-ai | verified | Talent-match runs are shared with the whole house but built from the requester's personal evidence visibility |
 | QA-013 | S2 | atelier-uipub (+ lead contract) | open | Server field errors never reach the forms: UI expects zod `flatten()` shape, API sends an issue array |
-| QA-014 | S2 | atelier-platform | open | `npm run db:seed` fails on any already-seeded database ("evidence is immutable"): demo reset is broken |
+| QA-014 | S2 | atelier-platform | verified | `npm run db:seed` fails on any already-seeded database ("evidence is immutable"): demo reset is broken |
+| QA-015 | S2 | atelier-uipub | open | Discover piece tile: `aria-label` excludes the tile's visible text (WCAG 2.5.3, axe serious) |
 
 ---
 
@@ -227,7 +228,7 @@ project) passes. `npx vitest run src/server/ai`: 82 passed.
 - QA-007: the SSE route re-checks the session and `canViewProject` every 15 s and closes the stream. It answers 404 when
   the project is invisible (e2e: `privacy.spec.ts`, "realtime stream").
 
-### QA-014 · S2 · atelier-platform · open — re-seeding fails: "evidence is immutable"
+### QA-014 · S2 · atelier-platform · verified — re-seeding fails: "evidence is immutable"
 
 - **Repro:** seed any database twice: `ATELIER_DATA_DIR=<dir> npm run db:seed` succeeds on an empty database and fails
   the second time with `evidence is immutable` (reproduced on `.data/qa` and on a throwaway copy). The seed is
@@ -241,3 +242,18 @@ project) passes. `npx vitest run src/server/ai`: 82 passed.
 - **Fix:** delete the append-only tables first (evidence → review_decisions → versions → everything else) in the
   wipe. Better still, make evidence's foreign keys `ON DELETE NO ACTION`: evidence must never be silently unlinked,
   and today any product path that deletes a review, brief or submission aborts anyway. Add a test that seeds twice.
+
+**QA-014 verified 2026-12-13:** the wipe deletes append-only tables first, and migration 0005 makes evidence's FKs
+NO ACTION (triggers re-created). Seeding a throwaway database twice succeeds, and the immutability probe still
+blocks all 9 rewrite attempts after 0005. E2E runs now also use a fresh data dir per run (`QA_DATA_DIR`).
+
+### QA-015 · S2 · atelier-uipub · open — Discover piece tile fails label-in-name
+
+- **Where:** `src/features/discover/piece-tile.tsx:32-33`, the `Button` with `aria-label={t("open", { title })}`
+  ("Open {title} in 3D").
+- **Repro:** on the QA server, with the seed so Discover shows pieces, run
+  `npx playwright test e2e/a11y.spec.ts -g discover` → axe `label-content-name-mismatch` (serious). The button's visible
+  text (the "No preview" fallback, the title, the "V6" badge) is not contained in its accessible name.
+- **Fix:** keep the aria-label and mark the decorative visible text inside the button `aria-hidden="true"` (the title
+  and credits are repeated in the figcaption), or drop the aria-label and add visually hidden "Open … in 3D" text
+  after the visible title, so the name starts with what sighted voice-control users see.

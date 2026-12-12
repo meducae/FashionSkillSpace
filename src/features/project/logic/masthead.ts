@@ -61,3 +61,37 @@ export function buildMasthead(
     ),
   }));
 }
+
+/** The same masthead from the platform's per-role credit lists (listProjectCredits). */
+export function mastheadFromCredits(
+  credits: readonly { user: UserSummary; role: ProjectRole; contributions: { number: number; designId: string; contribution: string; approved: boolean }[] }[],
+  members: readonly ProjectMemberDTO[],
+): MastheadRole[] {
+  const byRole = new Map<ProjectRole, MastheadPerson[]>();
+  for (const c of credits) {
+    const sorted = [...c.contributions].sort((a, b) => Number(b.approved) - Number(a.approved) || b.number - a.number);
+    const top = sorted.find((x) => x.contribution.trim()) ?? null;
+    const person: MastheadPerson = {
+      user: c.user,
+      versions: c.contributions.length,
+      approved: c.contributions.filter((x) => x.approved).length,
+      highlight: top ? { text: top.contribution.trim(), versionNumber: top.number, designId: top.designId, approved: top.approved } : null,
+    };
+    const list = byRole.get(c.role) ?? [];
+    list.push(person);
+    byRole.set(c.role, list);
+  }
+  const credited = new Set(credits.map((c) => c.user.id));
+  for (const m of members) {
+    if (credited.has(m.user.id)) continue;
+    for (const role of m.roles) {
+      const list = byRole.get(role) ?? [];
+      list.push({ user: m.user, versions: 0, approved: 0, highlight: null });
+      byRole.set(role, list);
+    }
+  }
+  return PROJECT_ROLES.filter((r) => byRole.has(r)).map((role) => ({
+    role,
+    people: byRole.get(role)!.sort((a, b) => b.approved - a.approved || b.versions - a.versions || a.user.name.localeCompare(b.user.name)),
+  }));
+}

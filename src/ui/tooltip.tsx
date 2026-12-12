@@ -35,7 +35,7 @@ export function Tooltip({ children, shortcut, offset = 6, className, ...props }:
       {...surface}
       {...props}
       className={cx(
-        "pointer-events-none z-50 flex max-w-64 items-center gap-2 rounded-xs border px-2 py-1 font-text shadow-overlay",
+        "pointer-events-none z-50 flex max-w-64 items-center gap-2 rounded-sm border px-2 py-1 font-text shadow-overlay",
         "border-(color:--ui-tooltip-border) bg-(color:--ui-tooltip-bg) text-(color:--ui-tooltip-ink)",
         "text-(length:--ui-fs-xs) leading-snug",
         popMotion,

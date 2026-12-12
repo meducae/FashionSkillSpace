@@ -16,6 +16,9 @@ import { defineConfig, devices } from "@playwright/test";
 const QA_PORT = 3009;
 const externalBaseUrl = process.env.BASE_URL?.replace(/\/$/, "");
 const baseURL = externalBaseUrl ?? `http://127.0.0.1:${QA_PORT}`;
+// One fresh data dir per run (migrated and seeded empty by e2e/support/global-setup.ts), so a run never depends on
+// re-seeding an old database. Workers inherit the runner's environment, so every process sees the same value.
+const qaDataDir = (process.env.QA_DATA_DIR ??= `.data/qa/run-${new Date().toISOString().replace(/[:.]/g, "-")}`);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -68,14 +71,15 @@ export default defineConfig({
     : {
         command: "npm run dev",
         url: `${baseURL}/`,
-        reuseExistingServer: true,
+        // Never reuse: a running server would be pointed at another run's data dir.
+        reuseExistingServer: false,
         timeout: 240_000,
         stdout: "ignore",
         stderr: "pipe",
         env: {
           NEXT_DIST_DIR: ".next-qa",
           PORT: String(QA_PORT),
-          ATELIER_DATA_DIR: ".data/qa",
+          ATELIER_DATA_DIR: qaDataDir,
           ATELIER_DEMO_LOGIN: "1",
           NEXT_TELEMETRY_DISABLED: "1",
           // AI runs use atelier-ai's labelled test double (model "test-double", banner in the panel): deterministic,

@@ -6,7 +6,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { Breadcrumbs, Breadcrumb } from "@/ui/breadcrumbs";
 import type { ProjectPageData } from "./data/types";
-import { buildMasthead } from "./logic/masthead";
 import { CreatePieceDialog } from "./components/CreatePieceDialog";
 import { LineBoard } from "./components/LineBoard";
 import { MentorVerification } from "./components/MentorVerification";
@@ -17,9 +16,6 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
   const locale = (await getLocale()) as "uz" | "ru" | "en";
   const { project, brief, pieces, viewer } = data;
   const caps = project.viewerCapabilities;
-  const users = new Map(project.members.map((m) => [m.user.id, m.user]));
-  for (const v of data.versions) if (!users.has(v.author.id)) users.set(v.author.id, v.author);
-  const masthead = buildMasthead(data.versions, project.members, (id) => users.get(id));
   const headApproved = Object.fromEntries(data.versions.map((v) => [v.id, v.approved]));
 
   return (
@@ -69,7 +65,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
         </div>
         <aside className="flex min-w-0 flex-col gap-14" aria-label={t("aside")}>
           <SignoffQueue projectId={project.id} reviews={data.reviews} viewerId={viewer?.id ?? null} />
-          <Masthead masthead={masthead} />
+          <Masthead masthead={data.masthead} />
           <Members members={project.members} viewerId={viewer?.id ?? null} />
           <MentorVerification
             projectId={project.id}

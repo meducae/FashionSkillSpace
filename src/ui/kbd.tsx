@@ -47,7 +47,7 @@ export function Kbd({ shortcut, variant = "plain", className }: KbdProps) {
 
   if (variant === "cap") {
     return (
-      <kbd className={cx("inline-flex items-center gap-0.5 font-text", className)}>
+      <kbd className={cx("inline-flex items-center gap-0.5 font-mono", className)}>
         {f.keys.map((k, i) => (
           <span
             key={`${k}-${i}`}
@@ -62,7 +62,7 @@ export function Kbd({ shortcut, variant = "plain", className }: KbdProps) {
     );
   }
   return (
-    <kbd className={cx("font-text tracking-wide text-current tabular-nums whitespace-nowrap", className)}>
+    <kbd className={cx("font-mono text-current whitespace-nowrap", className)}>
       <span aria-hidden>{f.text}</span>
       <span className="sr-only">{spoken}</span>
     </kbd>

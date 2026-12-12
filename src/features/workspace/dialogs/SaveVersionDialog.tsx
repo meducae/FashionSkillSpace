@@ -161,6 +161,7 @@ export function SaveVersionDialog() {
                   <li key={c.key} className="grid grid-cols-[minmax(0,9rem)_minmax(0,9rem)_1fr_auto] items-end gap-2">
                     <span className="truncate pb-1.5 text-ui-sm text-ink">{member?.user.name ?? lookups.user(c.userId)?.name ?? c.userId}</span>
                     <Select
+                      className="min-w-0"
                       aria-label={t("save.creditRole")}
                       selectedKey={c.role}
                       onSelectionChange={(k) => setCredits((rows) => rows.map((r, j) => (j === i ? { ...r, role: String(k) as ProjectRole } : r)))}
@@ -172,6 +173,7 @@ export function SaveVersionDialog() {
                       ))}
                     </Select>
                     <TextField
+                      className="min-w-0"
                       aria-label={t("save.contribution")}
                       value={c.contribution}
                       maxLength={300}

@@ -49,6 +49,15 @@ export function proposalViews(db: Db, rows: AiProposalRow[]): AiProposalView[] {
     rows.map((r) => r.decidedById),
   );
   const baseIds = [...new Set(rows.map((r) => r.baseVersionId))];
+  const numberIds = [...new Set([...baseIds, ...rows.map((r) => r.resultingVersionId).filter((x): x is string => !!x)])];
+  const numbers = new Map(
+    db
+      .select({ id: versions.id, number: versions.number })
+      .from(versions)
+      .where(inArray(versions.id, numberIds))
+      .all()
+      .map((v) => [v.id, v.number]),
+  );
   const bases = new Map<string, DesignState | null>(
     db
       .select({ id: versions.id, state: versions.state })
@@ -89,6 +98,8 @@ export function proposalViews(db: Db, rows: AiProposalRow[]): AiProposalView[] {
         patch: r.patch,
         changedPartIds: r.changedPartIds,
         previewState,
+        baseVersionNumber: numbers.get(r.baseVersionId) ?? null,
+        resultingVersionNumber: r.resultingVersionId ? (numbers.get(r.resultingVersionId) ?? null) : null,
       };
     });
 }

@@ -25,7 +25,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 const navLinkClass =
-  "relative py-1 text-ui-sm tracking-caps uppercase text-ink-2 transition-colors duration-[var(--a-dur-1)] ease-atelier-out hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-[3px] aria-[current=page]:after:h-px aria-[current=page]:after:bg-ink";
+  "relative py-1 text-ui-lg text-ink-2 transition-colors duration-[var(--a-dur-1)] ease-atelier-out hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-[3px] aria-[current=page]:after:h-px aria-[current=page]:after:bg-ink";
 
 export function HeaderBar({ viewer, showAccount = true }: { viewer: ShellViewer | null; showAccount?: boolean }) {
   const t = useTranslations("shell");
