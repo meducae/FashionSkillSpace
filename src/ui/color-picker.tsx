@@ -65,7 +65,7 @@ interface EyeDropperResult {
 }
 type EyeDropperCtor = new () => { open: () => Promise<EyeDropperResult> };
 
-function EyeDropperButton() {
+function EyeDropperButton({ onPicked }: { onPicked: (c: Color) => void }) {
   const t = useTranslations("ui.color");
   const state = useContext(ColorPickerStateContext);
   const supported = useEyeDropperSupported();
@@ -81,7 +81,9 @@ function EyeDropperButton() {
         if (!Ctor) return;
         try {
           const result = await new Ctor().open();
-          state.setColor(parseColor(result.sRGBHex).toFormat("hsb"));
+          const picked = parseColor(result.sRGBHex).toFormat("hsb");
+          state.setColor(picked);
+          onPicked(picked);
         } catch {
           // The user dismissed the eyedropper (Esc) — nothing to do.
         }
@@ -92,7 +94,7 @@ function EyeDropperButton() {
 
 const thumb =
   "size-3.5 rounded-pill border-2 border-ink-inverse ring-1 ring-ink/60 data-dragging:size-4 data-focus-visible:size-4 " +
-  "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus transition-[width,height] duration-(--a-dur-1)";
+  "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus transition-[width,height] duration-(--a-dur-1)";
 
 export interface ColorPickerProps {
   value?: string;
@@ -106,18 +108,25 @@ export interface ColorPickerProps {
 
 export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palette, className }: ColorPickerProps) {
   const t = useTranslations("ui.color");
-  const [color, setColor] = useState<Color>(() => safeParse(value ?? defaultValue));
-  const [prevValue, setPrevValue] = useState(value);
-  // Follow an external value change without destroying hue while the user edits greys.
-  if (value !== prevValue) {
-    setPrevValue(value);
-    if (value && HEX_RE.test(value) && value.toLowerCase() !== toHex(color)) setColor(safeParse(value));
+  // The internal HSB colour plus the canonical hex it stands for. Comparing the parent's value with that stored hex
+  // (never with a colour-space round trip) keeps the sync loop-free.
+  const [current, setCurrent] = useState(() => {
+    const initial = safeParse(value ?? defaultValue);
+    return { color: initial, hex: toHex(initial) };
+  });
+  // Controlled: whenever the parent's value differs from what the picker holds (an external change, or the parent
+  // rejected/clamped an edit), follow the parent. While they agree, the HSB colour is kept, so the hue survives
+  // greys and black during a drag.
+  if (value !== undefined && HEX_RE.test(value) && value.toLowerCase() !== current.hex) {
+    setCurrent({ color: safeParse(value), hex: value.toLowerCase() });
   }
+  const color = current.color;
 
   const change = (c: Color) => {
     const next = c.toFormat("hsb");
-    setColor(next);
-    onChange?.(toHex(next));
+    const hex = toHex(next);
+    setCurrent({ color: next, hex });
+    onChange?.(hex);
   };
   const end = (c: Color) => onChangeEnd?.(toHex(c));
 
@@ -140,7 +149,7 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
           </SliderTrack>
         </ColorSlider>
         <div className="flex items-center gap-1.5">
-          <EyeDropperButton />
+          <EyeDropperButton onPicked={end} />
           <ColorField aria-label={t("hex")} onChange={(c) => c && end(c)} className="min-w-0 flex-1">
             <Input className={cx(fieldShell("sm"), inputText, "px-(--ui-px-sm) font-mono tracking-wide uppercase")} />
           </ColorField>
@@ -160,13 +169,13 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
                   key={hex}
                   color={hex}
                   className={cx(
-                    "group relative size-5 cursor-default rounded-xs outline-none",
-                    "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
+                    "group/swatch relative size-5 cursor-default rounded-xs outline-hidden",
+                    "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
                   )}
                 >
                   <ColorSwatch
                     colorName={name}
-                    className="size-full rounded-xs ring-1 ring-ink/12 ring-inset group-data-selected:ring-2 group-data-selected:ring-ink group-data-selected:ring-offset-1 group-data-selected:ring-offset-bg"
+                    className="size-full rounded-xs ring-1 ring-ink/12 ring-inset group-data-selected/swatch:ring-2 group-data-selected/swatch:ring-ink group-data-selected/swatch:ring-offset-1 group-data-selected/swatch:ring-offset-bg"
                   />
                 </ColorSwatchPickerItem>
               );
@@ -203,7 +212,9 @@ export function ColorSwatchButton({
   const labelId = useId();
   const valueId = useId();
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? "#000000");
-  const current = (value ?? uncontrolled).toLowerCase();
+  const raw = value ?? uncontrolled;
+  // Never let a malformed value (e.g. "#fff", "") reach ColorSwatch/parseColor, which would throw.
+  const current = HEX_RE.test(raw) ? raw.toLowerCase() : "#000000";
 
   return (
     <div className={fieldLayout(labelPosition, className)}>
@@ -220,7 +231,7 @@ export function ColorSwatchButton({
           className={cx(
             fieldShell(size),
             "flex cursor-default items-center gap-2 px-1 text-left",
-            "data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus data-focus-visible:outline-none",
+            "data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus data-focus-visible:outline-hidden",
           )}
         >
           <ColorSwatch color={current} className="size-[calc(var(--ui-h-sm)-8px)] shrink-0 rounded-xs ring-1 ring-ink/12 ring-inset" />
@@ -229,7 +240,7 @@ export function ColorSwatchButton({
           </span>
         </Button>
         <Popover placement="bottom start" className="p-3">
-          <Dialog aria-label={typeof label === "string" ? label : t("edit")} className="outline-none">
+          <Dialog aria-label={typeof label === "string" ? label : t("edit")} className="outline-hidden">
             <ColorPicker
               {...pickerProps}
               value={current}

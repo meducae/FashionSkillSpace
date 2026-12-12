@@ -9,6 +9,7 @@ import {
   FieldError as RACFieldError,
   Label as RACLabel,
   Text,
+  composeRenderProps,
   type FieldErrorProps,
   type LabelProps,
   type TextProps,
@@ -47,7 +48,7 @@ export function FieldError({ className, ...props }: FieldErrorProps) {
   return (
     <RACFieldError
       {...props}
-      className={cx("font-text text-(length:--ui-help-fs) leading-snug text-danger", typeof className === "string" ? className : undefined)}
+      className={composeRenderProps(className, (cn) => cx("font-text text-(length:--ui-help-fs) leading-snug text-danger", cn))}
     />
   );
 }
@@ -76,7 +77,7 @@ const SHELL_SIZE: Record<ShellSize, string> = {
 /** Shared box styles; `focus` selects which data attribute shows the focus state. */
 export function fieldShell(size: ShellSize = "md", focus: "focused" | "focus-within" = "focused") {
   return cx(
-    "w-full min-w-0 rounded-xs border bg-(color:--ui-field-bg) text-ink outline-none",
+    "w-full min-w-0 rounded-xs border bg-(color:--ui-field-bg) text-ink outline-hidden",
     "border-(color:--ui-field-border) transition-[border-color,box-shadow,background-color] duration-(--a-dur-1) ease-atelier-out",
     "data-hovered:border-(color:--ui-field-border-hover)",
     focus === "focused"
@@ -88,6 +89,9 @@ export function fieldShell(size: ShellSize = "md", focus: "focused" | "focus-wit
   );
 }
 
-/** Text inside a field box (inputs). */
+/** Text styling for inputs. Add `inputBare` when the input sits inside a Group that draws the box. */
 export const inputText =
-  "min-w-0 bg-transparent font-text text-ink outline-none placeholder:text-ink-3 placeholder:opacity-100 disabled:cursor-default";
+  "min-w-0 font-text text-ink outline-hidden placeholder:text-ink-3 placeholder:opacity-100 disabled:cursor-default";
+
+/** An input with no box of its own (inside a fieldShell Group). */
+export const inputBare = "bg-transparent";

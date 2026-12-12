@@ -54,4 +54,13 @@ describe("scope-aware evidence skills", () => {
     ]);
     expect(evidenceSkills(ctx({ changes: [light], ...withContext }))).toEqual([]);
   });
+
+  it("a model's resolved fit note evidences fit assessment (D-014); unresolved or other roles do not", () => {
+    expect(evidenceSkills(ctx({ role: "model", resolvedFitNotes: 1, rolesCreditedInSpan: 2 }))).toEqual([
+      "fit_assessment",
+      "collaboration",
+    ]);
+    expect(evidenceSkills(ctx({ role: "model", resolvedFitNotes: 0 }))).toEqual([]);
+    expect(evidenceSkills(ctx({ role: "designer", resolvedFitNotes: 2 }))).toEqual([]);
+  });
 });

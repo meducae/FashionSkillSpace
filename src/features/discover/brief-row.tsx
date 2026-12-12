@@ -28,7 +28,7 @@ export async function BriefRow({ brief, index, compact = false }: { brief: Brief
         <h3 className="mt-2 font-display text-display-sm text-balance">
           <Link
             href={routes.brief(brief.id)}
-            className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline group-hover:underline decoration-1 underline-offset-[6px]"
+            className="outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus after:absolute after:inset-0 after:content-[''] focus-visible:underline group-hover:underline decoration-1 underline-offset-[6px]"
           >
             {brief.title}
           </Link>

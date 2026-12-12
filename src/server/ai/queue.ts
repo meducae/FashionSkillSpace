@@ -61,6 +61,11 @@ export class AiQueue {
     return index >= 0 ? index + 1 : null;
   }
 
+  /** Ids of every job this process owns (running or waiting). */
+  ids(): Set<string> {
+    return new Set([...this.running.keys(), ...this.waiting.map((j) => j.id)]);
+  }
+
   stats(): { running: number; waiting: number; concurrency: number } {
     return { running: this.running.size, waiting: this.waiting.length, concurrency: this.concurrency };
   }

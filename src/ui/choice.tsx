@@ -23,10 +23,10 @@ import { Description, FieldError, Label } from "./field";
 import { Glyph } from "./glyphs";
 
 const choiceRoot =
-  "group flex cursor-default items-center gap-2 font-text text-(length:--ui-fs-md) text-ink data-disabled:opacity-40";
+  "group/choice flex cursor-default items-center gap-2 font-text text-(length:--ui-fs-md) text-ink data-disabled:opacity-40";
 
 const focusRing =
-  "group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-focus";
+  "group-data-focus-visible/choice:outline-2 group-data-focus-visible/choice:outline-solid group-data-focus-visible/choice:outline-offset-2 group-data-focus-visible/choice:outline-focus";
 
 export interface CheckboxProps extends Omit<RACCheckboxProps, "children"> {
   children?: ReactNode;
@@ -42,8 +42,8 @@ export function Checkbox({ children, className, ...props }: CheckboxProps) {
               "flex size-(--ui-check) shrink-0 items-center justify-center rounded-xs border transition-colors duration-(--a-dur-1) ease-atelier-out",
               isSelected || isIndeterminate
                 ? "border-ink bg-ink text-ink-inverse"
-                : "border-line-strong bg-(color:--ui-field-bg) text-transparent group-data-hovered:border-ink-3",
-              "group-data-invalid:border-danger",
+                : "border-line-strong bg-(color:--ui-field-bg) text-transparent group-data-hovered/choice:border-ink-3",
+              "group-data-invalid/choice:border-danger",
               focusRing,
             )}
           >
@@ -92,19 +92,21 @@ export function Switch({ children, labelFirst = false, className, ...props }: Sw
       <span
         className={cx(
           "relative inline-flex h-(--ui-check) w-[calc(var(--ui-check)*1.75)] shrink-0 items-center rounded-pill border transition-colors duration-(--a-dur-1) ease-atelier-out",
-          "border-line-strong bg-(color:--ui-field-bg) group-data-hovered:border-ink-3",
-          "group-data-selected:border-ink group-data-selected:bg-ink",
+          "border-line-strong bg-(color:--ui-field-bg) group-data-hovered/choice:border-ink-3",
+          "group-data-selected/choice:border-ink group-data-selected/choice:bg-ink",
           focusRing,
         )}
       >
         <span
           className={cx(
             "absolute left-0.5 size-[calc(var(--ui-check)-6px)] rounded-pill bg-ink-3 transition-[translate,background-color] duration-(--a-dur-2) ease-atelier-out",
-            "group-data-selected:translate-x-[calc(var(--ui-check)*0.75)] group-data-selected:bg-ink-inverse",
+            "group-data-selected/choice:translate-x-[calc(var(--ui-check)*0.75)] group-data-selected/choice:bg-ink-inverse",
           )}
         />
       </span>
-      {children != null ? <span className="min-w-0">{children}</span> : null}
+      {children != null ? (
+        <span className={cx("min-w-0", labelFirst && "truncate text-(length:--ui-label-fs) font-medium text-ink-2")}>{children}</span>
+      ) : null}
     </RACSwitch>
   );
 }
@@ -128,12 +130,12 @@ export function Radio({ children, className, ...props }: RadioProps & { children
       <span
         className={cx(
           "flex size-(--ui-check) shrink-0 items-center justify-center rounded-pill border transition-colors duration-(--a-dur-1)",
-          "border-line-strong bg-(color:--ui-field-bg) group-data-hovered:border-ink-3",
-          "group-data-selected:border-ink group-data-invalid:border-danger",
+          "border-line-strong bg-(color:--ui-field-bg) group-data-hovered/choice:border-ink-3",
+          "group-data-selected/choice:border-ink group-data-invalid/choice:border-danger",
           focusRing,
         )}
       >
-        <span className="size-[calc(var(--ui-check)/2-1px)] scale-0 rounded-pill bg-ink transition-transform duration-(--a-dur-1) ease-atelier-out group-data-selected:scale-100" />
+        <span className="size-[calc(var(--ui-check)/2-1px)] scale-0 rounded-pill bg-ink transition-transform duration-(--a-dur-1) ease-atelier-out group-data-selected/choice:scale-100" />
       </span>
       {children != null ? <span className="min-w-0">{children}</span> : null}
     </RACRadio>

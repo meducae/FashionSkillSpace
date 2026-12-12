@@ -66,6 +66,11 @@ export interface EvidenceSkillContext {
   approvedPiecesInProject: number;
   /** Distinct roles credited across the reviewed span. */
   rolesCreditedInSpan: number;
+  /**
+   * Fit notes this contributor wrote that were resolved within the reviewed span (D-014, product CR-6):
+   * a model's fit assessment that led to an approved change is demonstrated `fit_assessment`.
+   */
+  resolvedFitNotes?: number;
 }
 
 /**
@@ -75,7 +80,9 @@ export interface EvidenceSkillContext {
  */
 export function evidenceSkills(ctx: EvidenceSkillContext): SkillId[] {
   const allowed = new Set<SkillId>(ROLE_SKILLS[ctx.role]);
-  const demonstrated = [...skillsFromChanges(ctx.changes)].filter((s) => allowed.has(s));
+  const fromWork = skillsFromChanges(ctx.changes);
+  if ((ctx.resolvedFitNotes ?? 0) > 0) fromWork.add("fit_assessment");
+  const demonstrated = [...fromWork].filter((s) => allowed.has(s));
   if (demonstrated.length === 0) return [];
 
   const skills = new Set<SkillId>(demonstrated);

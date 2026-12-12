@@ -13,4 +13,4 @@ export const popMotion =
 
 /** Popover / menu / listbox panel surface. */
 export const overlaySurface =
-  "bg-(color:--ui-overlay-bg) text-ink border border-(color:--ui-overlay-border) rounded-sm shadow-overlay font-text outline-none";
+  "bg-(color:--ui-overlay-bg) text-ink border border-(color:--ui-overlay-border) rounded-sm shadow-overlay font-text outline-hidden";

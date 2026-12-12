@@ -61,9 +61,9 @@ function SliderValueField({
   );
 }
 
-function Track() {
+function Track({ className }: { className?: string }) {
   return (
-    <SliderTrack className="relative h-(--ui-h-sm) min-w-16 flex-1 cursor-default">
+    <SliderTrack className={cx("relative h-(--ui-h-sm) min-w-16 cursor-default", className)}>
       {({ state }) => (
         <>
           <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-pill bg-line-strong" />
@@ -76,7 +76,7 @@ function Track() {
               "top-1/2 h-3.5 w-1 -translate-y-1/2 rounded-xs bg-ink",
               "before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-['']",
               "transition-[height] duration-(--a-dur-1) ease-atelier-out data-hovered:h-4 data-dragging:h-4",
-              "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
+              "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
               "data-disabled:bg-ink-3",
             )}
           />
@@ -96,7 +96,7 @@ export function Slider({
   ...props
 }: SliderProps) {
   const value = hideValue ? null : valueField ? (
-    <SliderValueField label={label} formatOptions={props.formatOptions} onChangeEnd={props.onChangeEnd} />
+    <SliderValueField label={label ?? props["aria-label"]} formatOptions={props.formatOptions} onChangeEnd={props.onChangeEnd} />
   ) : (
     <SliderOutput className="shrink-0 text-(length:--ui-fs-sm) text-ink-2 tabular-nums" />
   );
@@ -117,7 +117,7 @@ export function Slider({
         <>
           {label ? <Label className="truncate">{label}</Label> : <span />}
           <div className="flex min-w-0 items-center gap-2">
-            <Track />
+            <Track className="flex-1" />
             {value}
           </div>
         </>
@@ -127,7 +127,7 @@ export function Slider({
             {label ? <Label>{label}</Label> : <span />}
             {value}
           </div>
-          <Track />
+          <Track className="-mt-1 w-full" />
         </>
       )}
       {description ? <Description>{description}</Description> : null}

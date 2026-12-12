@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "title": "{name} · portfolio",
+    "description": "{name}: ATELIER 3D platformasidagi ishlar va tasdiqlangan dalillar."
+  },
+  "nav": {
+    "label": "Portfolio boʻlimlari",
+    "work": "Ishlar",
+    "skills": "Koʻnikmalar",
+    "evidence": "Dalillar",
+    "credits": "Mualliflik",
+    "briefs": "Briflar"
+  },
+  "masthead": {
+    "eyebrow": "Portfolio",
+    "standing": "{items, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}} · {projects} ta loyiha · {reviewers} kishi tasdiqlagan",
+    "notCounted": "{versions} ta versiya saqlangan · {notes} ta izoh yozilgan — qayd etilgan, lekin koʻnikmalarga hisoblanmaydi",
+    "disciplines": "Yoʻnalishlar",
+    "links": "Havolalar",
+    "own": "Bu sizning portfoliongiz.",
+    "manage": "Studiyada boshqarish"
+  },
+  "work": {
+    "eyebrow": "Tanlangan ishlar",
+    "title": "Tanlangan ishlar",
+    "empty": "Bu portfolioda hali hech narsa eʼlon qilinmagan.",
+    "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni studiyadan eʼlon qilishingiz mumkin.",
+    "project": "Loyiha",
+    "version": "{number}-versiya",
+    "statement": "Tavsif",
+    "credits": "Bu versiya mualliflari",
+    "evidence": "Bu ish ortidagi dalillar",
+    "more": "Boshqa ishlar",
+    "show": "«{title}» ni koʻrsatish",
+    "interact": "Aylantirish uchun torting · kattalashtirish uchun gʻildirak yoki ikki barmoq",
+    "noPreview": "Koʻrinish yoʻq"
+  },
+  "skills": {
+    "eyebrow": "Tasdiqlangan koʻnikmalar",
+    "title": "Tasdiqlangan koʻnikmalar",
+    "lede": "Darajalar faqat tasdiqlangan dalillardan tuziladi. Har bir qator oʻz dalillariga olib boradi.",
+    "basedOn": "{projects} ta loyihadagi {items} ta tasdiqlangan dalil asosida",
+    "seeEvidence": "Dalillarni koʻrish",
+    "howMeasured": "Nima dalil hisoblanadi",
+    "relative": "0–100 shkaladagi nisbiy kuch",
+    "empty": "Hali tasdiqlangan koʻnikma yoʻq. Art-direktor, moda uyi yoki ustoz bu inson ishtirok etgan ishni tasdiqlaganda koʻnikmalar paydo boʻladi.",
+    "method": "Koʻnikmalar qanday hisoblanadi"
+  },
+  "ledger": {
+    "eyebrow": "Dalillar reyestri",
+    "title": "Dalillar",
+    "lede": "Har bir yozuv — ishonchli mutaxassisning aniq bir ish haqida, aniq bir kunda qabul qilgan qarori.",
+    "filtered": "«{skill}» koʻnikmasi uchun dalillar",
+    "showAll": "Barcha dalillarni koʻrsatish",
+    "kind": {
+      "approved_version": "Tasdiqlangan versiya",
+      "brief_selection": "Brif tanlovi",
+      "mentor_verification": "Ustoz tasdigʻi",
+      "review_given": "Berilgan baho"
+    },
+    "privateProject": "Yopiq loyiha",
+    "privateNote": "Tafsilotlarni faqat loyiha jamoasi koʻradi.",
+    "as": "rol: {role}",
+    "verifiedBy": "Tasdiqladi",
+    "criteria": "Mezonlar",
+    "score": "5 dan {score}",
+    "skills": "Tasdiqlaydi",
+    "brief": "Brif",
+    "version": "V{number}",
+    "empty": "Hozircha sizga koʻrinadigan dalil yoʻq.",
+    "emptyFiltered": "Bu koʻnikma uchun koʻrinadigan dalil yoʻq.",
+    "count": "{count} ta yozuv"
+  },
+  "credits": {
+    "eyebrow": "Mualliflik",
+    "title": "Mualliflik",
+    "versions": "{count} ta versiyada muallif",
+    "empty": "Hali mualliflik qilingan loyihalar yoʻq."
+  },
+  "briefs": {
+    "eyebrow": "Brif natijalari",
+    "title": "Briflar",
+    "outcome": {
+      "submitted": "Topshirilgan",
+      "shortlisted": "Saralanganlar qatorida",
+      "selected": "Tanlangan"
+    },
+    "empty": "Hali briflarga topshirilgan ish yoʻq."
+  },
+  "error": "Portfolioni yuklab boʻlmadi.",
+  "retry": "Qayta urinish"
+}

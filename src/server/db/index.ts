@@ -50,6 +50,8 @@ export function openDatabase(file: string, opts: { migrate?: boolean; readonly?:
   const client = new Database(file, { readonly: opts.readonly ?? false });
   if (file !== ":memory:" && !opts.readonly) client.pragma("journal_mode = WAL");
   client.pragma("foreign_keys = ON");
+  // Without this, INSERT OR REPLACE deletes conflicting rows WITHOUT firing the append-only DELETE triggers (QA-004).
+  client.pragma("recursive_triggers = ON");
   client.pragma("busy_timeout = 8000");
   client.pragma("synchronous = NORMAL");
   if (opts.migrate !== false && !opts.readonly) migrateDatabase(client);

@@ -1,0 +1,164 @@
+{
+  "house": {
+    "metaDescription": "{name}: identity, briefs, selected work and team on ATELIER 3D.",
+    "eyebrow": "House",
+    "about": "About",
+    "website": "Website",
+    "identity": {
+      "title": "Identity",
+      "palette": "Palette",
+      "values": "Values",
+      "voice": "Voice",
+      "references": "References"
+    },
+    "briefs": {
+      "title": "Briefs",
+      "empty": "This house has not published a brief yet.",
+      "error": "Briefs could not be loaded."
+    },
+    "work": {
+      "title": "Selected work",
+      "lede": "Pieces signed off or selected through this house’s briefs.",
+      "empty": "No public work from this house’s briefs yet.",
+      "error": "Work could not be loaded."
+    },
+    "team": {
+      "title": "Team",
+      "empty": "The team is not listed yet."
+    },
+    "retry": "Try again"
+  },
+  "brief": {
+    "metaDescription": "A brief from {house}: {title}",
+    "eyebrow": "Brief",
+    "from": "A brief from",
+    "timeline": {
+      "title": "Timeline",
+      "opens": "Opens",
+      "deadline": "Submissions close",
+      "review": "Review",
+      "tbd": "To be announced"
+    },
+    "facts": {
+      "status": "Status",
+      "offer": "Opportunity",
+      "teams": "Teams"
+    },
+    "sections": {
+      "direction": "Creative direction",
+      "audience": "Target audience",
+      "identity": "Brand identity",
+      "requirements": "Requirements",
+      "deliverables": "Deliverables",
+      "roles": "Required roles",
+      "criteria": "Evaluation criteria",
+      "compensation": "Compensation and opportunity",
+      "ip": "Intellectual property"
+    },
+    "roleCount": "{count, plural, one {# person} other {# people}}",
+    "weight": "{weight}%",
+    "criteriaNote": "Every sign-off on this brief scores the version against these criteria. Weights add up to 100.",
+    "plan": {
+      "eyebrow": "Structured project",
+      "title": "How the work is organised",
+      "attribution": "Drafted with the AI Project Architect, then edited and approved by {name}.",
+      "attributionHuman": "Approved by {name}.",
+      "roles": "Roles",
+      "milestones": "Milestones",
+      "due": "Day {days}",
+      "dependsOn": "After {tasks}",
+      "risks": "Risks",
+      "questions": "Open questions for the house",
+      "none": "The house has not published a structured plan for this brief."
+    },
+    "actions": {
+      "start": "Start a project for this brief",
+      "signIn": "Sign in to take part",
+      "closed": "Submissions are closed",
+      "manage": "Review submissions",
+      "yourProject": "Open your project",
+      "draft": "This brief is a draft. Only its house can see it.",
+      "houseRep": "You represent this house."
+    },
+    "teams": {
+      "title": "Participating teams",
+      "empty": "No teams yet.",
+      "hidden": "{count, plural, one {and # more team working privately} other {and # more teams working privately}}",
+      "status": {
+        "active": "In progress",
+        "submitted": "Submitted",
+        "archived": "Archived"
+      },
+      "yours": "Your team"
+    },
+    "submissions": {
+      "title": "Submissions",
+      "lede": "Shortlisting or selecting a submission creates verified evidence for every member of that team.",
+      "own": "Your team’s submission",
+      "empty": "No submissions yet.",
+      "error": "Submissions could not be loaded.",
+      "statement": "Statement",
+      "versions": "Submitted versions",
+      "submittedBy": "Submitted by {name}",
+      "feedback": "Feedback from the house",
+      "status": {
+        "submitted": "Submitted",
+        "shortlisted": "Shortlisted",
+        "selected": "Selected",
+        "declined": "Declined"
+      },
+      "decide": {
+        "shortlist": "Shortlist",
+        "select": "Select",
+        "decline": "Decline",
+        "title": "{action}: {project}",
+        "feedback": "Feedback to the team",
+        "feedbackHint": "Visible to the team. Be specific: what worked against the criteria, what did not.",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "failed": "The decision could not be saved. Please try again.",
+        "evidence": "This creates verified evidence for each team member, attributed to you."
+      }
+    },
+    "start": {
+      "metaTitle": "Start a project",
+      "eyebrow": "New project",
+      "title": "Form a team for this brief.",
+      "lede": "Name the project, choose your own roles, then invite the people the brief needs.",
+      "steps": {
+        "project": "The project",
+        "team": "The team"
+      },
+      "projectTitle": "Project title",
+      "projectTitleHint": "Teams usually name the collection or the concept.",
+      "description": "What you intend to make",
+      "myRoles": "Your roles on this project",
+      "myRolesHint": "Choose up to four.",
+      "visibility": "Visible to your team and to the house’s reviewers. You decide later what to publish.",
+      "create": "Create project",
+      "creating": "Creating…",
+      "createFailed": "The project could not be created. Please try again.",
+      "created": "Project created. Now invite the people this brief needs.",
+      "needed": "Roles this brief needs",
+      "filled": "{filled} of {count}",
+      "yourself": "You",
+      "search": "Find a {role}",
+      "searchHint": "Ordered by verified evidence for this role.",
+      "searchEmpty": "No one with this role matches.",
+      "searchFailed": "Search failed. Please try again.",
+      "message": "Message to your invitees (optional)",
+      "invite": "Invite {name}",
+      "inviteShort": "Invite",
+      "inviting": "Sending…",
+      "invited": "Invited",
+      "inviteFailed": "The invitation could not be sent.",
+      "goToProject": "Go to the project",
+      "signInFirst": "Sign in to start a project.",
+      "notOpen": "This brief is not accepting new projects."
+    },
+    "notFound": "This brief does not exist or is not visible to you.",
+    "error": "This brief could not be loaded.",
+    "retry": "Try again"
+  }
+}

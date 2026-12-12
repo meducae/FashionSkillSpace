@@ -336,6 +336,11 @@ export interface EvidenceDTO {
   statement: string;
   criteriaScores: { criterionId: string; name: string; score: number }[];
   weight: number;
+  /**
+   * True when the evidence comes from a project the viewer cannot see: project, brief, version, statement and
+   * verifier are nulled, but the item still counts in skill scores. UI shows "Private project" (not "no project").
+   */
+  redacted: boolean;
   createdAt: string;
   isSeed: boolean;
 }

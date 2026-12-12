@@ -1,22 +1,20 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
 import { Form } from "react-aria-components";
 import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
-import { routes } from "@/features/shell/routes";
 import { useRoleLabels } from "@/features/shell/labels";
+import { routes } from "@/features/shell/routes";
+import { Button, Link, Radio, RadioGroup, TextField } from "@/ui";
 import { signUp } from "./api";
-import { HANDLE_PATTERN, PASSWORD_MIN, signUpErrorKey, suggestHandle } from "./errors";
-import { RuledRadioList, RuledTextField } from "./fields";
-import { SubmitButton } from "./submit-button";
+import { HANDLE_PATTERN, PASSWORD_MIN, signUpErrorKey, suggestHandle, translateFieldIssues } from "./errors";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Houses onboard their representatives; everyone else can join directly. */
-const SIGNUP_ROLES = PROJECT_ROLES.filter((r) => r !== "brand_rep");
+const SIGNUP_ROLES: readonly ProjectRole[] = PROJECT_ROLES.filter((r) => r !== "brand_rep");
 
-export function SignUpForm({ next }: { next: string }) {
+export function SignUpForm({ next, initialRole }: { next: string; initialRole?: ProjectRole | null }) {
   const t = useTranslations("auth");
   const roleLabel = useRoleLabels();
   const router = useRouter();
@@ -26,6 +24,7 @@ export function SignUpForm({ next }: { next: string }) {
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [handleTouched, setHandleTouched] = useState(false);
+  const [role, setRole] = useState<string>(initialRole && SIGNUP_ROLES.includes(initialRole) ? initialRole : "");
   const shownHandle = handleTouched ? handle : suggestHandle(name);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -36,7 +35,7 @@ export function SignUpForm({ next }: { next: string }) {
       handle: String(data.get("handle") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
       password: String(data.get("password") ?? ""),
-      primaryRole: String(data.get("primaryRole") ?? "") as ProjectRole,
+      primaryRole: role as ProjectRole,
     };
     setFormError(null);
     setFieldErrors({});
@@ -47,7 +46,7 @@ export function SignUpForm({ next }: { next: string }) {
         router.refresh();
         return;
       }
-      const errors = { ...result.fieldErrors };
+      const errors = translateFieldIssues(t as unknown as Parameters<typeof translateFieldIssues>[0], result.fieldIssues);
       if (result.code === "handle_taken") errors.handle = [t("signup.errors.handleTaken")];
       if (result.code === "email_taken") errors.email = [t("signup.errors.emailTaken")];
       setFieldErrors(errors);
@@ -55,10 +54,13 @@ export function SignUpForm({ next }: { next: string }) {
     });
   }
 
+  const signInHref = next === routes.studio ? routes.signin : `${routes.signin}?next=${encodeURIComponent(next)}`;
+
   return (
-    <Form onSubmit={onSubmit} validationErrors={fieldErrors} className="flex flex-col gap-7" aria-busy={pending}>
-      <RuledTextField
+    <Form onSubmit={onSubmit} validationErrors={fieldErrors} className="flex flex-col gap-5" aria-busy={pending}>
+      <TextField
         name="name"
+        size="lg"
         label={t("signup.name")}
         autoComplete="name"
         isRequired
@@ -66,11 +68,11 @@ export function SignUpForm({ next }: { next: string }) {
         onChange={setName}
         validate={(v) => (v.trim().length >= 2 ? null : t("field.required"))}
       />
-      <RuledTextField
+      <TextField
         name="handle"
+        size="lg"
         label={t("signup.handle")}
         autoComplete="username"
-        autoCapitalize="none"
         spellCheck="false"
         isRequired
         value={shownHandle}
@@ -78,52 +80,63 @@ export function SignUpForm({ next }: { next: string }) {
           setHandleTouched(true);
           setHandle(v.toLowerCase());
         }}
-        hint={t("signup.handleHint", { handle: shownHandle || "…" })}
-        inputClassName="font-mono text-body-sm"
+        description={t("signup.handleHint", { handle: shownHandle || "…" })}
         validate={(v) => (HANDLE_PATTERN.test(v) ? null : t("field.handleFormat"))}
       />
-      <RuledTextField
+      <TextField
         name="email"
         type="email"
+        size="lg"
         label={t("signup.email")}
         autoComplete="email"
         inputMode="email"
         isRequired
         validate={(v) => (!v.trim() ? t("field.required") : EMAIL.test(v.trim()) ? null : t("field.invalidEmail"))}
       />
-      <RuledTextField
+      <TextField
         name="password"
         type="password"
+        size="lg"
         label={t("signup.password")}
         autoComplete="new-password"
         isRequired
-        hint={t("signup.passwordHint", { min: PASSWORD_MIN })}
+        description={t("signup.passwordHint", { min: PASSWORD_MIN })}
         validate={(v) => (v.length >= PASSWORD_MIN ? null : t("field.tooShort", { min: PASSWORD_MIN }))}
       />
-      <RuledRadioList
+      <RadioGroup
         name="primaryRole"
         label={t("signup.role")}
-        hint={t("signup.roleHint")}
+        description={t("signup.roleHint")}
+        value={role}
+        onChange={setRole}
         isRequired
-        options={SIGNUP_ROLES.map((role) => ({
-          value: role,
-          label: roleLabel.name(role),
-          description: roleLabel.responsibility(role) ?? undefined,
-        }))}
         validate={(v) => (v ? null : t("field.required"))}
-      />
-      <p className="text-ui-md text-ink-3">{t("signup.privacy")}</p>
+        className="mt-2"
+      >
+        <div className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+          {SIGNUP_ROLES.map((r) => (
+            <Radio key={r} value={r}>
+              <span className="flex flex-col">
+                <span className="text-body-sm text-ink">{roleLabel.name(r)}</span>
+                {roleLabel.responsibility(r) ? (
+                  <span className="text-ui-md text-ink-2">{roleLabel.responsibility(r)}</span>
+                ) : null}
+              </span>
+            </Radio>
+          ))}
+        </div>
+      </RadioGroup>
+      <p className="text-ui-md text-ink-2">{t("signup.privacy")}</p>
       <p role="alert" aria-live="assertive" className="text-body-sm text-danger empty:hidden">
         {formError}
       </p>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <SubmitButton pending={pending} label={t("signup.submit")} pendingLabel={t("signup.submitting")} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Button type="submit" variant="primary" size="lg" isPending={pending}>
+          {pending ? t("signup.submitting") : t("signup.submit")}
+        </Button>
         <p className="text-body-sm text-ink-2">
           {t("signup.haveAccount")}{" "}
-          <Link
-            href={next === routes.studio ? routes.signin : `${routes.signin}?next=${encodeURIComponent(next)}`}
-            className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-          >
+          <Link href={signInHref} variant="inline">
             {t("signup.signIn")}
           </Link>
         </p>

@@ -9,7 +9,11 @@ const edit = (n: number) => setPartFields(s0(), "p0", { roughness: n });
 
 function setup(overrides: Partial<ConstructorParameters<typeof DraftSaver>[0]> = {}) {
   const statuses: DraftStatus[] = [];
-  const save = vi.fn(async (_state: DesignState, _base: string | null) => ({ updatedAt: "2026-12-13T10:00:00.000Z" }));
+  const save = vi.fn(async (state: DesignState, base: string | null) => {
+    void state;
+    void base;
+    return { updatedAt: "2026-12-13T10:00:00.000Z" };
+  });
   const discard = vi.fn(async () => {});
   const saver = new DraftSaver({ save, discard, onStatus: (s) => statuses.push(s), debounceMs: 1000, ...overrides });
   return { saver, save, discard, statuses, last: () => statuses[statuses.length - 1] };

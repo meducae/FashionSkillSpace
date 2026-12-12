@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { buttonStyles } from "@/ui/button-styles";
 import { AccountMenu } from "./account-menu";
 import { cx, frameClass } from "./editorial";
 import { LocaleSwitch } from "./locale-switch";
@@ -72,7 +73,7 @@ export function HeaderBar({ viewer, showAccount = true }: { viewer: ShellViewer 
               </Link>
               <Link
                 href={routes.signup}
-                className="inline-flex h-8 items-center bg-ink px-3.5 text-ui-sm tracking-caps text-ink-inverse uppercase transition-colors duration-[var(--a-dur-1)] ease-atelier-out hover:bg-ink-2"
+                className={buttonStyles({ variant: "primary", size: "sm" })}
               >
                 {t("account.join")}
               </Link>
@@ -121,7 +122,7 @@ function MobileMenu({
       <Button
         onPress={() => setOpen(true)}
         aria-expanded={open}
-        className="flex h-9 items-center gap-2 text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
+        className="flex h-9 items-center gap-2 text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
       >
         <span aria-hidden="true" className="flex w-4 flex-col gap-[5px]">
           <span className="h-px w-full bg-ink" />
@@ -139,7 +140,7 @@ function MobileMenu({
               </Heading>
               <Button
                 slot="close"
-                className="ml-auto flex h-9 items-center text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
+                className="ml-auto flex h-9 items-center text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
               >
                 {t("menu.close")}
               </Button>
@@ -185,7 +186,7 @@ function MobileMenu({
                     <div className="flex items-center gap-6">
                       <Link
                         href={routes.signup}
-                        className="inline-flex h-11 items-center bg-ink px-5 text-ui-md tracking-caps text-ink-inverse uppercase"
+                        className={buttonStyles({ variant: "primary", size: "lg" })}
                       >
                         {t("account.join")}
                       </Link>

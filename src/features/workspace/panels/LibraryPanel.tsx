@@ -29,6 +29,7 @@ import { addAccessory, applyFabric, defaultAccessoryTransform, nextAccessoryId }
 import { shallowEqual, useStore } from "../state/store";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
+import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
 
 type Kind = "fabrics" | "accessories" | "garments";
@@ -96,8 +97,8 @@ export function LibraryPanel() {
   const presentCategories = useMemo(() => FABRIC_CATEGORIES.filter((c) => lib.fabrics.some((f) => f.category === c)), [lib.fabrics]);
 
   const selectedPart = selectedPartId ? lookups.part(selectedPartId) : undefined;
-  const canApplyFabric = caps.has("design.edit") && !viewing;
-  const canCompose = caps.has("look.compose") && !viewing;
+  const canApplyFabric = canEditScope(caps, "part") && !viewing;
+  const canCompose = canEditScope(caps, "accessory") && !viewing;
 
   function applyFabricKey(key: Key) {
     const fabric = lookups.fabric(String(key));
@@ -106,7 +107,7 @@ export function LibraryPanel() {
       actions.setLeftTab("parts");
       return;
     }
-    actions.edit((s) => applyFabric(s, [selectedPartId], fabric), undefined, "design.edit");
+    actions.edit((s) => applyFabric(s, [selectedPartId], fabric), undefined, "part");
   }
 
   function addAccessoryKey(key: Key) {
@@ -126,7 +127,7 @@ export function LibraryPanel() {
         parts: {},
         visible: true,
       });
-    }, undefined, "look.compose");
+    }, undefined, "accessory");
     actions.setLeftTab("look");
   }
 

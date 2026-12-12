@@ -7,6 +7,7 @@ import { removeAccessory, updateAccessory } from "../state/edits";
 import { shallowEqual, useStore } from "../state/store";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
+import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
 
 export function LookPanel() {
@@ -17,7 +18,7 @@ export function LookPanel() {
     (s) => ({ accessories: (s.viewing?.state ?? s.history.present).accessories, selected: s.selectedAccessoryId, viewing: !!s.viewing }),
     shallowEqual,
   );
-  const canCompose = caps.has("look.compose") && !viewing;
+  const canCompose = canEditScope(caps, "accessory") && !viewing;
 
   return (
     <div className="flex flex-col">
@@ -68,7 +69,7 @@ export function LookPanel() {
                         variant="quiet"
                         label={acc.visible ? t("look.hide", { name }) : t("look.show", { name })}
                         icon={<WsIcon name={acc.visible ? "eye" : "eyeOff"} />}
-                        onPress={() => actions.edit((s) => updateAccessory(s, acc.id, { visible: !acc.visible }), undefined, "look.compose")}
+                        onPress={() => actions.edit((s) => updateAccessory(s, acc.id, { visible: !acc.visible }), undefined, "accessory")}
                       />
                       <IconButton
                         size="xs"
@@ -76,7 +77,7 @@ export function LookPanel() {
                         label={t("look.remove", { name })}
                         icon={<WsIcon name="trash" />}
                         onPress={() => {
-                          actions.edit((s) => removeAccessory(s, acc.id), undefined, "look.compose");
+                          actions.edit((s) => removeAccessory(s, acc.id), undefined, "accessory");
                           if (selected === acc.id) actions.selectAccessory(null);
                         }}
                       />

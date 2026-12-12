@@ -4,7 +4,8 @@
  */
 import type { ProjectRole } from "@/contracts/roles";
 
-export type AuthFailure = { ok: false; code: string; status: number; fieldErrors: Record<string, string[]> };
+/** A failed call: a stable top-level code plus, for invalid input, the zod issue code per field (first issue wins). */
+export type AuthFailure = { ok: false; code: string; status: number; fieldIssues: Record<string, string> };
 export type AuthResult = { ok: true } | AuthFailure;
 
 export const AUTH_ENDPOINTS = {
@@ -13,16 +14,18 @@ export const AUTH_ENDPOINTS = {
   demo: "/api/auth/demo",
 } as const;
 
-function readFieldErrors(details: unknown): Record<string, string[]> {
-  // Accept zod's flatten() shape ({ fieldErrors: { field: [msg] } }) or a plain { field: [msg] } map.
-  if (!details || typeof details !== "object") return {};
-  const source =
-    "fieldErrors" in details && details.fieldErrors && typeof details.fieldErrors === "object"
-      ? (details.fieldErrors as Record<string, unknown>)
-      : (details as Record<string, unknown>);
-  const out: Record<string, string[]> = {};
-  for (const [key, value] of Object.entries(source)) {
-    if (Array.isArray(value)) out[key] = value.filter((v): v is string => typeof v === "string");
+/**
+ * The platform serialises invalid input as `details: [{ path, code, message }]` (src/server/http.ts zodIssues).
+ * We keep the field (first path segment) and the zod issue code; messages are translated by the form, never shown raw.
+ */
+export function readFieldIssues(details: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!Array.isArray(details)) return out;
+  for (const issue of details) {
+    if (!issue || typeof issue !== "object") continue;
+    const { path, code } = issue as { path?: unknown; code?: unknown };
+    const field = typeof path === "string" ? path.split(".")[0] : "";
+    if (field && typeof code === "string" && !(field in out)) out[field] = code;
   }
   return out;
 }
@@ -37,19 +40,19 @@ async function post(path: string, body: unknown): Promise<AuthResult> {
       body: JSON.stringify(body),
     });
   } catch {
-    return { ok: false, code: "network", status: 0, fieldErrors: {} };
+    return { ok: false, code: "network", status: 0, fieldIssues: {} };
   }
   if (res.ok) return { ok: true };
   let code = res.status === 429 ? "rate_limited" : "unknown";
-  let fieldErrors: Record<string, string[]> = {};
+  let fieldIssues: Record<string, string> = {};
   try {
     const data = (await res.json()) as { error?: { code?: string; details?: unknown } };
     if (data.error?.code) code = data.error.code;
-    fieldErrors = readFieldErrors(data.error?.details);
+    fieldIssues = readFieldIssues(data.error?.details);
   } catch {
     // Non-JSON error body: keep the status-derived code.
   }
-  return { ok: false, code, status: res.status, fieldErrors };
+  return { ok: false, code, status: res.status, fieldIssues };
 }
 
 export function signIn(input: { email: string; password: string }) {

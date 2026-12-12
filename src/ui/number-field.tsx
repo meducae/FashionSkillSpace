@@ -17,9 +17,9 @@ import {
   type NumberFieldProps as RACNumberFieldProps,
   type ValidationResult,
 } from "react-aria-components";
-import { useCallback, useContext, useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Description, FieldError, Label, fieldLayout, fieldShell, inputText, type FieldSize, type LabelPosition } from "./field";
+import { Description, FieldError, Label, fieldLayout, fieldShell, inputBare, inputText, type FieldSize, type LabelPosition } from "./field";
 import { Glyph } from "./glyphs";
 import { SCRUB_THRESHOLD_PX, scrubModeFromModifiers, scrubValue, type ScrubMode } from "./scrub";
 import { useSurface } from "./surface";
@@ -79,11 +79,22 @@ function ScrubLabel({
   const suppressClick = useRef(false);
   const labelRef = useRef<HTMLLabelElement>(null);
 
+  // Esc cancels an active scrub. The listener exists only while a scrub is active (added on activation).
+  const finishRef = useRef<(commit: boolean) => void>(() => {});
+  const [onKey] = useState(() => (e: KeyboardEvent) => {
+    if (e.key === "Escape" && drag.current?.active) {
+      e.preventDefault();
+      e.stopPropagation();
+      finishRef.current(false);
+    }
+  });
+
   const finish = useCallback(
     (commit: boolean) => {
       const d = drag.current;
       drag.current = null;
-      if (typeof document !== "undefined") delete document.documentElement.dataset.uiScrubbing;
+      window.removeEventListener("keydown", onKey, true);
+      delete document.documentElement.dataset.uiScrubbing;
       if (!d) return;
       try {
         labelRef.current?.releasePointerCapture(d.pointerId);
@@ -99,23 +110,21 @@ function ScrubLabel({
         onScrubEnd?.(d.last);
       }
     },
-    [onScrubEnd, state],
+    [onKey, onScrubEnd, state],
   );
 
-  // Esc cancels an active scrub; also clean up if the component unmounts mid-drag.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && drag.current?.active) {
-        e.preventDefault();
-        finish(false);
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      if (drag.current) delete document.documentElement.dataset.uiScrubbing;
-    };
+    finishRef.current = finish;
   }, [finish]);
+
+  // Unmount mid-drag: drop the listener and the global scrubbing flag.
+  useEffect(
+    () => () => {
+      window.removeEventListener("keydown", onKey, true);
+      if (drag.current?.active) delete document.documentElement.dataset.uiScrubbing;
+    },
+    [onKey],
+  );
 
   const onPointerDown = (e: PointerEvent<HTMLLabelElement>) => {
     if (!enabled || !state || e.button !== 0 || !e.isPrimary) return;
@@ -141,6 +150,7 @@ function ScrubLabel({
       d.active = true;
       d.anchorX = e.clientX;
       document.documentElement.dataset.uiScrubbing = "";
+      window.addEventListener("keydown", onKey, true);
       onScrubStart?.();
     }
     const mode = scrubModeFromModifiers(e);
@@ -219,7 +229,7 @@ export function NumberField({
       {label ? (
         <ScrubLabel
           enabled={canScrub}
-          step={props.step}
+          step={props.step ?? (props.formatOptions?.style === "percent" ? 0.01 : undefined)}
           minValue={props.minValue}
           maxValue={props.maxValue}
           pixelsPerStep={pixelsPerStep}
@@ -228,9 +238,11 @@ export function NumberField({
         >
           {label}
         </ScrubLabel>
+      ) : labelPosition === "side" ? (
+        <span aria-hidden />
       ) : null}
       <Group className={cx(fieldShell(size, "focus-within"), "flex items-stretch overflow-hidden")}>
-        <Input placeholder={placeholder} className={cx(inputText, "flex-1 px-(--ui-px-sm) tabular-nums")} />
+        <Input placeholder={placeholder} className={cx(inputText, inputBare, "flex-1 px-(--ui-px-sm) tabular-nums")} />
         {unit ? <span className="flex shrink-0 items-center pr-(--ui-px-sm) text-ink-3 select-none">{unit}</span> : null}
         {steppers ? (
           <>

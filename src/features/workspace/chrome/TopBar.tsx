@@ -16,7 +16,13 @@ function SaveState() {
   const t = useTranslations("workspace");
   const format = useFormatter();
   const { store, caps, actions } = useWorkspace();
-  const { draft, base } = useStore(store, (s) => ({ draft: s.draft, base: s.base?.number ?? null }), shallowEqual);
+  const { draft: status, base, dirty } = useStore(
+    store,
+    (s) => ({ draft: s.draft, base: s.base?.number ?? null, dirty: isDirty(s) }),
+    shallowEqual,
+  );
+  // The saver reports persistence; the diff is the truth about whether anything changed.
+  const draft = status.kind === "clean" && dirty ? ({ kind: "unsaved" } as const) : status;
   if (!EDIT_CAPABILITIES.some((c) => caps.has(c))) {
     return (
       <span className="inline-flex items-center gap-1.5 text-ui-xs text-ink-3">
@@ -57,7 +63,7 @@ function SaveState() {
       {draft.kind === "error" && <WsIcon name="warning" />}
       <span className="whitespace-nowrap">{text}</span>
       {draft.kind === "error" && (
-        <Button variant="link" size="xs" onPress={() => actions.retryDraft()}>
+        <Button variant="quiet" size="xs" onPress={() => actions.retryDraft()}>
           {t("saveState.retry")}
         </Button>
       )}
@@ -127,8 +133,8 @@ function Presence({ users }: { users: PresenceUser[] }) {
   const here = users.filter((u) => u.userId !== boot.viewer.id && u.location?.designId === boot.design.id);
   if (here.length === 0) return null;
   return (
-    <div className="flex items-center gap-2" aria-label={t("presence.label", { count: here.length })}>
-      <AvatarStack users={here.map((u) => ({ id: u.userId, name: u.name }))} max={4} />
+    <div className="flex items-center gap-2">
+      <AvatarStack users={here.map((u) => ({ id: u.userId, name: u.name }))} max={4} presence label={t("presence.label", { count: here.length })} />
     </div>
   );
 }

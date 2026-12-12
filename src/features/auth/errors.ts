@@ -29,8 +29,9 @@ export function signUpErrorKey(code: string): string {
   }
 }
 
-/** Handle rules shared by the form and the live suggestion. Kept in step with the platform's signup schema. */
-export const HANDLE_PATTERN = /^[a-z0-9](?:[a-z0-9.-]{1,28})[a-z0-9]$/;
+/** Handle and password rules come from the platform's shared input schemas (src/contracts/api.ts). */
+export { HANDLE_RE as HANDLE_PATTERN } from "@/contracts/api";
+/** Mirrors passwordSchema's minimum in src/contracts/api.ts. */
 export const PASSWORD_MIN = 10;
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
@@ -39,7 +40,7 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
   ҳ: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
 };
 
-/** "Dilnoza Karimova" / "Дилноза Каримова" → "dilnoza.karimova" (a suggestion the person can edit). */
+/** "Dilnoza Karimova" / "Дилноза Каримова" → "dilnoza-karimova" (a suggestion the person can edit). */
 export function suggestHandle(name: string): string {
   const latin = name
     .toLowerCase()
@@ -47,11 +48,28 @@ export function suggestHandle(name: string): string {
     .map((ch) => CYRILLIC_TO_LATIN[ch] ?? ch)
     .join("")
     .normalize("NFKD")
-    .replace(/[̀-ͯʻʼ'’`]/g, "");
+    .replace(/[\u0300-\u036f\u02bb\u02bc'\u2019`]/g, "");
   return latin
-    .replace(/[^a-z0-9]+/g, ".")
-    .replace(/^\.+|\.+$/g, "")
-    .replace(/\.{2,}/g, ".")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
     .slice(0, 30)
-    .replace(/\.+$/g, "");
+    .replace(/-+$/g, "");
+}
+
+type AuthT = {
+  (key: string, values?: Record<string, string | number>): string;
+  has: (key: string) => boolean;
+};
+
+/** Translate a server-side zod issue for one field into the auth namespace's words (never zod's English text). */
+export function fieldIssueMessage(t: AuthT, field: string, code: string): string {
+  if (field === "password" && code === "too_small") return t("field.tooShort", { min: PASSWORD_MIN });
+  if (field === "handle") return t("field.handleFormat");
+  if (field === "email" && (code === "invalid_format" || code === "too_big")) return t("field.invalidEmail");
+  if (field === "name" && code === "too_small") return t("field.required");
+  return t.has(`fieldError.${code}`) ? t(`fieldError.${code}`) : t("fieldError.default");
+}
+
+export function translateFieldIssues(t: AuthT, issues: Record<string, string>): Record<string, string[]> {
+  return Object.fromEntries(Object.entries(issues).map(([field, code]) => [field, [fieldIssueMessage(t, field, code)]]));
 }

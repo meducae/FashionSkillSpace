@@ -19,6 +19,8 @@ export const AI_ERROR_CODES = [
   "not_found",
   "proposal_stale", // the line moved since the reviewed version
   "proposal_decided", // proposal was already accepted/rejected
+  "interrupted", // the server restarted while the run was queued or running
+  "too_many_runs", // per-person hourly budget on the shared Codex login
   "internal",
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];

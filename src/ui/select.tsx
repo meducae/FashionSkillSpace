@@ -18,7 +18,7 @@ import {
 } from "react-aria-components";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { Description, FieldError, Label, fieldLayout, fieldShell, inputText, type FieldSize, type LabelPosition } from "./field";
+import { Description, FieldError, Label, fieldLayout, fieldShell, inputBare, inputText, type FieldSize, type LabelPosition } from "./field";
 import { Glyph } from "./glyphs";
 import { ListBox, ListBoxItem } from "./list-box";
 import { Popover } from "./popover";
@@ -53,16 +53,18 @@ export function Select<T extends object>({
   const t = useTranslations("ui.select");
   return (
     <RACSelect {...props} placeholder={placeholder ?? t("placeholder")} className={fieldLayout(labelPosition, className)}>
-      {label ? <Label>{label}</Label> : null}
+      {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
       <Button
         className={cx(
           fieldShell(size),
           "flex cursor-default items-center gap-2 pr-(--ui-px-xs) pl-(--ui-px-sm) text-left",
           "data-pressed:bg-(color:--ui-wash) data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus",
-          "data-focus-visible:outline-none",
+          "data-focus-visible:outline-hidden",
         )}
       >
-        <SelectValue className="min-w-0 flex-1 truncate data-placeholder:text-ink-3" />
+        <SelectValue className="min-w-0 flex-1 truncate data-placeholder:text-ink-3">
+          {({ selectedText, isPlaceholder, defaultChildren }) => (isPlaceholder ? defaultChildren : selectedText)}
+        </SelectValue>
         <Glyph name="chevron-down" className="size-3.5 shrink-0 text-ink-3" />
       </Button>
       {description ? <Description>{description}</Description> : null}
@@ -97,9 +99,9 @@ export function ComboBox<T extends object>({
   const t = useTranslations("ui.select");
   return (
     <RACComboBox {...props} className={fieldLayout(labelPosition, className)}>
-      {label ? <Label>{label}</Label> : null}
+      {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
       <Group className={cx(fieldShell(size, "focus-within"), "flex items-center")}>
-        <Input placeholder={placeholder} className={cx(inputText, "h-full flex-1 pl-(--ui-px-sm)")} />
+        <Input placeholder={placeholder} className={cx(inputText, inputBare, "h-full flex-1 pl-(--ui-px-sm)")} />
         <Button
           aria-label={t("showOptions")}
           className="flex h-full w-(--ui-h-sm) shrink-0 cursor-default items-center justify-center text-ink-3 transition-colors duration-(--a-dur-1) data-hovered:text-ink"

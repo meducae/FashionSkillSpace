@@ -25,6 +25,7 @@ import { applyFabric, clearPartFields, resetPart, setPartFields, setPresentation
 import { shallowEqual, useStore } from "../state/store";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
+import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
 
 const DEFAULT_PATTERN: PatternTransform = { scale: 1, rotation: 0, offset: [0, 0] };
@@ -76,8 +77,7 @@ function FinishSlider({
         value={value ?? 0.5}
         aria-valuetext={value === null ? t("inspector.asAuthored") : undefined}
         isDisabled={!editable}
-        onChange={(v) => actions.edit((s) => setPartFields(s, partId, { [field]: num(v) }), `part:${partId}:${field}`, "design.edit")}
-        onChangeEnd={() => actions.endGesture()}
+        onChange={(v) => actions.edit((s) => setPartFields(s, partId, { [field]: num(v) }), `part:${partId}:${field}`, "part")}
       />
       {value === null && <p className="text-ui-xs text-ink-3">{t("inspector.asAuthoredHint")}</p>}
       {overridden && editable && (
@@ -85,7 +85,7 @@ function FinishSlider({
           variant="link"
           size="xs"
           className="self-end"
-          onPress={() => actions.edit((s) => clearPartFields(s, partId, [field]), undefined, "design.edit")}
+          onPress={() => actions.edit((s) => clearPartFields(s, partId, [field]), undefined, "part")}
         >
           {t("inspector.reset")}
         </Button>
@@ -102,13 +102,12 @@ function PartInspector({ partId }: { partId: string }) {
   const part = lookups.part(partId);
   if (!part) return null;
   const r = resolvePart(part, shown, lookups);
-  const editable = caps.has("design.edit") && !viewing;
+  const editable = canEditScope(caps, "part") && !viewing;
   const palette = boot.brief?.identity.palette ?? [];
   const pattern = r.override.pattern ?? DEFAULT_PATTERN;
   const showMetal = r.fabric?.category === "metal" || r.override.metalness !== undefined || !r.fabric;
   const set = (patch: Parameters<typeof setPartFields>[2], key?: string) =>
-    actions.edit((s) => setPartFields(s, partId, patch), key, "design.edit");
-  const end = () => actions.endGesture();
+    actions.edit((s) => setPartFields(s, partId, patch), key, "part");
   const setPattern = (patch: Partial<PatternTransform>, key: string) =>
     set({ pattern: { ...pattern, ...patch } }, key);
 
@@ -119,7 +118,7 @@ function PartInspector({ partId }: { partId: string }) {
         meta={r.fabric ? lookups.localized(r.fabric.name) : t("parts.authored")}
         actions={
           editable && Object.keys(r.override).length > 0 ? (
-            <Button variant="quiet" size="xs" onPress={() => actions.edit((s) => resetPart(s, partId), undefined, "design.edit")}>
+            <Button variant="quiet" size="xs" onPress={() => actions.edit((s) => resetPart(s, partId), undefined, "part")}>
               {t("inspector.resetPart")}
             </Button>
           ) : null
@@ -137,10 +136,10 @@ function PartInspector({ partId }: { partId: string }) {
             selectedKey={r.override.material ?? "__authored"}
             onSelectionChange={(key) => {
               const id = String(key);
-              if (id === "__authored") actions.edit((s) => clearPartFields(s, partId, ["material"]), undefined, "design.edit");
+              if (id === "__authored") actions.edit((s) => clearPartFields(s, partId, ["material"]), undefined, "part");
               else {
                 const fabric = lookups.fabric(id);
-                if (fabric) actions.edit((s) => applyFabric(s, [partId], fabric), undefined, "design.edit");
+                if (fabric) actions.edit((s) => applyFabric(s, [partId], fabric), undefined, "part");
               }
             }}
           >
@@ -164,7 +163,7 @@ function PartInspector({ partId }: { partId: string }) {
         title={t("inspector.colour")}
         actions={
           editable && r.override.color ? (
-            <Button variant="link" size="xs" onPress={() => actions.edit((s) => clearPartFields(s, partId, ["color"]), undefined, "design.edit")}>
+            <Button variant="quiet" size="xs" onPress={() => actions.edit((s) => clearPartFields(s, partId, ["color"]), undefined, "part")}>
               {r.fabric ? t("inspector.resetToFabric") : t("inspector.resetToAuthored")}
             </Button>
           ) : null
@@ -173,12 +172,11 @@ function PartInspector({ partId }: { partId: string }) {
         <div className="flex flex-col gap-2 px-3 pb-2">
           {r.color ? (
             <ColorSwatchButton
-              label={t("inspector.colour")}
+              aria-label={t("inspector.colour")}
               value={r.color}
               palette={palette}
               isDisabled={!editable || (r.fabric ? !r.fabric.tintable : false)}
               onChange={(hex: string) => set({ color: hex }, `part:${partId}:color`)}
-              onChangeEnd={end}
             />
           ) : (
             <div className="flex items-center gap-2 text-ui-sm text-ink-2">
@@ -209,7 +207,6 @@ function PartInspector({ partId }: { partId: string }) {
                 value={r.sheenColor}
                 isDisabled={!editable}
                 onChange={(hex: string) => set({ sheenColor: hex }, `part:${partId}:sheenColor`)}
-                onChangeEnd={end}
               />
             ) : (
               <p className="text-ui-xs text-ink-3">{t("inspector.authoredSheenColour")}</p>
@@ -226,7 +223,7 @@ function PartInspector({ partId }: { partId: string }) {
           defaultExpanded={!!r.override.pattern}
           actions={
             editable && r.override.pattern ? (
-              <Button variant="link" size="xs" onPress={() => actions.edit((s) => clearPartFields(s, partId, ["pattern"]), undefined, "design.edit")}>
+              <Button variant="quiet" size="xs" onPress={() => actions.edit((s) => clearPartFields(s, partId, ["pattern"]), undefined, "part")}>
                 {t("inspector.reset")}
               </Button>
             ) : null
@@ -243,7 +240,6 @@ function PartInspector({ partId }: { partId: string }) {
               isDisabled={!editable}
               formatOptions={{ maximumFractionDigits: 2 }}
               onChange={(v: number) => Number.isFinite(v) && setPattern({ scale: v }, `part:${partId}:pattern`)}
-              onScrubEnd={end}
             />
             <Slider
               label={t("inspector.patternRotation")}
@@ -255,7 +251,6 @@ function PartInspector({ partId }: { partId: string }) {
               value={pattern.rotation}
               isDisabled={!editable}
               onChange={(v) => setPattern({ rotation: num(v) }, `part:${partId}:pattern`)}
-              onChangeEnd={end}
             />
             <div className="grid grid-cols-2 gap-2">
               <NumberField
@@ -266,7 +261,6 @@ function PartInspector({ partId }: { partId: string }) {
                 value={pattern.offset[0]}
                 isDisabled={!editable}
                 onChange={(v: number) => Number.isFinite(v) && setPattern({ offset: [v, pattern.offset[1]] }, `part:${partId}:pattern`)}
-                onScrubEnd={end}
               />
               <NumberField
                 label={t("inspector.offsetV")}
@@ -276,7 +270,6 @@ function PartInspector({ partId }: { partId: string }) {
                 value={pattern.offset[1]}
                 isDisabled={!editable}
                 onChange={(v: number) => Number.isFinite(v) && setPattern({ offset: [pattern.offset[0], v] }, `part:${partId}:pattern`)}
-                onScrubEnd={end}
               />
             </div>
             {r.fabric && <p className="text-ui-xs text-ink-3">{t("inspector.patternHint", { cm: r.fabric.tileSizeCm })}</p>}
@@ -315,11 +308,11 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
   const viewing = useStore(store, (s) => !!s.viewing);
   const acc = shown.accessories.find((a) => a.id === accessoryId);
   if (!acc) return null;
-  const editable = caps.has("look.compose") && !viewing;
+  const editable = canEditScope(caps, "accessory") && !viewing;
   const name = lookups.assetName(acc.assetId) ?? t("look.unknown");
   const tr = acc.transform;
   const setTransform = (patch: Partial<typeof tr>, key: string) =>
-    actions.edit((s) => updateAccessory(s, accessoryId, { transform: { ...tr, ...patch } }), key, "look.compose");
+    actions.edit((s) => updateAccessory(s, accessoryId, { transform: { ...tr, ...patch } }), key, "accessory");
   const cm = (m: number) => Math.round(m * 1000) / 10;
 
   return (
@@ -343,7 +336,6 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
                 position[i] = v / 100;
                 setTransform({ position }, `acc:${accessoryId}:position`);
               }}
-              onScrubEnd={() => actions.endGesture()}
             />
           ))}
           <Slider
@@ -356,7 +348,6 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
             value={tr.rotation[1]}
             isDisabled={!editable}
             onChange={(v) => setTransform({ rotation: [tr.rotation[0], num(v), tr.rotation[2]] }, `acc:${accessoryId}:rotation`)}
-            onChangeEnd={() => actions.endGesture()}
           />
           <NumberField
             label={t("inspector.scale")}
@@ -368,12 +359,11 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
             isDisabled={!editable}
             formatOptions={{ maximumFractionDigits: 2 }}
             onChange={(v: number) => Number.isFinite(v) && setTransform({ scale: v }, `acc:${accessoryId}:scale`)}
-            onScrubEnd={() => actions.endGesture()}
           />
           <Switch
             isSelected={acc.visible}
             isDisabled={!editable}
-            onChange={(on: boolean) => actions.edit((s) => updateAccessory(s, accessoryId, { visible: on }), undefined, "look.compose")}
+            onChange={(on: boolean) => actions.edit((s) => updateAccessory(s, accessoryId, { visible: on }), undefined, "accessory")}
           >
             {t("inspector.visible")}
           </Switch>
@@ -385,13 +375,13 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
 
 function PresentationInspector() {
   const t = useTranslations("workspace");
-  const { actions, caps, store, viewportApi } = useWorkspace();
+  const { actions, caps, store, viewportApiRef } = useWorkspace();
   const shown = useShown();
   const viewing = useStore(store, (s) => !!s.viewing);
   const p = shown.presentation;
-  const editable = caps.has("scene.present") && !viewing;
+  const editable = canEditScope(caps, "presentation") && !viewing;
   const set = (patch: Parameters<typeof setPresentation>[1], key?: string) =>
-    actions.edit((s) => setPresentation(s, patch), key, "scene.present");
+    actions.edit((s) => setPresentation(s, patch), key, "presentation");
 
   return (
     <div className="flex flex-col">
@@ -423,7 +413,6 @@ function PresentationInspector() {
             formatOptions={{ maximumFractionDigits: 2 }}
             isDisabled={!editable}
             onChange={(v) => set({ exposure: num(v) }, "presentation:exposure")}
-            onChangeEnd={() => actions.endGesture()}
           />
         </div>
       </PanelSection>
@@ -435,7 +424,6 @@ function PresentationInspector() {
             palette={STUDIO_BACKGROUNDS}
             isDisabled={!editable}
             onChange={(hex: string) => set({ background: hex }, "presentation:background")}
-            onChangeEnd={() => actions.endGesture()}
           />
           <Switch isSelected={p.mannequin} isDisabled={!editable} onChange={(on: boolean) => set({ mannequin: on })}>
             {t("inspector.dressForm")}
@@ -451,7 +439,7 @@ function PresentationInspector() {
               size="xs"
               isDisabled={!editable}
               onPress={() => {
-                const pose = viewportApi.current?.getCameraPose();
+                const pose = viewportApiRef.current?.getCameraPose();
                 if (pose) set({ camera: pose });
               }}
             >
@@ -459,7 +447,7 @@ function PresentationInspector() {
             </Button>
             {p.camera && (
               <>
-                <Button variant="quiet" size="xs" onPress={() => p.camera && viewportApi.current?.setView(p.camera, { animate: true })}>
+                <Button variant="quiet" size="xs" onPress={() => p.camera && viewportApiRef.current?.setView(p.camera, { animate: true })}>
                   {t("inspector.cameraGo")}
                 </Button>
                 <Button variant="quiet" size="xs" isDisabled={!editable} onPress={() => set({ camera: undefined })}>

@@ -2,7 +2,7 @@
  * Small composition helpers shared by the public experiences (landing, discover, folio, house, studio).
  * Page-level layout only — interactive primitives come from src/ui. OWNER: atelier-uipub.
  */
-import { useTranslations } from "next-intl";
+import { DemoDataBadge } from "@/ui/status";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
@@ -27,25 +27,13 @@ export function Eyebrow({
   as?: "p" | "span" | "div" | "h2" | "h3" | "dt";
 }) {
   return (
-    <As className={cx("font-mono text-label text-ink-3 uppercase", className)}>
+    <As className={cx("font-mono text-label text-ink-2 uppercase", className)}>
       {children}
     </As>
   );
 }
 
 /** Marks seeded demonstration records (AGENTS.md: seeded records are labelled "Demo data" wherever shown). */
-export function DemoDataMark({ className, tone = "default" }: { className?: string; tone?: "default" | "inverse" }) {
-  const t = useTranslations("common");
-  return (
-    <span
-      className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 border px-1.5 py-px font-mono text-label uppercase",
-        tone === "inverse" ? "border-ink-inverse/40 text-ink-inverse/80" : "border-line-strong text-ink-2",
-        className,
-      )}
-    >
-      <span aria-hidden="true" className={cx("size-1 rounded-pill", tone === "inverse" ? "bg-ink-inverse/80" : "bg-ink-2")} />
-      {t("demoData")}
-    </span>
-  );
+export function DemoDataMark({ className }: { className?: string }) {
+  return <DemoDataBadge className={className} />;
 }

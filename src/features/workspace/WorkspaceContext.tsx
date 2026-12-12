@@ -16,7 +16,7 @@ export interface WorkspaceContextValue {
   caps: ReadonlySet<Capability>;
   versions: VersionCache;
   actions: WorkspaceActions;
-  viewportApi: { current: ViewportApi | null };
+  viewportApiRef: { current: ViewportApi | null };
 }
 
 export const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);

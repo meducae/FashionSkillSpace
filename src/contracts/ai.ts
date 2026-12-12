@@ -31,7 +31,10 @@ export interface AiRunStep {
   key: AiStepKey;
   status: "active" | "done" | "failed";
   at: string; // ISO
-  /** Optional factual detail, e.g. "4 views, 1024px", "2 items dropped: unknown part p9". */
+  /**
+   * Optional factual detail as a JSON-encoded params object (language-neutral), rendered by the UI through
+   * ICU messages in messages/<locale>/ai.json → steps.<key>.detail, e.g. '{"count":4,"size":1024}' (D-ai).
+   */
   detail?: string;
 }
 

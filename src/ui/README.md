@@ -1,0 +1,75 @@
+# ATELIER component system — `src/ui`
+
+Owner: **atelier-components**. Behaviour and accessibility come from **react-aria-components 1.23**; every visual comes
+from ATELIER tokens (`src/styles/tokens.css`, owned by atelier-identity) plus a thin component layer (`src/ui/ui.css`).
+Live specimens of every component in every state, on both surfaces: **`/internal/design`** (dev only; 404 in production
+unless `ATELIER_INTERNAL_ROUTES=1`).
+
+```ts
+import { Button, IconButton, Surface, toast } from "@/ui";        // client components
+import { StatusTag } from "@/ui/status";                           // server components: prefer per-file imports
+import { buttonStyles } from "@/ui/button-styles";                 // style a plain <a>/<Link> as a button (server-safe)
+```
+
+## Rules of use
+
+- **Surface.** Wrap the workspace root in `<Surface kind="atelier">` (dark tokens + compact density). Overlays
+  (menus, selects, tooltips, dialogs) are portaled to `<body>`; they read the Surface context and render dark/compact too.
+  A raw `data-surface` attribute alone leaves overlays light. `SurfaceProvider` = context only, for elements that set
+  the attributes themselves. `data-density="editorial|workspace"` overrides density locally.
+- **Density.** Sizes are density-aware: `md` is 40px on paper and 28px in the atelier. Use `size="sm"` for dense
+  inspector rows (24px).
+- **className** is for layout (margin, width, grid placement). Don't override colours or sizes with it — use variants.
+- **Icons** are `ReactNode` props (`icon`, `iconEnd`): pass `<Icon name="…" />` from `@/icons`. Built-in glyphs
+  (chevrons, check, close…) come from `src/ui/glyphs.tsx`, which switches to `@/icons` when it lands.
+- **Strings.** Built-in strings (close, retry, clear search, scrub hint…) are localised in `messages/<locale>/ui.json`.
+  Everything you pass (labels, titles) must come from your own namespace.
+- **Focus.** Never `outline-none`/`outline-hidden` + a bare `outline-2` (Tailwind 4.3 keeps the style `none`). Use
+  `focusRing`, `focusRingInset`, `groupFocusRing` (parent marked `group/focus`) or `nativeFocusRing` from `@/ui`.
+- **Named groups only.** Inside components, Tailwind groups are named (`group/choice`, `group/row`, `group/tile`…).
+  A bare `group` leaks hover/selected state into every nested control. Do the same in feature code.
+- **Shortcuts.** One notation everywhere: `"mod+shift+z"` (`mod` = ⌘ on Apple, Ctrl elsewhere). Tooltips and menus
+  only *display* shortcuts. Bind them with `matchShortcut(event, "mod+z", usePlatform())` so the key that works is
+  exactly the one shown.
+- **Truthful states.** `isPending` only while a real request is in flight. `ProgressBar` only with real values.
+  `Spinner` only when the duration is genuinely unknown. Seeded records always show `<DemoDataBadge />`
+  (or `<StatusTag status="seed" />`).
+
+## Components
+
+| Group | Exports | Notes |
+|---|---|---|
+| Surface | `Surface`, `SurfaceProvider`, `useSurface`, `useSurfaceAttributes` | `kind="atelier" \| "editorial"`, optional `density` |
+| Actions | `Button` | `variant` primary · secondary (default) · quiet · danger · link; `size` xs–lg; `icon`, `iconEnd`, `isPending` |
+| | `IconButton` | **required `label`** (aria-label + tooltip), `icon`, `shortcut`, `variant`, `tooltipPlacement` |
+| | `ToggleButton`, `ToggleButtonGroup` | group `variant="segmented" \| "rail"`, travelling indicator; `iconOnly` + `label` + `shortcut` → tooltip |
+| | `Toolbar`, `ToolbarGroup`, `ToolbarSeparator` | arrow-key roving focus; `orientation="vertical"` for tool rails |
+| | `Link` | Next router via RAC RouterProvider, prefetch on hover/focus; `variant` inline · quiet; `isExternal` |
+| | `Tooltip`, `TooltipTrigger`, `Kbd` | `<Tooltip shortcut="mod+k">`; `<Kbd shortcut variant="plain\|cap">` |
+| Inputs | `TextField`, `TextArea`, `SearchField` | `label`, `description`, `errorMessage`, `labelPosition="top\|side"`, `size`; TextField `prefix`/`suffix`; TextArea grows with content |
+| | `NumberField` | **label scrubbing**: drag the label (Shift ×10, Alt ×0.1, Esc restores); `unit`, `onScrubStart`/`onScrubEnd`, `showSteppers` (default on paper only) |
+| | `Slider` | single value; `valueField` = inline editable number; `labelPosition` |
+| | `Select`/`SelectItem`, `ComboBox`/`ComboBoxItem`, `ListBox`/`ListBoxItem`/`ListBoxSection` | items take `icon`, `description`; sections take `title` |
+| | `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Radio` | `Switch labelFirst` for settings rows |
+| | `ColorPicker`, `ColorSwatchButton` | value/onChange in lowercase `#rrggbb`; `palette` swatches; EyeDropper only where supported; `onChangeEnd` for undo steps |
+| Overlays | `Popover`, `Menu`, `MenuItem`, `MenuSection`, `MenuSeparator`, `MenuTrigger`, `SubmenuTrigger` | `Menu` brings its own Popover; items take `icon`, `shortcut`, `description`, `tone="danger"` |
+| | `DialogTrigger`, `Modal`, `Sheet`, `Dialog`, `AlertDialog` | `Dialog title description footer`; `Sheet side="end"`; `AlertDialog confirmLabel tone onConfirm` (return a promise → pending until it settles) |
+| | `toast()`, `toast.success()`, `toast.error()`, `toast.dismiss()`, `Toaster` | Toaster is mounted in `src/app/providers.tsx`. Errors persist; an `action` gives 8 s |
+| Structure | `Tabs`, `TabList`, `Tab`, `TabPanel` | travelling indicator, measured from the selected tab (not RAC SharedElement, which can stick under StrictMode) |
+| | `Disclosure`, `DisclosureGroup`, `DisclosurePanel` | `title`, `actions`, animated height |
+| | `Breadcrumbs`, `Breadcrumb`, `Separator` | |
+| | `Tree`, `TreeItem` | `title`, `icon`, `meta`, `actions` (revealed on hover/focus/selection) |
+| | `GridList`, `GridListItem` | `layout="grid"` + `columns` (min tile px) or `layout="stack"` |
+| Workspace kit | `PanelHeader`, `PanelSection`, `PropertyList`, `PropertyRow`, `ResizeHandle` | ResizeHandle = drop-in for react-resizable-panels `<Separator>` |
+| Feedback | `ProgressBar`, `Meter`, `Spinner`, `Skeleton`, `SkeletonText` | real values only |
+| | `StatusTag`, `DemoDataBadge` | `status` draft · open · approved · changes_requested · withdrawn · superseded · seed, or `tone` + children |
+| | `Avatar`, `AvatarStack`, `presenceIndex`, `presenceClasses` | the same person always gets the same presence colour; `Avatar stacked` = separator ring |
+| | `EmptyState`, `ErrorState`, `InlineAlert` | ErrorState `onRetry` + `isRetrying`; InlineAlert tone info · success · warning · danger · ai |
+| Locale | `LocaleSwitcher` | UZ · RU · EN via the `setLocale` server action + `router.refresh()` |
+| Utils | `cx`, `buttonStyles`, `fieldLayout`, `fieldShell`, `formatShortcut`, `parseShortcut`, `ariaKeyShortcuts`, `matchShortcut`, `usePlatform`, `scrubValue`, `toHex` | |
+
+## Tests
+
+`npx vitest run src/ui` covers scrub maths and the shortcut notation. Interaction behaviour (scrubbing, Esc cancel,
+overlay surfaces, pending alert, toasts, focus rings) was verified in Chrome on `/internal/design`. QA's axe and
+keyboard gate runs on that page (`designKit` flag).

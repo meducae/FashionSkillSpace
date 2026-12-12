@@ -4,7 +4,7 @@
  */
 import { test, expect } from "./support/test";
 import { expectAccessible, tabThrough } from "./support/a11y";
-import { isLanded, needs, type Feature } from "./support/features";
+import { needs, type Feature } from "./support/features";
 
 interface Route {
   name: string;
@@ -17,12 +17,14 @@ interface Route {
 }
 
 const PUBLIC_ROUTES: Route[] = [
-  { name: "landing", path: "/", feature: null, mobile: true },
+  { name: "landing", path: "/", feature: "landing", mobile: true },
   { name: "not found", path: "/qa-missing-page", feature: "shell", mobile: true, status: 404 },
   { name: "sign in", path: "/signin", feature: "auth", mobile: true },
   { name: "sign up", path: "/signup", feature: "auth", mobile: true },
   { name: "discover", path: "/discover", feature: "discover", mobile: true },
   { name: "credits", path: "/credits", feature: "credits", mobile: true },
+  // Dev-only style guide: gates every src/ui primitive (states, overlays, inputs) in one page.
+  { name: "design kit", path: "/internal/design", feature: "designKit", mobile: false },
 ];
 
 for (const route of PUBLIC_ROUTES) {
@@ -50,7 +52,6 @@ for (const route of PUBLIC_ROUTES) {
     }
 
     test("every keyboard stop shows a visible focus indicator", async ({ page }) => {
-      test.skip(!isLanded("shell") && route.path === "/", "the landing has no interactive controls until the shell lands");
       await page.goto(route.path);
       await page.waitForLoadState("networkidle");
       const stops = await tabThrough(page);
@@ -61,14 +62,17 @@ for (const route of PUBLIC_ROUTES) {
 }
 
 test.describe("skip link", () => {
-  test.beforeEach(() => needs("shell"));
+  test.beforeEach(() => needs("shell", "discover"));
   test("the first Tab stop skips to the main content", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/discover");
     await page.keyboard.press("Tab");
-    const first = page.locator(":focus");
-    await expect(first).toHaveAttribute("href", /^#/);
-    const target = (await first.getAttribute("href"))!.slice(1);
+    const first = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return { tag: el?.tagName ?? null, href: el?.getAttribute("href") ?? null };
+    });
+    expect(first.tag, "the first Tab stop must be the skip link (found the dev overlay or nothing)").toBe("A");
+    expect(first.href).toMatch(/^#./);
     await page.keyboard.press("Enter");
-    await expect(page.locator(`[id="${target}"]`)).toBeAttached();
+    await expect(page.locator(`[id="${first.href!.slice(1)}"]`)).toBeAttached();
   });
 });

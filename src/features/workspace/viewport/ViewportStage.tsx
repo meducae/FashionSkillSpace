@@ -107,9 +107,9 @@ function CompareBar() {
   };
   return (
     <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-line bg-surface/95 px-2 py-1 text-ui-sm shadow-overlay">
-      <span className="font-mono text-ink-2">{label(compare.beforeId)}</span>
+      <span className={compare.beforeId === "working" ? "text-ink-2" : "font-mono text-ink-2"}>{label(compare.beforeId)}</span>
       <span aria-hidden className="text-ink-3">→</span>
-      <span className="font-mono text-ink">{label(compare.afterId)}</span>
+      <span className={compare.afterId === "working" ? "text-ink" : "font-mono text-ink"}>{label(compare.afterId)}</span>
       <span aria-hidden className="mx-1 h-4 w-px bg-line" />
       <ToggleButtonGroup
         aria-label={t("compare.mode")}
@@ -337,7 +337,7 @@ function StatusLayer({ onRetry }: { onRetry: () => void }) {
 
 export function ViewportStage() {
   const t = useTranslations("workspace");
-  const { boot, store, actions, viewportApi } = useWorkspace();
+  const { boot, store, actions, viewportApiRef } = useWorkspace();
   const displayed = useDisplayed();
   const ui = useStore(
     store,
@@ -369,10 +369,10 @@ export function ViewportStage() {
 
   const onReady = useCallback<NonNullable<AtelierViewportProps["onReady"]>>(
     (api) => {
-      viewportApi.current = api;
+      viewportApiRef.current = api;
       store.set({ viewport: { kind: "ready" } });
     },
-    [store, viewportApi],
+    [store, viewportApiRef],
   );
 
   return (
@@ -406,7 +406,7 @@ export function ViewportStage() {
       <PatternControl />
       <StatusLayer
         onRetry={() => {
-          viewportApi.current = null;
+          viewportApiRef.current = null;
           store.set({ viewport: { kind: "loading", progress: 0 } });
           setMountKey((k) => k + 1);
         }}

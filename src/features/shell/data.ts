@@ -1,22 +1,28 @@
 import "server-only";
 /**
- * Integration seam between the public experiences and atelier-platform's queries (src/server/queries/*).
+ * Integration seam between the public experiences and atelier-platform's queries (src/server/queries).
  * Every read is wrapped in a Result so one failing section shows its own error state instead of taking the page
- * down. While a platform query does not exist yet, the seam returns an honest empty result (never invented data).
+ * down. Visibility is the platform's job: a null means "not found or not visible to this viewer".
  */
 import type {
   BrandDetailDTO,
-  BrandSummary,
   BriefDTO,
   BriefStatus,
   EvidenceDTO,
   FolioDTO,
+  InvitationDTO,
+  ProjectSummary,
   PublicPieceDTO,
+  ReviewDTO,
+  ShortlistEntryDTO,
+  SubmissionDTO,
   TalentCardDTO,
   VersionSummary,
 } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
 import type { SkillBand, SkillId } from "@/contracts/skills";
+import * as q from "@/server/queries";
+import type { BrandListItem } from "@/server/queries";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -41,17 +47,11 @@ export interface BriefFilters {
 }
 
 export async function listBriefs(filters: BriefFilters = {}): Promise<Result<BriefDTO[]>> {
-  return attempt("listBriefs", async () => {
-    void filters;
-    return [] as BriefDTO[];
-  });
+  return attempt("listBriefs", () => q.listBriefs(filters));
 }
 
 export async function getBrief(briefId: string): Promise<Result<BriefDTO | null>> {
-  return attempt("getBrief", async () => {
-    void briefId;
-    return null;
-  });
+  return attempt("getBrief", () => q.getBrief(briefId));
 }
 
 export interface PieceFilters {
@@ -62,21 +62,24 @@ export interface PieceFilters {
 }
 
 export async function listPublicPieces(filters: PieceFilters = {}): Promise<Result<PublicPieceDTO[]>> {
-  return attempt("listPublicPieces", async () => {
-    void filters;
-    return [] as PublicPieceDTO[];
-  });
+  return attempt("listPublicPieces", () => q.listPublicPieces(filters));
 }
 
 export async function listDesignVersions(designId: string): Promise<Result<VersionSummary[]>> {
-  return attempt("listDesignVersions", async () => {
-    void designId;
-    return [] as VersionSummary[];
-  });
+  return attempt("listDesignVersions", async () => (await q.listDesignVersions(designId)) ?? []);
 }
 
-export async function getFeaturedEvidence(): Promise<Result<EvidenceDTO | null>> {
-  return attempt("getFeaturedEvidence", async () => null);
+/**
+ * One real, visible evidence item for the landing's "Prove" chapter: the approval behind the most recent public
+ * piece, as it appears on its first credited contributor's record. Null when nothing public has been approved yet.
+ */
+export async function getFeaturedEvidence(piece: PublicPieceDTO | null): Promise<Result<EvidenceDTO | null>> {
+  return attempt("getFeaturedEvidence", async () => {
+    const person = piece?.credits[0]?.user;
+    if (!piece || !person) return null;
+    const list = (await q.listEvidenceForUsers([person.id])).get(person.id) ?? [];
+    return list.find((e) => e.version?.id === piece.version.id) ?? null;
+  });
 }
 
 export interface TalentFilters {
@@ -88,26 +91,49 @@ export interface TalentFilters {
 }
 
 export async function listTalent(filters: TalentFilters = {}): Promise<Result<TalentCardDTO[]>> {
-  return attempt("listTalent", async () => {
-    void filters;
-    return [] as TalentCardDTO[];
-  });
+  return attempt("listTalent", () => q.listTalent(filters));
 }
 
-export async function listBrands(): Promise<Result<(BrandSummary & { openBriefs: number })[]>> {
-  return attempt("listBrands", async () => [] as (BrandSummary & { openBriefs: number })[]);
+/** Houses only (education providers are brands of kind "education" and are listed with mentors, not here). */
+export async function listBrands(): Promise<Result<BrandListItem[]>> {
+  return attempt("listBrands", async () => (await q.listBrands()).filter((b) => b.kind === "house"));
 }
 
-export async function getBrandBySlug(slug: string): Promise<Result<BrandDetailDTO | null>> {
-  return attempt("getBrandBySlug", async () => {
-    void slug;
-    return null;
-  });
+export async function getBrandBySlug(slug: string): Promise<Result<(BrandDetailDTO & { kind: "house" | "education" }) | null>> {
+  return attempt("getBrandBySlug", () => q.getBrandBySlug(slug));
 }
 
 export async function getFolio(handle: string): Promise<Result<FolioDTO | null>> {
-  return attempt("getFolio", async () => {
-    void handle;
-    return null;
+  return attempt("getFolio", () => q.getFolio(handle));
+}
+
+export async function listBriefTeams(briefId: string): Promise<Result<{ teams: ProjectSummary[]; hiddenCount: number }>> {
+  return attempt("listBriefTeams", async () => {
+    const r = await q.listBriefTeams(briefId);
+    return { teams: r?.projects ?? [], hiddenCount: r?.hiddenCount ?? 0 };
   });
+}
+
+export async function listSubmissions(briefId: string): Promise<Result<SubmissionDTO[]>> {
+  return attempt("listSubmissions", async () => (await q.listSubmissions(briefId)) ?? []);
+}
+
+export async function listMyProjects(): Promise<Result<ProjectSummary[]>> {
+  return attempt("listMyProjects", () => q.listMyProjects());
+}
+
+export async function listMyReviews(as: "reviewer" | "requester"): Promise<Result<ReviewDTO[]>> {
+  return attempt("listMyReviews", () => q.listMyReviews({ as, status: ["open"] }));
+}
+
+export async function listMyInvitations(): Promise<Result<InvitationDTO[]>> {
+  return attempt("listMyInvitations", () => q.listMyInvitations("pending"));
+}
+
+export async function listShortlist(briefId: string): Promise<Result<ShortlistEntryDTO[]>> {
+  return attempt("listShortlist", () => q.listShortlist(briefId));
+}
+
+export async function listMyHouseBriefs(): Promise<Result<BriefDTO[]>> {
+  return attempt("listMyHouseBriefs", () => q.listMyHouseBriefs());
 }

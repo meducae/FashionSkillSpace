@@ -1,0 +1,322 @@
+"use client";
+/**
+ * Version timeline — how the piece evolved. One lane per alternative (the Line first), versions in a shared column
+ * grid by version number so forks and adoptions line up in time. Click = open read-only; ⌘/Shift-click (or the
+ * pick box) selects two for Compare. Approved alternatives stay as parallel lanes; "Adopt" replaces the Line.
+ */
+import { useEffect, useMemo, useRef } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { AnimatePresence, motion } from "motion/react";
+import type { VersionSummary } from "@/contracts/domain";
+import { Button, IconButton, Menu, MenuItem, MenuSeparator, MenuTrigger, PanelHeader, StatusTag } from "@/ui";
+import { cx } from "@/ui/cx";
+import { shallowEqual, useStore } from "../state/store";
+import { isDirty } from "../state/workspace";
+import { WsIcon } from "../ui/icons";
+import { useWorkspace } from "../WorkspaceContext";
+import { layoutTimeline, type TimelineLane } from "./lanes";
+
+const LABEL_W = 168;
+const COL_W = 72;
+const ROW_H = 80;
+const THUMB = 48;
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function previewUrl(v: VersionSummary): string | null {
+  const p = v.previews.find((x) => x.view === "three_quarter") ?? v.previews.find((x) => x.view === "front") ?? v.previews[0];
+  return p?.url ?? null;
+}
+
+function VersionCard({ version, column }: { version: VersionSummary; column: number }) {
+  const t = useTranslations("workspace");
+  const format = useFormatter();
+  const { store, actions, caps, boot } = useWorkspace();
+  const { isBase, isViewing, picked, compareSide } = useStore(
+    store,
+    (s) => ({
+      isBase: s.base?.id === version.id,
+      isViewing: s.viewing?.id === version.id,
+      picked: s.picks.includes(version.id),
+      compareSide: s.compare ? (s.compare.beforeId === version.id ? "before" : s.compare.afterId === version.id ? "after" : null) : null,
+    }),
+    shallowEqual,
+  );
+  const url = previewUrl(version);
+  const openReview = boot.reviews.find((r) => r.version.id === version.id && r.status === "open");
+  const sameLane = version.alternativeId === store.get().alternativeId;
+  const originLabel =
+    version.origin === "manual" ? null : t(`timeline.origin.${version.origin}`);
+
+  return (
+    <motion.div
+      layout="position"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: EASE }}
+      className="group absolute top-0 flex flex-col items-center gap-1 pt-2"
+      style={{ left: LABEL_W + column * COL_W, width: COL_W }}
+    >
+      <div className="relative">
+        <button
+          type="button"
+          aria-pressed={isViewing}
+          aria-label={t("timeline.cardLabel", {
+            number: version.number,
+            name: version.author.name,
+            date: format.dateTime(new Date(version.createdAt), { dateStyle: "medium", timeStyle: "short" }),
+          })}
+          title={version.note || undefined}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey) actions.togglePick(version.id);
+            else if (isBase && !store.get().viewing) actions.backToWorking();
+            else void actions.viewVersion(version.id);
+          }}
+          className={cx(
+            "relative block overflow-hidden rounded-xs border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
+            isViewing || compareSide ? "border-selection ring-1 ring-selection" : picked ? "border-focus" : "border-line hover:border-line-strong",
+          )}
+          style={{ width: THUMB, height: THUMB }}
+        >
+          {url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- immutable blob previews behind authz
+            <img src={url} alt="" width={THUMB} height={THUMB} loading="lazy" className="h-full w-full object-cover" />
+          ) : (
+            <span
+              className="flex h-full w-full items-center justify-center px-1 text-center text-ui-xs leading-tight text-ink-3"
+              title={t("timeline.noPreviewHelp")}
+            >
+              {t("timeline.noPreview")}
+            </span>
+          )}
+          {compareSide && (
+            <span className="absolute inset-x-0 bottom-0 bg-selection py-px text-center text-ui-xs text-ink-inverse">
+              {t(`compare.${compareSide}`)}
+            </span>
+          )}
+        </button>
+        {version.approved && (
+          <span className="absolute -top-1.5 -right-1.5 rounded-pill bg-surface text-success" title={t("timeline.approved")}>
+            <WsIcon name="verified" label={t("timeline.approved")} />
+          </span>
+        )}
+        {openReview && !version.approved && (
+          <span className="absolute -top-1 -right-1 size-2 rounded-pill bg-warning ring-2 ring-surface" title={t("timeline.inReview")} role="img" aria-label={t("timeline.inReview")} />
+        )}
+        {isBase && <span aria-hidden className="absolute -bottom-1 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-pill bg-accent" />}
+        <div className="absolute -top-1 -left-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+          <MenuTrigger>
+            <IconButton size="xs" variant="secondary" label={t("timeline.actions", { number: version.number })} icon={<WsIcon name="more" />} />
+            <Menu
+              onAction={(key) => {
+                switch (key) {
+                  case "open":
+                    return void actions.viewVersion(version.id);
+                  case "pick":
+                    return actions.togglePick(version.id);
+                  case "compareWorking":
+                    return void actions.startCompare(version.id, "working");
+                  case "restore":
+                    return actions.openDialog({ kind: "restore", versionId: version.id });
+                  case "alternative":
+                    return actions.openDialog({ kind: "alternative", fromVersionId: version.id });
+                  case "signoff":
+                    return actions.openDialog({ kind: "signoff", versionId: version.id });
+                }
+              }}
+            >
+              <MenuItem id="open">{t("timeline.open")}</MenuItem>
+              <MenuItem id="pick">{picked ? t("timeline.unpick") : t("timeline.pick")}</MenuItem>
+              <MenuItem id="compareWorking">{t("timeline.compareWorking")}</MenuItem>
+              <MenuSeparator />
+              {caps.has("design.version") && sameLane && !isBase ? <MenuItem id="restore">{t("timeline.restore")}</MenuItem> : null}
+              {caps.has("design.alternative") ? <MenuItem id="alternative">{t("timeline.alternative")}</MenuItem> : null}
+              {caps.has("review.request") && !openReview && !version.approved ? <MenuItem id="signoff">{t("timeline.signoff")}</MenuItem> : null}
+              {openReview ? (
+                <MenuItem id="review" href={`/projects/${boot.project.id}/reviews/${openReview.id}`}>
+                  {t("timeline.openReview")}
+                </MenuItem>
+              ) : null}
+            </Menu>
+          </MenuTrigger>
+        </div>
+      </div>
+      <div className="flex max-w-full items-center gap-1 px-1 text-ui-xs leading-none">
+        <span className={cx("font-mono", isBase ? "text-ink" : "text-ink-2")}>V{version.number}</span>
+        {originLabel && (
+          <span className={version.origin === "ai_proposal" ? "text-ai" : "text-ink-3"} title={originLabel}>
+            <WsIcon
+              name={version.origin === "ai_proposal" ? "ai" : version.origin === "restore" ? "restore" : version.origin === "adopt" ? "adopt" : "upload"}
+              label={originLabel}
+            />
+          </span>
+        )}
+      </div>
+      <span className="max-w-full truncate px-1 text-ui-xs leading-none text-ink-3">{version.author.name.split(" ")[0]}</span>
+    </motion.div>
+  );
+}
+
+function LaneHeader({ lane }: { lane: TimelineLane }) {
+  const t = useTranslations("workspace");
+  const { store, actions, caps } = useWorkspace();
+  const current = useStore(store, (s) => s.alternativeId === lane.alternative.id);
+  const alt = lane.alternative;
+  const name = lane.isLine ? t("alternatives.line") : alt.name;
+  return (
+    <div
+      className="sticky left-0 z-10 flex h-full flex-col justify-center gap-1 border-r border-line bg-surface px-3"
+      style={{ width: LABEL_W }}
+    >
+      <div className="flex min-w-0 items-center gap-1.5">
+        {current && <span aria-hidden className="size-1.5 shrink-0 rounded-pill bg-accent" />}
+        <span className={cx("truncate text-ui-sm", current ? "text-ink" : "text-ink-2")}>{name}</span>
+      </div>
+      {!lane.isLine && (
+        <div className="flex min-w-0 items-center gap-1.5 text-ui-xs text-ink-3">
+          <span className="truncate">{t(`alternatives.kind.${alt.kind}`)}</span>
+          {alt.status !== "open" ? (
+            <StatusTag tone={alt.status === "adopted" ? "success" : "muted"}>{t(`alternatives.status.${alt.status}`)}</StatusTag>
+          ) : lane.head?.approved ? (
+            <span className="shrink-0 text-success" title={t("timeline.approvedParallelHelp")}>
+              {t("timeline.approvedParallel")}
+            </span>
+          ) : null}
+        </div>
+      )}
+      <div className="flex gap-1">
+        {!current && (
+          <Button variant="quiet" size="xs" onPress={() => void actions.switchAlternative(alt.id)}>
+            {t("timeline.work")}
+          </Button>
+        )}
+        {!lane.isLine && alt.status === "open" && caps.has("alternative.adopt") && lane.head && (
+          <Button variant="quiet" size="xs" onPress={() => actions.openDialog({ kind: "adopt", alternativeId: alt.id })}>
+            {t("timeline.adopt")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function VersionTimeline() {
+  const t = useTranslations("workspace");
+  const { boot, store, actions, caps } = useWorkspace();
+  const { picks, dirty, alternativeId, viewingId } = useStore(
+    store,
+    (s) => ({ picks: s.picks, dirty: isDirty(s), alternativeId: s.alternativeId, viewingId: s.viewing?.id ?? null }),
+    shallowEqual,
+  );
+  const layout = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  const laneIndex = layout.lanes.findIndex((l) => l.alternative.id === alternativeId);
+  const workingColumn = layout.columns.length; // the working copy sits after the newest version
+  const width = LABEL_W + (layout.columns.length + 1) * COL_W + 24;
+
+  // Keep the newest version in view as versions arrive.
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+  }, [layout.columns.length]);
+
+  const linkPaths = layout.links
+    .map((link) => {
+      const fromCol = layout.columnOf.get(link.from);
+      const fromLane = layout.laneOf.get(link.from);
+      const toLane = link.to.startsWith("lane:") ? layout.lanes.findIndex((l) => `lane:${l.alternative.id}` === link.to) : layout.laneOf.get(link.to);
+      const toCol = link.to.startsWith("lane:") ? (fromCol ?? 0) + 1 : layout.columnOf.get(link.to);
+      if (fromCol === undefined || fromLane === undefined || toLane === undefined || toLane < 0 || toCol === undefined) return null;
+      const x1 = LABEL_W + fromCol * COL_W + COL_W / 2;
+      const down = toLane > fromLane;
+      const x2 = LABEL_W + toCol * COL_W + COL_W / 2 - THUMB / 2 - 2;
+      const y2 = toLane * ROW_H + 8 + THUMB / 2;
+      const r = 8;
+      // Leave the source card from its right edge, drop through the gutter between columns, enter the target from the left.
+      const sx = x1 + THUMB / 2;
+      const sy = fromLane * ROW_H + 8 + THUMB / 2;
+      const gx = x1 + COL_W / 2;
+      const d =
+        toLane === fromLane
+          ? `M${sx},${y2} L${x2},${y2}`
+          : `M${sx},${sy} L${gx - r},${sy} Q${gx},${sy} ${gx},${sy + (down ? r : -r)} L${gx},${y2 + (down ? -r : r)} Q${gx},${y2} ${gx + r},${y2} L${x2},${y2}`;
+      return { key: `${link.kind}-${link.from}-${link.to}`, kind: link.kind, d };
+    })
+    .filter(Boolean) as { key: string; kind: string; d: string }[];
+
+  return (
+    <section aria-label={t("timeline.label")} className="flex h-full min-h-0 flex-col border-t border-line bg-surface">
+      <PanelHeader
+        title={t("timeline.title")}
+        meta={t("timeline.count", { count: boot.versions.length })}
+        actions={
+          <div className="flex items-center gap-2">
+            <AnimatePresence>
+              {picks.length > 0 && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-ui-xs text-ink-2">
+                  <span>{t("timeline.picked", { count: picks.length })}</span>
+                  <Button variant="secondary" size="xs" icon={<WsIcon name="compare" />} isDisabled={picks.length !== 2} onPress={() => void actions.startCompare()}>
+                    {t("timeline.compare")}
+                  </Button>
+                  <Button variant="quiet" size="xs" onPress={() => actions.clearPicks()}>
+                    {t("timeline.clear")}
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {picks.length === 0 && <span className="text-ui-xs text-ink-3">{t("timeline.hint")}</span>}
+          </div>
+        }
+      />
+      {boot.versions.length === 0 ? (
+        <div className="flex flex-1 items-center px-4 text-ui-sm text-ink-3">
+          {caps.has("design.version") ? t("timeline.emptyEditor") : t("timeline.empty")}
+        </div>
+      ) : (
+        <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
+          <div className="relative" style={{ width, height: layout.lanes.length * ROW_H }}>
+            <svg aria-hidden className="pointer-events-none absolute inset-0" width={width} height={layout.lanes.length * ROW_H}>
+              {linkPaths.map((p) => (
+                <path
+                  key={p.key}
+                  d={p.d}
+                  fill="none"
+                  stroke={p.kind === "adopt" ? "var(--a-success)" : "var(--a-line-strong)"}
+                  strokeWidth={1}
+                  strokeDasharray={p.kind === "adopt" ? "3 3" : undefined}
+                />
+              ))}
+            </svg>
+            {layout.lanes.map((lane, li) => (
+              <div key={lane.alternative.id} className="absolute inset-x-0 border-b border-line" style={{ top: li * ROW_H, height: ROW_H }}>
+                <LaneHeader lane={lane} />
+                <AnimatePresence initial={false}>
+                  {lane.versions.map((v) => (
+                    <VersionCard key={v.id} version={v} column={layout.columnOf.get(v.id)!} />
+                  ))}
+                </AnimatePresence>
+                {li === laneIndex && dirty && (
+                  <button
+                    type="button"
+                    onClick={() => actions.backToWorking()}
+                    aria-pressed={!viewingId}
+                    className="absolute top-2 flex flex-col items-center gap-1"
+                    style={{ left: LABEL_W + workingColumn * COL_W, width: COL_W }}
+                  >
+                    <span
+                      aria-hidden
+                      className={cx("rounded-xs border border-dashed", viewingId ? "border-line-strong" : "border-accent")}
+                      style={{ width: THUMB, height: THUMB }}
+                    />
+                    <span className="px-1 text-ui-xs leading-none text-ink-2">{t("timeline.workingShort")}</span>
+                    <span className="px-1 text-ui-xs leading-none text-ink-3">{t("timeline.unsaved")}</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -32,7 +32,7 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
   return (
     <div className="sticky top-14 z-30 border-y border-line bg-bg" aria-busy={pending || undefined}>
       <div className={cx(frameClass, "flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-10")}>
-        <nav aria-label={t("views.label")} className="-mx-1 overflow-x-auto">
+        <nav aria-label={t("views.label")} className="overflow-x-auto">
           <ul className="flex min-w-max items-center gap-1">
             {DISCOVER_VIEWS.map((view) => {
               const current = params.view === view;

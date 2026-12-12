@@ -7,7 +7,6 @@
  * outside that div; they read the context and stamp the same attributes on their own root, so a menu opened
  * from the workspace is dark and compact too. A raw `data-surface` attribute alone cannot do that.
  */
-import "./ui.css";
 import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./cx";
 

@@ -9,6 +9,11 @@
  *   ATELIER_CODEX_AUTH_SOURCE    auth.json to link into the isolated CODEX_HOME (default ~/.codex/auth.json)
  *   ATELIER_AI_EFFORT_<KIND>     per-task reasoning effort override, e.g. ATELIER_AI_EFFORT_CREATIVE_REVIEW=high
  *   ATELIER_AI_TIMEOUT_<KIND>    per-task timeout override in seconds
+ *   ATELIER_AI_TEST_DOUBLE       "1" + CODEX_BIN pointing at src/server/ai/codex/__fixtures__/fake-codex.mjs → the
+ *                                deterministic test double (e2e only). Runs are recorded with model "test-double" and
+ *                                the UI labels them; FAKE_CODEX_* variables are passed through to the double only.
+ *                                Refused when NODE_ENV=production unless ATELIER_E2E=1 is also set (then AI reports
+ *                                codex_missing instead of ever answering with the double).
  */
 import os from "node:os";
 import path from "node:path";
@@ -63,17 +68,32 @@ export interface AiConfig {
   runsDir: string;
   concurrency: number;
   disabled: boolean;
+  /** The e2e test double is active (never on by accident: needs both the flag and the fixture path). */
+  testDouble: boolean;
+}
+
+const warned = new Set<string>();
+function warnOnce(message: string): void {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.error(message);
 }
 
 export function aiConfig(): AiConfig {
   const concurrency = Number(process.env.ATELIER_AI_CONCURRENCY);
+  const codexBin = process.env.CODEX_BIN?.trim() || DEFAULT_CODEX_BIN;
+  const wantsDouble = process.env.ATELIER_AI_TEST_DOUBLE === "1" && path.basename(codexBin) === "fake-codex.mjs";
+  const productionGuard = process.env.NODE_ENV === "production" && process.env.ATELIER_E2E !== "1";
+  if (wantsDouble && productionGuard) warnOnce("[ai] ATELIER_AI_TEST_DOUBLE ignored in production (set ATELIER_E2E=1 for e2e builds)");
+  const testDouble = wantsDouble && !productionGuard;
   return {
-    codexBin: process.env.CODEX_BIN?.trim() || DEFAULT_CODEX_BIN,
-    model: process.env.ATELIER_AI_MODEL?.trim() || DEFAULT_MODEL,
+    codexBin,
+    model: testDouble ? "test-double" : process.env.ATELIER_AI_MODEL?.trim() || DEFAULT_MODEL,
     codexHome: path.join(dataDir(), "codex-home"),
     authSource: process.env.ATELIER_CODEX_AUTH_SOURCE?.trim() || path.join(os.homedir(), ".codex", "auth.json"),
     runsDir: path.join(os.tmpdir(), "atelier-ai-runs"),
     concurrency: Number.isInteger(concurrency) ? Math.min(2, Math.max(1, concurrency)) : 1,
     disabled: ["1", "true", "on"].includes((process.env.ATELIER_AI_DISABLED ?? "").trim().toLowerCase()),
+    testDouble,
   };
 }

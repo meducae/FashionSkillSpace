@@ -73,6 +73,19 @@ function suggest(fg: string, surfaces: string[], min: number): string | null {
 
 for (const [theme, tokens] of themes) {
   table.push(`\n${theme}`);
+  // Guard against a silent pass: if values stop being hex (oklch(), var()…), nothing would be compared.
+  const missing = [...SURFACES, ...TEXT, "accent-ink"].filter((t) => !tokens.has(t));
+  if (missing.length > 0) {
+    findings.push(
+      finding({
+        check: "a11y/token-contrast-parse",
+        severity: "error",
+        file: FILE,
+        owner: "atelier-qa",
+        message: `${theme}: could not read hex values for ${missing.map((t) => `--a-${t}`).join(", ")}; extend scripts/qa-contrast.ts to the new value format before trusting this check`,
+      }),
+    );
+  }
   const check = (fg: string, bg: string, min: number, kind: "text" | "non-text") => {
     const a = tokens.get(fg);
     const b = tokens.get(bg);

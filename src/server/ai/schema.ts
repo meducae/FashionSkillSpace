@@ -79,6 +79,11 @@ export const aiRuns = sqliteTable(
     startedAt: text("started_at"),
     finishedAt: text("finished_at"),
     updatedAt: text("updated_at").notNull(),
+    /**
+     * Liveness of a queued/running run, refreshed every few seconds by the process that owns it. A run whose
+     * heartbeat is stale was lost to a restart and is marked `interrupted` (safe with several processes).
+     */
+    heartbeatAt: text("heartbeat_at"),
   },
   (t) => [
     index("ai_runs_project_idx").on(t.projectId, t.createdAt),

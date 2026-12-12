@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "title": "{name} · Folio",
+    "description": "Work and verified evidence by {name} on ATELIER 3D."
+  },
+  "nav": {
+    "label": "Folio sections",
+    "work": "Work",
+    "skills": "Skills",
+    "evidence": "Evidence",
+    "credits": "Credits",
+    "briefs": "Briefs"
+  },
+  "masthead": {
+    "eyebrow": "Folio",
+    "standing": "{items, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}} · {projects, plural, one {# project} other {# projects}} · {reviewers, plural, one {verified by # person} other {verified by # people}}",
+    "notCounted": "{versions, plural, one {# version saved} other {# versions saved}} · {notes, plural, one {# note written} other {# notes written}} — recorded, not counted toward skills",
+    "disciplines": "Disciplines",
+    "links": "Elsewhere",
+    "own": "This is your Folio.",
+    "manage": "Manage in Studio"
+  },
+  "work": {
+    "eyebrow": "Selected work",
+    "title": "Selected work",
+    "empty": "Nothing has been published to this Folio yet.",
+    "emptyOwn": "Approved work you are credited on can be published from your Studio.",
+    "project": "Project",
+    "version": "Version {number}",
+    "statement": "Statement",
+    "credits": "Credits on this version",
+    "evidence": "Evidence behind this piece",
+    "more": "More work",
+    "show": "Show {title}",
+    "interact": "Drag to turn · scroll or pinch to zoom",
+    "noPreview": "No preview"
+  },
+  "skills": {
+    "eyebrow": "Proof of Skill",
+    "title": "Verified skills",
+    "lede": "Bands come only from verified evidence. Every line links to the items behind it.",
+    "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
+    "seeEvidence": "See the evidence",
+    "howMeasured": "What counts as evidence",
+    "relative": "Relative strength on a 0–100 scale",
+    "empty": "No verified skills yet. Skills appear when an art director, a house or a mentor signs off on work this person contributed to.",
+    "method": "How skills are computed"
+  },
+  "ledger": {
+    "eyebrow": "Evidence ledger",
+    "title": "Evidence",
+    "lede": "Every item is a decision by someone credible, about a specific piece of work, on a specific date.",
+    "filtered": "Evidence for {skill}",
+    "showAll": "Show all evidence",
+    "kind": {
+      "approved_version": "Approved version",
+      "brief_selection": "Brief selection",
+      "mentor_verification": "Mentor verification",
+      "review_given": "Review given"
+    },
+    "privateProject": "Private project",
+    "privateNote": "Details are visible to the project’s team only.",
+    "as": "as {role}",
+    "verifiedBy": "Verified by",
+    "criteria": "Criteria",
+    "score": "{score} of 5",
+    "skills": "Evidences",
+    "brief": "Brief",
+    "version": "V{number}",
+    "empty": "No evidence is visible to you yet.",
+    "emptyFiltered": "No visible evidence for this skill.",
+    "count": "{count, plural, one {# item} other {# items}}"
+  },
+  "credits": {
+    "eyebrow": "Credits",
+    "title": "Credits",
+    "versions": "{count, plural, one {# version credited} other {# versions credited}}",
+    "empty": "No project credits yet."
+  },
+  "briefs": {
+    "eyebrow": "Brief outcomes",
+    "title": "Briefs",
+    "outcome": {
+      "submitted": "Submitted",
+      "shortlisted": "Shortlisted",
+      "selected": "Selected"
+    },
+    "empty": "No brief submissions yet."
+  },
+  "error": "This Folio could not be loaded.",
+  "retry": "Try again"
+}

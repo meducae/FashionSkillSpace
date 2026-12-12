@@ -16,8 +16,19 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | Id | Sev | Owner | Status | Title |
 |---|---|---|---|---|
 | QA-001 | S2 | lead | verified | `npm run lint` lints build output: ~9k false findings hide real ones |
-| QA-002 | S2 | atelier-identity | open | Text tokens below WCAG AA: `ink-3` (both themes), `accent` and `accent-ink` (atelier), `warning` (editorial) |
+| QA-002 | S2 | atelier-identity | verified | Text tokens below WCAG AA: `ink-3` (both themes), `accent` and `accent-ink` (atelier), `warning` (editorial) |
 | QA-003 | S3 | lead | verified | No npm scripts for the QA checks |
+| QA-004 | S1 | atelier-platform | verified | `INSERT OR REPLACE` rewrites an "immutable" version: the append-only triggers do not fire |
+| QA-005 | S3 | atelier-platform | verified | Per-IP rate limits trust a client-supplied `X-Forwarded-For` |
+| QA-006 | S3 | atelier-platform | verified | Request bodies are fully buffered before the size limit applies (chunked uploads) |
+| QA-007 | S3 | atelier-platform | verified | SSE (not yet built): authorisation must be re-checked while the stream is open |
+| QA-008 | S2 | atelier-uipub, atelier-components | verified | Focus ring never renders: `outline-none` + `data-focus-visible:outline-2` (Tailwind v4) — 14 places |
+| QA-009 | S2 | atelier-uipub | verified | Wordmark link fails WCAG 2.5.3 label-in-name (`aria-label="ATELIER 3D"` vs visible "Atelier" + hidden "3D") |
+| QA-010 | S2 | atelier-components | verified | `<kbd aria-label>`: aria-label is prohibited on an element with no role (shortcut names not announced reliably) |
+| QA-011 | S3 | atelier-components | verified | Danger button hover/pressed text 3.97:1; disabled specimens on /internal/design not marked disabled |
+| QA-012 | S2 | atelier-ai | verified | Talent-match runs are shared with the whole house but built from the requester's personal evidence visibility |
+| QA-013 | S2 | atelier-uipub (+ lead contract) | open | Server field errors never reach the forms: UI expects zod `flatten()` shape, API sends an issue array |
+| QA-014 | S2 | atelier-platform | open | `npm run db:seed` fails on any already-seeded database ("evidence is immutable"): demo reset is broken |
 
 ---
 
@@ -37,7 +48,7 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
   `"storage/**"`, `"assets-lab/**"`, `".sessions/**"`, `"test-results/**"`, `"playwright-report/**"`).
   Until then `scripts/qa-static.ts` passes these as `--ignore-pattern` and reports the config gap as a finding.
 
-### QA-002 · S2 · atelier-identity · open — text tokens below WCAG AA contrast
+### QA-002 · S2 · atelier-identity · verified — text tokens below WCAG AA contrast
 
 - **Where:** `src/styles/tokens.css` (values are identity's; names are the lead's contract).
 - **Repro:** `npx tsx scripts/qa-contrast.ts`. Axe confirms it in use: on `/` the 12px tagline
@@ -64,3 +75,169 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 - **Fix:** add `"qa": "tsx scripts/qa-static.ts"`, `"qa:i18n": "tsx scripts/qa-i18n.ts"`,
   `"qa:scan": "tsx scripts/qa-scan.ts"` and `"qa:contrast": "tsx scripts/qa-contrast.ts"`, so every session can run
   the same checks QA runs before reporting a milestone.
+
+### QA-004 · S1 · atelier-platform · verified — `INSERT OR REPLACE` rewrites an "immutable" version
+
+- **Where:** `drizzle/0001_append_only_triggers.sql` and `src/server/db/index.ts:51-54` (connection pragmas).
+- **Repro:** `node e2e/fixtures/sqlite-replace-probe.mjs` builds the same `versions` table and triggers:
+  `UPDATE` → blocked · `DELETE` → blocked · `ON CONFLICT DO UPDATE` → blocked ·
+  **`INSERT OR REPLACE INTO versions VALUES ('v1', 'rewritten')` → allowed, row rewritten.**
+  SQLite fires DELETE triggers for rows removed by REPLACE conflict resolution only when `recursive_triggers` is ON.
+  It is OFF by default, and the connection does not enable it. The same applies to `review_decisions` and `evidence`.
+- **Expected:** no statement can replace a version, decision or evidence row outside the seed's maintenance window.
+- **Impact:** the hash chain still exposes a changed state on read. But a REPLACE that writes a self-consistent row
+  (a buggy upsert path, a script, a future "repair" tool) silently rewrites history, and the triggers are meant to
+  be the second line of defence.
+- **Fix:** `client.pragma("recursive_triggers = ON")` next to `foreign_keys = ON`. With it on, the probe's REPLACE
+  is refused ("append-only"). Add a case to `src/server/db/db.test.ts`: `INSERT OR REPLACE` on an existing version,
+  decision and evidence id must throw.
+
+### QA-005 · S3 · atelier-platform · verified — per-IP rate limits trust a client-supplied `X-Forwarded-For`
+
+- **Where:** `src/server/auth/rate-limit.ts:56-59` `clientAddress()`.
+- **Repro:** nothing in front of `next dev`/`next start` strips the header, so every sign-in attempt can send a new
+  `X-Forwarded-For: 10.0.0.<n>` and gets a fresh per-IP bucket. The per-account limit still holds.
+- **Fix:** read `X-Forwarded-For`/`X-Real-IP` only when `ATELIER_TRUST_PROXY=1`; otherwise use one shared key, so
+  per-IP behaves as a global limit locally.
+
+### QA-006 · S3 · atelier-platform · verified — request bodies are buffered before the size limit applies
+
+- **Where:** `src/server/http.ts:107-111` `readJson()`. The upcoming multipart upload route is at risk too.
+- **Repro:** a request without `Content-Length` (chunked) is read whole by `request.text()` before `maxBytes` is
+  checked. `request.formData()` buffers multipart uploads the same way, and route handlers have no body limit.
+- **Fix:** read `request.body` as a stream with a running byte count and abort past the limit (413). For uploads,
+  also reject a declared `Content-Length` above `LIMITS.assetUploadBytes` before reading anything.
+
+### QA-007 · S3 · atelier-platform · verified — SSE: re-check access while the stream is open (pre-emptive)
+
+- **Where:** the future `GET /api/projects/:id/events` route plus `src/server/realtime/bus.ts`.
+- **Risk:** if access is checked only at connect time, a member who is removed (or a project switched to private)
+  keeps receiving events. Presence events carry names and handles, so membership of a private project leaks.
+- **Fix:** on every heartbeat (15 s), re-run `canViewProject` for the connection's viewer and close the stream with an
+  `event: revoked` when it fails. QA's privacy spec will cover it: remove a member → the stream closes within one
+  heartbeat.
+
+**Reviewed and sound (2026-12-13):** session tokens (32 random bytes, only the SHA-256 is stored, format checked,
+expiry); scrypt with a timing-safe compare and a dummy hash for unknown accounts; httpOnly + SameSite=Lax cookie;
+`requireProject` answers not_found for invisible projects (no existence oracle); `canReadBlob` (public / own /
+visible project refs); the blob store derives paths only from a validated sha256 (no traversal), verifies on read
+and sniffs types (no SVG/HTML served); the Origin check (a browser cannot add `X-Forwarded-Host` cross-origin
+without a preflight); the hash chain covers provenance (`aiRunId`, restore and adopt links).
+
+### QA-008 · S2 · atelier-uipub + atelier-components · verified — focus ring never renders (Tailwind v4 `outline-none`)
+
+- **Repro:** on `/signin`, Tab to **Sign in**: the button has `data-focus-visible` and `:focus-visible` matches,
+  but the computed `outline-style` is `none` and nothing is drawn (`.sessions/shots/qa/signin-button-focus.png`).
+  `e2e/a11y.spec.ts` ("every keyboard stop shows a visible focus indicator") fails on `/signin` and `/signup`.
+- **Cause:** in Tailwind v4, `outline-none` sets `--tw-outline-style: none` and `outline-2` reuses
+  `outline-style: var(--tw-outline-style)`, so `outline-none data-focus-visible:outline-2 data-focus-visible:outline-focus`
+  never shows a ring. It also overrides the global `:focus-visible` outline in `globals.css`.
+- **Where (`npx tsx scripts/qa-scan.ts`, check `ui/focus-ring`):**
+  uipub: `src/features/auth/submit-button.tsx:21`, `auth/demo-access.tsx:102`, `auth/fields.tsx:92`,
+  `discover/piece-tile.tsx:34,124`, `shell/account-menu.tsx:42`, `shell/header-bar.tsx:124,142`;
+  components: `src/ui/color-picker.tsx:162`, `ui/grid-list.tsx:31,47`, `ui/toast.tsx:129,143`, `ui/tree.tsx:48`.
+- **Fix:** add `data-focus-visible:outline-solid` (or `focus-visible:outline-solid`) next to
+  `data-focus-visible:outline-2`. **Correction (from atelier-uipub, verified in `node_modules/tailwindcss/dist`):**
+  in Tailwind 4.3.3 `outline-hidden` also sets `--tw-outline-style:none; outline-style:none` (only forced-colours mode
+  gets a transparent outline), so swapping `outline-none` for `outline-hidden` does **not** fix it. Ideally one shared
+  focus-ring class in `src/ui` that every primitive and page uses.
+- **Status 2026-12-13:** uipub reports its 8 places fixed (`outline-solid` added; card links get a real ring);
+  components replaced every `outline-none` and added shared helpers in `src/ui/focus.ts` (`focusRing`,
+  `focusRingInset`, `groupFocusRing`, `nativeFocusRing`). **Verified:** the `ui/focus-ring` scan finds 0 instances, and
+  the keyboard check passes on `/signin`, `/signup`, `/discover`, the 404 page and `/internal/design`.
+
+### QA-009 · S2 · atelier-uipub · verified — wordmark fails WCAG 2.5.3 label-in-name
+
+- **Where:** `src/features/shell/wordmark.tsx` (every page with the public shell).
+- **Repro:** axe `label-content-name-mismatch` (serious) on `/signin`, `/signup`, `/discover` and the 404 page:
+  `<a aria-label="ATELIER 3D">` contains the visible text "Atelier" + "3D" in `aria-hidden` spans, so the visible
+  text is not part of the accessible name (voice-control users say "click Atelier 3D").
+- **Fix:** drop `aria-label` and the `aria-hidden`s, and put a real space between the two spans
+  (`Atelier{" "}<span>3D</span>`), so the name is computed from the visible text. Keep the visual layout with CSS.
+
+### QA-010 · S2 · atelier-components · verified — `aria-label` on `<kbd>` is prohibited
+
+- **Where:** `src/ui/kbd.tsx` (every shortcut hint: tooltips, menus, the `?` overlay).
+- **Repro:** `QA_FEATURES=designKit BASE_URL=http://127.0.0.1:3006 npx playwright test e2e/a11y.spec.ts -g "design kit"`
+  → axe `aria-prohibited-attr` (serious) on `<kbd aria-label="Control Shift Z">`, `<kbd aria-label="Alt Up arrow">`
+  and one more. `kbd` has no ARIA role, so `aria-label` is not allowed on it, and screen readers may skip the name.
+- **Fix:** render the glyphs with `aria-hidden="true"` and add a visually hidden text node with the spoken name
+  (`<span className="sr-only">Control Shift Z</span>`) inside the `kbd`. Do not use `aria-label`.
+
+**Verified 2026-12-13:** QA-009 — axe no longer reports `label-content-name-mismatch` on any shell page.
+QA-010 — axe no longer reports `aria-prohibited-attr` on `/internal/design`.
+
+**QA-002 verified 2026-12-13:** identity's token pass (editorial `ink-3` #64615b, `warning` #835800, `accent` #8e2c1a;
+atelier `ink-3` #94938f, `accent` #e07a5f) clears every text pair in both themes (`npx tsx scripts/qa-contrast.ts`:
+0 findings). axe finds no colour-contrast violation on `/`, `/signin`, `/signup`, `/discover` or the 404 page.
+
+### QA-011 · S3 · atelier-components · verified — danger hover/pressed contrast; unmarked disabled specimens
+
+- **Repro:** `npx playwright test e2e/a11y.spec.ts -g "design kit"` (shared server: `BASE_URL=http://127.0.0.1:3006`).
+- **Real:** the danger button in its hovered + pressed state draws `#f3f1ec` on `#c05369`, which is 3.97:1 at 13px
+  (needs 4.5:1). Keep the hover/pressed background at least as dark as `--a-danger`, or darken the mix.
+- **Page hygiene:** the disabled-state specimens are `<span data-disabled="true">` (2.0–2.5:1). Real disabled controls
+  are exempt from 1.4.3, but axe can't tell these spans are disabled, so the page can't be gated. Add
+  `aria-disabled="true"` to the specimens (or render real disabled `Button`s).
+
+**QA-011 verified 2026-12-13:** danger hover/pressed now mixes toward ink; disabled specimens are real
+`<Button isDisabled>`. `/internal/design` passes axe (`e2e/a11y.spec.ts`, design kit). The axe helper now drops
+colour-contrast nodes of inactive components (inside `[disabled]`/`[aria-disabled]`/`[data-disabled]`, or labels of
+a disabled control), matching the WCAG 1.4.3 exemption; nothing else is filtered.
+
+### QA-012 · S2 · atelier-ai · verified — talent match can leak private-project evidence to housemates
+
+- **Where:** `src/server/ai/tasks/talent-match.ts:33-45` (`visibleEvidence` uses `env.subject`, the requester) and
+  `src/server/ai/service.ts:173-178` (`canReadRun`: `talent_match` runs are readable by every member of the brief's house).
+- **Scenario:** a brand rep who is also a member of a private project (as mentor, or as a collaborator invited
+  across houses) runs Talent Intelligence. Evidence from that private project passes `canViewProject(requester)`, goes
+  into the model context, and its ids, claims and summary text are stored in the run output. Every other member of
+  the house can read that run (`GET /api/ai/runs/:id`, `?briefId=`) without being able to see the project.
+  "Private collections must remain private" (brief §13).
+- **Fix:** build the talent context with the house's view, not the person's: a subject with only `brandIds:
+  [brief.brandId]` and no personal memberships (public projects + `brief` projects of this house). Add a service test:
+  a run requested by a rep who is a member of a private project must not cite that project's evidence.
+
+### QA-013 · S2 · atelier-uipub (+ lead: contract) · open — server field errors never reach the auth forms
+
+- **Where:** `src/features/auth/api.ts:16-28` `readFieldErrors()` expects `{ fieldErrors: { field: [msg] } }` or a
+  `{ field: [msg] }` map. The platform's `src/server/http.ts` (`readJson` → `zodIssues`) sends `invalid_input`
+  `details` as an **array** `[{ path, code, message }]`.
+- **Effect:** `Object.entries(array)` yields keys "0", "1"… with object values, which are all filtered out, so
+  `fieldErrors` is always `{}`. A server-side validation failure on `/signup` (handle format, password length, email)
+  shows no message next to the field. Even if parsed, `message` is zod's English text, which is not translated.
+- **Fix (uipub):** read the array and map each issue to a translated message by `path[0]` and `code` (`too_small`,
+  `invalid_format`, …), e.g. `t("auth.fieldError." + code)`. **Contract (lead):** type `ApiError.details` for
+  `invalid_input` in `src/contracts/domain.ts` as `{ path: string; code: string; message: string }[]`, so every UI reads
+  the same shape.
+- **Test:** `e2e/auth.spec.ts` (once `/api/auth/*` lands) posts a too-short password through the form and expects a
+  translated message attached to the password field (`aria-describedby` / `aria-invalid`) in uz, ru and en.
+
+**QA-012 verified 2026-12-13:** `houseVisibleEvidence()` (talent-match.ts:39-50) loads project facts with no subject and
+checks visibility as `{ id: "house:<brandId>", brandIds: [brandId] }`: public projects, this house's brief projects, and
+project-less evidence only. The regression test in `service.test.ts:424` (the rep is a mentor-member of the private
+project) passes. `npx vitest run src/server/ai`: 82 passed.
+
+**QA-004…007 verified 2026-12-13.**
+- QA-004: `recursive_triggers = ON` in `openDatabase`, and migration `0004_append_only_insert_guard.sql` adds BEFORE INSERT
+  guards, so it holds on any connection. `e2e/fixtures/history-immutability-probe.ts` against a freshly seeded
+  throwaway database: UPDATE, DELETE and INSERT OR REPLACE are blocked on versions, review_decisions and evidence.
+- QA-005: `clientAddress()` reads X-Forwarded-For / X-Real-IP only with `ATELIER_TRUST_PROXY=1`; otherwise the key is "direct".
+- QA-006: `readBodyLimited()` streams with a byte count (413); JSON and multipart both go through it.
+- QA-007: the SSE route re-checks the session and `canViewProject` every 15 s and closes the stream. It answers 404 when
+  the project is invisible (e2e: `privacy.spec.ts`, "realtime stream").
+
+### QA-014 · S2 · atelier-platform · open — re-seeding fails: "evidence is immutable"
+
+- **Repro:** seed any database twice: `ATELIER_DATA_DIR=<dir> npm run db:seed` succeeds on an empty database and fails
+  the second time with `evidence is immutable` (reproduced on `.data/qa` and on a throwaway copy). The seed is
+  documented as an idempotent reset; demo resets (`.data/shared`, the live demo) depend on it.
+- **Cause:** `src/server/seed/importer.ts` wipes every table with `DELETE FROM "<t>"` in `sqlite_master` order, with
+  maintenance enabled. `evidence` has `ON DELETE SET NULL` foreign keys to `reviews`, `briefs` and `submissions`
+  (`drizzle/0000_init.sql`). Deleting a review first makes SQLite run the FK action as an **UPDATE** of evidence, and
+  `evidence_no_update` has no maintenance exception, so the wipe aborts. Minimal probe: parent delete with a
+  `SET NULL` child guarded by a BEFORE UPDATE trigger aborts with recursive_triggers OFF and ON alike, so this is
+  not caused by the QA-004 fix.
+- **Fix:** delete the append-only tables first (evidence → review_decisions → versions → everything else) in the
+  wipe. Better still, make evidence's foreign keys `ON DELETE NO ACTION`: evidence must never be silently unlinked,
+  and today any product path that deletes a review, brief or submission aborts anyway. Add a test that seeds twice.

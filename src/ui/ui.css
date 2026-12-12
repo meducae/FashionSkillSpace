@@ -131,8 +131,6 @@
   /* hover / pressed washes for quiet controls and rows */
   --ui-wash: color-mix(in srgb, var(--a-ink) 6%, transparent);
   --ui-wash-strong: color-mix(in srgb, var(--a-ink) 11%, transparent);
-  /* modal backdrop */
-  --ui-backdrop: color-mix(in srgb, var(--a-ink) 32%, transparent);
   /* skeleton */
   --ui-skeleton: color-mix(in srgb, var(--a-ink) 7%, transparent);
   --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 3%, transparent);
@@ -151,7 +149,6 @@
   --ui-tooltip-border: var(--a-line-strong);
   --ui-wash: color-mix(in srgb, var(--a-ink) 8%, transparent);
   --ui-wash-strong: color-mix(in srgb, var(--a-ink) 14%, transparent);
-  --ui-backdrop: color-mix(in srgb, var(--a-bg) 64%, transparent);
   --ui-skeleton: color-mix(in srgb, var(--a-ink) 8%, transparent);
   --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 4%, transparent);
 }

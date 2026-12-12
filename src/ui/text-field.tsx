@@ -17,7 +17,7 @@ import {
 } from "react-aria-components";
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
-import { Description, FieldError, Label, fieldLayout, fieldShell, inputText, type FieldSize, type LabelPosition } from "./field";
+import { Description, FieldError, Label, fieldLayout, fieldShell, inputBare, inputText, type FieldSize, type LabelPosition } from "./field";
 import { Glyph } from "./glyphs";
 
 interface FieldBaseProps {
@@ -51,11 +51,11 @@ export function TextField({
 }: TextFieldProps) {
   return (
     <RACTextField {...props} className={fieldLayout(labelPosition, className)}>
-      {label ? <Label>{label}</Label> : null}
+      {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
       {prefix || suffix ? (
         <Group className={cx(fieldShell(size, "focus-within"), "flex items-center gap-1.5 px-(--ui-px-sm)")}>
           {prefix ? <span className="flex shrink-0 items-center text-ink-3">{prefix}</span> : null}
-          <Input placeholder={placeholder} className={cx(inputText, "h-full flex-1")} />
+          <Input placeholder={placeholder} className={cx(inputText, inputBare, "h-full flex-1")} />
           {suffix ? <span className="flex shrink-0 items-center text-ink-3">{suffix}</span> : null}
         </Group>
       ) : (
@@ -91,7 +91,11 @@ export function TextArea({
   } as CSSProperties;
   return (
     <RACTextField {...props} className={fieldLayout(labelPosition, className)}>
-      {label ? <Label className={labelPosition === "side" ? "self-start pt-1.5" : undefined}>{label}</Label> : null}
+      {label ? (
+        <Label className={labelPosition === "side" ? "self-start pt-1.5" : undefined}>{label}</Label>
+      ) : labelPosition === "side" ? (
+        <span aria-hidden />
+      ) : null}
       <RACTextArea
         rows={rows}
         placeholder={placeholder}
@@ -128,12 +132,12 @@ export function SearchField({
       {...props}
       className={fieldLayout(labelPosition, cx("group/search", className))}
     >
-      {label ? <Label>{label}</Label> : null}
+      {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
       <Group className={cx(fieldShell(size, "focus-within"), "flex items-center gap-1.5 pr-1 pl-(--ui-px-xs)")}>
         <Glyph name="search" className="size-3.5 shrink-0 text-ink-3" />
         <Input
           placeholder={placeholder ?? t("placeholder")}
-          className={cx(inputText, "h-full flex-1 [&::-webkit-search-cancel-button]:hidden")}
+          className={cx(inputText, inputBare, "h-full flex-1 [&::-webkit-search-cancel-button]:hidden")}
         />
         <Button
           aria-label={t("clear")}

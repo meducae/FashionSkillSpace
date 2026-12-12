@@ -2,7 +2,7 @@
 import { Pair, Row, Section } from "./kit";
 
 const COLOR_GROUPS: { label: string; names: string[] }[] = [
-  { label: "surfaces", names: ["bg", "surface", "surface-2", "surface-inverse"] },
+  { label: "surfaces", names: ["bg", "surface", "surface-2", "surface-inverse", "viewport", "scrim"] },
   { label: "ink", names: ["ink", "ink-2", "ink-3", "ink-inverse"] },
   { label: "lines", names: ["line", "line-strong"] },
   { label: "accent · focus", names: ["accent", "accent-ink", "focus", "selection"] },
@@ -29,7 +29,9 @@ const MOTION = [
   ["--a-dur-1", "120 ms · hover, colour"],
   ["--a-dur-2", "180 ms · overlays, disclosure"],
   ["--a-dur-3", "280 ms · indicators, sheets"],
-  ["--a-dur-4", "480 ms · editorial only"],
+  ["--a-dur-4", "480 ms · larger moves"],
+  ["--a-dur-5", "720 ms · editorial only"],
+  ["--a-dur-6", "1200 ms · landing only"],
 ] as const;
 
 function Tokens() {
@@ -67,8 +69,8 @@ function Tokens() {
       <Row label="motion" className="flex-col items-start gap-1">
         {MOTION.map(([v, label]) => (
           <div key={v} className="flex items-baseline gap-3">
-            <span className="w-24 font-mono text-[10px] text-ink-3">{v}</span>
-            <span className="text-[12px] text-ink-2">{label} · ease-atelier-out</span>
+            <span className="w-24 font-mono text-ui-xs text-ink-3">{v}</span>
+            <span className="text-ui-sm text-ink-2">{label}</span>
           </div>
         ))}
       </Row>

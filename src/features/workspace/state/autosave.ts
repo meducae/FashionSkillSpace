@@ -186,8 +186,9 @@ export class DraftSaver {
     } finally {
       this.inFlight = false;
     }
-    if (this.pending) {
-      if (!this.pending.clean) this.emit({ kind: "unsaved" });
+    const next = this.pending as Job | null;
+    if (next) {
+      if (!next.clean) this.emit({ kind: "unsaved" });
       this.schedule(this.debounceMs);
     }
   }

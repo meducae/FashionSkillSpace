@@ -39,15 +39,15 @@ function Composer({
 }: {
   placeholder: string;
   submitLabel: string;
-  onSubmit: (body: string, kind: NoteKind) => Promise<void>;
+  onSubmit: (body: string, kind: Exclude<NoteKind, "ai">) => Promise<void>;
   onCancel?: () => void;
   autoFocus?: boolean;
-  kinds?: NoteKind[];
+  kinds?: Exclude<NoteKind, "ai">[];
 }) {
   const t = useTranslations("workspace");
   const errorText = useErrorText();
   const [body, setBody] = useState("");
-  const [kind, setKind] = useState<NoteKind>(kinds?.[0] ?? "note");
+  const [kind, setKind] = useState<Exclude<NoteKind, "ai">>(kinds?.[0] ?? "note");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = async () => {
@@ -79,7 +79,7 @@ function Composer({
           disallowEmptySelection
           selectedKeys={[kind]}
           onSelectionChange={(keys) => {
-            const k = [...keys][0] as NoteKind | undefined;
+            const k = [...keys][0] as Exclude<NoteKind, "ai"> | undefined;
             if (k) setKind(k);
           }}
         >
@@ -131,7 +131,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const { boot, lookups, actions, caps } = useWorkspace();
-  const [open, setOpen] = useState(active);
+  const [open, setOpen] = useState(false);
   const [replying, setReplying] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -139,11 +139,10 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (active) {
-      ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      setOpen(true);
-    }
+    if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
+  // The active note always shows its thread; otherwise the reader decides.
+  const expanded = open || active;
 
   const author = note.author;
   const member = author ? lookups.member(author.id) : undefined;
@@ -250,11 +249,11 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
       {(note.replies.length > 0 || caps.has("note.create")) && (
         <div className="flex flex-col gap-2 pl-7">
           {note.replies.length > 0 && (
-            <Button variant="link" size="xs" onPress={() => setOpen((o) => !o)} aria-expanded={open}>
-              {open ? t("notes.hideReplies") : t("notes.replies", { count: note.replies.length })}
+            <Button variant="quiet" size="xs" onPress={() => setOpen(!expanded)} aria-expanded={expanded}>
+              {expanded ? t("notes.hideReplies") : t("notes.replies", { count: note.replies.length })}
             </Button>
           )}
-          {open &&
+          {expanded &&
             note.replies.map((r) => (
               <div key={r.id} className="flex flex-col gap-0.5 border-l border-line pl-2">
                 <div className="flex items-baseline gap-1.5 text-ui-xs">
@@ -281,7 +280,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
                 }}
               />
             ) : (
-              <Button variant="link" size="xs" onPress={() => setReplying(true)}>
+              <Button variant="quiet" size="xs" onPress={() => setReplying(true)}>
                 {t("notes.reply")}
               </Button>
             ))}
@@ -308,7 +307,7 @@ export function NotesPanel() {
   const shown = notes
     .filter((n) => (filter === "all" ? true : filter === "open" ? !n.resolvedAt : !!n.resolvedAt))
     .sort((a, b) => (a.kind === "fit" && !a.resolvedAt ? -1 : 0) - (b.kind === "fit" && !b.resolvedAt ? -1 : 0) || b.number - a.number);
-  const pinKinds: NoteKind[] = [
+  const pinKinds: Exclude<NoteKind, "ai">[] = [
     ...(caps.has("note.create") ? (["note"] as const) : []),
     ...(caps.has("note.fit") ? (["fit"] as const) : []),
   ];

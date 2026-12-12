@@ -24,7 +24,10 @@ type Violation = AxeResults["violations"][number];
 function describe(v: Violation): string {
   const targets = v.nodes
     .slice(0, 5)
-    .map((n) => `    ${n.target.join(" ")}${n.failureSummary ? ` — ${n.failureSummary.split("\n").slice(1).join("; ").trim()}` : ""}`)
+    .map(
+      (n) =>
+        `    ${n.target.join(" ")} ${n.html.replace(/\s+/g, " ").slice(0, 140)}${n.failureSummary ? ` — ${n.failureSummary.split("\n").slice(1).join("; ").trim()}` : ""}`,
+    )
     .join("\n");
   const more = v.nodes.length > 5 ? `\n    … and ${v.nodes.length - 5} more` : "";
   return `[${v.impact}] ${v.id}: ${v.help} (${v.helpUrl})\n${targets}${more}`;
@@ -39,7 +42,28 @@ export async function expectAccessible(page: Page, testInfo: TestInfo, opts: A11
   if (opts.disableRules?.length) builder = builder.disableRules(opts.disableRules);
 
   const results = await builder.analyze();
-  const all = results.violations;
+  // WCAG 1.4.3 exempts text of inactive components. axe cannot see that a custom (React Aria) control is disabled
+  // when the disabled state lives on a wrapper, so drop colour-contrast nodes inside a disabled subtree or labels of
+  // a disabled control. Nothing else is filtered.
+  for (const v of results.violations.filter((x) => x.id === "color-contrast")) {
+    const keep: typeof v.nodes = [];
+    for (const n of v.nodes) {
+      const selector = n.target.length === 1 && typeof n.target[0] === "string" ? n.target[0] : null;
+      const inactive = selector
+        ? await page.evaluate((sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return false;
+            const DISABLED = '[disabled],[aria-disabled="true"],[data-disabled="true"],[data-disabled=""]';
+            if (el.closest(DISABLED)) return true;
+            const control = el instanceof HTMLLabelElement ? (el.control ?? (el.htmlFor ? document.getElementById(el.htmlFor) : null)) : null;
+            return !!control && (!!control.closest(DISABLED) || (control as HTMLInputElement).disabled === true);
+          }, selector)
+        : false;
+      if (!inactive) keep.push(n);
+    }
+    v.nodes = keep;
+  }
+  const all = results.violations.filter((v) => v.nodes.length > 0);
   if (all.length > 0) {
     await testInfo.attach(`axe-${page.url().replace(/[^a-z0-9]+/gi, "_").slice(-60)}.json`, {
       body: JSON.stringify(all, null, 2),
@@ -57,17 +81,47 @@ export async function expectAccessible(page: Page, testInfo: TestInfo, opts: A11
  */
 export async function tabThrough(page: Page, maxStops = 80): Promise<{ label: string; visibleFocus: boolean }[]> {
   const stops: { label: string; visibleFocus: boolean }[] = [];
+  // Compare end states only: a colour transition would make the unfocused sample equal the focused one.
+  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   for (let i = 0; i < maxStops; i++) {
     await page.keyboard.press("Tab");
-    const info = await page.evaluate(() => {
+    const info = await page.evaluate(async () => {
+      // React Aria updates data-focus-visible through React state, which commits after the focus event.
+      const settle = () => new Promise((r) => setTimeout(r, 60));
       const el = document.activeElement as HTMLElement | null;
       if (!el || el === document.body) return null;
+      // The Next.js dev-tools badge exists only under `next dev`; it is not product UI.
+      if (el.tagName === "NEXTJS-PORTAL") return { skip: true as const };
       if (el.dataset.qaVisited === "1") return { wrapped: true as const };
       el.dataset.qaVisited = "1";
-      const cs = getComputedStyle(el);
-      const outline = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
-      const ring = cs.boxShadow !== "none";
+      // A focus indicator is any visible style change between focused and unfocused: outline, ring, border,
+      // background, colour or underline, on the element or on the nearest wrapper that styles :focus-within.
+      const PROPS = [
+        "outline-style",
+        "outline-width",
+        "outline-color",
+        "box-shadow",
+        "border-top-color",
+        "border-bottom-color",
+        "border-left-color",
+        "border-right-color",
+        "border-bottom-width",
+        "background-color",
+        "color",
+        "text-decoration-line",
+      ];
+      const targets = [el, el.parentElement, el.parentElement?.parentElement].filter((x): x is HTMLElement => !!x);
+      const snap = () => targets.map((t) => PROPS.map((p) => getComputedStyle(t).getPropertyValue(p)).join("|")).join("#");
+      await settle();
+      const focused = snap();
+      el.blur();
+      await settle();
+      const unfocused = snap();
+      el.focus({ preventScroll: true });
+      await settle();
+      const outline = focused !== unfocused;
+      const ring = false;
       const label =
         el.getAttribute("aria-label") ||
         el.textContent?.trim().replace(/\s+/g, " ").slice(0, 40) ||
@@ -75,6 +129,7 @@ export async function tabThrough(page: Page, maxStops = 80): Promise<{ label: st
         `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`;
       return { wrapped: false as const, label, visibleFocus: outline || ring };
     });
+    if (info && "skip" in info) continue;
     if (!info || info.wrapped) break;
     stops.push({ label: info.label, visibleFocus: info.visibleFocus });
   }

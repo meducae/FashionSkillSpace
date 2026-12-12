@@ -54,14 +54,14 @@ export function ToolRail() {
         )}
         <ToggleButton id="pattern" iconOnly icon={<WsIcon name="pattern" />} label={t("tools.pattern")} shortcut={SHORTCUT_SPEC["tool.pattern"]} tooltipPlacement="right" />
       </ToggleButtonGroup>
-      <IconButton
-        label={comparing ? t("tools.compareStop") : t("tools.compare")}
+      <ToggleButton
+        iconOnly
         icon={<WsIcon name="compare" />}
+        label={comparing ? t("tools.compareStop") : t("tools.compare")}
         shortcut={SHORTCUT_SPEC["tool.compare"]}
         tooltipPlacement="right"
-        variant="quiet"
         isSelected={comparing}
-        onPress={() => actions.toggleCompare()}
+        onChange={() => actions.toggleCompare()}
       />
       <ToolbarSeparator />
       <IconButton

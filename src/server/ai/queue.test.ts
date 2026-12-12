@@ -15,8 +15,22 @@ describe("AiQueue", () => {
     const order: string[] = [];
     const a = deferred();
     const b = deferred();
-    q.enqueue({ id: "a", run: async () => (order.push("a:start"), await a.promise, order.push("a:end")) });
-    q.enqueue({ id: "b", run: async () => (order.push("b:start"), await b.promise, order.push("b:end")) });
+    q.enqueue({
+      id: "a",
+      run: async () => {
+        order.push("a:start");
+        await a.promise;
+        order.push("a:end");
+      },
+    });
+    q.enqueue({
+      id: "b",
+      run: async () => {
+        order.push("b:start");
+        await b.promise;
+        order.push("b:end");
+      },
+    });
     await tick();
     expect(q.position("a")).toBe(0);
     expect(q.position("b")).toBe(1);
@@ -35,7 +49,14 @@ describe("AiQueue", () => {
     const q = new AiQueue(2);
     const started: string[] = [];
     const gate = deferred();
-    for (const id of ["a", "b", "c"]) q.enqueue({ id, run: async () => (started.push(id), await gate.promise) });
+    for (const id of ["a", "b", "c"])
+      q.enqueue({
+        id,
+        run: async () => {
+          started.push(id);
+          await gate.promise;
+        },
+      });
     await tick();
     expect(started).toEqual(["a", "b"]);
     expect(q.position("c")).toBe(1);

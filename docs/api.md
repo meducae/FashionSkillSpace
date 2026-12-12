@@ -1,0 +1,120 @@
+# ATELIER 3D — API reference (platform)
+
+Owner: atelier-platform. Inputs are the zod schemas in `src/contracts/api.ts` (client-importable); outputs are DTOs from
+`src/contracts/domain.ts` unless noted. Every non-2xx JSON body is `ApiError` → `{ error: { code, message, details? } }`;
+UI text for codes lives in `messages/<locale>/errors.json` (AI codes: `messages/<locale>/ai.json → errors.<code>`).
+
+**Rules for every endpoint**
+- Mutations: `Origin` must be this server (or `Sec-Fetch-Site: same-origin`; non-browser clients without both are
+  allowed), JSON bodies `application/json` ≤ 1 MB (state-carrying bodies ≤ 256 KB + overhead), session cookie
+  `atelier_session` (httpOnly, SameSite=Lax).
+- Malformed ids/hashes in the URL → **400 `invalid_id`** before any lookup. Missing **or invisible** resources → **404
+  `not_found`** (same response; no existence oracle). Anonymous mutation → 401 `unauthenticated`; visible but not
+  allowed → 403 `forbidden` with `details.capability`.
+
+## Server queries (RSC) — `import { … } from "@/server/queries"`
+All read the viewer themselves; `null` = not found / not visible.
+`getViewer` · `isDemoLoginEnabled` · `listDemoPersonas` · `searchUsers({q,role,limit})` · `getUserByHandle` ·
+`getProjectDetail(id)` · `listMyProjects()` · `listVisibleProjects({limit,publicOnly})` · `listProjectDesigns(id)` ·
+`listProjectActivity(id,limit)` · `listProjectCredits(id)` → `ProjectCredit[]` · `listProjectReviews(id,{status})` ·
+`listProjectLineHeads(id)` → `VersionDetail[]` (line board) · `listProjectAssets(id)` · `listProjectInvitations(id)` ·
+`getDesign(id)` → `DesignDetail` (summary + `baseAsset: AssetDTO` with manifest + `assets` + `viewerCapabilities`) ·
+`listDesignVersions(id)` (all lanes, oldest→newest) · `getVersionDetail(id)` · `compareVersions(fromId,toId)` ·
+`getDraft(designId,alternativeId)` → `DraftDTO|null` · `listDesignNotes(id)` (threads) · `listDesignReviews(id)` ·
+`getReview(id)` → `{ review, evidence }` · `listLibraryAssets(kind?)` → `LibraryAssetDTO[]` ·
+`listBriefs({status,brandIds,role,limit})` · `getBrief(id)` · `listBriefTeams(id)` → `{ projects, hiddenCount }` ·
+`listSubmissions(briefId)` · `listShortlist(briefId)` · `listBrands()` → `BrandListItem[]` · `getBrandBySlug(slug)` ·
+`listMyHouseBriefs()` · `getFolio(handle)` · `getEvidence(id)` · `listEvidenceForUsers(ids)` ·
+`listTalent({role,skill,minBand,q,limit})` · `listPublicPieces({category,brandId,userId,limit})` ·
+`listMyReviews({as:"reviewer"|"requester",status})` · `listMyInvitations(status?)`.
+
+## Auth
+| Method & path | Body | 2xx |
+|---|---|---|
+| POST `/api/auth/signin` | `signInInput` | `{ viewer }` + cookie · 401 `invalid_credentials` · 429 `rate_limited` (`Retry-After`) |
+| POST `/api/auth/signup` | `signUpInput` | 201 `{ viewer }` + cookie · 409 `email_taken` / `handle_taken` |
+| POST `/api/auth/signout` | — | 204 |
+| GET `/api/auth/demo` | — | `{ enabled, personas: DemoPersonaDTO[] }` |
+| POST `/api/auth/demo` | `demoSignInInput` `{handle}` | `{ viewer }` + cookie · 403 `demo_disabled` · 404 |
+| GET `/api/me` · PATCH `/api/me` | `updateProfileInput` | `{ viewer }` |
+
+## Projects & people
+| | | |
+|---|---|---|
+| GET `/api/projects` | — | `ProjectSummary[]` (mine) |
+| POST `/api/projects` | `createProjectInput` | 201 `ProjectDetail` (brief projects get the brief's plan as milestones/tasks) |
+| GET · PATCH `/api/projects/:id` | `updateProjectInput` | `ProjectDetail` |
+| GET `/api/projects/:id/activity?limit=` | — | `ActivityDTO[]` (`summary` = user content; compose sentences from `verb`) |
+| GET · POST `/api/projects/:id/invitations` | `inviteMemberInput` | `InvitationDTO[]` · 201 `InvitationDTO` |
+| POST `/api/invitations/:id/{accept|decline|withdraw}` | — | `InvitationDTO` |
+| PATCH · DELETE `/api/projects/:id/members/:userId` | `updateMemberInput` | 204 |
+| PATCH `/api/tasks/:id` | `updateTaskInput` | 204 |
+| GET `/api/users/search?q=&role=` | — | `UserSummary[]` (signed in) |
+| GET `/api/users/:handle/folio` | — | `FolioDTO` |
+
+## Designs, versions, alternatives, drafts
+| | | |
+|---|---|---|
+| GET · POST `/api/projects/:id/designs` | `createDesignInput` | `DesignSummary[]` · 201 `DesignDetail` (V1 origin `import`) |
+| GET `/api/designs/:id` | — | `DesignDetail` |
+| GET · POST `/api/designs/:id/versions` | `createVersionInput` | `VersionSummary[]` · 201 `VersionSummary` · **409 `version_conflict` `{details:{headVersionId, head}}`** · 403 `capability_field` `{details:{scope,capability}}` · 422 `note_required` / `no_changes` / `reference_invalid` / `state_invalid` / `credit_invalid` |
+| GET `/api/versions/:id` | — | `VersionDetail` (`changes` vs parent, `integrity` re-verified) |
+| GET `/api/versions/compare?from=&to=` | — | `{ from, to, changes }` |
+| POST `/api/versions/:id/restore` | `restoreVersionInput` | 201 `VersionSummary` (new version, origin `restore`) |
+| POST `/api/versions/:id/previews` | `attachPreviewsInput` | `VersionSummary` |
+| POST `/api/designs/:id/alternatives` | `createAlternativeInput` | 201 `AlternativeSummary` |
+| POST `/api/alternatives/:id/adopt` | `adoptAlternativeInput` | 201 `VersionSummary` (line version, origin `adopt`; needs `alternative.adopt`) |
+| POST `/api/alternatives/:id/archive` | — | `AlternativeSummary` |
+| GET · PUT · DELETE `/api/designs/:id/drafts/:alternativeId` | `saveDraftInput` | `{ draft }` · `{ updatedAt }` · 204 |
+
+Concurrency: `parentVersionId` must equal the lane head (`headVersionId ?? forkedFromVersionId`). Field rules: part
+changes need `design.edit`; accessories `look.compose|design.edit`; presentation `scene.present|design.edit`; base
+garment `asset.import`.
+
+## Notes & sign-off
+| | | |
+|---|---|---|
+| GET · POST `/api/designs/:id/notes` | `createNoteInput` (`kind: note|fit`, `anchor`, `parentId` for replies) | `NoteDTO[]` · 201 `NoteDTO` |
+| POST `/api/notes/:id/{resolve|reopen}` | — | `NoteDTO` |
+| GET · POST `/api/designs/:id/reviews` | `requestReviewInput` | `ReviewDTO[]` · 201 `ReviewDTO` |
+| GET `/api/reviews/:id` | — | `{ review, evidence: EvidenceDTO[] }` |
+| POST `/api/reviews/:id/decisions` | `decideReviewInput` | 201 `{ review, evidence }` — approval records D-012/D-014 evidence |
+| POST `/api/reviews/:id/withdraw` | — | `ReviewDTO` |
+
+## Assets, uploads, blobs, library
+| | | |
+|---|---|---|
+| GET · POST `/api/projects/:id/assets` | multipart `file`, `kind`, `name?`, `category?` | `AssetDTO[]` · 201 `AssetDTO` · 4xx `asset_*` (`details.pipelineCode`) |
+| POST `/api/projects/:id/uploads` | raw PNG/WebP/JPEG body ≤ 8 MB | 201 `{ hash, width, height, contentType }` |
+| GET/HEAD `/api/blobs/:sha256` | — | bytes (verified), `ETag`, `Cache-Control: private, max-age=31536000, immutable`, 304 |
+| GET `/api/library?kind=` | — | `LibraryAssetDTO[]` (public library with blob hashes) |
+| GET `/api/pieces?category=&brandId=&userId=` | — | `PublicPieceDTO[]` |
+
+## Briefs, submissions, talent
+| | | |
+|---|---|---|
+| GET · POST `/api/briefs` | `briefDraftInput` | `BriefDTO[]` · 201 `BriefDTO` (draft) |
+| GET · PATCH `/api/briefs/:id` | `updateBriefInput` | `BriefDTO` |
+| POST `/api/briefs/:id/publish` | `publishBriefInput` | `BriefDTO` (open; roles/criteria/deliverables from the plan) |
+| POST `/api/briefs/:id/status` | `briefStatusInput` | `BriefDTO` |
+| GET `/api/briefs/:id/teams` | — | `{ projects, hiddenCount }` |
+| GET · POST `/api/briefs/:id/submissions` | `submitToBriefInput` | `SubmissionDTO[]` · 201 `SubmissionDTO` |
+| POST `/api/submissions/:id/decision` | `decideSubmissionInput` | `{ submission, evidenceIds }` |
+| GET · POST · DELETE `/api/briefs/:id/shortlist(?userId=)` | `shortlistAddInput` | `ShortlistEntryDTO[]` · 201 · 204 |
+| POST `/api/briefs/:id/invitations` | `briefInvitationInput` | 201 `InvitationDTO` |
+| GET `/api/talent?role=&skill=&minBand=&q=` | — | `TalentCardDTO[]` |
+| GET `/api/brands` | — | `BrandListItem[]` |
+
+## Proof of Skill
+| | | |
+|---|---|---|
+| POST `/api/portfolio` | `publishPortfolioInput` | 201 `PortfolioItemDTO` · 403 `portfolio_project_private` / `portfolio_not_allowed` / `not_credited` |
+| PATCH · DELETE `/api/portfolio/:id` | `updatePortfolioInput` | `PortfolioItemDTO` · 204 |
+| POST `/api/portfolio/order` | `reorderPortfolioInput` | 204 |
+| POST `/api/mentor-verifications` | `mentorVerificationInput` | 201 `{ evidence }` |
+| GET `/api/evidence/:id` | — | `EvidenceDTO` (redacted when its project is not visible) |
+
+## Realtime
+`GET /api/projects/:id/events?designId=&versionId=` — SSE (`src/contracts/realtime.ts`), members join presence;
+`POST /api/projects/:id/presence` (`presenceInput`) moves the viewer's location. Client: `useProjectEvents` in
+`src/client/use-project-events.ts`.

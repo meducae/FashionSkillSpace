@@ -15,7 +15,7 @@ export function ResizeHandle({ className, ...props }: SeparatorProps) {
       aria-label={t("resize")}
       {...props}
       className={cx(
-        "relative shrink-0 bg-line outline-none",
+        "relative shrink-0 bg-line outline-hidden",
         "aria-[orientation=vertical]:w-px aria-[orientation=horizontal]:h-px",
         // hit area
         "after:absolute after:content-['']",

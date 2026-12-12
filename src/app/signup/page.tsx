@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { SignUpForm } from "@/features/auth/sign-up-form";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
 import { PublicShell } from "@/features/shell/public-shell";
@@ -15,7 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const COUNTED = ["approved", "selected", "mentor"] as const;
 
 export default async function SignUpPage({ searchParams }: PageProps<"/signup">) {
-  const next = safeNextPath((await searchParams).next);
+  const sp = await searchParams;
+  const next = safeNextPath(sp.next);
+  const rawRole = Array.isArray(sp.role) ? sp.role[0] : sp.role;
+  const initialRole = (PROJECT_ROLES as readonly string[]).includes(rawRole ?? "") ? (rawRole as ProjectRole) : null;
   if (await getPublicViewer()) redirect(next);
   const t = await getTranslations("auth.signup");
 
@@ -32,7 +36,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
           </h1>
           <p className="mt-4 max-w-[48ch] text-body-md text-ink-2">{t("lede")}</p>
           <div className="mt-10">
-            <SignUpForm next={next} />
+            <SignUpForm next={next} initialRole={initialRole} />
           </div>
         </section>
 

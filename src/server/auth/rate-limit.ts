@@ -52,8 +52,17 @@ export function resetRateLimit(key: string): void {
   buckets.delete(key);
 }
 
-/** Client address for rate limiting (first X-Forwarded-For hop, else X-Real-IP, else "local"). */
+/**
+ * Client address for rate limiting. Forwarding headers are client-controlled unless a trusted proxy sets them,
+ * so they are read only with ATELIER_TRUST_PROXY=1 (QA-005). Without a proxy, Next.js does not expose the socket
+ * address to route handlers, so every direct client shares one "direct" bucket (callers use a higher limit for it)
+ * and per-account limits carry the brute-force protection.
+ */
 export function clientAddress(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip")?.trim() || "local";
+  if (process.env.ATELIER_TRUST_PROXY === "1") {
+    const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const real = headers.get("x-real-ip")?.trim();
+    if (forwarded || real) return `ip:${forwarded || real}`;
+  }
+  return "direct";
 }

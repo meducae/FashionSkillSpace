@@ -20,6 +20,18 @@ import type { CompareState, DialogState, LeftTab, RightTab, WorkspaceState } fro
 export type EditCapability = "design.edit" | "look.compose" | "scene.present";
 export const EDIT_CAPABILITIES: EditCapability[] = ["design.edit", "look.compose", "scene.present"];
 
+/** What an edit touches; mirrors the platform's per-field rule (services/versions.ts requiredForChanges). */
+export type EditScope = "part" | "accessory" | "presentation";
+export const SCOPE_CAPABILITIES: Record<EditScope, EditCapability[]> = {
+  part: ["design.edit"],
+  accessory: ["look.compose", "design.edit"],
+  presentation: ["scene.present", "design.edit"],
+};
+
+export function canEditScope(caps: ReadonlySet<Capability>, scope: EditScope): boolean {
+  return SCOPE_CAPABILITIES[scope].some((c) => caps.has(c));
+}
+
 export interface Notifier {
   success(title: string, opts?: { description?: string; action?: { label: string; onAction: () => void } }): void;
   error(title: string, opts?: { description?: string; action?: { label: string; onAction: () => void } }): void;
@@ -32,7 +44,8 @@ export interface ControllerDeps {
   caps: () => ReadonlySet<Capability>;
   versions: VersionCache;
   saver: () => DraftSaver | null;
-  viewportApi: { current: ViewportApi | null };
+  /** The live viewport API (null until the viewport is ready). */
+  viewport: () => ViewportApi | null;
   router: { refresh(): void; push(href: string): void; replace(href: string): void };
   notify: () => Notifier;
   /** Workspace-scoped translator (next-intl). */
@@ -72,19 +85,18 @@ export function createController(deps: ControllerDeps) {
   const actions = {
     /* ---------------- editing ---------------- */
     /**
-     * Whether the viewer may change the working copy right now. Edits are gated by the capability matching the
-     * kind of change: garment parts → design.edit, the look (accessories) → look.compose, light/camera →
-     * scene.present. Without an argument: any of them.
+     * Whether the viewer may change the working copy right now, for one kind of change (see SCOPE_CAPABILITIES).
+     * Without an argument: any kind.
      */
-    canEditNow(cap?: EditCapability): boolean {
+    canEditNow(scope?: EditScope): boolean {
       const s = store.get();
-      const allowed = cap ? can(cap) : EDIT_CAPABILITIES.some(can);
+      const allowed = scope ? canEditScope(deps.caps(), scope) : EDIT_CAPABILITIES.some(can);
       return allowed && !s.viewing && !(s.compare && s.compare.afterId !== "working");
     },
 
     /** Apply an edit to the working copy. `key` coalesces continuous gestures into one undo step. */
-    edit(fn: (state: DesignState) => DesignState, key?: string, cap: EditCapability = "design.edit") {
-      if (!actions.canEditNow(cap)) return;
+    edit(fn: (state: DesignState) => DesignState, key?: string, scope: EditScope = "part") {
+      if (!actions.canEditNow(scope)) return;
       const s = store.get();
       const next = fn(s.history.present);
       if (next === s.history.present) return;
@@ -124,16 +136,16 @@ export function createController(deps: ControllerDeps) {
     },
     setMode(mode: ViewportMode) {
       store.set((s) => ({ mode, pendingPin: mode === "annotate" ? s.pendingPin : null, patternProgress: mode === "pattern" ? 1 : 0 }));
-      deps.viewportApi.current?.setPatternProgress(mode === "pattern" ? 1 : 0);
+      deps.viewport()?.setPatternProgress(mode === "pattern" ? 1 : 0);
     },
     setPatternProgress(t: number) {
       store.set({ patternProgress: t });
     },
     frame() {
-      deps.viewportApi.current?.frame(store.get().selectedPartId);
+      deps.viewport()?.frame(store.get().selectedPartId);
     },
     setView(view: StandardView) {
-      deps.viewportApi.current?.setView(view, { animate: true });
+      deps.viewport()?.setView(view, { animate: true });
     },
 
     /* ---------------- panels ---------------- */
@@ -266,7 +278,7 @@ export function createController(deps: ControllerDeps) {
       return new Promise((resolve) => {
         anchorResolver = resolve;
         store.set({ anchorRequest: request, mode: "annotate", viewing: null, compare: null, preview: null });
-        if (request.partId) deps.viewportApi.current?.frame(request.partId);
+        if (request.partId) deps.viewport()?.frame(request.partId);
       });
     },
     noteCreated(noteId: string) {
@@ -277,7 +289,7 @@ export function createController(deps: ControllerDeps) {
       store.set({ activeNoteId: noteId, rightTab: "notes", rightOpen: true });
       if (!noteId) return;
       const note = deps.getBoot().notes.find((n) => n.id === noteId);
-      const api = deps.viewportApi.current;
+      const api = deps.viewport();
       if (note?.anchor && api) {
         if (note.anchor.view) api.setView(note.anchor.view, { animate: true });
         else if (note.anchor.partId) api.frame(note.anchor.partId);
@@ -286,7 +298,7 @@ export function createController(deps: ControllerDeps) {
 
     /* ---------------- save version ---------------- */
     async captureAndUpload(onStep?: (step: "capture" | "upload", done: number, total: number) => void) {
-      const vp = deps.viewportApi.current;
+      const vp = deps.viewport();
       if (!vp) return [];
       const boot = deps.getBoot();
       onStep?.("capture", 0, PREVIEW_VIEWS.length);
@@ -295,7 +307,7 @@ export function createController(deps: ControllerDeps) {
       onStep?.("upload", 0, views.length);
       return Promise.all(
         views.map(async (v) => {
-          const { hash } = await api.uploadPreview(boot.project.id, v.blob, v.view);
+          const { hash } = await api.uploadPreview(boot.project.id, v.blob);
           onStep?.("upload", ++done, views.length);
           return { view: v.view, hash, width: v.width, height: v.height };
         }),
@@ -466,7 +478,7 @@ export function createController(deps: ControllerDeps) {
 
     async exportGlb() {
       const t = deps.t();
-      const vp = deps.viewportApi.current;
+      const vp = deps.viewport();
       if (!vp) return;
       try {
         const blob = await vp.exportGLB();

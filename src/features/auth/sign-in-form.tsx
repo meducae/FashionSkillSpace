@@ -1,14 +1,12 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
 import { Form } from "react-aria-components";
 import { routes } from "@/features/shell/routes";
+import { Button, Link, TextField } from "@/ui";
 import { signIn } from "./api";
-import { signInErrorKey } from "./errors";
-import { RuledTextField } from "./fields";
-import { SubmitButton } from "./submit-button";
+import { signInErrorKey, translateFieldIssues } from "./errors";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,25 +31,29 @@ export function SignInForm({ next }: { next: string }) {
         router.refresh();
         return;
       }
-      setFieldErrors(result.fieldErrors);
+      setFieldErrors(translateFieldIssues(t as unknown as Parameters<typeof translateFieldIssues>[0], result.fieldIssues));
       setFormError(t(signInErrorKey(result.code)));
     });
   }
 
+  const signUpHref = next === routes.studio ? routes.signup : `${routes.signup}?next=${encodeURIComponent(next)}`;
+
   return (
-    <Form onSubmit={onSubmit} validationErrors={fieldErrors} className="flex flex-col gap-7" aria-busy={pending}>
-      <RuledTextField
+    <Form onSubmit={onSubmit} validationErrors={fieldErrors} className="flex flex-col gap-5" aria-busy={pending}>
+      <TextField
         name="email"
         type="email"
+        size="lg"
         label={t("signin.email")}
         autoComplete="email"
         inputMode="email"
         isRequired
         validate={(v) => (!v.trim() ? t("field.required") : EMAIL.test(v.trim()) ? null : t("field.invalidEmail"))}
       />
-      <RuledTextField
+      <TextField
         name="password"
         type="password"
+        size="lg"
         label={t("signin.password")}
         autoComplete="current-password"
         isRequired
@@ -60,14 +62,13 @@ export function SignInForm({ next }: { next: string }) {
       <p role="alert" aria-live="assertive" className="text-body-sm text-danger empty:hidden">
         {formError}
       </p>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <SubmitButton pending={pending} label={t("signin.submit")} pendingLabel={t("signin.submitting")} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Button type="submit" variant="primary" size="lg" isPending={pending}>
+          {pending ? t("signin.submitting") : t("signin.submit")}
+        </Button>
         <p className="text-body-sm text-ink-2">
           {t("signin.noAccount")}{" "}
-          <Link
-            href={next === routes.studio ? routes.signup : `${routes.signup}?next=${encodeURIComponent(next)}`}
-            className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-          >
+          <Link href={signUpHref} variant="inline">
             {t("signin.createAccount")}
           </Link>
         </p>

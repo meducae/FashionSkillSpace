@@ -93,7 +93,7 @@ Binary 3D assets are **not** versioned like source code. We separate three layer
    blobs by hash and records everything a designer changes: per-part fabric, colour, roughness, sheen, pattern scale,
    visibility, accessories, presentation (environment, exposure, camera). This is what versions capture.
 3. **Version** — an immutable record: `stateHash = sha256(canonical(state))`, and a chained
-   `hash = sha256(canonical({ stateHash, parentHash, designId, alternativeId, authorId, credits, note, origin, createdAt }))`.
+   `hash = sha256(canonical({ stateHash, parentHash, designId, alternativeId, authorId, credits, note, origin, provenance: { aiRunId, restoredFromVersionId, adoptedFromVersionId }, createdAt }))` — provenance links are tamper-evident too (D-platform-2).
    Any tampering breaks the chain (verifiable in the UI). Previews (front/back/three-quarter renders captured from the
    viewport at save time) are stored as blobs and attached to the version.
 
@@ -228,7 +228,7 @@ presence + live notes + live version feed is the collaboration model that fits f
 | `src/ui/**`, `src/app/internal/design/**`, `messages/*/ui.json` | **atelier-components** |
 | `docs/research/product-*.md`, `docs/product.md`, `src/seed/content/**`, `messages/*/{roles,skills}.json`, `docs/demo-script.md` | **atelier-product** |
 | `src/server/**` (except `src/server/ai/**`), `src/client/**` (typed fetch + SSE hooks for UI), `src/contracts/api.ts` (client-importable zod input schemas shared by forms and route handlers), `src/app/api/**` (except `api/ai`), `scripts/db-*.ts`, `drizzle/**`, `drizzle.config.ts`, `messages/*/errors.json` | **atelier-platform** |
-| `src/server/ai/**`, `src/app/api/ai/**`, `src/features/ai/**`, `messages/*/ai.json`, `docs/research/ai-*.md` | **atelier-ai** |
+| `src/server/ai/**`, `src/app/api/ai/**`, `src/features/ai/**`, `src/app/internal/ai/**` (dev-only specimen), `messages/*/ai.json`, `docs/research/ai-*.md` | **atelier-ai** |
 | `src/three/server/**`, `public/library/**`, `src/app/internal/library/**`, `scripts/3d-build-catalog.ts`, `assets-lab/**` (gitignored), `docs/research/3d-assets.md` | **codex-assets** |
 | `src/three/**` (except `server/`), `public/decoders/**`, `src/app/internal/{render,3d-lab}/**`, `scripts/3d-render-previews.ts`, `docs/research/3d-engine.md` | **codex-engine** |
 | `src/features/workspace/**`, `src/features/review/**`, `src/features/project/**`, `src/app/projects/**`, `messages/*/{workspace,project,review}.json` | **atelier-uiws** |

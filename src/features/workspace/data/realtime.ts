@@ -12,6 +12,7 @@ export type StreamStatus = "connecting" | "open" | "closed";
 export function useProjectStream(
   projectId: string,
   location: { designId: string | null; versionId: string | null },
+  enabled: boolean,
   onEvent: (event: ProjectEvent) => void,
 ): { status: StreamStatus; presence: PresenceUser[] } {
   const handler = useRef(onEvent);
@@ -22,7 +23,7 @@ export function useProjectStream(
   const [presence, setPresence] = useState<PresenceUser[]>([]);
 
   useEffect(() => {
-    if (typeof EventSource === "undefined") return;
+    if (!enabled || typeof EventSource === "undefined") return;
     let source: EventSource | null = null;
     let retry = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -74,7 +75,7 @@ export function useProjectStream(
       if (timer) clearTimeout(timer);
       source?.close();
     };
-  }, [projectId, location.designId, location.versionId]);
+  }, [projectId, location.designId, location.versionId, enabled]);
 
   return { status, presence };
 }

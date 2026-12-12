@@ -104,5 +104,23 @@
   "house": {
     "openBriefs": "{count, plural, =0 {Ochiq brif yoʻq} other {# ta ochiq brif}}",
     "visit": "{name} sahifasiga oʻtish"
+  },
+  "briefsIndex": {
+    "metaTitle": "Briflar",
+    "eyebrow": "Briflar",
+    "title": "Moda uylaridan ish takliflari.",
+    "lede": "Har bir brifda identitet, auditoriya, natijalar, muddatlar, rollar va baholash mezonlari koʻrsatilgan. Jamoa tuzing, atelyeda ishlang, ishingizni topshiring.",
+    "status": {
+      "open": "Ochiq",
+      "reviewing": "Saralanmoqda",
+      "closed": "Yopilgan"
+    },
+    "statusLabel": "Holat"
+  },
+  "housesIndex": {
+    "metaTitle": "Moda uylari",
+    "eyebrow": "Moda uylari",
+    "title": "Mutaxassislarga brif beradigan moda uylari.",
+    "lede": "Brif eʼlon qiladigan, topshirilgan ishlarni koʻrib chiqadigan va koʻrsatilgan mahorat asosida ishga oladigan brendlar."
   }
 }

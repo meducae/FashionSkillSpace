@@ -78,6 +78,18 @@ export default defineConfig({
           ATELIER_DATA_DIR: ".data/qa",
           ATELIER_DEMO_LOGIN: "1",
           NEXT_TELEMETRY_DISABLED: "1",
+          // AI runs use atelier-ai's labelled test double (model "test-double", banner in the panel): deterministic,
+          // no Codex quota. QA_AI=real uses the real Codex bridge; QA_AI=missing simulates "AI unavailable".
+          ...(process.env.QA_AI === "real"
+            ? {}
+            : {
+                CODEX_BIN:
+                  process.env.QA_AI === "missing"
+                    ? "/nonexistent/codex"
+                    : `${process.cwd()}/src/server/ai/codex/__fixtures__/fake-codex.mjs`,
+                ATELIER_AI_TEST_DOUBLE: "1",
+                FAKE_CODEX_SCENARIO: process.env.FAKE_CODEX_SCENARIO ?? "auto",
+              }),
         },
       },
 });

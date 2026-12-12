@@ -1,15 +1,19 @@
 import "server-only";
 import type { DemoPersonaDTO } from "@/contracts/domain";
+import { isDemoLoginEnabled, listDemoPersonas } from "@/server/queries";
 
 export interface DemoAccess {
   enabled: boolean;
   personas: DemoPersonaDTO[];
 }
 
-/**
- * Integration seam with atelier-platform (listDemoPersonas + ATELIER_DEMO_LOGIN).
- * Until the platform's seed and demo endpoint exist, demo access is reported as off and the section is not shown.
- */
+/** Demo personas for the sign-in page (only when ATELIER_DEMO_LOGIN is on). A failed lookup hides the section. */
 export async function getDemoAccess(): Promise<DemoAccess> {
-  return { enabled: false, personas: [] };
+  try {
+    const enabled = await isDemoLoginEnabled();
+    return { enabled, personas: enabled ? await listDemoPersonas() : [] };
+  } catch (err) {
+    console.error("[uipub] demo personas lookup failed:", err);
+    return { enabled: false, personas: [] };
+  }
 }

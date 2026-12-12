@@ -10,25 +10,27 @@
 import { test } from "@playwright/test";
 
 const LANDED_FLAGS = {
-  shell: false, // public header/footer, locale switcher, not-found/error pages (uipub)
+  shell: true, // public header/footer, locale switcher, not-found/error pages (uipub)
   landing: false, // editorial landing on / (uipub)
-  auth: false, // /signin, /signup, session cookie (platform + uipub)
-  demoLogin: false, // one-click demo personas (platform endpoint + uipub cards)
-  projectsApi: false, // /api/projects/** reads (platform)
-  versionsApi: false, // version create/restore/adopt, 409 on stale parent (platform)
-  blobsApi: false, // GET /api/blobs/:hash with authz (platform)
-  uploads: false, // POST /api/projects/:id/assets (platform + codex-assets)
-  realtime: false, // GET /api/projects/:id/events SSE (platform)
-  projectPage: false, // /projects/[projectId] (uiws)
+  auth: true, // /signin, /signup, session cookie (platform + uipub)
+  demoLogin: true, // one-click demo personas (platform endpoint + uipub cards)
+  projectsApi: true, // /api/projects/** reads (platform)
+  versionsApi: true, // version create/restore/adopt, 409 on stale parent (platform)
+  blobsApi: true, // GET /api/blobs/:hash with authz (platform)
+  uploads: true, // POST /api/projects/:id/assets (platform + codex-assets)
+  realtime: true, // GET /api/projects/:id/events SSE (platform)
+  projectPage: true, // /projects/[projectId] (uiws)
   workspace: false, // /projects/[projectId]/atelier/[designId] (uiws + codex-engine)
   review: false, // /projects/[projectId]/reviews/[reviewId] (uiws)
-  discover: false, // /discover (uipub)
+  discover: true, // /discover (uipub)
   brief: false, // /briefs/[briefId] (uipub)
   house: false, // /houses/[slug] (uipub)
   folio: false, // /u/[handle] (uipub)
   studio: false, // /studio, /studio/briefs/new, /studio/talent (uipub + ai)
   credits: false, // /credits (uipub)
-  ai: false, // /api/ai/** and AI panels (ai)
+  designKit: true, // /internal/design: every src/ui primitive rendered (components)
+  aiApi: true, // /api/ai/** runs, proposals, health (ai)
+  ai: false, // AI panels in the workspace and studio (ai)
 } as const;
 
 export type Feature = keyof typeof LANDED_FLAGS;

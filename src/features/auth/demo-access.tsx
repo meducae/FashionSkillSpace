@@ -2,10 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Button } from "react-aria-components";
 import type { DemoPersonaDTO } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
-import { cx, DemoDataMark, Eyebrow } from "@/features/shell/editorial";
+import { DemoDataMark, Eyebrow } from "@/features/shell/editorial";
+import { Button } from "@/ui";
 import { useRoleLabels } from "@/features/shell/labels";
 import { Monogram } from "@/features/shell/monogram";
 import { demoSignIn } from "./api";
@@ -96,14 +96,12 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
                         ) : null}
                       </div>
                       <Button
+                        variant="secondary"
                         onPress={() => enter(user.handle)}
-                        isDisabled={pending}
+                        isPending={busy}
+                        isDisabled={pending && !busy}
                         aria-label={t("enterAs", { name: user.name })}
-                        className={cx(
-                          "col-span-2 inline-flex h-10 items-center justify-center gap-2 border border-ink px-4 text-ui-sm tracking-caps text-ink uppercase sm:col-span-1",
-                          "transition-colors duration-[var(--a-dur-1)] ease-atelier-out hover:bg-ink hover:text-ink-inverse",
-                          "outline-none data-disabled:opacity-50 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
-                        )}
+                        className="col-span-2 sm:col-span-1"
                       >
                         {busy ? t("entering") : t("enterAs", { name: user.name.split(" ")[0] ?? user.name })}
                       </Button>

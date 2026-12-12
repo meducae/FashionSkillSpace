@@ -30,6 +30,12 @@ QA_FEATURES=all npx playwright test   # also run suites for features not yet mar
 names the feature. QA flips the flag when the feature lands. From then on, a missing route **fails**, so a
 regression can't hide as a skip.
 
+**AI in e2e.** The QA server runs AI tasks through atelier-ai's test double (`CODEX_BIN=…/fake-codex.mjs`,
+`ATELIER_AI_TEST_DOUBLE=1`). It reads the real context from the prompt and returns schema-valid answers that cite real
+ids, is recorded with model `test-double`, and the panel shows a "Test double — not a real AI answer" banner.
+`QA_AI=real` uses the real Codex bridge; `QA_AI=missing` checks the explicit "AI unavailable" state;
+`FAKE_CODEX_SCENARIO=usage_limit|auth|hang|not_json|crash` checks each failure state.
+
 Every e2e page is watched for uncaught exceptions, hydration errors, `console.error` and same-origin 5xx responses
 (`e2e/support/test.ts`). Each one fails the test unless the test allows it explicitly.
 

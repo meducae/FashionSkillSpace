@@ -5,7 +5,6 @@
  * Icon-only toggles must pass `label` (aria-label + tooltip) and may pass `shortcut`.
  */
 import {
-  SelectionIndicator,
   ToggleButton as RACToggleButton,
   ToggleButtonGroup as RACToggleButtonGroup,
   ToggleGroupStateContext,
@@ -16,6 +15,7 @@ import {
 } from "react-aria-components";
 import { forwardRef, useContext, type ReactNode } from "react";
 import { cx } from "./cx";
+import { MeasuredIndicator } from "./selection-indicator";
 import { ariaKeyShortcuts } from "./shortcut";
 import { Tooltip, TooltipTrigger } from "./tooltip";
 import { usePlatform } from "./use-platform";
@@ -35,24 +35,27 @@ const SQUARE: Record<Size, string> = {
   lg: "w-(--ui-h-lg) px-0",
 };
 
-export interface ToggleButtonProps extends Omit<RACToggleButtonProps, "children"> {
+interface ToggleButtonBaseProps extends Omit<RACToggleButtonProps, "children"> {
   icon?: ReactNode;
-  /** Visible text, or — with `iconOnly` — the accessible name and tooltip. */
-  label?: string;
-  iconOnly?: boolean;
   shortcut?: string;
   size?: Size;
   tooltipPlacement?: Placement;
   children?: ReactNode;
 }
 
+/** Icon-only toggles must be named: `label` is required with `iconOnly` (aria-label + tooltip). */
+export type ToggleButtonProps =
+  | (ToggleButtonBaseProps & { iconOnly: true; label: string })
+  | (ToggleButtonBaseProps & { iconOnly?: false; label?: string });
+
 export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(function ToggleButton(
   { icon, label, iconOnly = false, shortcut, size = "sm", tooltipPlacement = "top", children, className, ...props },
   ref,
 ) {
   const platform = usePlatform();
-  // The travelling indicator only exists inside a group; a standalone toggle uses a static selected fill.
-  const inGroup = useContext(ToggleGroupStateContext) != null;
+  // In a single-select group the group draws one travelling indicator; otherwise a static selected fill.
+  const group = useContext(ToggleGroupStateContext);
+  const travelling = group?.selectionMode === "single";
   const button = (
     <RACToggleButton
       ref={ref}
@@ -64,7 +67,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
           "relative isolate inline-flex shrink-0 select-none items-center justify-center gap-(--ui-gap) rounded-xs font-text font-medium",
           "cursor-default text-ink-2 transition-colors duration-(--a-dur-1) ease-atelier-out",
           "data-hovered:text-ink data-hovered:not-data-selected:bg-(color:--ui-wash) data-selected:text-ink data-disabled:opacity-40",
-          !inGroup && "data-selected:bg-(color:--ui-wash-strong)",
+          !travelling && "data-selected:bg-(color:--ui-wash-strong)",
           "focus-visible:-outline-offset-1",
           SIZE[size],
           iconOnly && SQUARE[size],
@@ -72,9 +75,6 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
         ),
       )}
     >
-      {inGroup ? (
-        <SelectionIndicator className="absolute inset-0 -z-10 rounded-xs bg-(color:--ui-wash-strong) transition-[translate,width,height] duration-(--a-dur-2) ease-atelier-out" />
-      ) : null}
       {icon ? <span className="inline-flex shrink-0 items-center">{icon}</span> : null}
       {!iconOnly ? <span className="truncate">{children ?? label}</span> : null}
     </RACToggleButton>
@@ -95,18 +95,38 @@ export interface ToggleButtonGroupProps extends RACToggleButtonGroupProps {
   variant?: "segmented" | "rail";
 }
 
-export function ToggleButtonGroup({ variant = "segmented", className, ...props }: ToggleButtonGroupProps) {
+function GroupIndicator() {
+  const state = useContext(ToggleGroupStateContext);
+  if (!state || state.selectionMode !== "single") return null;
+  return (
+    <MeasuredIndicator
+      selectedSelector="[data-selected]"
+      itemSelector="button"
+      selectionKey={[...state.selectedKeys].join("|")}
+      className="-z-10 h-(--ind-h) w-(--ind-w) translate-x-(--ind-x) translate-y-(--ind-y) rounded-xs bg-(color:--ui-wash-strong) data-ready:duration-(--a-dur-2)"
+    />
+  );
+}
+
+export function ToggleButtonGroup({ variant = "segmented", className, children, ...props }: ToggleButtonGroupProps) {
   return (
     <RACToggleButtonGroup
       {...props}
       className={composeRenderProps(className, (cn, { orientation }) =>
         cx(
-          "inline-flex gap-px",
+          "relative isolate inline-flex gap-px",
           orientation === "vertical" ? "flex-col" : "flex-row",
           variant === "segmented" && "rounded-xs border border-line p-px",
           cn,
         ),
       )}
-    />
+    >
+      {composeRenderProps(children, (c) => (
+        <>
+          {c}
+          <GroupIndicator />
+        </>
+      ))}
+    </RACToggleButtonGroup>
   );
 }

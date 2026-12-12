@@ -28,8 +28,12 @@ const VARIANT: Record<ButtonVariant, string> = {
     "border-line-strong bg-transparent text-ink data-hovered:border-ink-3 data-hovered:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong)",
   quiet:
     "border-transparent bg-transparent text-ink-2 data-hovered:bg-(color:--ui-wash) data-hovered:text-ink data-pressed:bg-(color:--ui-wash-strong) data-pressed:text-ink",
+  // Hover/press mix toward ink (never toward transparent): darker on paper, lighter on the dark atelier,
+  // so text contrast only ever increases (QA-011).
   danger:
-    "border-danger bg-danger text-ink-inverse data-hovered:bg-danger/88 data-hovered:border-danger/88 data-pressed:bg-danger/76",
+    "border-danger bg-danger text-ink-inverse " +
+    "data-hovered:border-[color-mix(in_srgb,var(--a-danger)_86%,var(--a-ink))] data-hovered:bg-[color-mix(in_srgb,var(--a-danger)_86%,var(--a-ink))] " +
+    "data-pressed:border-[color-mix(in_srgb,var(--a-danger)_74%,var(--a-ink))] data-pressed:bg-[color-mix(in_srgb,var(--a-danger)_74%,var(--a-ink))]",
   link:
     "border-transparent bg-transparent px-0! h-auto! text-ink underline decoration-line-strong decoration-1 underline-offset-[0.3em] " +
     "data-hovered:decoration-ink data-pressed:text-ink-2",
@@ -58,5 +62,5 @@ export interface ButtonStyleOptions {
 }
 
 export function buttonStyles({ variant = "secondary", size = "md", iconOnly = false, className }: ButtonStyleOptions = {}) {
-  return cx(BASE, VARIANT[variant], variant === "link" ? "text-(length:inherit)" : SIZE[size], iconOnly && ICON_ONLY[size], className);
+  return cx(BASE, VARIANT[variant], variant === "link" ? undefined : SIZE[size], iconOnly && ICON_ONLY[size], className);
 }

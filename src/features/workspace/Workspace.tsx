@@ -10,6 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Group, Panel, usePanelRef } from "react-resizable-panels";
 import type { Locale } from "@/contracts/domain";
 import type { ProjectEvent } from "@/contracts/realtime";
+import type { Capability } from "@/contracts/roles";
 import { ResizeHandle, Surface, toast } from "@/ui";
 import { EDIT_CAPABILITIES, createController, type Notifier } from "./controller";
 import { buildLookups } from "./data/lookups";
@@ -46,6 +47,28 @@ function useIsWide(): boolean {
   );
 }
 
+/** Mutable holder for the controller's live dependencies; updated after each render, read only in handlers. */
+class LiveDeps {
+  saver: DraftSaver | null = null;
+  readonly viewportApiRef: WorkspaceContextValue["viewportApiRef"] = { current: null };
+  constructor(
+    public boot: WorkspaceBootstrap,
+    public caps: ReadonlySet<Capability>,
+    public t: (key: string, values?: Record<string, string | number>) => string,
+  ) {}
+  update(boot: WorkspaceBootstrap, caps: ReadonlySet<Capability>, t: LiveDeps["t"]) {
+    this.boot = boot;
+    this.caps = caps;
+    this.t = t;
+  }
+  setSaver(saver: DraftSaver) {
+    this.saver = saver;
+  }
+  clearSaver(saver: DraftSaver) {
+    if (this.saver === saver) this.saver = null;
+  }
+}
+
 export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("workspace");
@@ -54,23 +77,17 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
 
   const [store] = useState(() => createStore<WorkspaceState>(initialWorkspaceState(boot)));
   const [versions] = useState(() => new VersionCache());
-  versions.seed(boot.head, boot.draftBase);
-
-  const bootRef = useRef(boot);
-  const tRef = useRef(t);
-  useEffect(() => {
-    bootRef.current = boot;
-    tRef.current = t;
-  });
+  versions.seed(boot.head, boot.draftBase, ...(boot.versionDetails ?? []));
 
   const lookups = useMemo(() => buildLookups(boot, locale), [boot, locale]);
   const caps = useMemo(() => new Set(boot.project.viewerCapabilities), [boot.project.viewerCapabilities]);
-  const capsRef = useRef(caps);
+
+  // Latest values for the controller's callbacks (read only inside handlers, never during render).
+  const [live] = useState(() => new LiveDeps(boot, caps, t));
   useEffect(() => {
-    capsRef.current = caps;
+    live.update(boot, caps, t);
   });
-  const viewportApi = useRef<WorkspaceContextValue["viewportApi"]["current"]>(null);
-  const saverRef = useRef<DraftSaver | null>(null);
+  const viewportApiRef = live.viewportApiRef;
 
   const notifier = useMemo<Notifier>(
     () => ({
@@ -84,14 +101,14 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const [actions] = useState(() =>
     createController({
       store,
-      getBoot: () => bootRef.current,
-      caps: () => capsRef.current,
+      getBoot: () => live.boot,
+      caps: () => live.caps,
       versions,
-      saver: () => saverRef.current,
-      viewportApi,
+      saver: () => live.saver,
+      viewport: () => live.viewportApiRef.current,
       router,
       notify: () => notifier,
-      t: () => (key, values) => tRef.current(key as never, values as never),
+      t: () => (key, values) => live.t(key as never, values as never),
     }),
   );
 
@@ -105,7 +122,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
 
   /* ---- private draft autosave, one saver per design × alternative ---- */
   useEffect(() => {
-    if (!EDIT_CAPABILITIES.some((c) => caps.has(c))) return;
+    if (!EDIT_CAPABILITIES.some((c) => caps.has(c)) || boot.isFixture) return;
     const designId = boot.design.id;
     const alternativeId = boot.alternativeId;
     const s = store.get();
@@ -116,7 +133,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
       hasServerDraft: !!boot.draft,
       serverDraftAt: s.draft.kind === "saved" ? s.draft.at : null,
     });
-    saverRef.current = saver;
+    live.setSaver(saver);
     const online = () => saver.setOnline(true);
     const offline = () => saver.setOnline(false);
     const hide = () => {
@@ -136,7 +153,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
     return () => {
       void saver.flush();
       saver.dispose();
-      if (saverRef.current === saver) saverRef.current = null;
+      live.clearSaver(saver);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
       window.removeEventListener("beforeunload", beforeUnload);
@@ -164,9 +181,10 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   /* ---- realtime: refresh server lists, toast collaborators' saves ---- */
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const viewingId = useStore(store, (s) => s.viewing?.id ?? s.base?.id ?? null);
-  const { presence } = useProjectStream(boot.project.id, { designId: boot.design.id, versionId: viewingId }, (event: ProjectEvent) => {
-    if (event.type === "presence") return;
-    if ("designId" in event && event.designId !== boot.design.id && event.type !== "review.updated") return;
+  const { presence } = useProjectStream(boot.project.id, { designId: boot.design.id, versionId: viewingId }, !boot.isFixture, (event: ProjectEvent) => {
+    if (event.type === "presence" || event.type === "ai.run.updated") return; // AI panel tracks its own runs
+    const designId = "designId" in event ? event.designId : null;
+    if (designId && designId !== boot.design.id) return;
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => router.refresh(), 250);
     if (event.type === "version.created" && event.authorId !== boot.viewer.id) {
@@ -239,8 +257,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   }, [rightOpen, rightRef]);
 
   const ctx = useMemo<WorkspaceContextValue>(
-    () => ({ store, boot, lookups, caps, versions, actions, viewportApi }),
-    [store, boot, lookups, caps, versions, actions],
+    () => ({ store, boot, lookups, caps, versions, actions, viewportApiRef }),
+    [store, boot, lookups, caps, versions, actions, viewportApiRef],
   );
 
   return (
@@ -275,7 +293,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                       <ViewportStage />
                     </Panel>
                     <ResizeHandle />
-                    <Panel id="timeline" defaultSize="176px" minSize="120px" maxSize="45%" groupResizeBehavior="preserve-pixel-size">
+                    <Panel id="timeline" defaultSize="196px" minSize="120px" maxSize="45%" groupResizeBehavior="preserve-pixel-size">
                       <VersionTimeline />
                     </Panel>
                   </Group>

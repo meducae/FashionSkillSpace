@@ -118,6 +118,22 @@ export interface AtelierViewportProps {
   className?: string;
 }
 
+/**
+ * The landing page's signature sequence: editorial image → halftone/dither → flat pattern pieces → sewn 3D
+ * garment → interactive. Built by a Codex session as `export default function LandingSequence` in `@/three/landing`.
+ * The landing page (atelier-uipub) owns the sticky, scroll-length section and drives `progress`.
+ */
+export interface LandingSequenceProps {
+  /** 0 = editorial image, 1 = interactive garment. Scroll-driven by the page. */
+  progress: number;
+  /** When true, render the final interactive state (or a still) with no scroll-linked animation. */
+  reducedMotion: boolean;
+  /** Library garment id (public/library/catalog.json `garments[].id`); the sequence picks a default if omitted. */
+  garmentId?: string;
+  onReady?: () => void;
+  className?: string;
+}
+
 export interface AtelierViewerProps {
   state: DesignState;
   resolveBlobUrl: (hash: string) => string;

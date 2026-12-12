@@ -15,7 +15,7 @@ import {
   cx,
   type ButtonVariant,
 } from "@/ui";
-import { Glyph } from "@/ui/glyphs";
+import { Icon } from "@/icons";
 import { FOCUS_RING, Pair, Row, Section, forced } from "./kit";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "danger", "link"];
@@ -51,20 +51,27 @@ function ActionsSpecimen() {
       </Row>
       {STATES.map((s) => (
         <Row key={s} label={s === "none" ? "rest" : s}>
-          {VARIANTS.slice(0, 4).map((v) => (
-            <span
-              key={v}
-              {...forced(s)}
-              className={buttonStyles({ variant: v, size: "sm", className: cx(s === "focus" && FOCUS_RING) })}
-            >
-              {v}
-            </span>
-          ))}
+          {VARIANTS.slice(0, 4).map((v) =>
+            s === "disabled" ? (
+              // Real disabled buttons, so assistive tech (and axe) know they are disabled.
+              <Button key={v} variant={v} size="sm" isDisabled>
+                {v}
+              </Button>
+            ) : (
+              <span
+                key={v}
+                {...forced(s)}
+                className={buttonStyles({ variant: v, size: "sm", className: cx(s === "focus" && FOCUS_RING) })}
+              >
+                {v}
+              </span>
+            ),
+          )}
         </Row>
       ))}
       <Row label="sizes">
         {(["xs", "sm", "md", "lg"] as const).map((size) => (
-          <Button key={size} size={size} variant="secondary" icon={<Glyph name="plus" />}>
+          <Button key={size} size={size} variant="secondary" icon={<Icon name="plus" />}>
             Size {size}
           </Button>
         ))}
@@ -76,18 +83,18 @@ function ActionsSpecimen() {
         </Button>
       </Row>
       <Row label="icon slots">
-        <Button variant="secondary" icon={<Glyph name="check" />}>
+        <Button variant="secondary" icon={<Icon name="approve" />}>
           Approve
         </Button>
-        <Button variant="quiet" iconEnd={<Glyph name="chevron-down" />}>
+        <Button variant="quiet" iconEnd={<Icon name="chevron-down" />}>
           Line · v12
         </Button>
       </Row>
       <Row label="icon buttons">
-        <IconButton label="Search" icon={<Glyph name="search" />} shortcut="mod+k" />
-        <IconButton label="Add note" icon={<Glyph name="plus" />} shortcut="n" variant="secondary" />
-        <IconButton label="More actions" icon={<Glyph name="more" />} />
-        <IconButton label="Delete" icon={<Glyph name="close" />} variant="danger" isDisabled />
+        <IconButton label="Search" icon={<Icon name="search" />} shortcut="mod+k" />
+        <IconButton label="Add note" icon={<Icon name="note" />} shortcut="n" variant="secondary" />
+        <IconButton label="More actions" icon={<Icon name="more" />} />
+        <IconButton label="Delete" icon={<Icon name="trash" />} variant="danger" isDisabled />
       </Row>
       <Row label="toggle group">
         <ToggleButtonGroup
@@ -101,7 +108,7 @@ function ActionsSpecimen() {
           <ToggleButton id="flat">Flat pattern</ToggleButton>
           <ToggleButton id="split">Compare</ToggleButton>
         </ToggleButtonGroup>
-        <ToggleButton defaultSelected icon={<Glyph name="grip" />} label="Grid" />
+        <ToggleButton defaultSelected icon={<Icon name="grid" />} label="Grid" />
       </Row>
       <Row label="tool rail">
         <Toolbar aria-label="Tools" className="rounded-xs border border-line p-0.5">
@@ -113,14 +120,14 @@ function ActionsSpecimen() {
             selectedKeys={tool}
             onSelectionChange={setTool}
           >
-            <ToggleButton id="orbit" iconOnly label="Orbit" shortcut="o" icon={<Glyph name="search" />} />
-            <ToggleButton id="pan" iconOnly label="Pan" shortcut="h" icon={<Glyph name="grip" />} />
-            <ToggleButton id="note" iconOnly label="Annotate" shortcut="n" icon={<Glyph name="plus" />} />
+            <ToggleButton id="orbit" iconOnly label="Orbit" shortcut="o" icon={<Icon name="orbit" />} />
+            <ToggleButton id="pan" iconOnly label="Pan" shortcut="h" icon={<Icon name="pan" />} />
+            <ToggleButton id="note" iconOnly label="Annotate" shortcut="n" icon={<Icon name="annotate" />} />
           </ToggleButtonGroup>
           <ToolbarSeparator />
-          <IconButton label="Frame selection" icon={<Glyph name="check" />} shortcut="f" />
-          <IconButton label="Undo" icon={<Glyph name="chevron-left" />} shortcut="mod+z" />
-          <IconButton label="Redo" icon={<Glyph name="chevron-right" />} shortcut="mod+shift+z" />
+          <IconButton label="Frame selection" icon={<Icon name="frame" />} shortcut="f" />
+          <IconButton label="Undo" icon={<Icon name="undo" />} shortcut="mod+z" />
+          <IconButton label="Redo" icon={<Icon name="redo" />} shortcut="mod+shift+z" />
         </Toolbar>
       </Row>
       <Row label="links">

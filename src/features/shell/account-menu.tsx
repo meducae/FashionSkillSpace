@@ -39,7 +39,7 @@ export function AccountMenu({ viewer }: { viewer: ShellViewer }) {
       <MenuTrigger>
         <Button
           aria-label={t("label")}
-          className="flex items-center rounded-xs outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
+          className="flex items-center rounded-xs outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
         >
           <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={30} />
         </Button>

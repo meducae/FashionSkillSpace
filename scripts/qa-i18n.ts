@@ -77,7 +77,7 @@ const SAME_IN_ALL_LOCALES = new Set([
 
 /** Words a locale legitimately spells like English (loanwords), so "same as English" is not a finding. */
 const SAME_AS_ENGLISH: Record<string, Set<string>> = {
-  uz: new Set(["Model", "Folio", "Studio", "Atelier", "Brief"]),
+  uz: new Set(["Model", "Folio", "Studio", "Atelier", "Brief", "Denim"]),
   ru: new Set([]),
   en: new Set([]),
 };

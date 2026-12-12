@@ -66,7 +66,7 @@ export function LocaleSwitch({
                     )
                   : tone === "inverse"
                     ? "text-ink-inverse/55 hover:text-ink-inverse"
-                    : "text-ink-3 hover:text-ink",
+                    : "text-ink-2 hover:text-ink",
               )}
             >
               {loc}

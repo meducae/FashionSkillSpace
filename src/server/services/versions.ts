@@ -48,6 +48,8 @@ export interface PreviewRef {
 }
 
 export interface CreateVersionArgs {
+  /** Stable id (seed importer only); generated otherwise. */
+  id?: string;
   designId: string;
   alternativeId: string;
   /** The version the change started from; must be the alternative's current head (else 409). */
@@ -339,7 +341,7 @@ function insertVersionTx(tx: Db, ctx: Ctx, actor: Actor, v: PreparedVersion): { 
     adoptedFromVersionId: v.adoptedFromVersionId ?? null,
   };
   const row: VersionRow = {
-    id: newId("ver"),
+    id: v.id ?? newId("ver"),
     number,
     parentId: parent?.id ?? null,
     state: v.stateText,
@@ -448,7 +450,7 @@ export function createAlternative(
   ctx: Ctx,
   actor: Actor,
   designId: string,
-  input: { name: string; kind: Exclude<AlternativeKind, "main">; fromVersionId: string },
+  input: { name: string; kind: Exclude<AlternativeKind, "main">; fromVersionId: string; id?: string },
 ): AlternativeSummary {
   const { design, subject, facts } = loadDesignForActor(ctx, actor, designId);
   requireAnyCapability(subject, facts, ["design.alternative"]);
@@ -456,7 +458,7 @@ export function createAlternative(
   if (!from || from.designId !== design.id) throw new AppError("not_found", "version not found");
   const at = ctx.now().toISOString();
   const row = {
-    id: newId("alt"),
+    id: input.id ?? newId("alt"),
     designId: design.id,
     name: input.name.trim(),
     kind: input.kind,
@@ -567,6 +569,7 @@ export async function createDesign(
   actor: Actor,
   projectId: string,
   input: { title: string; category: string; assetId: string },
+  opts: { designId?: string; mainAlternativeId?: string; versionId?: string } = {},
 ): Promise<{ designId: string; versionId: string }> {
   const subject = loadSubject(ctx.db, actor);
   requireProject(ctx.db, subject, projectId, "design.create");
@@ -575,9 +578,10 @@ export async function createDesign(
     throw new AppError("reference_invalid", "asset not available in this project", { assetId: input.assetId });
   if (asset.kind !== "garment") throw new AppError("asset_kind_invalid", "a piece starts from a garment asset");
   const state = createInitialState({ assetId: asset.id, blobHash: asset.blobHash });
-  const designId = newId("dsg");
-  const mainId = newId("alt");
+  const designId = opts.designId ?? newId("dsg");
+  const mainId = opts.mainAlternativeId ?? newId("alt");
   const prepared = await prepare(ctx, {
+    id: opts.versionId,
     designId,
     alternativeId: mainId,
     parentVersionId: null,

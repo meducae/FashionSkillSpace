@@ -6,11 +6,13 @@
  *
  * Utility names available to every session (contract):
  *   colours  bg|text|border|ring|fill|stroke-{bg,surface,surface-2,surface-inverse,ink,ink-2,ink-3,ink-inverse,
- *            line,line-strong,accent,accent-ink,focus,selection,success,warning,danger,info,ai,presence-1..6}
+ *            line,line-strong,accent,accent-ink,focus,selection,success,warning,danger,info,ai,presence-1..6,
+ *            viewport (neutral stage behind 3D), scrim (overlay dimming)}
  *   fonts    font-display (editorial) · font-text (UI & reading) · font-mono (data, codes, hashes)
  *   radius   rounded-none · rounded-xs · rounded-sm · rounded-pill
  *   shadow   shadow-overlay (popovers/menus/dialogs only)
- *   motion   ease-atelier-out · ease-atelier-in-out · duration via the --a-dur-* variables
+ *   motion   ease-atelier-out · ease-atelier-in-out · ease-atelier-editorial (landing only) ·
+ *            duration via the --a-dur-* variables (1–4 product UI, 5–6 editorial only)
  *   type     (Tailwind's default text-xs…text-9xl are REMOVED; use the ATELIER scale)
  *            text-ui-xs|sm|md|lg          dense workspace UI, font-text (11/12/13/14 px)
  *            text-body-sm|md|lg           editorial reading, font-text (14/16/19 px)
@@ -119,6 +121,8 @@
   --color-presence-4: var(--a-presence-4);
   --color-presence-5: var(--a-presence-5);
   --color-presence-6: var(--a-presence-6);
+  --color-viewport: var(--a-viewport);
+  --color-scrim: var(--a-scrim);
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -136,6 +140,7 @@
 
   --ease-atelier-out: var(--a-ease-out);
   --ease-atelier-in-out: var(--a-ease-in-out);
+  --ease-atelier-editorial: var(--a-ease-editorial);
 }
 
 @layer base {

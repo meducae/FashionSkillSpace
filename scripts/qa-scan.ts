@@ -227,11 +227,22 @@ function scanTs(file: string, text: string): void {
       if (callee === "eval") add(file, sf, node, "sec/eval", "error", "eval()");
       if (/^sql\.raw$/.test(callee)) add(file, sf, node, "sec/sql-raw", "warning", "sql.raw(): confirm no user input reaches it");
       const sqlArg = node.arguments[0];
-      if (/\.(prepare|exec|run|all|get)$/.test(callee) && sqlArg && ts.isTemplateExpression(sqlArg)) {
-        // Interpolating module constants (e.g. a table name) is safe; anything else must be a bound parameter.
-        const risky = sqlArg.templateSpans.filter((s) => !(ts.isIdentifier(s.expression) && /^[A-Z][A-Z0-9_]*$/.test(s.expression.text)));
-        if (risky.length > 0) {
-          add(file, sf, node, "sec/sql-interpolation", "warning", `${callee} with an interpolated template string: use bound parameters`, risky.map((s) => s.expression.getText(sf)).join(", "));
+      // Only prepare()/exec() take SQL text (run/all/get on a statement take bound values; Map#get is not SQL).
+      if (/\.(prepare|exec)$/.test(callee) && sqlArg && ts.isTemplateExpression(sqlArg)) {
+        // Module constants (a table name) are safe. A plain identifier needs a look. Property access, calls and
+        // other expressions are the likely injection paths.
+        const spans = sqlArg.templateSpans.filter((s) => !(ts.isIdentifier(s.expression) && /^[A-Z][A-Z0-9_]*$/.test(s.expression.text)));
+        if (spans.length > 0) {
+          const onlyIdentifiers = spans.every((s) => ts.isIdentifier(s.expression));
+          add(
+            file,
+            sf,
+            node,
+            "sec/sql-interpolation",
+            onlyIdentifiers ? "info" : "warning",
+            `${callee} with an interpolated template string: ${onlyIdentifiers ? "confirm the value is never user input" : "use bound parameters"}`,
+            spans.map((s) => s.expression.getText(sf)).join(", "),
+          );
         }
       }
     }
@@ -274,10 +285,17 @@ function scanTs(file: string, text: string): void {
     const line = lineOf(text, m.index ?? 0);
     add(file, null, line, "code/placeholder", "info", `"${m[0]}" marker`, lines[line - 1]?.trim());
   }
-  for (const m of text.matchAll(PLACEHOLDER_COPY)) {
-    const line = lineOf(text, m.index ?? 0);
-    add(file, null, line, "code/placeholder", "error", `placeholder copy "${m[0]}"`, lines[line - 1]?.trim());
-  }
+  // Placeholder copy only matters where users can see it: string literals and JSX text, not comments.
+  const visitCopy = (node: ts.Node) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isJsxText(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+      const value = ts.isJsxText(node) ? node.getText(sf) : node.text;
+      for (const m of value.matchAll(PLACEHOLDER_COPY)) {
+        add(file, sf, node, "code/placeholder", "error", `placeholder copy "${m[0]}"`, value.trim().slice(0, 100));
+      }
+    }
+    ts.forEachChild(node, visitCopy);
+  };
+  visitCopy(sf);
 }
 
 function checkClasses(file: string, sf: ts.SourceFile, node: ts.Node, cls: string): void {
@@ -287,6 +305,18 @@ function checkClasses(file: string, sf: ts.SourceFile, node: ts.Node, cls: strin
   }
   for (const m of cls.matchAll(REMOVED_THEME_CLASS)) {
     add(file, sf, node, "ui/default-palette", "error", `"${m[1]}" is not in the ATELIER theme (removed on purpose): it generates no CSS`);
+  }
+  // Tailwind 4.3: `outline-none` and `outline-hidden` both set --tw-outline-style:none, and `outline-2` reuses that
+  // variable, so `outline-none … data-focus-visible:outline-2` never draws a focus ring. It needs `…:outline-solid`.
+  if (/(^|[\s"'`])outline-(none|hidden)(?=$|[\s"'`])/.test(cls) && /:outline-(\d|\[)/.test(cls) && !/outline-(solid|dashed|dotted|double)\b/.test(cls)) {
+    add(
+      file,
+      sf,
+      node,
+      "ui/focus-ring",
+      "error",
+      "focus ring never shows: `outline-none`/`outline-hidden` with a variant `:outline-<width>` and no `:outline-solid` (Tailwind 4.3 keeps --tw-outline-style:none). Add `data-focus-visible:outline-solid`",
+    );
   }
   if (/\[#[0-9a-fA-F]{3,8}\]|\[(rgba?|hsla?|oklch)\(/.test(cls)) {
     add(file, sf, node, "ui/raw-colour", "error", "arbitrary colour value in className; use a token class");
@@ -325,9 +355,11 @@ function scanCss(file: string, text: string): void {
 function scanRouteHandler(file: string, text: string): void {
   const mutating = [...text.matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]);
   if (mutating.length === 0) return;
+  const readsBody = /\b(readJson|request\.(json|text|formData|arrayBuffer|blob)|req\.(json|text|formData)|\.body\b)/.test(text);
   const checks: [string, RegExp][] = [
     ["Origin check", /origin/i],
-    ["zod validation", /\.(safeParse|parse|parseAsync|safeParseAsync)\(|zod|Schema\b|schema\b/],
+    // Validation is only required when the handler reads a body (ids in the path go through parseId).
+    ["zod validation", readsBody ? /\.(safeParse|parse|parseAsync|safeParseAsync)\(|readJson\(|zod|Schema\b|schema\b/ : /.*/],
     ["authorisation", /\b(can|authorize|authorise|assertCan|requireCapability|require[A-Z]\w*|withAuth|withMutation|guard)\w*\(/],
   ];
   const missing = checks.filter(([, re]) => !re.test(text)).map(([label]) => label);

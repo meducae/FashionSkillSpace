@@ -78,4 +78,8 @@ export interface WorkspaceBootstrap {
   library: LibraryData;
   /** Accessory assets referenced by any state we show, for names in change lists. */
   assetNames: Record<string, string>;
+  /** Recent version details sent with the page (states are small), so compare/browse need no round trip. */
+  versionDetails?: VersionDetail[];
+  /** Dev fixture: no backend behind it (realtime off). */
+  isFixture?: boolean;
 }

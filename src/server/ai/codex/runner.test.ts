@@ -26,12 +26,21 @@ function options(scenario: string, extra: Record<string, string> = {}): CodexRun
   };
 }
 
-async function invocations(): Promise<Array<Record<string, any>>> {
+interface Invocation {
+  args: string[];
+  cwd: string;
+  env: { CODEX_HOME: string | null; LEAK_CANARY: string | null };
+  prompt: string;
+  images: { file: string; exists: boolean }[];
+  schema: unknown;
+}
+
+async function invocations(): Promise<Invocation[]> {
   const text = await readFile(log, "utf8").catch(() => "");
   return text
     .split("\n")
     .filter(Boolean)
-    .map((line) => JSON.parse(line));
+    .map((line) => JSON.parse(line) as Invocation);
 }
 
 beforeEach(async () => {
@@ -84,12 +93,12 @@ describe("runCodexOnce", () => {
     expect(call.env.CODEX_HOME).toBe(path.join(tmp, "codex-home"));
     expect(call.env.LEAK_CANARY).toBeNull(); // the server environment is not inherited
     expect(call.images).toHaveLength(2);
-    expect(call.images.every((i: { exists: boolean }) => i.exists)).toBe(true);
+    expect(call.images.every((i) => i.exists)).toBe(true);
     // file names are sanitised into the (already removed) run dir; compare names, macOS aliases /var → /private/var
     const runDir = path.basename(call.cwd);
     expect(runDir).toMatch(/^run-/);
-    expect(call.images.map((i: { file: string }) => path.basename(path.dirname(i.file)))).toEqual([runDir, runDir]);
-    expect(call.images.map((i: { file: string }) => path.basename(i.file))).toEqual(["front.png", "evil.png"]);
+    expect(call.images.map((i) => path.basename(path.dirname(i.file)))).toEqual([runDir, runDir]);
+    expect(call.images.map((i) => path.basename(i.file))).toEqual(["front.png", "evil.png"]);
   });
 
   it("times out and kills the process", async () => {

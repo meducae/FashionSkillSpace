@@ -1,80 +1,150 @@
 /*
  * ATELIER 3D semantic tokens.
  * The token NAMES are a cross-session contract (lead). The VALUES are owned by `atelier-identity`
- * and are provisional until the identity direction lands (see docs/design-system.md).
- * Components and pages must use these names (via the Tailwind theme below) — never raw hex values.
+ * (direction "Paper, Ink & Studio", docs/design-system.md). Components and pages must use these names
+ * (via the Tailwind theme in globals.css) — never raw hex values.
  *
- * Two surfaces:
- *   default            → editorial / public / folio / house (light, paper & ink)
- *   [data-surface="atelier"] → professional workspace (dark neutral, colour-accurate around the 3D viewport)
+ * Surfaces:
+ *   :root / [data-surface="editorial"]  paper & ink — public, discover, folio, house, studio
+ *   [data-surface="atelier"]            the studio — neutral dark around the 3D viewport (colour-accurate:
+ *                                       true greys, no tint, so fabric colours are judged correctly)
+ *   [data-surface="editorial"] can be nested inside the atelier for a paper island (lookbook preview).
+ *
+ * Contrast (WCAG 2.2, verified with scripts/qa-contrast.ts and docs/design-system.md §Colour):
+ *   ink, ink-2, ink-3, accent and every status/ai colour ≥ 4.5:1 on bg, surface and surface-2;
+ *   focus, selection, line-strong and presence-1…6 ≥ 3:1 on bg, surface and surface-2.
+ *   `line` is a quiet decorative rule — never the only boundary of a control (use line-strong).
+ *
+ * Accent scarcity: --a-accent ("madder", the natural red dye of Central Asian ikat) marks the Line,
+ * the current item and a few editorial moments. It is never a fill for large areas and never a status.
  */
-:root {
-  /* surfaces */
-  --a-bg: #f2f0eb;
-  --a-surface: #faf9f6;
-  --a-surface-2: #e9e6df;
-  --a-surface-inverse: #161514;
-  /* ink */
-  --a-ink: #161514;
-  --a-ink-2: #4b4844;
-  --a-ink-3: #86827b;
-  --a-ink-inverse: #f4f2ed;
-  /* lines */
-  --a-line: #d8d4cb;
-  --a-line-strong: #aaa59b;
-  /* brand accent (single, used sparingly) */
-  --a-accent: #8e2a1e;
-  --a-accent-ink: #fbf7f2;
-  /* interaction */
-  --a-focus: #2b59ff;
-  --a-selection: #2b59ff;
-  /* status */
-  --a-success: #2f6b3f;
-  --a-warning: #9a6a00;
-  --a-danger: #b3261e;
-  --a-info: #2d5b8a;
-  /* AI-attributed content marker — a quiet, non-purple signal */
-  --a-ai: #5d6b5a;
-  /* presence (collaborators), 6 distinguishable hues */
-  --a-presence-1: #c2410c;
-  --a-presence-2: #0f766e;
-  --a-presence-3: #4338ca;
-  --a-presence-4: #a16207;
-  --a-presence-5: #be185d;
-  --a-presence-6: #15803d;
 
-  /* motion */
+/* ---------- editorial: paper & ink ---------- */
+:root,
+[data-surface="editorial"] {
+  color-scheme: light;
+  /* surfaces */
+  --a-bg: #f3f1ec;
+  --a-surface: #fbfaf7;
+  --a-surface-2: #e8e5de;
+  --a-surface-inverse: #141312;
+  /* ink */
+  --a-ink: #141312;
+  --a-ink-2: #45423d;
+  --a-ink-3: #64615b;
+  --a-ink-inverse: #f3f1ec;
+  /* lines */
+  --a-line: #d9d5cc;
+  --a-line-strong: #827d74;
+  /* brand accent: madder (single, used sparingly) */
+  --a-accent: #8e2c1a;
+  --a-accent-ink: #fbfaf7;
+  /* interaction: chalk blue (tailor's chalk) — focus ring and selection */
+  --a-focus: #2546c9;
+  --a-selection: #2546c9;
+  /* status */
+  --a-success: #2a6a3b;
+  --a-warning: #835800;
+  --a-danger: #b0213f;
+  --a-info: #28598c;
+  /* AI-attributed content marker: verdigris — quiet, never purple, always paired with an "AI" label */
+  --a-ai: #256a62;
+  /* presence (collaborators), 6 distinguishable hues */
+  --a-presence-1: #b5461c;
+  --a-presence-2: #0f766b;
+  --a-presence-3: #3e4fd0;
+  --a-presence-4: #8a6400;
+  --a-presence-5: #a8336d;
+  --a-presence-6: #3b7a2c;
+
+  /* added by identity: neutral stage behind 3D previews on paper, and overlay scrim */
+  --a-viewport: #e3e0d9;
+  --a-scrim: rgb(20 19 18 / 0.42);
+}
+
+:root {
+  /* motion — workspace: responsive and short; editorial: slower, expressive (landing only) */
   --a-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --a-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --a-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --a-dur-1: 120ms;
   --a-dur-2: 180ms;
   --a-dur-3: 280ms;
   --a-dur-4: 480ms;
+  --a-dur-5: 720ms;
+  --a-dur-6: 1200ms;
 
   /* layout */
   --a-hairline: 1px;
   --a-toolbar-h: 40px;
   --a-panel-header-h: 32px;
+  /* editorial grid: 12 columns between fluid page margins (390 px → 16 px, 1440 px+ → 40 px) */
+  --a-page-margin: clamp(1rem, 0.53rem + 1.9vw, 2.5rem);
+  --a-grid-gap: clamp(1rem, 0.71rem + 1.2vw, 2rem);
+  --a-measure: 68ch;
 }
 
+/* ---------- atelier: the studio (dark, neutral) ---------- */
 [data-surface="atelier"] {
-  --a-bg: #121212;
-  --a-surface: #1a1a19;
-  --a-surface-2: #232321;
-  --a-surface-inverse: #f2f0eb;
-  --a-ink: #ecebe7;
-  --a-ink-2: #b1afa8;
-  --a-ink-3: #7c7a74;
-  --a-ink-inverse: #161514;
-  --a-line: #2c2c2a;
-  --a-line-strong: #3d3d3a;
-  --a-accent: #d0543f;
-  --a-accent-ink: #121212;
-  --a-focus: #6e8bff;
-  --a-selection: #6e8bff;
-  --a-success: #6fbf86;
-  --a-warning: #e0b24a;
-  --a-danger: #f07167;
-  --a-info: #7fb0e6;
-  --a-ai: #a3b39e;
+  color-scheme: dark;
+  --a-bg: #111111;
+  --a-surface: #181818;
+  --a-surface-2: #222222;
+  --a-surface-inverse: #ecebe8;
+  --a-ink: #ecebe8;
+  --a-ink-2: #b5b4b0;
+  --a-ink-3: #94938f;
+  --a-ink-inverse: #141312;
+  --a-line: #2a2a2a;
+  --a-line-strong: #6e6e6b;
+  --a-accent: #e07a5f;
+  --a-accent-ink: #111111;
+  --a-focus: #7d95ff;
+  --a-selection: #7d95ff;
+  --a-success: #6cc48b;
+  --a-warning: #e2b552;
+  --a-danger: #ff7d8e;
+  --a-info: #86b6ec;
+  --a-ai: #76c6b9;
+  --a-presence-1: #ec8a5a;
+  --a-presence-2: #3cc2b0;
+  --a-presence-3: #8c9bff;
+  --a-presence-4: #d8b23e;
+  --a-presence-5: #ec7fb3;
+  --a-presence-6: #8fd27a;
+
+  --a-viewport: #2a2a2a;
+  --a-scrim: rgb(0 0 0 / 0.56);
+}
+
+/* A paper island nested inside the atelier must win over the atelier block above. */
+[data-surface="atelier"] [data-surface="editorial"] {
+  color-scheme: light;
+  --a-bg: #f3f1ec;
+  --a-surface: #fbfaf7;
+  --a-surface-2: #e8e5de;
+  --a-surface-inverse: #141312;
+  --a-ink: #141312;
+  --a-ink-2: #45423d;
+  --a-ink-3: #64615b;
+  --a-ink-inverse: #f3f1ec;
+  --a-line: #d9d5cc;
+  --a-line-strong: #827d74;
+  --a-accent: #8e2c1a;
+  --a-accent-ink: #fbfaf7;
+  --a-focus: #2546c9;
+  --a-selection: #2546c9;
+  --a-success: #2a6a3b;
+  --a-warning: #835800;
+  --a-danger: #b0213f;
+  --a-info: #28598c;
+  --a-ai: #256a62;
+  --a-presence-1: #b5461c;
+  --a-presence-2: #0f766b;
+  --a-presence-3: #3e4fd0;
+  --a-presence-4: #8a6400;
+  --a-presence-5: #a8336d;
+  --a-presence-6: #3b7a2c;
+  --a-viewport: #e3e0d9;
+  --a-scrim: rgb(20 19 18 / 0.42);
 }

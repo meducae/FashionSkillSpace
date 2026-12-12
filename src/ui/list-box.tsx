@@ -4,6 +4,7 @@
  * Rows follow density (--ui-row-h); selected rows carry a check, focused rows a quiet wash.
  */
 import {
+  Collection,
   Header,
   ListBox as RACListBox,
   ListBoxItem as RACListBoxItem,
@@ -21,7 +22,7 @@ export function ListBox<T extends object>({ className, ...props }: RACListBoxPro
   return (
     <RACListBox
       {...props}
-      className={composeRenderProps(className, (cn) => cx("flex flex-col p-1 font-text outline-none", cn))}
+      className={composeRenderProps(className, (cn) => cx("flex flex-col p-1 font-text outline-hidden", cn))}
     />
   );
 }
@@ -35,10 +36,10 @@ export interface ListBoxItemProps<T> extends Omit<RACListBoxItemProps<T>, "child
 }
 
 export const listRow = cx(
-  "group relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-xs px-(--ui-row-px) outline-none",
+  "relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-xs px-(--ui-row-px) outline-hidden",
   "text-(length:--ui-row-fs) text-ink",
   "data-focused:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong) data-disabled:opacity-40",
-  "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
+  "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
 );
 
 export function ListBoxItem<T extends object>({ icon, description, children, className, textValue, ...props }: ListBoxItemProps<T>) {
@@ -75,7 +76,7 @@ export function ListBoxSection<T extends object>({
       {title ? (
         <Header className="px-(--ui-row-px) pt-1 pb-0.5 text-(length:--ui-label-fs) font-medium text-ink-3">{title}</Header>
       ) : null}
-      {children}
+      {typeof children === "function" ? <Collection items={props.items}>{children}</Collection> : children}
     </RACListBoxSection>
   );
 }

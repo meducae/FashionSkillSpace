@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "title": "Studiya",
+    "newBrief": "Brif yozish",
+    "talent": "Mutaxassislar"
+  },
+  "nav": {
+    "label": "Studiya",
+    "overview": "Umumiy koʻrinish",
+    "newBrief": "Brif yozish",
+    "talent": "Mutaxassislar"
+  },
+  "header": {
+    "eyebrow": "Studiya",
+    "house": "{house} vakili",
+    "findBrief": "Brif topish"
+  },
+  "attention": {
+    "title": "Eʼtiboringizni kutmoqda",
+    "empty": "Hozircha sizni hech narsa kutmayapti.",
+    "reviews": "Tasdiqlash soʻrovlari",
+    "requestedBy": "Soʻradi: {name}",
+    "version": "V{number}",
+    "openReview": "Baholashni ochish",
+    "invitations": "Takliflar"
+  },
+  "invitation": {
+    "toProject": "{name} sizni loyihaga taklif qilmoqda",
+    "toBrief": "{house} sizni brifda ishtirok etishga taklif qilmoqda",
+    "as": "rol: {roles}",
+    "accept": "Qabul qilish",
+    "decline": "Rad etish",
+    "accepted": "Qabul qilindi",
+    "declined": "Rad etildi",
+    "failed": "Javob berib boʻlmadi. Qayta urinib koʻring.",
+    "open": "Ochish"
+  },
+  "projects": {
+    "title": "Loyihalaringiz",
+    "empty": "Siz hali hech qaysi loyihada qatnashmayapsiz.",
+    "emptyAction": "Ishlash uchun brif topish",
+    "updated": "Yangilangan: {date}",
+    "pieces": "{count, plural, =0 {Hali buyum yoʻq} other {# ta buyum}}",
+    "status": {
+      "active": "Faol",
+      "submitted": "Topshirilgan",
+      "archived": "Arxivda"
+    },
+    "visibility": {
+      "private": "Yopiq",
+      "brief": "Jamoa va moda uyi",
+      "public": "Ochiq"
+    }
+  },
+  "publish": {
+    "title": "Portfolioga eʼlon qilish",
+    "lede": "Mualliflar qatorida turgan tasdiqlangan versiyalaringiz. Eʼlon qilish — brifning intellektual mulk shartlari doirasida — sizning qaroringiz.",
+    "empty": "Art-direktor yoki moda uyi siz ishtirok etgan versiyani tasdiqlaganda, u shu yerda paydo boʻladi.",
+    "action": "Eʼlon qilish",
+    "dialogTitle": "Portfolioga eʼlon qilish",
+    "titleLabel": "Nomi",
+    "statement": "Tavsif",
+    "statementHint": "Nima qilganingiz va nima uchun — oʻz soʻzlaringiz bilan.",
+    "confirm": "Eʼlon qilish",
+    "publishing": "Eʼlon qilinmoqda…",
+    "done": "Portfolioga eʼlon qilindi.",
+    "failed": "Eʼlon qilib boʻlmadi. Qayta urinib koʻring.",
+    "notAllowed": "Brif shartlari hozircha buni eʼlon qilishga ruxsat bermaydi.",
+    "approvedOn": "Tasdiqlangan: {date}",
+    "viewFolio": "Portfolioni ochish",
+    "cancel": "Bekor qilish"
+  },
+  "briefs": {
+    "title": "Moda uyingiz briflari",
+    "empty": "Moda uyingiz hali brif yozmagan.",
+    "write": "Brif yozish",
+    "continue": "Qoralamani davom ettirish",
+    "review": "Topshirilgan ishlarni koʻrib chiqish",
+    "talent": "Mutaxassis topish"
+  },
+  "signedOut": {
+    "title": "Studiyangiz sizni kutmoqda.",
+    "body": "Loyihalaringiz, tasdiqlash soʻrovlari va takliflarni koʻrish uchun kiring."
+  },
+  "notRep": {
+    "title": "Briflarni moda uylari yozadi.",
+    "body": "Studiyaning bu qismi moda uyi vakillari uchun. Buning oʻrniga ochiq briflarda ishtirok etishingiz mumkin."
+  },
+  "error": "Studiyaning bu qismini yuklab boʻlmadi.",
+  "retry": "Qayta urinish",
+  "new": {
+    "eyebrow": "Yangi brif",
+    "title": "Brifni yozing, soʻng loyihani tuzing.",
+    "lede": "Vazifani oʻz soʻzlaringiz bilan tasvirlang. SI loyiha arxitektori uni rollar, bosqichlar va mezonlarga aylantiradi — biror narsa eʼlon qilinishidan oldin har bir qatorni siz tahrirlab tasdiqlaysiz.",
+    "steps": {
+      "brief": "Brif",
+      "plan": "Loyiha",
+      "publish": "Eʼlon qilish"
+    },
+    "house": "Moda uyi",
+    "fields": {
+      "title": "Nomi",
+      "titleHint": "Ish nima ekanini bir necha soʻzda yozing.",
+      "summary": "Qisqacha",
+      "summaryHint": "Dizayner birinchi oʻqiydigan ikki-uch gap.",
+      "creativeDirection": "Ijodiy yoʻnalish",
+      "targetAudience": "Maqsadli auditoriya",
+      "palette": "Palitra",
+      "paletteHint": "#rrggbb formatida 12 tagacha rang.",
+      "addColour": "Rang qoʻshish",
+      "removeColour": "{hex} ni olib tashlash",
+      "values": "Qadriyatlar",
+      "valuesHint": "Har bir qatorda bittadan.",
+      "voice": "Ovoz",
+      "references": "Referenslar",
+      "referencesHint": "Davrlar, rassomlar, materiallar — har bir qatorda bittadan.",
+      "requirements": "Talablar",
+      "requirementsHint": "Har bir qatorda bittadan.",
+      "deliverables": "Natijalar",
+      "deliverablesHint": "Har bir qatorda bittadan, masalan: «oldi, orqasi va uchdan toʻrt koʻrinishlari bilan 3D buyum sifatida 3 ta obraz».",
+      "opensAt": "Ochilishi",
+      "deadline": "Topshirish muddati",
+      "reviewDate": "Saralash sanasi",
+      "compensation": "Imkoniyat",
+      "compensationDetail": "Tafsilotlar",
+      "ipTerms": "Intellektual mulk",
+      "ipHint": "Ish kimga tegishli va ishtirokchilar portfoliosida nimani koʻrsata oladi.",
+      "portfolioPolicy": "Portfolioga eʼlon qilish",
+      "policy": {
+        "allowed": "Ishtirokchilar tasdiqlangan ishlarni istalgan vaqtda eʼlon qilishi mumkin",
+        "after_decision": "Moda uyi qaroridan keyin",
+        "not_allowed": "Ruxsat etilmaydi"
+      }
+    },
+    "sections": {
+      "identity": "Identitet",
+      "scope": "Ish hajmi",
+      "timing": "Muddatlar va shartlar"
+    },
+    "save": "Qoralamani saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Qoralama saqlandi",
+    "saveFailed": "Qoralamani saqlab boʻlmadi.",
+    "planLead": "Avval qoralamani saqlang: arxitektor siz yozgan matn bilan ishlaydi.",
+    "aiUnavailable": "SI loyiha arxitektori hozir mavjud emas. Brifni oʻzingiz belgilagan rollar va mezonlar bilan eʼlon qilishingiz mumkin.",
+    "manual": {
+      "title": "Rollar va mezonlar",
+      "lede": "Ularni oʻzingiz belgilang yoki arxitektorga taklif qilishni topshiring.",
+      "role": "Rol",
+      "count": "Kishi",
+      "addRole": "Rol qoʻshish",
+      "removeRole": "Olib tashlash",
+      "criterion": "Mezon",
+      "weight": "Vazn",
+      "addCriterion": "Mezon qoʻshish",
+      "removeCriterion": "Olib tashlash",
+      "weightsTotal": "Vaznlar yigʻindisi: 100 dan {total}"
+    },
+    "publish": "Brifni eʼlon qilish",
+    "publishing": "Eʼlon qilinmoqda…",
+    "publishFailed": "Brifni eʼlon qilib boʻlmadi.",
+    "published": "Brif eʼlon qilindi."
+  },
+  "talent": {
+    "eyebrow": "Mutaxassislar",
+    "title": "Odamlarni tasdiqlangan ishlari orqali toping.",
+    "lede": "Rol va tasdiqlangan koʻnikma boʻyicha qidiring. SI har bir tavsiyani dalillarga havola bilan izohlaydi; saralanganlar roʻyxati — sizning qaroringiz.",
+    "brief": "Brif uchun",
+    "chooseBrief": "Brifni tanlang",
+    "filters": "Filtrlar",
+    "role": "Rol",
+    "skill": "Tasdiqlangan koʻnikma",
+    "minBand": "Kamida",
+    "any": "Istalgan",
+    "search": "Qidirish",
+    "candidates": "Nomzodlar",
+    "candidatesLede": "{count, plural, =0 {Hech kim mos kelmadi} other {# kishi mos keldi}} — tasdiqlangan dalillar boʻyicha tartiblangan.",
+    "recommendations": "SI tavsiyalari",
+    "recommendationsLede": "Yuqoridagi nomzodlar va shu brif konteksti asosida ishlaydi. Har bir daʼvo ochib koʻrish mumkin boʻlgan dalilga tayanadi.",
+    "shortlist": "Saralanganlarga qoʻshish",
+    "shortlisted": "Saralanganlar qatorida",
+    "shortlistEmpty": "Bu brif uchun hali hech kim saralanmagan.",
+    "shortlistFailed": "Saralanganlar roʻyxatini yangilab boʻlmadi.",
+    "remove": "Olib tashlash",
+    "invite": "Brifga taklif qilish",
+    "inviteSent": "Taklif yuborildi",
+    "inviteFailed": "Taklifni yuborib boʻlmadi.",
+    "inviteRoles": "Qaysi rolga taklif qilinadi",
+    "inviteMessage": "Xabar",
+    "send": "Taklif yuborish",
+    "cancel": "Bekor qilish",
+    "note": "Izoh",
+    "addedBy": "Qoʻshdi: {name} · {date}",
+    "fromAi": "SI tavsiyasi asosida",
+    "noBriefs": "Moda uyingizda hali mutaxassis izlash uchun ochiq brif yoʻq.",
+    "writeBrief": "Brif yozish"
+  }
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cx, Eyebrow, Frame } from "./editorial";
+import { buttonStyles } from "@/ui/button-styles";
+import { Eyebrow, Frame } from "./editorial";
 
 export interface StatusAction {
   label: string;
@@ -9,11 +10,7 @@ export interface StatusAction {
   primary?: boolean;
 }
 
-const actionClass = (primary?: boolean) =>
-  cx(
-    "inline-flex h-11 items-center px-5 text-ui-sm tracking-caps uppercase transition-colors duration-[var(--a-dur-1)] ease-atelier-out",
-    primary ? "bg-ink text-ink-inverse hover:bg-ink-2" : "border border-line-strong text-ink hover:border-ink",
-  );
+const actionClass = (primary?: boolean) => buttonStyles({ variant: primary ? "primary" : "secondary", size: "lg" });
 
 /** Editorial full-page status (404, errors, empty sections that are a whole page). */
 export function StatusPage({

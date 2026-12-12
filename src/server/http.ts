@@ -41,7 +41,10 @@ function isNextControlFlow(err: unknown): boolean {
 export function errorResponse(err: unknown): Response {
   if (err instanceof AppError) return apiError(err.code, err.message, err.details, err.status);
   if (err instanceof z.ZodError) return apiError("invalid_input", "invalid input", zodIssues(err));
-  // Errors from other layers that carry a stable code (e.g. AI layer) can opt in by extending AppError.
+  // Other layers (e.g. the AI layer) may throw any Error carrying { code: string, status: 4xx|5xx, details? }.
+  const coded = err as { code?: unknown; status?: unknown; details?: unknown };
+  if (err instanceof Error && typeof coded.code === "string" && typeof coded.status === "number" && coded.status >= 400 && coded.status < 600)
+    return apiError(coded.code, err.message, coded.details, coded.status);
   console.error("[api] unhandled error", err);
   return apiError("internal", "internal error");
 }
@@ -96,6 +99,49 @@ export function assertSameOrigin(request: Request): void {
 /* Input                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Read the raw body with a hard byte limit: a declared Content-Length above the limit is refused up front, and the
+ * stream is counted chunk by chunk so a chunked body cannot be buffered past the limit (QA-006).
+ */
+export async function readBodyLimited(request: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
+  const declared = request.headers.get("content-length");
+  if (declared !== null && Number(declared) > maxBytes)
+    throw new AppError("payload_too_large", `body exceeds ${maxBytes} bytes`, { maxBytes });
+  if (!request.body) return new Uint8Array(new ArrayBuffer(0));
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new AppError("payload_too_large", `body exceeds ${maxBytes} bytes`, { maxBytes });
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(new ArrayBuffer(total));
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
+}
+
+/** Parse multipart/form-data from a size-limited body. */
+export async function readFormDataLimited(request: Request, maxBytes: number): Promise<FormData> {
+  const type = request.headers.get("content-type") ?? "";
+  if (!/^multipart\/form-data\b/i.test(type)) throw new AppError("unsupported_media_type", "expected multipart/form-data");
+  const bytes = await readBodyLimited(request, maxBytes);
+  try {
+    return await new Response(bytes, { headers: { "content-type": type } }).formData();
+  } catch {
+    throw new AppError("invalid_input", "malformed multipart body");
+  }
+}
+
 export async function readJson<T>(
   request: Request,
   schema: z.ZodType<T>,
@@ -104,11 +150,7 @@ export async function readJson<T>(
   const maxBytes = opts.maxBytes ?? LIMITS.jsonBodyBytes;
   const type = request.headers.get("content-type") ?? "";
   if (!/^application\/json\b/i.test(type)) throw new AppError("unsupported_media_type", "expected application/json");
-  const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > maxBytes) throw new AppError("payload_too_large", `body exceeds ${maxBytes} bytes`, { maxBytes });
-  const text = await request.text();
-  if (Buffer.byteLength(text, "utf8") > maxBytes)
-    throw new AppError("payload_too_large", `body exceeds ${maxBytes} bytes`, { maxBytes });
+  const text = new TextDecoder().decode(await readBodyLimited(request, maxBytes));
   let data: unknown;
   try {
     data = text.length ? JSON.parse(text) : {};

@@ -3,12 +3,13 @@
 import { useMemo } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { Selection } from "react-aria-components";
-import { GridList, GridListItem, IconButton, PanelHeader, PanelSection, PropertyList, PropertyRow } from "@/ui";
+import { GridList, GridListItem, IconButton, PanelSection, PropertyList, PropertyRow } from "@/ui";
 import { modifiedPartIds, resolvePart } from "../data/parts";
 import { setPartVisible } from "../state/edits";
 import { shallowEqual, useStore } from "../state/store";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
+import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
 
 export function PartsPanel() {
@@ -29,11 +30,11 @@ export function PartsPanel() {
   const modified = useMemo(() => (viewing ? new Set<string>() : modifiedPartIds(shown, base)), [shown, base, viewing]);
   const parts = lookups.parts;
   const manifest = boot.baseAsset.manifest;
-  const canEdit = caps.has("design.edit") && !viewing;
+  const canEdit = canEditScope(caps, "part") && !viewing;
 
   return (
     <div className="flex flex-col">
-      <PanelHeader title={t("parts.title")} meta={t("parts.count", { count: parts.length })} />
+      <p className="px-3 pt-2 pb-1 text-ui-xs text-ink-3">{t("parts.count", { count: parts.length })}</p>
       {parts.length === 0 ? (
         <p className="px-3 py-4 text-ui-sm text-ink-3">{t("parts.empty")}</p>
       ) : (
@@ -53,7 +54,7 @@ export function PartsPanel() {
             return (
               <GridListItem key={part.id} id={part.id} textValue={part.name}>
                 <div
-                  className={`flex min-w-0 flex-1 items-center gap-2 ${hovered === part.id ? "text-ink" : ""}`}
+                  className={`flex min-w-0 flex-1 items-center gap-2.5 py-1 ${hovered === part.id ? "text-ink" : ""}`}
                   onPointerEnter={() => actions.hoverPart(part.id)}
                   onPointerLeave={() => actions.hoverPart(null)}
                 >
@@ -71,7 +72,7 @@ export function PartsPanel() {
                       variant="quiet"
                       label={r.visible ? t("parts.hide", { name: part.name }) : t("parts.show", { name: part.name })}
                       icon={<WsIcon name={r.visible ? "eye" : "eyeOff"} />}
-                      onPress={() => actions.edit((s) => setPartVisible(s, part.id, !r.visible), undefined, "design.edit")}
+                      onPress={() => actions.edit((s) => setPartVisible(s, part.id, !r.visible), undefined, "part")}
                     />
                   )}
                 </div>

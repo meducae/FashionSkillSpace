@@ -20,7 +20,7 @@ import {
   reviews,
   versions,
 } from "../db/schema";
-import { evidenceWeight } from "../services/scoring";
+import { loadWeights } from "../services/evidence";
 import { loadBrandSummaries, loadUserSummaries, mustUser } from "./people";
 import { versionSummaries } from "./versions";
 
@@ -169,6 +169,7 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
     const f = facts.get(r.projectId);
     return !!f && canViewProject(subject, f);
   };
+  const weights = loadWeights(db, rows, now);
   const shown = rows.map((r) => ({ row: r, open: visible(r) }));
   const briefIds = shown.filter((s) => s.open && s.row.briefId).map((s) => s.row.briefId!);
   const briefRows = new Map(
@@ -214,9 +215,10 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
       verifierRole: r.verifierRole,
       statement: open ? r.statement : "",
       criteriaScores: r.criteriaScores,
-      weight: evidenceWeight(r, now),
+      weight: weights.get(r.id) ?? 0,
       createdAt: r.createdAt,
       isSeed: r.isSeed,
+      redacted: !open,
     };
   });
 }

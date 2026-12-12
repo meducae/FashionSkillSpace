@@ -7,8 +7,8 @@ export function Section({ id, title, note, children }: { id: string; title: stri
   return (
     <section id={id} className="scroll-mt-14 border-b border-line">
       <div className="flex items-baseline gap-4 px-10 pt-10 pb-5">
-        <h2 className="m-0 font-display text-[28px] leading-none font-normal tracking-tight text-ink">{title}</h2>
-        {note ? <p className="m-0 max-w-[72ch] text-[13px] text-ink-3">{note}</p> : null}
+        <h2 className="m-0 font-display text-display-sm font-normal text-ink">{title}</h2>
+        {note ? <p className="m-0 max-w-[72ch] text-ui-md text-ink-3">{note}</p> : null}
       </div>
       {children}
     </section>
@@ -32,14 +32,14 @@ export function Pair({ children, className }: { children: ReactNode; className?:
 }
 
 function SurfaceLabel({ children }: { children: ReactNode }) {
-  return <p className="m-0 mb-6 font-mono text-[11px] tracking-wide text-ink-3 uppercase">{children}</p>;
+  return <p className="m-0 mb-6 font-mono text-label text-ink-3 uppercase">{children}</p>;
 }
 
 /** A labelled row of specimens. */
 export function Row({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className="grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-line py-3 first-of-type:border-t-0">
-      <span className="pt-1 font-mono text-[11px] text-ink-3">{label}</span>
+      <span className="pt-1 font-mono text-ui-xs text-ink-3">{label}</span>
       <div className={cx("flex min-w-0 flex-wrap items-center gap-3", className)}>{children}</div>
     </div>
   );
@@ -64,4 +64,4 @@ export function forced(state: "hovered" | "pressed" | "focus" | "disabled" | "se
 }
 
 /** A focus ring identical to the global :focus-visible outline, for static specimens. */
-export const FOCUS_RING = "outline-2 outline-offset-2 outline-focus";
+export const FOCUS_RING = "outline-2 outline-solid outline-offset-2 outline-focus";

@@ -70,16 +70,20 @@ test.describe("locale cookie", () => {
   });
 });
 
+/** A public page that always renders the shell (header with the switcher), independent of the landing. */
+const SHELL_PAGE = "/discover";
+
 test.describe("locale switcher (UZ · RU · EN)", () => {
-  test.beforeEach(() => needs("shell"));
+  test.beforeEach(() => needs("shell", "discover"));
 
   test("switching to Russian updates the page in place and persists across reloads", async ({ page, context }) => {
-    await page.goto("/");
-    const group = page.getByRole("group", { name: message("en", "common", "locale.label") });
+    await page.goto(SHELL_PAGE);
+    // The header and the footer both carry a switcher; the header's comes first.
+    const group = page.getByRole("group", { name: message("en", "common", "locale.label") }).first();
     await group.getByRole("button", { name: new RegExp(message("en", "common", "locale.ru")) }).click();
 
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-    const ruGroup = page.getByRole("group", { name: message("ru", "common", "locale.label") });
+    const ruGroup = page.getByRole("group", { name: message("ru", "common", "locale.label") }).first();
     await expect(ruGroup.getByRole("button", { name: new RegExp(message("ru", "common", "locale.ru")) })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -92,8 +96,8 @@ test.describe("locale switcher (UZ · RU · EN)", () => {
   });
 
   test("the switcher is keyboard operable", async ({ page }) => {
-    await page.goto("/");
-    const group = page.getByRole("group", { name: message("en", "common", "locale.label") });
+    await page.goto(SHELL_PAGE);
+    const group = page.getByRole("group", { name: message("en", "common", "locale.label") }).first();
     const uz = group.getByRole("button", { name: new RegExp(message("en", "common", "locale.uz")) });
     await uz.focus();
     await page.keyboard.press("Enter");

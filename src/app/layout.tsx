@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/styles/fonts";
 import { Providers } from "./providers";
 import "@/styles/globals.css";
+import "@/ui/ui.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");

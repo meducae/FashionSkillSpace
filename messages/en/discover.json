@@ -104,5 +104,23 @@
   "house": {
     "openBriefs": "{count, plural, =0 {No open briefs} one {# open brief} other {# open briefs}}",
     "visit": "Visit {name}"
+  },
+  "briefsIndex": {
+    "metaTitle": "Briefs",
+    "eyebrow": "Briefs",
+    "title": "Calls for work from houses.",
+    "lede": "Each brief states its identity, audience, deliverables, timeline, roles and how the work will be judged. Form a team, build in the atelier, submit.",
+    "status": {
+      "open": "Open",
+      "reviewing": "In review",
+      "closed": "Closed"
+    },
+    "statusLabel": "Status"
+  },
+  "housesIndex": {
+    "metaTitle": "Houses",
+    "eyebrow": "Houses",
+    "title": "The houses briefing talent.",
+    "lede": "Brands that publish briefs, review submissions and hire on demonstrated work."
   }
 }
