@@ -49,12 +49,12 @@ export function PieceTile({ piece, size = "md" }: { piece: PublicPieceDTO; size?
               className="h-full w-full object-contain transition-transform duration-[var(--a-dur-4)] ease-atelier-out group-hover:scale-[1.02] motion-reduce:transition-none"
             />
           ) : (
-            <span className="flex h-full w-full flex-col justify-end p-5 text-left">
+            <span aria-hidden="true" className="flex h-full w-full flex-col justify-end p-5 text-left">
               <span className="font-mono text-label text-ink-3 uppercase">{t("noPreview")}</span>
               <span className="mt-2 font-display text-display-sm text-ink-2">{piece.design.title}</span>
             </span>
           )}
-          <span className="absolute top-3 left-3 flex items-center gap-2">
+          <span aria-hidden="true" className="absolute top-3 left-3 flex items-center gap-2">
             <span className="bg-bg px-1.5 py-px font-mono text-label text-ink uppercase">
               {t("version", { number: piece.version.number })}
             </span>

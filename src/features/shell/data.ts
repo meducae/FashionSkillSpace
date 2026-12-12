@@ -21,6 +21,7 @@ import type {
 } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
 import type { SkillBand, SkillId } from "@/contracts/skills";
+import { unstable_rethrow } from "next/navigation";
 import * as q from "@/server/queries";
 import type { BrandListItem } from "@/server/queries";
 
@@ -30,10 +31,8 @@ export async function attempt<T>(label: string, run: () => Promise<T>): Promise<
   try {
     return { ok: true, data: await run() };
   } catch (err) {
-    // Rethrow Next control-flow errors (notFound/redirect) — they are not failures.
-    if (err && typeof err === "object" && "digest" in err && typeof err.digest === "string") {
-      if (err.digest.startsWith("NEXT_")) throw err;
-    }
+    // Next's control flow (dynamic-usage bailout, redirect, notFound) is not a failure: let it propagate.
+    unstable_rethrow(err);
     console.error(`[uipub] ${label} failed:`, err);
     return { ok: false, error: label };
   }

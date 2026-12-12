@@ -1,0 +1,348 @@
+"use client";
+/**
+ * Sign-off review: the proposed version against its base (3D compare + previews), what changed (deterministic),
+ * why (design note, credits), the notes, the brief's criteria scored 1–5, and the decision. After approval the page
+ * shows exactly which evidence was recorded, for whom, with which skills — the moment work becomes proof.
+ */
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import type { EvidenceDTO, Locale, ReviewDTO } from "@/contracts/domain";
+import { diffStates } from "@/lib/design-state";
+import { Icon } from "@/icons";
+import { Button, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
+import { ChangeList } from "@/features/workspace/changes/ChangeList";
+import { countItems, describeChanges, type DescribeContext } from "@/features/workspace/changes/describe";
+import { ApiRequestError, api } from "@/features/workspace/data/api";
+import type { ReviewPageData } from "./data/types";
+import { ReviewCompare } from "./components/ReviewCompare";
+import { EvidenceRecorded } from "./components/EvidenceRecorded";
+import { SCORE_MAX, SCORE_MIN, missingScores, weightedScore } from "./logic/scoring";
+
+type Decision = "approve" | "request_changes" | "comment";
+
+export function ReviewPage({ data }: { data: ReviewPageData }) {
+  const t = useTranslations("review");
+  const tr = useTranslations("roles");
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const [review, setReview] = useState<ReviewDTO>(data.review);
+  const [evidence, setEvidence] = useState<EvidenceDTO[]>(data.evidence);
+  const [scores, setScores] = useState<Record<string, number | undefined>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [summary, setSummary] = useState("");
+  const [pending, setPending] = useState<Decision | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const { proposed, base, baseAsset } = data;
+  const parts = useMemo(() => new Map(baseAsset.manifest.parts.map((p) => [p.id, p])), [baseAsset]);
+  const fabrics = useMemo(() => new Map(data.fabrics.map((f) => [f.id, f])), [data.fabrics]);
+  const ctx: DescribeContext = useMemo(
+    () => ({
+      partName: (id) => parts.get(id)?.name ?? null,
+      partOrder: (id) => parts.get(id)?.materialIndex ?? 9999,
+      fabric: (id) => {
+        const f = fabrics.get(id);
+        return f ? { name: f.name[locale] || f.name.en, thumbnail: f.thumbnail || null, category: f.category } : null;
+      },
+      assetName: (id) => data.assetNames[id] ?? (id === baseAsset.id ? baseAsset.name : null),
+      accessoryAssetId: (accId) => proposed.state.accessories.find((a) => a.id === accId)?.assetId ?? null,
+    }),
+    [parts, fabrics, locale, data.assetNames, baseAsset, proposed.state.accessories],
+  );
+  const groups = useMemo(() => (base ? describeChanges(diffStates(base.state, proposed.state), ctx) : []), [base, proposed, ctx]);
+
+  const caps = new Set(data.project.viewerCapabilities);
+  const viewerId = data.viewer?.id ?? null;
+  const isReviewer = !!viewerId && review.reviewers.some((u) => u.id === viewerId);
+  const canDecide = review.status === "open" && caps.has("review.decide") && viewerId !== review.requestedBy.id;
+  const criteria = review.criteria;
+  const total = weightedScore(criteria, scores);
+  const missing = missingScores(criteria, scores);
+  const member = (id: string) => data.project.members.find((m) => m.user.id === id);
+
+  async function decide(decision: Decision) {
+    setError(null);
+    if (!summary.trim()) {
+      setError(t("decision.summaryRequired"));
+      return;
+    }
+    if (decision === "approve" && missing.length > 0) {
+      setError(t("decision.scoreAll", { count: missing.length }));
+      return;
+    }
+    setPending(decision);
+    try {
+      const res = await api.decideReview(review.id, {
+        decision,
+        summary: summary.trim(),
+        criteriaScores: criteria
+          .filter((c) => scores[c.id] !== undefined)
+          .map((c) => ({ criterionId: c.id, score: scores[c.id]!, note: (notes[c.id] ?? "").trim() })),
+      });
+      setReview(res.review);
+      setEvidence(res.evidence);
+      setSummary("");
+      setScores({});
+      setNotes({});
+      toast({
+        title: decision === "approve" ? t("decision.approvedToast") : decision === "request_changes" ? t("decision.changesToast") : t("decision.commentToast"),
+        tone: decision === "approve" ? "success" : "neutral",
+      });
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof ApiRequestError && e.status === 403 ? t("decision.forbidden") : t("decision.failed"));
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const credits = proposed.credits;
+
+  return (
+    <Surface kind="atelier" className="min-h-dvh">
+      <header className="sticky top-0 z-20 flex h-(--a-toolbar-h) items-center gap-2 border-b border-line bg-surface px-3">
+        <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-sm">
+          <Link href={`/projects/${data.project.id}`} variant="quiet" className="max-w-56 truncate px-1 text-ink-2">
+            {data.project.title}
+          </Link>
+          <span aria-hidden className="text-ink-3">/</span>
+          <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="max-w-48 truncate px-1 text-ink-2">
+            {data.design.title}
+          </Link>
+          <span aria-hidden className="text-ink-3">/</span>
+          <h1 className="truncate px-1 text-ink">{review.title}</h1>
+        </nav>
+        <StatusTag status={review.status} />
+        <span className="flex-1" />
+        <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="text-ui-sm">
+          {t("openAtelier")}
+        </Link>
+      </header>
+
+      <div className="grid min-h-[calc(100dvh-var(--a-toolbar-h))] grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <main className="flex min-w-0 flex-col gap-8 px-6 py-6">
+          <section aria-labelledby="compare-h" className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="compare-h" className="font-display text-display-xs text-ink">
+                {base ? t("compare.title", { base: base.number, proposed: proposed.number }) : t("compare.first", { proposed: proposed.number })}
+              </h2>
+              <span className="text-ui-sm text-ink-3">{t("compare.integrity", { state: proposed.integrity === "verified" ? t("compare.verified") : t("compare.broken") })}</span>
+            </div>
+            <ReviewCompare proposed={proposed} base={base} manifest={baseAsset.manifest} />
+          </section>
+
+          <section aria-labelledby="why-h" className="grid gap-6 xl:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <h2 id="why-h" className="text-label text-ink-3 uppercase">
+                {t("why.title")}
+              </h2>
+              <blockquote className="font-display text-body-lg text-ink">“{proposed.note || t("why.noNote")}”</blockquote>
+              <p className="text-ui-sm text-ink-3">
+                {t("why.by", { name: proposed.author.name, date: format.dateTime(new Date(proposed.createdAt), { dateStyle: "medium" }) })}
+                {proposed.origin !== "manual" ? ` · ${t(`origin.${proposed.origin}`)}` : ""}
+              </p>
+              {credits.length > 0 && (
+                <dl className="flex flex-col gap-1 border-t border-line pt-3 text-ui-sm">
+                  {credits.map((c) => (
+                    <div key={`${c.userId}-${c.role}`} className="flex gap-2">
+                      <dt className="w-36 shrink-0 text-ink-3">{tr(`roles.${c.role}.short`)}</dt>
+                      <dd className="min-w-0 text-ink">
+                        {member(c.userId)?.user.name ?? c.userId}
+                        {c.contribution && <span className="text-ink-3"> — {c.contribution}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {review.message && (
+                <div className="flex flex-col gap-1 border-t border-line pt-3">
+                  <p className="text-label text-ink-3 uppercase">{t("why.request", { name: review.requestedBy.name })}</p>
+                  <p className="text-ui-md text-ink-2">{review.message}</p>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-col gap-3">
+              <h2 className="text-label text-ink-3 uppercase">{t("changes.title", { count: countItems(groups) })}</h2>
+              {base ? <ChangeList groups={groups} /> : <p className="text-ui-md text-ink-3">{t("changes.first")}</p>}
+            </div>
+          </section>
+
+          <section aria-labelledby="notes-h" className="flex flex-col gap-3">
+            <h2 id="notes-h" className="text-label text-ink-3 uppercase">
+              {t("notes.title", { count: data.notes.length })}
+            </h2>
+            {data.notes.length === 0 ? (
+              <p className="text-ui-md text-ink-3">{t("notes.empty")}</p>
+            ) : (
+              <ul className="flex flex-col">
+                {data.notes.map((n) => (
+                  <li key={n.id} className="flex flex-col gap-1 border-b border-line py-3">
+                    <p className="flex flex-wrap items-baseline gap-2 text-ui-sm text-ink-3">
+                      <span className="font-mono text-ink-2">#{n.number}</span>
+                      <span className="text-ink">{n.kind === "ai" ? t("notes.ai") : (n.author?.name ?? "—")}</span>
+                      {n.kind === "fit" && <span className="text-warning">{t("notes.fit")}</span>}
+                      {n.anchor?.partId && <span>· {parts.get(n.anchor.partId)?.name ?? n.anchor.partId}</span>}
+                      {n.resolvedAt && <span>· {t("notes.resolved")}</span>}
+                      <time className="ml-auto" dateTime={n.createdAt}>
+                        {format.relativeTime(new Date(n.createdAt), now)}
+                      </time>
+                    </p>
+                    <p className="text-ui-md whitespace-pre-wrap text-ink">{n.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </main>
+
+        <aside aria-label={t("decision.label")} className="flex flex-col gap-6 border-l border-line bg-surface px-5 py-6">
+          {review.status === "approved" || evidence.length > 0 ? <EvidenceRecorded evidence={evidence} /> : null}
+
+          {review.decisions.length > 0 && (
+            <section aria-labelledby="decisions-h" className="flex flex-col gap-3">
+              <h2 id="decisions-h" className="text-label text-ink-3 uppercase">
+                {t("decisions.title")}
+              </h2>
+              {review.decisions.map((d) => {
+                const scoreMap = Object.fromEntries(d.criteriaScores.map((s) => [s.criterionId, s.score]));
+                return (
+                  <article key={d.id} className="flex flex-col gap-2 border-b border-line pb-3">
+                    <p className="flex items-center gap-2 text-ui-sm">
+                      <Icon name={d.decision === "approve" ? "approve" : d.decision === "request_changes" ? "request-changes" : "comment"} size={16} />
+                      <span className="text-ink">{d.reviewer.name}</span>
+                      <span className="text-ink-3">· {tr(`roles.${d.reviewerRole}.short`)}</span>
+                      <span className="ml-auto text-ink-2">{t(`decisions.kind.${d.decision}`)}</span>
+                    </p>
+                    <p className="text-ui-md text-ink">{d.summary}</p>
+                    {d.criteriaScores.length > 0 && (
+                      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-ui-sm">
+                        {criteria.map((c) =>
+                          scoreMap[c.id] !== undefined ? (
+                            <div key={c.id} className="contents">
+                              <dt className="text-ink-3">{c.name}</dt>
+                              <dd className="font-mono text-ink">
+                                {scoreMap[c.id]}/{SCORE_MAX}
+                              </dd>
+                            </div>
+                          ) : null,
+                        )}
+                        <dt className="text-ink-2">{t("decision.weighted")}</dt>
+                        <dd className="font-mono text-ink">{weightedScore(criteria, scoreMap)}</dd>
+                      </dl>
+                    )}
+                    <p className="text-ui-xs text-ink-3">{format.dateTime(new Date(d.createdAt), { dateStyle: "medium", timeStyle: "short" })}</p>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+
+          {canDecide ? (
+            <section aria-labelledby="decide-h" className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <h2 id="decide-h" className="font-display text-display-xs text-ink">
+                  {t("decision.title")}
+                </h2>
+                <p className="text-ui-sm text-ink-3">{isReviewer ? t("decision.asReviewer") : t("decision.asDecider")}</p>
+              </div>
+              {criteria.length > 0 && (
+                <fieldset className="flex flex-col gap-4">
+                  <legend className="mb-2 flex w-full items-baseline justify-between text-ui-sm text-ink-2">
+                    <span>{t("decision.criteria")}</span>
+                    <span className="font-mono text-ink">{total > 0 ? `${total} / ${SCORE_MAX}` : "—"}</span>
+                  </legend>
+                  {criteria.map((c) => (
+                    <div key={c.id} className="flex flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-ui-md text-ink">{c.name}</span>
+                        <span className="font-mono text-ui-xs text-ink-3">{c.weight}%</span>
+                      </div>
+                      {c.description && <p className="text-ui-xs text-ink-3">{c.description}</p>}
+                      <ToggleButtonGroup
+                        aria-label={t("decision.scoreFor", { name: c.name })}
+                        selectionMode="single"
+                        selectedKeys={scores[c.id] !== undefined ? [String(scores[c.id])] : []}
+                        onSelectionChange={(keys) => {
+                          const k = [...keys][0];
+                          setScores((s) => ({ ...s, [c.id]: k === undefined ? undefined : Number(k) }));
+                        }}
+                      >
+                        {Array.from({ length: SCORE_MAX - SCORE_MIN + 1 }, (_, i) => String(SCORE_MIN + i)).map((v) => (
+                          <ToggleButton key={v} id={v} size="sm" aria-label={t("decision.scoreLabel", { score: v, max: SCORE_MAX })}>
+                            {v}
+                          </ToggleButton>
+                        ))}
+                      </ToggleButtonGroup>
+                      <div className="flex justify-between text-ui-xs text-ink-3">
+                        <span>{t("decision.scale.low")}</span>
+                        <span>{t("decision.scale.mid")}</span>
+                        <span>{t("decision.scale.high")}</span>
+                      </div>
+                      {scores[c.id] !== undefined && (
+                        <TextArea
+                          aria-label={t("decision.criterionNote", { name: c.name })}
+                          placeholder={t("decision.criterionNotePlaceholder")}
+                          rows={1}
+                          maxLength={600}
+                          value={notes[c.id] ?? ""}
+                          onChange={(v) => setNotes((n) => ({ ...n, [c.id]: v }))}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </fieldset>
+              )}
+              <TextArea
+                label={t("decision.summary")}
+                description={t("decision.summaryHelp")}
+                value={summary}
+                onChange={setSummary}
+                rows={4}
+                maxLength={4000}
+                isRequired
+              />
+              {error && (
+                <p role="alert" className="text-ui-sm text-danger">
+                  {error}
+                </p>
+              )}
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  icon={<Icon name="approve" size={16} />}
+                  isPending={pending === "approve"}
+                  isDisabled={pending !== null}
+                  onPress={() => void decide("approve")}
+                >
+                  {t("decision.approve")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  icon={<Icon name="request-changes" size={16} />}
+                  isPending={pending === "request_changes"}
+                  isDisabled={pending !== null}
+                  onPress={() => void decide("request_changes")}
+                >
+                  {t("decision.requestChanges")}
+                </Button>
+                <Button variant="quiet" size="md" isPending={pending === "comment"} isDisabled={pending !== null} onPress={() => void decide("comment")}>
+                  {t("decision.comment")}
+                </Button>
+              </div>
+              <p className="text-ui-xs text-ink-3">{t("decision.evidenceNote")}</p>
+            </section>
+          ) : review.status === "open" ? (
+            <p className="text-ui-md text-ink-3">
+              {viewerId === review.requestedBy.id ? t("decision.waitingYou") : t("decision.waiting", { names: review.reviewers.map((u) => u.name).join(", ") })}
+            </p>
+          ) : null}
+        </aside>
+      </div>
+    </Surface>
+  );
+}

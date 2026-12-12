@@ -130,10 +130,11 @@ export function reviewDTOs(db: Db, rows: ReviewRow[]): ReviewDTO[] {
 /* ------------------------------------------------------------------ */
 
 /**
- * Evidence the subject cannot trace to a visible project is returned redacted: no project, brief, version,
- * statement or verifier identity — only that a verified contribution exists (kind, role, skills, verifier role,
- * criteria scores, date, weight). Owners always see their own evidence in full; evidence whose version the
- * owner published to their Folio is public (decision D-platform-4).
+ * Evidence the subject cannot trace to a visible project is returned redacted (`redacted: true`): the project,
+ * version (state, previews) and contribution statement are hidden; the proof stays — who verified it (verifier,
+ * role), kind, skills, criteria and scores, date, weight, and the brief when the brief itself is public.
+ * Owners always see their own evidence in full; evidence whose version the owner published to their Folio is
+ * public (decision D-platform-4, product walkthrough rule).
  */
 export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | null, now: Date): EvidenceDTO[] {
   if (!rows.length) return [];
@@ -171,11 +172,11 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
   };
   const weights = loadWeights(db, rows, now);
   const shown = rows.map((r) => ({ row: r, open: visible(r) }));
-  const briefIds = shown.filter((s) => s.open && s.row.briefId).map((s) => s.row.briefId!);
+  const briefIds = shown.filter((s) => s.row.briefId).map((s) => s.row.briefId!);
   const briefRows = new Map(
     briefIds.length
       ? db
-          .select({ id: briefs.id, title: briefs.title, brandId: briefs.brandId })
+          .select({ id: briefs.id, title: briefs.title, brandId: briefs.brandId, status: briefs.status })
           .from(briefs)
           .where(inArray(briefs.id, briefIds))
           .all()
@@ -195,13 +196,12 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
         ])
       : [],
   );
-  const people = loadUserSummaries(db, [
-    ...rows.map((r) => r.userId),
-    ...shown.filter((s) => s.open).map((s) => s.row.verifierId),
-  ]);
+  const people = loadUserSummaries(db, [...rows.map((r) => r.userId), ...rows.map((r) => r.verifierId)]);
   return shown.map(({ row: r, open }) => {
     const project = open && r.projectId ? projectRows.get(r.projectId) : undefined;
-    const brief = open && r.briefId ? briefRows.get(r.briefId) : undefined;
+    const briefRow = r.briefId ? briefRows.get(r.briefId) : undefined;
+    // A published brief is a public page; a draft brief is not.
+    const brief = briefRow && (open || briefRow.status !== "draft") ? briefRow : undefined;
     return {
       id: r.id,
       user: mustUser(people, r.userId),
@@ -211,7 +211,7 @@ export function evidenceDTOs(db: Db, rows: EvidenceRow[], subject: Subject | nul
       project: project ? { id: project.id, title: project.title, visibility: project.visibility } : null,
       brief: brief ? { id: brief.id, title: brief.title, brand: brands.get(brief.brandId)! } : null,
       version: open && r.versionId ? (versionMap.get(r.versionId) ?? null) : null,
-      verifier: open && r.verifierId ? (people.get(r.verifierId) ?? null) : null,
+      verifier: r.verifierId ? (people.get(r.verifierId) ?? null) : null,
       verifierRole: r.verifierRole,
       statement: open ? r.statement : "",
       criteriaScores: r.criteriaScores,

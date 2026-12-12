@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import type { Viewer } from "@/contracts/domain";
 import { getViewer } from "@/server/auth/viewer";
@@ -13,6 +14,8 @@ export const getPublicViewer = cache(async (): Promise<Viewer | null> => {
   try {
     return await getViewer();
   } catch (err) {
+    // Next's control flow (dynamic-usage bailout, redirect, notFound) must propagate; only real failures degrade.
+    unstable_rethrow(err);
     console.error("[uipub] viewer lookup failed; rendering as anonymous:", err);
     return null;
   }

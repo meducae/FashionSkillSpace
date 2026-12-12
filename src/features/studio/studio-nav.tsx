@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { cx, frameClass } from "@/features/shell/editorial";
 import { routes } from "@/features/shell/routes";
 import { nativeFocusRing } from "@/ui/focus";
+import { STUDIO_TOOLS } from "./flags";
 
 /** Studio's own navigation (overview + house tools). Brand tools only appear for house representatives. */
 export function StudioNav({ isBrandRep }: { isBrandRep: boolean }) {
@@ -12,11 +13,11 @@ export function StudioNav({ isBrandRep }: { isBrandRep: boolean }) {
   const pathname = usePathname() ?? "";
   const items = [
     { key: "overview", href: routes.studio, active: pathname === routes.studio },
-    ...(isBrandRep
-      ? [
-          { key: "newBrief", href: routes.studioNewBrief, active: pathname.startsWith(routes.studioNewBrief) },
-          { key: "talent", href: routes.studioTalent, active: pathname.startsWith(routes.studioTalent) },
-        ]
+    ...(isBrandRep && STUDIO_TOOLS.newBrief
+      ? [{ key: "newBrief", href: routes.studioNewBrief, active: pathname.startsWith(routes.studioNewBrief) }]
+      : []),
+    ...(isBrandRep && STUDIO_TOOLS.talent
+      ? [{ key: "talent", href: routes.studioTalent, active: pathname.startsWith(routes.studioTalent) }]
       : []),
   ];
   return (

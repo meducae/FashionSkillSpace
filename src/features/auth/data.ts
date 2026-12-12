@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import type { DemoPersonaDTO } from "@/contracts/domain";
 import { isDemoLoginEnabled, listDemoPersonas } from "@/server/queries";
 
@@ -13,6 +14,7 @@ export async function getDemoAccess(): Promise<DemoAccess> {
     const enabled = await isDemoLoginEnabled();
     return { enabled, personas: enabled ? await listDemoPersonas() : [] };
   } catch (err) {
+    unstable_rethrow(err);
     console.error("[uipub] demo personas lookup failed:", err);
     return { enabled: false, personas: [] };
   }

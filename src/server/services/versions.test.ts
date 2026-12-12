@@ -233,7 +233,7 @@ describe("versioning", () => {
     expect(adopted.adoptedFromVersionId).toBe(a1.id);
     expect(adopted.credits.map((c) => `${c.userId}:${c.role}`)).toEqual(expect.arrayContaining(["u-ad:art_director", "u-tex:textile_specialist"]));
     expect(w.db.select().from(alternatives).where(eq(alternatives.id, alt.id)).get()?.status).toBe("adopted");
-    expect(await code(archiveAlternative(w.ctx, { id: "u-ad" }, mainId) as never)).toBe("main_alternative");
+    expect(await code(() => archiveAlternative(w.ctx, { id: "u-ad" }, mainId))).toBe("main_alternative");
     expect(chainVerifierFor(w.db, [designId]).verify(adopted.id)).toBe(true);
   });
 

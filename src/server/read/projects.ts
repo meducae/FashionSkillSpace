@@ -1,8 +1,9 @@
 /** Reads for projects, activity, credits, invitations, studio queues. OWNER: atelier-platform. */
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type {
   ActivityDTO,
   InvitationDTO,
+  NoteDTO,
   ProjectDetail,
   ProjectSummary,
   ReviewDTO,
@@ -12,8 +13,8 @@ import type {
 import type { ProjectRole } from "@/contracts/roles";
 import { canViewProject, loadProjectFacts, loadSubject, projectCapabilities, visibleProjectsCondition } from "../authz";
 import type { Actor, Ctx } from "../context";
-import { activity, designs, invitations, projectMembers, projects, reviewReviewers, reviews, versions } from "../db/schema";
-import { reviewDTOs } from "../dto/collab";
+import { activity, designs, invitations, notes, projectMembers, projects, reviewReviewers, reviews, versions } from "../db/schema";
+import { noteThreads, reviewDTOs } from "../dto/collab";
 import { loadUserSummaries } from "../dto/people";
 import { activityDTOs, invitationDTOs, projectDetail, projectSummaries } from "../dto/projects";
 import { approvedVersionIds } from "../dto/versions";
@@ -148,3 +149,79 @@ export function readMyReviews(
   );
 }
 
+
+export interface AttentionDTO {
+  /** Sign-offs that asked for changes on work the viewer authored, is credited on, or requested. */
+  changesRequested: ReviewDTO[];
+  /** Open sign-offs waiting for the viewer's decision. */
+  signOffQueue: ReviewDTO[];
+  /** Unresolved notes by others (incl. AI notes) on pieces the viewer works on. */
+  openNotes: NoteDTO[];
+  /** Unresolved fit notes on pieces the viewer works on. */
+  openFitNotes: NoteDTO[];
+  invitations: InvitationDTO[];
+}
+
+/** Studio "Needs your attention" for the signed-in viewer (only projects they are still a member of). */
+export function readAttention(ctx: Ctx, actor: Actor | null, limit = 20): AttentionDTO {
+  const empty: AttentionDTO = { changesRequested: [], signOffQueue: [], openNotes: [], openFitNotes: [], invitations: [] };
+  if (!actor) return empty;
+  const projectIds = ctx.db
+    .select({ projectId: projectMembers.projectId })
+    .from(projectMembers)
+    .where(eq(projectMembers.userId, actor.id))
+    .all()
+    .map((r) => r.projectId);
+  const invites = readMyInvitations(ctx, actor, "pending").slice(0, limit);
+  const queue = readMyReviews(ctx, actor, { as: "reviewer", status: ["open"] }).slice(0, limit);
+  if (!projectIds.length) return { ...empty, invitations: invites, signOffQueue: queue };
+  const designRows = ctx.db
+    .select({ id: designs.id, createdById: designs.createdById })
+    .from(designs)
+    .where(inArray(designs.projectId, projectIds))
+    .all();
+  const versionRows = designRows.length
+    ? ctx.db
+        .select({ id: versions.id, designId: versions.designId, authorId: versions.authorId, credits: versions.credits })
+        .from(versions)
+        .where(inArray(versions.designId, designRows.map((d) => d.id)))
+        .all()
+    : [];
+  const mineVersions = new Set(
+    versionRows.filter((v) => v.authorId === actor.id || v.credits.some((c) => c.userId === actor.id)).map((v) => v.id),
+  );
+  const mineDesigns = new Set([
+    ...designRows.filter((d) => d.createdById === actor.id).map((d) => d.id),
+    ...versionRows.filter((v) => mineVersions.has(v.id)).map((v) => v.designId),
+  ]);
+  const changed = ctx.db
+    .select()
+    .from(reviews)
+    .where(and(inArray(reviews.projectId, projectIds), eq(reviews.status, "changes_requested")))
+    .orderBy(desc(reviews.decidedAt))
+    .all()
+    .filter((r) => mineVersions.has(r.versionId) || r.requestedById === actor.id)
+    .slice(0, limit);
+  const openRows = mineDesigns.size
+    ? ctx.db
+        .select()
+        .from(notes)
+        .where(and(inArray(notes.designId, [...mineDesigns]), isNull(notes.parentId), isNull(notes.resolvedAt)))
+        .orderBy(desc(notes.createdAt))
+        .all()
+        .filter((n) => n.authorId !== actor.id)
+    : [];
+  const threads = noteThreads(ctx.db, [
+    ...openRows,
+    ...(openRows.length
+      ? ctx.db.select().from(notes).where(inArray(notes.parentId, openRows.map((n) => n.id))).all()
+      : []),
+  ]).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  return {
+    changesRequested: reviewDTOs(ctx.db, changed),
+    signOffQueue: queue,
+    openNotes: threads.filter((n) => n.kind !== "fit").slice(0, limit),
+    openFitNotes: threads.filter((n) => n.kind === "fit").slice(0, limit),
+    invitations: invites,
+  };
+}

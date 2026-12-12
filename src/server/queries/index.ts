@@ -24,7 +24,7 @@ import { demoPersonas } from "../services/auth";
 
 export { getViewer };
 export type { DesignDetail, LibraryAssetDTO } from "../read/designs";
-export type { ProjectCredit } from "../read/projects";
+export type { AttentionDTO, ProjectCredit } from "../read/projects";
 export type { BrandListItem } from "../read/briefs";
 export type { DraftDTO } from "../services/versions";
 
@@ -193,6 +193,11 @@ export async function listPublicPieces(opts: { category?: string; brandId?: stri
 export async function listMyReviews(opts: { as: "reviewer" | "requester"; status?: ReviewStatus[] }) {
   const { ctx, actor } = await ctxAndActor();
   return projectsRead.readMyReviews(ctx, actor, opts);
+}
+/** Studio "Needs your attention": changes requested on my work, my sign-off queue, open notes / fit notes on my pieces, invitations. */
+export async function getAttention(limit = 20) {
+  const { ctx, actor } = await ctxAndActor();
+  return projectsRead.readAttention(ctx, actor, limit);
 }
 export async function listMyInvitations(status?: InvitationDTO["status"]) {
   const { ctx, actor } = await ctxAndActor();

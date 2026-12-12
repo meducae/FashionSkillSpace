@@ -12,6 +12,8 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 
 1. **Fresh seed** on the demo server (lead runs `npm run db:seed`; the live demo is http://127.0.0.1:3000).
    Check: Nilufar's Folio shows *Colour direction — Emerging*. TOLA's coat shows Akmal's **open** note on the collar.
+   Then render version previews for the seeded history (`scripts/3d-render-previews.ts`, run by the lead outside
+   sandboxes), so the timeline, Discover and Folio show garments instead of "No preview yet".
 2. **AI health**: open `/api/ai/health` → it must say the AI is available. If not, use the fallbacks in §6.
 3. **Three browser windows**, each its own profile or incognito session, signed in from `/signin` → *Demo access*:
    - **A: Nilufar Ergasheva** (Talent), opened on the atelier for *Look 01 — Coat*.

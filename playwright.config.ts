@@ -30,7 +30,8 @@ export default defineConfig({
   // Specs share one server and one database; keep the load modest on a busy machine.
   fullyParallel: false,
   workers: Number(process.env.QA_WORKERS ?? 2),
-  retries: process.env.CI ? 1 : 0,
+  // One retry absorbs `next dev` first-compile reloads; a pass on retry is reported as "flaky", never hidden.
+  retries: 1,
   forbidOnly: !!process.env.CI,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   globalSetup: "./e2e/support/global-setup.ts",

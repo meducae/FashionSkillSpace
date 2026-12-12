@@ -17,6 +17,7 @@ import { RetryButton } from "@/features/shell/retry-button";
 import { routes } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
 import { InvitationActions } from "@/features/studio/invitation-actions";
+import { STUDIO_TOOLS } from "@/features/studio/flags";
 import { PublishDialog } from "@/features/studio/publish-dialog";
 import { buttonStyles } from "@/ui/button-styles";
 import { StatusTag } from "@/ui/status";
@@ -105,14 +106,18 @@ export default async function StudioPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-          {isRep ? (
+          {isRep && (STUDIO_TOOLS.newBrief || STUDIO_TOOLS.talent) ? (
             <>
-              <Link href={routes.studioNewBrief} className={buttonStyles({ variant: "primary", size: "lg" })}>
-                {t("briefs.write")}
-              </Link>
-              <Link href={routes.studioTalent} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-                {t("briefs.talent")}
-              </Link>
+              {STUDIO_TOOLS.newBrief ? (
+                <Link href={routes.studioNewBrief} className={buttonStyles({ variant: "primary", size: "lg" })}>
+                  {t("briefs.write")}
+                </Link>
+              ) : null}
+              {STUDIO_TOOLS.talent ? (
+                <Link href={routes.studioTalent} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+                  {t("briefs.talent")}
+                </Link>
+              ) : null}
             </>
           ) : (
             <>
@@ -155,17 +160,21 @@ export default async function StudioPage() {
                         </div>
                         <div className="flex flex-col items-end gap-2">
                           {b.status === "draft" ? (
-                            <Link href={`${routes.studioNewBrief}?draft=${encodeURIComponent(b.id)}`} className={buttonStyles({ size: "sm" })}>
-                              {t("briefs.continue")}
-                            </Link>
+                            STUDIO_TOOLS.newBrief ? (
+                              <Link href={`${routes.studioNewBrief}?draft=${encodeURIComponent(b.id)}`} className={buttonStyles({ size: "sm" })}>
+                                {t("briefs.continue")}
+                              </Link>
+                            ) : null
                           ) : (
                             <>
                               <Link href={`${routes.brief(b.id)}#submissions`} className={buttonStyles({ size: "sm" })}>
                                 {t("briefs.review")}
                               </Link>
-                              <Link href={`${routes.studioTalent}?brief=${encodeURIComponent(b.id)}`} className={buttonStyles({ variant: "quiet", size: "sm" })}>
-                                {t("briefs.talent")}
-                              </Link>
+                              {STUDIO_TOOLS.talent ? (
+                                <Link href={`${routes.studioTalent}?brief=${encodeURIComponent(b.id)}`} className={buttonStyles({ variant: "quiet", size: "sm" })}>
+                                  {t("briefs.talent")}
+                                </Link>
+                              ) : null}
                             </>
                           )}
                         </div>
