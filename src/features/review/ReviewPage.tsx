@@ -11,7 +11,7 @@ import { useLocale, useNow, useTranslations } from "next-intl";
 import type { EvidenceDTO, Locale, ReviewDTO } from "@/contracts/domain";
 import { diffStates } from "@/lib/design-state";
 import { Icon } from "@/icons";
-import { Avatar, Button, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
+import { Avatar, Button, DemoDataBadge, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
 import { frameClass } from "@/features/shell/editorial";
 import { ChangeList } from "@/features/workspace/changes/ChangeList";
 import { countItems, describeChanges, type DescribeContext } from "@/features/workspace/changes/describe";
@@ -118,6 +118,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
           <h1 className="truncate px-1 text-ink">{review.title}</h1>
         </nav>
         <StatusTag status={review.status} />
+        {data.project.isSeed && <DemoDataBadge />}
         <span className="flex-1" />
         <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="text-ui-sm">
           {t("openAtelier")}
@@ -131,14 +132,9 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               <h2 id="compare-h" className="font-display text-display-xs text-ink">
                 {base ? t("compare.title", { base: base.number, proposed: proposed.number }) : t("compare.first", { proposed: proposed.number })}
               </h2>
-              <span
-                className={`inline-flex items-center gap-1.5 font-mono text-ui-xs ${proposed.integrity === "verified" ? "text-ink-2" : "text-danger"}`}
-                title={t("compare.chainHelp")}
-              >
+              <span className={`inline-flex items-center gap-1.5 text-ui-sm ${proposed.integrity === "verified" ? "text-ink-2" : "text-danger"}`}>
                 <Icon name={proposed.integrity === "verified" ? "verified" : "warning"} size={16} />
-                {proposed.integrity === "verified"
-                  ? t("compare.chain", { from: (base?.hash ?? proposed.hash).slice(0, 7), to: proposed.hash.slice(0, 7) })
-                  : t("compare.broken")}
+                {proposed.integrity === "verified" ? t("compare.chain") : t("compare.broken")}
               </span>
             </div>
             {/* Reviewers judge colour on neutral grey: the compare stage is an atelier island on paper. */}
@@ -372,7 +368,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                   );
                 })}
               </ul>
-              <p className="text-ui-sm text-ink-3">{viewerId === review.requestedBy.id ? t("decision.waitingYou") : t("pending.help")}</p>
+              {viewerId === review.requestedBy.id && <p className="text-ui-sm text-ink-3">{t("decision.waitingYou")}</p>}
               {criteria.length > 0 && (
                 <div className="flex flex-col gap-1">
                   <h3 className="text-label text-ink-3 uppercase">{t("pending.criteria")}</h3>

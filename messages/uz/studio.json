@@ -184,7 +184,8 @@
     "required": "Majburiy maydon",
     "invalidHex": "#rrggbb formatida",
     "openBrief": "Eʼlon qilingan brifni ochish",
-    "draftLoaded": "Qoralama davom ettirilmoqda"
+    "draftLoaded": "Qoralama davom ettirilmoqda",
+    "publishesAs": "{name} tanlangan moda uyi nomidan eʼlon qiladi."
   },
   "talent": {
     "eyebrow": "Mutaxassislar",

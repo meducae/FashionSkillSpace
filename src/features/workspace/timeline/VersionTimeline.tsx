@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import type { VersionSummary } from "@/contracts/domain";
-import { Button, IconButton, Menu, MenuItem, MenuSeparator, MenuTrigger, PanelHeader, StatusTag } from "@/ui";
+import { Avatar, Button, IconButton, Menu, MenuItem, MenuSeparator, MenuTrigger, PanelHeader, StatusTag } from "@/ui";
 import { cx } from "@/ui/cx";
 import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
@@ -19,9 +19,9 @@ import { layoutTimeline, type TimelineLane } from "./lanes";
 import { dominantPalette } from "@/features/project/logic/palette";
 import { PaletteBlock } from "@/features/project/components/PaletteStrip";
 
-const LABEL_W = 168;
-const COL_W = 72;
-const ROW_H = 80;
+const LABEL_W = 136;
+const COL_W = 68;
+const ROW_H = 92;
 const THUMB = 48;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -164,7 +164,7 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           </span>
         )}
       </div>
-      <span className="max-w-full truncate px-1 text-ui-xs leading-none text-ink-3">{version.author.name.split(" ")[0]}</span>
+      <Avatar name={version.author.name} src={version.author.avatarUrl} userId={version.author.id} size="xs" />
     </motion.div>
   );
 }
@@ -177,7 +177,7 @@ function LaneHeader({ lane }: { lane: TimelineLane }) {
   const name = lane.isLine ? t("alternatives.line") : alt.name;
   return (
     <div
-      className="sticky left-0 z-10 flex h-full flex-col justify-center gap-1 border-r border-line bg-surface px-3"
+      className="sticky left-0 z-10 flex h-full flex-col justify-center gap-1 bg-surface px-3"
       style={{ width: LABEL_W }}
     >
       <div className="flex min-w-0 items-center gap-1.5">
@@ -258,7 +258,7 @@ export function VersionTimeline() {
     .filter(Boolean) as { key: string; kind: string; d: string }[];
 
   return (
-    <section aria-label={t("timeline.label")} className="flex h-full min-h-0 flex-col border-t border-line bg-surface">
+    <section aria-label={t("timeline.label")} className="flex h-full min-h-0 flex-col">
       <PanelHeader
         title={t("timeline.title")}
         meta={t("timeline.count", { count: boot.versions.length })}

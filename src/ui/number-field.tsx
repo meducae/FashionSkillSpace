@@ -219,9 +219,9 @@ export function NumberField({
   const canScrub = scrub && !props.isDisabled && !props.isReadOnly;
 
   const stepButton = cx(
-    "flex h-full w-(--ui-h-xs) shrink-0 cursor-default items-center justify-center text-ink-3",
-    "transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink",
-    "data-pressed:bg-(color:--ui-wash-strong) data-disabled:opacity-40",
+    "flex size-[calc(var(--ui-h-md)-14px)] shrink-0 cursor-default items-center justify-center rounded-pill text-ink-3",
+    "transition-[background-color,color,scale] duration-(--a-dur-1) data-hovered:bg-(color:--ui-tone-2) data-hovered:text-ink",
+    "data-pressed:scale-90 data-pressed:bg-(color:--ui-tone-3) data-disabled:opacity-40",
   );
 
   return (
@@ -241,15 +241,15 @@ export function NumberField({
       ) : labelPosition === "side" ? (
         <span aria-hidden />
       ) : null}
-      <Group className={cx(fieldShell(size, "focus-within"), "flex items-stretch overflow-hidden")}>
+      <Group className={cx(fieldShell(size, "focus-within"), "flex items-center")}>
         <Input placeholder={placeholder} className={cx(inputText, inputBare, "flex-1 px-(--ui-px-sm) tabular-nums")} />
         {unit ? <span className="flex shrink-0 items-center pr-(--ui-px-sm) text-ink-3 select-none">{unit}</span> : null}
         {steppers ? (
           <>
-            <Button slot="decrement" aria-label={t("decrement")} className={cx(stepButton, "border-l border-line")}>
+            <Button slot="decrement" aria-label={t("decrement")} className={stepButton}>
               <Glyph name="minus" className="size-3" />
             </Button>
-            <Button slot="increment" aria-label={t("increment")} className={cx(stepButton, "border-l border-line")}>
+            <Button slot="increment" aria-label={t("increment")} className={cx(stepButton, "mr-1.5")}>
               <Glyph name="plus" className="size-3" />
             </Button>
           </>

@@ -52,7 +52,7 @@ export function Kbd({ shortcut, variant = "plain", className }: KbdProps) {
           <span
             key={`${k}-${i}`}
             aria-hidden
-            className="inline-flex h-[1.6em] min-w-[1.6em] items-center justify-center rounded-xs border border-line-strong bg-surface px-1 text-[0.85em] leading-none text-ink-2 tabular-nums"
+            className="inline-flex h-[1.7em] min-w-[1.7em] items-center justify-center rounded-[0.45em] bg-(color:--ui-tone-2) px-1.5 text-[0.85em] leading-none text-ink-2 tabular-nums"
           >
             {k}
           </span>

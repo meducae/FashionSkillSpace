@@ -363,7 +363,7 @@ export function AiSpecimens({ only = null }: { only?: SpecimenGroup | null }) {
                 </Fixture>
               </div>
             </Frame>
-            <Frame title={states("succeeded")} width={640}>
+            <Frame title={states("checked")} width={640}>
               <div className="p-6">
                 <Fixture
                   health={available}

@@ -5,7 +5,7 @@
  * each citing package versions. Advisory: it never blocks the submission and never creates evidence. Brief items
  * the AI did not return validly stay visible as "Not checked". OWNER: atelier-ai.
  */
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BriefCheck } from "@/contracts/ai";
 import type { AiRunDTO } from "@/contracts/domain";
@@ -20,7 +20,10 @@ import { AiMark, AiUnavailable, ContextChips, DroppedItems, QueueNote, RunErrorL
 export interface BriefChecklistProps {
   /** The team's project for the brief (null → asks to choose one). */
   projectId: string | null;
-  /** The versions the team is about to submit (default on the server: the line head of every piece). */
+  /**
+   * The versions the team is about to submit. Omitted → the server uses the line head of every piece;
+   * an empty array → nothing is ticked yet, so there is nothing to check.
+   */
   versionIds?: readonly string[];
   /** The submission statement as currently typed. */
   statement?: string;
@@ -44,11 +47,12 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
   const ta = useTranslations("ai.actions");
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
-  const format = useFormatter();
+  const tm = useTranslations("ai.meta");
   const source = useAiSource();
   const health = useAiHealth();
 
-  const ids = useMemo(() => (versionIds?.length ? [...new Set(versionIds)] : undefined), [versionIds]);
+  const ids = useMemo(() => (versionIds ? [...new Set(versionIds)] : undefined), [versionIds]);
+  const nothingTicked = !!ids && ids.length === 0;
   const history = useRunHistory(projectId ? { projectId, kind: "brief_check" } : null);
   const [chosen, setChosen] = useState<{ projectId: string; runId: string; seed: AiRunDetail | null } | null>(null);
   const chosenHere = chosen && chosen.projectId === projectId ? chosen : null;
@@ -72,15 +76,16 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
 
   // The statement changes on every keystroke; the preview only depends on the package.
   const previewRequest = useMemo(
-    () => (projectId && !active && health.status === "available" ? ({ kind: "brief_check", projectId, versionIds: ids } as const) : null),
-    [projectId, active, health.status, ids],
+    () =>
+      projectId && !active && !nothingTicked && health.status === "available" ? ({ kind: "brief_check", projectId, versionIds: ids } as const) : null,
+    [projectId, active, nothingTicked, health.status, ids],
   );
   const preview = useContextPreview(previewRequest);
 
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const start = useCallback(async () => {
-    if (!projectId) return;
+    if (!projectId || nothingTicked) return;
     setStarting(true);
     setStartError(null);
     try {
@@ -94,7 +99,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
     } finally {
       setStarting(false);
     }
-  }, [projectId, source, ids, statement, history, health]);
+  }, [projectId, nothingTicked, source, ids, statement, history, health]);
 
   const [cancelling, setCancelling] = useState(false);
   const cancel = useCallback(async () => {
@@ -109,12 +114,13 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
   }, [run, source, refresh]);
 
   const results = new Map((check?.items ?? []).map((i) => [i.id, i]));
-  const counts = { met: 0, partly: 0, missing: 0 };
+  const counts = { met: 0, partly: 0, missing: 0, unchecked: 0 };
   for (const item of check?.items ?? []) {
     if (item.status === "met") counts.met++;
     else if (item.status === "partly") counts.partly++;
     else counts.missing++;
   }
+  if (checkContext) counts.unchecked = checkContext.checklist.filter((i) => !results.has(i.id)).length;
 
   return (
     <section aria-label={t("title")} className={cx("flex flex-col gap-3", className)}>
@@ -137,7 +143,9 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
 
       {projectId && !active ? (
         <div className="flex flex-col gap-2">
-          {!unavailable && !check ? (
+          {nothingTicked ? (
+            <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("noVersions")}</p>
+          ) : !unavailable && !check ? (
             preview.context ? (
               <ContextChips context={preview.context} />
             ) : preview.error ? (
@@ -158,7 +166,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
               icon={<Icon name="ai" className={check ? "text-ai" : undefined} />}
               onPress={start}
               isPending={starting}
-              isDisabled={unavailable}
+              isDisabled={unavailable || nothingTicked}
             >
               {check ? ta("runAgain") : t("start")}
             </Button>
@@ -259,9 +267,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
               </div>
             </Disclosure>
           </div>
-          <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">
-            {format.dateTime(new Date(run.createdAt), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {run.requestedBy.name}
-          </p>
+          <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{tm("requestedBy", { name: run.requestedBy.name })}</p>
         </div>
       ) : null}
     </section>

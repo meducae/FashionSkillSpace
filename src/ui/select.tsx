@@ -57,7 +57,7 @@ export function Select<T extends object>({
       <Button
         className={cx(
           fieldShell(size),
-          "flex cursor-default items-center gap-2 pr-(--ui-px-xs) pl-(--ui-px-sm) text-left",
+          "flex cursor-default items-center gap-2 pr-(--ui-px-sm) pl-(--ui-px-sm) text-left",
           "data-pressed:bg-(color:--ui-wash) data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus",
           "data-focus-visible:outline-hidden",
         )}
@@ -69,7 +69,7 @@ export function Select<T extends object>({
       </Button>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <Popover className="min-w-(--trigger-width)">
+      <Popover shape="menu" className="min-w-(--trigger-width)">
         <ListBox items={items}>{children}</ListBox>
       </Popover>
     </RACSelect>
@@ -111,7 +111,7 @@ export function ComboBox<T extends object>({
       </Group>
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <Popover className="min-w-(--trigger-width)">
+      <Popover shape="menu" className="min-w-(--trigger-width)">
         <ListBox
           items={items}
           renderEmptyState={() => (

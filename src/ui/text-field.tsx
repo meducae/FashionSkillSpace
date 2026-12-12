@@ -53,7 +53,7 @@ export function TextField({
     <RACTextField {...props} className={fieldLayout(labelPosition, className)}>
       {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
       {prefix || suffix ? (
-        <Group className={cx(fieldShell(size, "focus-within"), "flex items-center gap-1.5 px-(--ui-px-sm)")}>
+        <Group className={cx(fieldShell(size, "focus-within"), "flex items-center gap-2 px-(--ui-px-sm)")}>
           {prefix ? <span className="flex shrink-0 items-center text-ink-3">{prefix}</span> : null}
           <Input placeholder={placeholder} className={cx(inputText, inputBare, "h-full flex-1")} />
           {suffix ? <span className="flex shrink-0 items-center text-ink-3">{suffix}</span> : null}
@@ -103,7 +103,7 @@ export function TextArea({
         className={cx(
           fieldShell("auto"),
           inputText,
-          "resize-y px-(--ui-px-sm) py-1.5 leading-normal [field-sizing:content]",
+          "resize-y px-(--ui-px-sm) py-2 leading-normal [field-sizing:content]",
           "min-h-[calc(var(--rows)*1.5em+0.75rem)] max-h-[calc(var(--max-rows)*1.5em+0.75rem)]",
         )}
       />
@@ -133,8 +133,8 @@ export function SearchField({
       className={fieldLayout(labelPosition, cx("group/search", className))}
     >
       {label ? <Label>{label}</Label> : labelPosition === "side" ? <span aria-hidden /> : null}
-      <Group className={cx(fieldShell(size, "focus-within"), "flex items-center gap-1.5 pr-1 pl-(--ui-px-xs)")}>
-        <Glyph name="search" className="size-3.5 shrink-0 text-ink-3" />
+      <Group className={cx(fieldShell(size, "focus-within", "search"), "flex items-center gap-2 pr-1.5 pl-(--ui-px-sm)")}>
+        <Glyph name="search" className="size-4 shrink-0 text-ink-3" />
         <Input
           placeholder={placeholder ?? t("placeholder")}
           className={cx(inputText, inputBare, "h-full flex-1 [&::-webkit-search-cancel-button]:hidden")}
@@ -142,7 +142,7 @@ export function SearchField({
         <Button
           aria-label={t("clear")}
           className={cx(
-            "flex size-5 shrink-0 cursor-default items-center justify-center rounded-sm text-ink-3",
+            "flex size-6 shrink-0 cursor-default items-center justify-center rounded-pill text-ink-3",
             "transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink",
             "group-data-empty/search:invisible",
           )}

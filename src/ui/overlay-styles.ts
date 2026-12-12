@@ -11,6 +11,12 @@ export const popMotion =
   "data-entering:animate-[ui-pop-in_var(--a-dur-2)_var(--a-ease-out)] " +
   "data-exiting:animate-[ui-pop-out_var(--a-dur-1)_var(--a-ease-out)]";
 
-/** Popover / menu / listbox panel surface. */
+/** Popover / menu / listbox panel surface: a raised plane, a whisper ring (needed on dark planes) and a soft shadow. */
 export const overlaySurface =
-  "bg-(color:--ui-overlay-bg) text-ink border border-(color:--ui-overlay-border) rounded-sm shadow-overlay font-text outline-hidden";
+  "bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] font-text outline-hidden";
+
+/** Radius per overlay role (brief §06): menus 16–20, popovers 18–24. */
+export const overlayShape = {
+  menu: "rounded-(--ui-r-menu)",
+  popover: "rounded-(--ui-r-popover)",
+} as const;

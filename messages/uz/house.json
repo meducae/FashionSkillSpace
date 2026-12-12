@@ -142,7 +142,7 @@
       "createFailed": "Loyihani yaratib boʻlmadi. Qayta urinib koʻring.",
       "created": "Loyiha yaratildi. Endi brifga kerakli odamlarni taklif qiling.",
       "needed": "Brifga kerakli rollar",
-      "filled": "{count} tadan {filled} tasi",
+      "filled": "{count} tadan {filled} tasi band",
       "yourself": "Siz",
       "search": "{role} topish",
       "searchHint": "Shu roldagi tasdiqlangan dalillar kuchi boʻyicha tartiblangan.",
@@ -156,7 +156,8 @@
       "inviteFailed": "Taklifni yuborib boʻlmadi.",
       "goToProject": "Loyihaga oʻtish",
       "signInFirst": "Loyiha boshlash uchun kiring.",
-      "notOpen": "Bu brif yangi loyihalarni qabul qilmayapti."
+      "notOpen": "Bu brif yangi loyihalarni qabul qilmayapti.",
+      "pending": "{count} ta taklif javob kutmoqda"
     },
     "notFound": "Bunday brif yoʻq yoki u sizga koʻrinmaydi.",
     "error": "Brifni yuklab boʻlmadi.",

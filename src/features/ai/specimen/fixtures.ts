@@ -419,7 +419,15 @@ export function checkDetail(): AiRunDetail {
       briefId: "specimen-brief",
       steps: steps(8)
         .filter((s) => s.key !== "views")
-        .map((s) => (s.key === "context" ? { ...s, detail: '{"versions":2,"items":5}' } : s.key === "references" ? { ...s, detail: '{"dropped":1}' } : s)),
+        .map((s) =>
+          s.key === "context"
+            ? { ...s, detail: '{"versions":2,"items":5}' }
+            : s.key === "dispatch"
+              ? { ...s, detail: '{"effort":"low"}' }
+              : s.key === "references"
+                ? { ...s, detail: '{"dropped":1}' }
+                : s,
+        ),
       output: check,
       dropped: [{ path: "items[4]", reason: "uncited_status:c-silhouette" }],
     }),

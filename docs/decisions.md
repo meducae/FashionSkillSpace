@@ -504,3 +504,33 @@ Plan and ownership: `docs/sessions/redesign-v2.md`. Kept from v1: architecture, 
 evidence model, i18n (uz/ru/en), accessibility rules, no-GSAP licence decision (D-015), honesty rules (sample data
 marked, no fake AI). Superseded: v1 tokens' values, serif display system, hairline/sharp control styling, landing
 composition and copy, uppercase mono microcopy as decoration.
+
+**D-ai-11 · AI runs: a tool event is fatal; the child runs with an isolated HOME** (atelier-ai, 13 Dec)
+Security review: in codex-cli 0.171.0-alpha.13.2 `unified_exec` stays enabled whatever `config.toml`, `--disable` or
+`-c features.unified_exec=false` say (verified with `codex features list`), so a prompt-injected model could still run
+a read-only command. Decision: config stays the first line of defence (now also `code_mode_host`, `unified_exec_tty`
+off), and the runner treats the FIRST tool item (`command_execution`, `mcp_tool_call`, `web_search`, file change…) as
+fatal: SIGKILL of the process group, the run fails `tool_blocked`, nothing is parsed or persisted. The child gets
+`HOME` = its private 0700 run dir and no `SHELL`/`USER`, so `~` resolves to an empty folder. Also: prompts state "you
+have no tools"; ≤2 active runs per person and ≤8 waiting overall (`too_many_runs`/`queue_full`); change-note working
+states may only name library or same-project assets; reads authorise before the interrupted-run recovery write; a
+cancel that lands after the answer still wins over persisting; 40 context previews/min/person.
+*Rejected:* warning-only tool items (an answer could carry what the tool read); a second sandbox layer such as
+`sandbox-exec` (deprecated on macOS, would need lead approval and adds a dependency on undocumented profiles).
+
+**D-ai-12 · Brief check (D-017): server-owned checklist, citations limited to the package** (atelier-ai, 13 Dec)
+`brief_check` runs at low effort (150 s timeout) on the team's submission package: the given versions or the line head
+of every piece (≤12), with previews, sign-offs, credits and the statement as typed. The server builds the checklist
+(requirements `r1…`, deliverables `d1…`, the brief's criterion ids), so the model can only grade items that exist; the
+validator drops unknown ids, duplicates, versions outside the package and "met"/"partly" without a cited version, and
+corrects the item kind to the brief's own. The UI lists EVERY brief item — those without a valid answer show "Not
+checked" — so a dropped answer can never read as a pass. Advisory only: it never gates Submit and creates no evidence.
+*Rejected:* free-form "readiness score" (unverifiable number), letting the model enumerate the brief's items (it could
+silently skip the hard ones).
+
+**D-019 · Quiet sample-data marker + v2 headline** (lead, accepting atelier-product's copy-v2 proposals)
+Sample data stays honestly marked but quiet: "Demo" once per record in its metadata line (once per detail page),
+accessible name "Demo data", popover explanation — replaces dashed "Demo data" badges everywhere (AGENTS.md updated).
+Landing headline v2: "MAKE IT. PROVE IT." (ru «Создай. Докажи.», uz «Yarat. Isbotla.») — carries both halves of the
+product (create + prove), two beats like the references, stays two words in every language for oversized type. The
+founder's suggestion "CREATE WHAT'S NEXT." is the documented fallback; the founder can veto.

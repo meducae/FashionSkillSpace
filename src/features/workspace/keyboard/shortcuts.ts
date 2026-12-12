@@ -17,6 +17,7 @@ export type ShortcutCommand =
   | `view.${StandardView}`
   | "panel.left"
   | "panel.right"
+  | "view.focus"
   | "escape"
   | "help";
 
@@ -54,6 +55,7 @@ const SINGLE_KEYS: Record<string, ShortcutCommand> = {
   KeyF: "view.frame",
   BracketLeft: "panel.left",
   BracketRight: "panel.right",
+  Backslash: "view.focus",
 };
 
 export function detectPlatform(): Platform {
@@ -148,6 +150,7 @@ export const SHORTCUT_GROUPS: { id: "tools" | "edit" | "view" | "panels"; items:
     items: [
       { command: "panel.left", keys: () => ["["] },
       { command: "panel.right", keys: () => ["]"] },
+      { command: "view.focus", keys: () => ["\\"] },
       { command: "help", keys: () => ["?"] },
     ],
   },
@@ -171,6 +174,7 @@ export const SHORTCUT_SPEC: Record<ShortcutCommand, string> = {
   "view.detail": "6",
   "panel.left": "[",
   "panel.right": "]",
+  "view.focus": "\\",
   escape: "esc",
   help: "?",
 };

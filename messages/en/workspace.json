@@ -8,7 +8,9 @@
   },
   "panels": {
     "left": "Parts, look and library",
-    "right": "Inspector, notes and AI"
+    "right": "Inspector, notes and AI",
+    "showLeft": "Show parts and library",
+    "showRight": "Show inspector, notes and AI"
   },
   "tabs": {
     "parts": "Parts",
@@ -23,9 +25,10 @@
     "redo": "Redo",
     "exportGlb": "Export GLB (for CLO 3D, Blender, Browzwear)",
     "shortcuts": "Keyboard shortcuts",
-    "requestSignoff": "Request sign-off",
+    "requestSignoff": "Request review",
     "signoffPending": "Sign-off requested · open",
-    "saveVersion": "Save version"
+    "saveVersion": "Save version",
+    "share": "Share"
   },
   "saveState": {
     "viewOnly": "View only",
@@ -94,7 +97,11 @@
     "compare": "Compare versions",
     "compareStop": "Stop comparing",
     "frame": "Frame selection",
-    "views": "Standard views"
+    "views": "Standard views",
+    "materials": "Materials for {part}",
+    "lighting": "Light and stage",
+    "focus": "Focus on the garment",
+    "focusExit": "Show panels"
   },
   "views": {
     "front": "Front",
@@ -269,7 +276,7 @@
     "authoredSheenColour": "Sheen colour as authored",
     "metalness": "Metalness",
     "asAuthored": "as authored",
-    "asAuthoredHint": "As authored in the garment file — move the slider to override.",
+    "asAuthoredHint": "As in the garment file",
     "reset": "Reset",
     "pattern": "Pattern placement",
     "patternScale": "Scale",
@@ -293,7 +300,7 @@
     "scale": "Scale",
     "presentation": "Presentation",
     "nothingSelected": "Nothing selected",
-    "selectHint": "Select a part in the viewport or in Parts to edit its fabric and colour.",
+    "selectHint": "Select a part to change its fabric and colour.",
     "light": "Light",
     "environment": "Environment",
     "exposure": "Exposure",
@@ -304,7 +311,8 @@
     "cameraNone": "No saved camera — versions are framed automatically.",
     "cameraSaved": "This look has a saved camera.",
     "cameraKeep": "Keep this camera",
-    "cameraGo": "Go to saved camera"
+    "cameraGo": "Go to saved camera",
+    "more": "More"
   },
   "notes": {
     "filter": "Show notes",
@@ -337,7 +345,7 @@
     "flyTo": "Show note {number} on the garment",
     "number": "Note {number}",
     "aiAuthor": "AI Creative Director",
-    "fitLabel": "Fit note — the designer resolves it",
+    "fitLabel": "Fit note",
     "emptyTitle": "No open notes",
     "emptyResolved": "No resolved notes yet",
     "emptyHint": "Press N, then click the garment to pin a note where it belongs.",
@@ -428,7 +436,7 @@
     "note": "Design note",
     "noteHelp": "Why this change? Reviewers read it next to the before/after.",
     "credits": "Credits",
-    "creditsHelp": "Suggested from what changed. Credit everyone who shaped this version, with the role they played.",
+    "creditsHelp": "Suggested from what changed.",
     "creditRole": "Role",
     "contribution": "Contribution",
     "addCoAuthor": "Add a co-author…",
@@ -530,7 +538,8 @@
       "view_detail": "Detail view",
       "panel_left": "Show or hide the left panel",
       "panel_right": "Show or hide the right panel",
-      "help": "This list"
+      "help": "This list",
+      "view_focus": "Focus on the garment"
     },
     "viewportHint": "With the viewport focused: arrow keys orbit, + and − zoom."
   },
@@ -608,5 +617,10 @@
       "m11": "Nov",
       "m12": "Dec"
     }
+  },
+  "share": {
+    "copyLink": "Copy link to this piece",
+    "copied": "Link copied",
+    "copyFailed": "The link could not be copied"
   }
 }

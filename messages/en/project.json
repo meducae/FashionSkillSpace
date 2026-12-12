@@ -40,7 +40,6 @@
   "line": {
     "title": "The line",
     "count": "{count, plural, one {# piece} other {# pieces}}",
-    "help": "Every piece at its current line head, side by side — the way an art director reviews a line. The strip under each piece shows its dominant colours.",
     "emptyTitle": "No pieces yet",
     "emptyBody": "Start a piece from the library or import a garment file.",
     "open": "Open {title} in the atelier",
@@ -90,7 +89,6 @@
   },
   "masthead": {
     "title": "Credits",
-    "help": "Who did what, by role — from version credits, never from activity counts.",
     "noCredits": "No credited versions yet",
     "approved": "{count, plural, one {# approved contribution} other {# approved contributions}}",
     "credited": "Credited — not yet signed off"
@@ -104,7 +102,7 @@
   "mentor": {
     "title": "Mentor verification",
     "count": "{count, plural, =0 {None yet} one {# verified} other {# verified}}",
-    "help": "Educators confirm the skills a specific contribution showed. Each verification becomes evidence on the learner’s Folio; you cannot verify your own work.",
+    "help": "Each verification becomes evidence on the learner's Folio.",
     "empty": "No mentor verifications in this project yet.",
     "by": "Verified by {name} · {date}",
     "formTitle": "Verify a contribution",

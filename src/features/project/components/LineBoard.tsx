@@ -125,11 +125,6 @@ export function LineBoard({
                   <h3 className="font-display text-display-xs text-ink">
                     {design.title}
                   </h3>
-                  {head && (
-                    <span className="shrink-0 font-mono text-ui-sm text-ink-2">
-                      V{head.number}
-                    </span>
-                  )}
                 </div>
                 <PaletteStrip
                   palette={palette}

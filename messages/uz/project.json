@@ -40,7 +40,6 @@
   "line": {
     "title": "Asosiy liniya",
     "count": "{count, plural, one {# kiyim} other {# kiyim}}",
-    "help": "Barcha kiyimlar liniyaning joriy choʻqqisida yonma-yon — art-direktor liniyani shunday koʻradi. Kiyim ostidagi chiziq uning asosiy ranglarini koʻrsatadi.",
     "emptyTitle": "Hali kiyimlar yoʻq",
     "emptyBody": "Kutubxonadan kiyim boshlang yoki fayl import qiling.",
     "open": "{title} ni atelyeda ochish",
@@ -90,7 +89,6 @@
   },
   "masthead": {
     "title": "Mualliflar",
-    "help": "Kim nima qildi, rollar boʻyicha — versiyalar mualliflaridan, faollik sonidan emas.",
     "noCredits": "Hali mualliflikdagi versiyalar yoʻq",
     "approved": "{count, plural, one {# tasdiqlangan hissa} other {# tasdiqlangan hissa}}",
     "credited": "Mualliflar qatorida — hali tasdiqlanmagan"
@@ -104,7 +102,7 @@
   "mentor": {
     "title": "Murabbiy tasdigʻi",
     "count": "{count, plural, =0 {Hali yoʻq} one {# tasdiq} other {# tasdiq}}",
-    "help": "Oʻqituvchilar aniq ish koʻrsatgan koʻnikmalarni tasdiqlaydi. Har bir tasdiq oʻquvchining Folio sahifasida dalilga aylanadi; oʻz ishingizni tasdiqlay olmaysiz.",
+    "help": "Har bir tasdiq shogird portfoliosida dalil boʻladi.",
     "empty": "Bu loyihada hali murabbiy tasdiqlari yoʻq.",
     "by": "{name} tasdiqladi · {date}",
     "formTitle": "Hissani tasdiqlash",

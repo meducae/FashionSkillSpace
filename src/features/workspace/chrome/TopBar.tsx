@@ -2,10 +2,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { PresenceUser } from "@/contracts/realtime";
 import type { AlternativeSummary } from "@/contracts/domain";
-import { AvatarStack, Button, IconButton, Link, Menu, MenuItem, MenuSeparator, MenuTrigger } from "@/ui";
+import { AvatarStack, Button, DemoDataBadge, IconButton, Link, Menu, MenuItem, MenuSeparator, MenuTrigger, toast } from "@/ui";
 import { EDIT_CAPABILITIES } from "../controller";
 import { SHORTCUT_SPEC } from "../keyboard/shortcuts";
-import { canRedo, canUndo } from "../state/history";
 import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
@@ -159,81 +158,75 @@ function AiRun() {
   return <AiRunIndicator runId={runId} onOpen={() => actions.setRightTab("ai")} />;
 }
 
+/** Copy a link to this piece (current lane); export the look as GLB for CLO 3D / Blender / Browzwear. */
+function ShareMenu() {
+  const t = useTranslations("workspace");
+  const { store, actions } = useWorkspace();
+  return (
+    <MenuTrigger>
+      <Button variant="quiet" size="sm" icon={<WsIcon name="externalLink" />}>
+        {t("actions.share")}
+      </Button>
+      <Menu
+        onAction={async (key) => {
+          if (key === "link") {
+            const url = new URL(window.location.href);
+            url.search = "";
+            const alt = store.get().alternativeId;
+            if (alt) url.searchParams.set("alt", alt);
+            try {
+              await navigator.clipboard.writeText(url.toString());
+              toast({ title: t("share.copied"), tone: "success" });
+            } catch {
+              toast({ title: t("share.copyFailed"), description: url.toString(), tone: "danger" });
+            }
+          } else if (key === "glb") void actions.exportGlb();
+        }}
+      >
+        <MenuItem id="link" icon={<WsIcon name="externalLink" />}>
+          {t("share.copyLink")}
+        </MenuItem>
+        <MenuItem id="glb" icon={<WsIcon name="export" />}>
+          {t("actions.exportGlb")}
+        </MenuItem>
+      </Menu>
+    </MenuTrigger>
+  );
+}
+
 export function TopBar({ presence }: { presence: PresenceUser[] }) {
   const t = useTranslations("workspace");
   const { boot, store, caps, actions } = useWorkspace();
-  const { undoable, redoable, dirty, viewing, baseId, hasVersion } = useStore(
+  const { dirty, viewing, baseId, hasVersion } = useStore(
     store,
-    (s) => ({
-      undoable: canUndo(s.history),
-      redoable: canRedo(s.history),
-      dirty: isDirty(s),
-      viewing: !!s.viewing,
-      baseId: s.base?.id ?? null,
-      hasVersion: !!s.base,
-    }),
+    (s) => ({ dirty: isDirty(s), viewing: !!s.viewing, baseId: s.base?.id ?? null, hasVersion: !!s.base }),
     shallowEqual,
   );
-  const editable = EDIT_CAPABILITIES.some((c) => caps.has(c));
   const pendingReview = boot.reviews.find((r) => r.status === "open" && r.version.id === baseId);
 
   return (
-    <header className="flex h-(--a-toolbar-h) shrink-0 items-center gap-1 border-b border-line bg-surface pr-2 pl-1">
-      <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-sm">
-        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="flex min-w-0 items-center gap-1.5 px-2">
-          <span className="max-w-56 truncate text-ink-2">{boot.project.title}</span>
+    <header className="flex h-12 shrink-0 items-center gap-1.5 bg-bg pr-3 pl-2">
+      <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-md">
+        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="max-w-56 truncate px-2 text-ink-3">
+          {boot.project.title}
         </Link>
         <span aria-hidden className="text-ink-3">/</span>
         <h1 className="max-w-64 truncate px-1 font-medium text-ink">{boot.design.title}</h1>
+        {boot.project.isSeed && <DemoDataBadge />}
       </nav>
-      <span aria-hidden className="mx-1 h-4 w-px bg-line" />
       <AlternativeSwitcher />
-      <span aria-hidden className="mx-1 h-4 w-px bg-line" />
       <SaveState />
 
       <div className="flex-1" />
 
-      <AiRun />
       <Presence users={presence} />
-      <RoleSummary />
-
-      {editable && (
-        <div className="flex items-center">
-          <IconButton
-            label={t("actions.undo")}
-            icon={<WsIcon name="undo" />}
-            shortcut={SHORTCUT_SPEC["edit.undo"]}
-            size="sm"
-            variant="quiet"
-            isDisabled={!undoable || viewing}
-            onPress={() => actions.undo()}
-          />
-          <IconButton
-            label={t("actions.redo")}
-            icon={<WsIcon name="redo" />}
-            shortcut={SHORTCUT_SPEC["edit.redo"]}
-            size="sm"
-            variant="quiet"
-            isDisabled={!redoable || viewing}
-            onPress={() => actions.redo()}
-          />
-        </div>
+      <AiRun />
+      {AI_AVAILABLE && (
+        <Button variant="quiet" size="sm" icon={<WsIcon name="ai" className="text-ai" />} onPress={() => actions.setRightTab("ai")}>
+          {t("tabs.ai")}
+        </Button>
       )}
-      <IconButton
-        label={t("actions.exportGlb")}
-        icon={<WsIcon name="export" />}
-        size="sm"
-        variant="quiet"
-        onPress={() => void actions.exportGlb()}
-      />
-      <IconButton
-        label={t("actions.shortcuts")}
-        icon={<WsIcon name="keyboard" />}
-        shortcut={SHORTCUT_SPEC.help}
-        size="sm"
-        variant="quiet"
-        onPress={() => actions.openDialog({ kind: "shortcuts" })}
-      />
+      <ShareMenu />
       {caps.has("review.request") &&
         (pendingReview ? (
           <Link
@@ -248,7 +241,6 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
           <Button
             variant="secondary"
             size="sm"
-            icon={<WsIcon name="signoff" />}
             isDisabled={!baseId}
             onPress={() => baseId && actions.openDialog({ kind: "signoff", versionId: baseId })}
           >
@@ -259,7 +251,6 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
         <Button
           variant="primary"
           size="sm"
-          icon={<WsIcon name="save" />}
           isDisabled={viewing || (hasVersion && !dirty)}
           onPress={() => actions.openDialog({ kind: "save" })}
           aria-keyshortcuts="Meta+S Control+S"
@@ -267,7 +258,27 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
           {t("actions.saveVersion")}
         </Button>
       )}
+      <MoreMenu />
     </header>
+  );
+}
+
+/** Less frequent things: your role in the project, keyboard shortcuts. */
+function MoreMenu() {
+  const t = useTranslations("workspace");
+  const { actions } = useWorkspace();
+  return (
+    <>
+      <RoleSummary />
+      <IconButton
+        label={t("actions.shortcuts")}
+        icon={<WsIcon name="keyboard" />}
+        shortcut={SHORTCUT_SPEC.help}
+        size="sm"
+        variant="quiet"
+        onPress={() => actions.openDialog({ kind: "shortcuts" })}
+      />
+    </>
   );
 }
 

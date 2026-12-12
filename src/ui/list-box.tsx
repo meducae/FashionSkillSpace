@@ -22,7 +22,7 @@ export function ListBox<T extends object>({ className, ...props }: RACListBoxPro
   return (
     <RACListBox
       {...props}
-      className={composeRenderProps(className, (cn) => cx("flex flex-col p-1 font-text outline-hidden", cn))}
+      className={composeRenderProps(className, (cn) => cx("flex flex-col p-1.5 font-text outline-hidden", cn))}
     />
   );
 }
@@ -36,7 +36,8 @@ export interface ListBoxItemProps<T> extends Omit<RACListBoxItemProps<T>, "child
 }
 
 export const listRow = cx(
-  "relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-sm px-(--ui-row-px) outline-hidden",
+  "relative flex min-h-(--ui-row-h) cursor-default select-none items-center gap-2 rounded-(--ui-r-row) px-(--ui-row-px) outline-hidden",
+  "transition-colors duration-(--a-dur-1) ease-atelier-out",
   "text-(length:--ui-row-fs) text-ink",
   "data-focused:bg-(color:--ui-wash) data-pressed:bg-(color:--ui-wash-strong) data-disabled:opacity-40",
   "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
@@ -72,7 +73,7 @@ export function ListBoxSection<T extends object>({
   ...props
 }: ListBoxSectionProps<T> & { title?: ReactNode }) {
   return (
-    <RACListBoxSection {...props} className={cx("flex flex-col not-first:mt-1 not-first:border-t not-first:border-line not-first:pt-1", className)}>
+    <RACListBoxSection {...props} className={cx("flex flex-col not-first:mt-1.5 not-first:pt-1.5 not-first:shadow-[inset_0_1px_0_var(--ui-tone-2)]", className)}>
       {title ? (
         <Header className="px-(--ui-row-px) pt-1 pb-0.5 text-(length:--ui-label-fs) font-medium text-ink-3">{title}</Header>
       ) : null}

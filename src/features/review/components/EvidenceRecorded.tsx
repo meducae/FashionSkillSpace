@@ -77,7 +77,6 @@ export function EvidenceRecorded({ evidence }: { evidence: EvidenceDTO[] }) {
                           ? t("evidence.verifiedByFor", { name: e.verifier.name, org: e.verifierOrg.name })
                           : t("evidence.verifiedBy", { name: e.verifier.name })
                         : t("evidence.selfCritique")}
-                      {e.isSeed ? ` · ${t("evidence.demo")}` : ""}
                     </p>
                   </>
                 )}

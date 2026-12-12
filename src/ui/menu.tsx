@@ -50,10 +50,10 @@ export interface MenuProps<T> extends RACMenuProps<T> {
 
 export function Menu<T extends object>({ placement, className, ...props }: MenuProps<T>) {
   return (
-    <Popover placement={placement} className="min-w-44">
+    <Popover placement={placement} shape="menu" className="min-w-48">
       <RACMenu
         {...props}
-        className={composeRenderProps(className, (cn) => cx("flex flex-col p-1 font-text outline-hidden", cn))}
+        className={composeRenderProps(className, (cn) => cx("flex flex-col p-1.5 font-text outline-hidden", cn))}
       />
     </Popover>
   );

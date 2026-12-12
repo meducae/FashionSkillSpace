@@ -107,7 +107,11 @@ test("B3 · the AI Creative Director reviews the version against the brief", asy
   test.setTimeout(180_000);
   await signInContext(context, designer.user.handle);
   await page.goto(`/projects/${fx.project.id}/atelier/${fx.design.id}`);
-  await page.getByRole("tab", { name: "AI" }).click();
+  // Retry until hydration has wired the tabs (first compile on the dev server).
+  await expect(async () => {
+    await page.getByRole("tab", { name: "AI" }).click();
+    await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
   const panel = page.getByRole("tabpanel", { name: "AI" });
   await panel.getByRole("button", { name: `Review V${saved.number}` }).click({ timeout: 60_000 });
   await expect(panel.getByText(/Test double — not a real AI answer/)).toBeVisible({ timeout: 120_000 });

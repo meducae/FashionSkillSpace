@@ -72,6 +72,8 @@ export interface WorkspaceState {
   leftOpen: boolean;
   rightOpen: boolean;
   timelineOpen: boolean;
+  /** Focus mode: every panel hidden, the garment alone on the stage. */
+  focus: boolean;
   draft: DraftStatus;
   dialog: DialogState | null;
   /** Up to two versions picked in the filmstrip for compare. */
@@ -108,6 +110,7 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     leftOpen: true,
     rightOpen: true,
     timelineOpen: true,
+    focus: false,
     draft: boot.draft && !clean ? { kind: "saved", at: boot.draft.updatedAt } : { kind: "clean" },
     dialog: null,
     picks: [],

@@ -59,7 +59,6 @@ function StepFacts({ step, params }: { step: AiRunStep; params: StepParams }) {
   if (typeof params.attempt === "number") facts.push(t("stepNote.attempt", { attempt: params.attempt }));
   if (typeof params.reconnect === "number" && typeof params.of === "number")
     facts.push(t("stepNote.reconnect", { reconnect: params.reconnect, of: params.of }));
-  if (typeof params.outputTokens === "number") facts.push(t("stepNote.tokens", { outputTokens: params.outputTokens }));
   if (typeof params.adjusted === "number" && params.adjusted > 0) facts.push(t("stepNote.adjusted", { adjusted: params.adjusted }));
   if (!facts.length) return null;
   return <p className="m-0 text-(length:--ui-fs-xs) leading-snug text-ink-3">{facts.join(" · ")}</p>;

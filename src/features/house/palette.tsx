@@ -6,11 +6,14 @@ import { cx } from "@/features/shell/editorial";
  */
 export function PaletteStrip({
   palette,
+  names,
   size = "md",
   showHex = true,
   className,
 }: {
   palette: string[];
+  /** The house's own names for its colours, by index (BrandIdentity.paletteNames). */
+  names?: readonly (string | null | undefined)[];
   size?: "sm" | "md" | "band";
   showHex?: boolean;
   className?: string;
@@ -33,6 +36,7 @@ export function PaletteStrip({
             className={cx("block border border-line", size === "sm" ? "h-6 w-10" : "h-14 w-20")}
             style={{ backgroundColor: hex }}
           />
+          {names?.[i]?.trim() ? <span className="max-w-20 text-ui-sm text-ink">{names[i]!.trim()}</span> : null}
           {showHex ? <span className="font-mono text-ui-xs text-ink-2 uppercase">{hex}</span> : null}
         </li>
       ))}

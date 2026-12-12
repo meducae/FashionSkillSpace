@@ -141,7 +141,7 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
           <RACToast
             toast={queued}
             className={cx(
-              "flex items-start gap-2.5 rounded-sm border border-line-strong bg-surface-2 py-2.5 pr-2 pl-3 font-text text-ink shadow-overlay outline-hidden",
+              "flex items-start gap-2.5 rounded-(--ui-r-popover) bg-surface-2 py-3 pr-2.5 pl-3.5 font-text text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] outline-hidden",
               "animate-[ui-toast-in_var(--a-dur-2)_var(--a-ease-out)]",
               "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
             )}
@@ -163,7 +163,7 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
                   c.action?.onAction();
                   toastQueue.close(queued.key);
                 }}
-                className="h-6 shrink-0 cursor-default rounded-sm px-2 text-(length:--ui-fs-sm) font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:decoration-ink"
+                className="h-7 shrink-0 cursor-default rounded-pill px-2.5 text-(length:--ui-fs-sm) font-medium text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:decoration-ink"
               >
                 {c.action.label}
               </Button>
@@ -171,7 +171,7 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
             <Button
               slot="close"
               aria-label={t("dismiss")}
-              className="flex size-6 shrink-0 cursor-default items-center justify-center rounded-sm text-ink-3 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink"
+              className="flex size-7 shrink-0 cursor-default items-center justify-center rounded-pill text-ink-3 transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink"
             >
               <Glyph name="close" className="size-3.5" />
             </Button>

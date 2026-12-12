@@ -8,7 +8,9 @@
   },
   "panels": {
     "left": "Qismlar, obraz va kutubxona",
-    "right": "Inspektor, izohlar va AI"
+    "right": "Inspektor, izohlar va AI",
+    "showLeft": "Qismlar va kutubxonani koʻrsatish",
+    "showRight": "Inspektor, izohlar va AI ni koʻrsatish"
   },
   "tabs": {
     "parts": "Qismlar",
@@ -23,9 +25,10 @@
     "redo": "Qayta bajarish",
     "exportGlb": "GLB eksport (CLO 3D, Blender, Browzwear uchun)",
     "shortcuts": "Tezkor tugmalar",
-    "requestSignoff": "Tasdiqlashga yuborish",
+    "requestSignoff": "Koʻrib chiqishni soʻrash",
     "signoffPending": "Tasdiqlash kutilmoqda · ochish",
-    "saveVersion": "Versiyani saqlash"
+    "saveVersion": "Versiyani saqlash",
+    "share": "Ulashish"
   },
   "saveState": {
     "viewOnly": "Faqat koʻrish",
@@ -94,7 +97,11 @@
     "compare": "Versiyalarni solishtirish",
     "compareStop": "Solishtirishni tugatish",
     "frame": "Tanlanganni koʻrsatish",
-    "views": "Standart koʻrinishlar"
+    "views": "Standart koʻrinishlar",
+    "materials": "{part} uchun materiallar",
+    "lighting": "Yorugʻlik va sahna",
+    "focus": "Faqat kiyim",
+    "focusExit": "Panellarni koʻrsatish"
   },
   "views": {
     "front": "Old tomondan",
@@ -269,7 +276,7 @@
     "authoredSheenColour": "Jilo rangi fayldagidek",
     "metalness": "Metallik",
     "asAuthored": "fayldagidek",
-    "asAuthoredHint": "Kiyim faylidagidek — oʻzgartirish uchun slayderni suring.",
+    "asAuthoredHint": "Kiyim faylidagidek",
     "reset": "Tiklash",
     "pattern": "Naqsh joylashuvi",
     "patternScale": "Masshtab",
@@ -293,7 +300,7 @@
     "scale": "Masshtab",
     "presentation": "Taqdimot",
     "nothingSelected": "Hech narsa tanlanmagan",
-    "selectHint": "Mato va rangini tahrirlash uchun koʻrinishda yoki «Qismlar»da qismni tanlang.",
+    "selectHint": "Mato va rangini oʻzgartirish uchun qismni tanlang.",
     "light": "Yorugʻlik",
     "environment": "Muhit",
     "exposure": "Ekspozitsiya",
@@ -304,7 +311,8 @@
     "cameraNone": "Kamera saqlanmagan — versiyalar avtomatik kadrlanadi.",
     "cameraSaved": "Bu obraz uchun kamera saqlangan.",
     "cameraKeep": "Shu kamerani saqlash",
-    "cameraGo": "Saqlangan kameraga oʻtish"
+    "cameraGo": "Saqlangan kameraga oʻtish",
+    "more": "Yana"
   },
   "notes": {
     "filter": "Izohlarni koʻrsatish",
@@ -337,7 +345,7 @@
     "flyTo": "{number}-izohni kiyimda koʻrsatish",
     "number": "{number}-izoh",
     "aiAuthor": "AI kreativ direktor",
-    "fitLabel": "Kiyim oʻtirishi haqida izoh — dizayner yopadi",
+    "fitLabel": "Kiyim oʻtirishi",
     "emptyTitle": "Ochiq izohlar yoʻq",
     "emptyResolved": "Hali yopilgan izohlar yoʻq",
     "emptyHint": "Izohni kerakli joyga qadash uchun N ni, keyin kiyimni bosing.",
@@ -428,7 +436,7 @@
     "note": "Dizayn izohi",
     "noteHelp": "Bu oʻzgarish nega kerak? Taqrizchilar uni «oldin/keyin» yonida oʻqiydi.",
     "credits": "Mualliflar",
-    "creditsHelp": "Oʻzgarishlar asosida taklif qilingan. Bu versiyani shakllantirgan har bir kishini roli bilan koʻrsating.",
+    "creditsHelp": "Oʻzgarishlar asosida taklif qilingan.",
     "creditRole": "Rol",
     "contribution": "Hissa",
     "addCoAuthor": "Hammuallif qoʻshish…",
@@ -530,7 +538,8 @@
       "view_detail": "Detal",
       "panel_left": "Chap panelni koʻrsatish yoki yashirish",
       "panel_right": "Oʻng panelni koʻrsatish yoki yashirish",
-      "help": "Shu roʻyxat"
+      "help": "Shu roʻyxat",
+      "view_focus": "Faqat kiyim"
     },
     "viewportHint": "Koʻrinish oynasi faol boʻlganda: strelkalar aylantiradi, + va − yaqinlashtiradi."
   },
@@ -608,5 +617,10 @@
       "m11": "noy",
       "m12": "dek"
     }
+  },
+  "share": {
+    "copyLink": "Kiyimga havolani nusxalash",
+    "copied": "Havola nusxalandi",
+    "copyFailed": "Havolani nusxalab boʻlmadi"
   }
 }

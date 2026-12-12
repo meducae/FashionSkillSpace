@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Eyebrow, Frame } from "@/features/shell/editorial";
+import { safeExternalUrl } from "@/features/shell/routes";
 
 /**
  * Colophon: every third-party typeface, icon set, photograph, 3D asset and package, read from the repository's own
@@ -18,6 +19,16 @@ const ROOT = process.cwd();
 async function readText(file: string): Promise<string | null> {
   try {
     return await readFile(path.join(ROOT, file), "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/** A malformed manifest is "not readable", never a crashed page. */
+function parseJson<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
   } catch {
     return null;
   }
@@ -57,9 +68,8 @@ interface ImageEntry {
 }
 
 async function photographs(): Promise<{ source: string; items: (ImageEntry & { key: string })[] }> {
-  const raw = await readText("public/images/images.json");
-  if (!raw) return { source: "", items: [] };
-  const data = JSON.parse(raw) as { source?: string; images?: Record<string, ImageEntry> };
+  const data = parseJson<{ source?: string; images?: Record<string, ImageEntry> }>(await readText("public/images/images.json"));
+  if (!data) return { source: "", items: [] };
   return {
     source: data.source ?? "",
     items: Object.entries(data.images ?? {}).map(([key, v]) => ({ key, ...v })),
@@ -106,15 +116,15 @@ async function libraryAssets(): Promise<LibraryLicence[] | null> {
 }
 
 async function software(): Promise<{ name: string; version: string; license: string | null }[]> {
-  const raw = await readText("package.json");
-  if (!raw) return [];
-  const pkg = JSON.parse(raw) as { dependencies?: Record<string, string> };
+  const pkg = parseJson<{ dependencies?: Record<string, string> }>(await readText("package.json"));
+  if (!pkg) return [];
   return Promise.all(
     Object.keys(pkg.dependencies ?? {})
       .sort()
       .map(async (name) => {
-        const meta = await readText(path.join("node_modules", name, "package.json"));
-        const parsed = meta ? (JSON.parse(meta) as { version?: string; license?: string | { type?: string } }) : null;
+        const parsed = parseJson<{ version?: string; license?: string | { type?: string } }>(
+          await readText(path.join("node_modules", name, "package.json")),
+        );
         const license = typeof parsed?.license === "string" ? parsed.license : (parsed?.license?.type ?? null);
         return { name, version: parsed?.version ?? pkg.dependencies![name]!, license };
       }),
@@ -151,6 +161,7 @@ export default async function CreditsPage() {
         </div>
 
         <Band title={t("typefaces")}>
+          {fonts.length === 0 ? <p className="text-body-sm text-ink-2">{t("missing")}</p> : null}
           <ul className="divide-y divide-line border-b border-line">
             {fonts.map((f) => (
               <li key={f.family} className="grid grid-cols-1 gap-2 py-4 md:grid-cols-[14rem_1fr]">
@@ -183,6 +194,7 @@ export default async function CreditsPage() {
 
         <Band title={t("images")}>
           {photos.source ? <p className="mb-3 text-body-sm text-ink">{photos.source}</p> : null}
+          {photos.items.length === 0 ? <p className="text-body-sm text-ink-2">{t("missing")}</p> : null}
           <ul className="divide-y divide-line border-y border-line">
             {photos.items.map((img) => (
               <li key={img.key} className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[1fr_auto] md:gap-6">
@@ -197,8 +209,8 @@ export default async function CreditsPage() {
                 </div>
                 <div className="text-ui-md md:text-right">
                   {img.licence ? <p className="font-mono text-ui-sm text-ink">{img.licence}</p> : null}
-                  {img.objectURL ? (
-                    <a href={img.objectURL} rel="noopener noreferrer" target="_blank" className="text-ink-2 underline underline-offset-4 hover:text-ink">
+                  {safeExternalUrl(img.objectURL) ? (
+                    <a href={safeExternalUrl(img.objectURL)!} rel="noopener noreferrer" target="_blank" className="text-ink-2 underline underline-offset-4 hover:text-ink">
                       {t("source")}
                     </a>
                   ) : null}
@@ -211,6 +223,8 @@ export default async function CreditsPage() {
         <Band title={t("library")}>
           {library === null ? (
             <p className="text-body-sm text-ink-2">{t("libraryPending")}</p>
+          ) : library.length === 0 ? (
+            <p className="text-body-sm text-ink-2">{t("missing")}</p>
           ) : (
             <ul className="divide-y divide-line border-y border-line">
               {library.map((a) => (
@@ -232,9 +246,11 @@ export default async function CreditsPage() {
                   </div>
                   <div className="text-ui-md md:text-right">
                     <p className="font-mono text-ui-sm text-ink">{a.license}</p>
-                    <a href={a.sourceUrl} rel="noopener noreferrer" target="_blank" className="text-ink-2 underline underline-offset-4 hover:text-ink">
-                      {t("source")}
-                    </a>
+                    {safeExternalUrl(a.sourceUrl) ? (
+                      <a href={safeExternalUrl(a.sourceUrl)!} rel="noopener noreferrer" target="_blank" className="text-ink-2 underline underline-offset-4 hover:text-ink">
+                        {t("source")}
+                      </a>
+                    ) : null}
                   </div>
                 </li>
               ))}
@@ -243,7 +259,7 @@ export default async function CreditsPage() {
         </Band>
 
         <Band title={t("software")}>
-          <p className="mb-3 text-body-sm text-ink-2">{t("softwareLede")}</p>
+          <p className="mb-3 text-body-sm text-ink-2">{packages.length === 0 ? t("missing") : t("softwareLede")}</p>
           <ul className="grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-3">
             {packages.map((p) => (
               <li key={p.name} className="flex items-baseline justify-between gap-3 border-b border-line py-2 pr-4">

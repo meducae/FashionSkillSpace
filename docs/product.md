@@ -18,6 +18,9 @@ attributed version  →  criteria-scored sign-off by a credible reviewer  →  e
 
 "GitHub for fashion" is our analogy for IT judges, never our vocabulary in the product.
 
+**Brand line (D-019):** **Make it. Prove it.** · «Создай. Докажи.» · «Yarat. Isbotla.» — the hero headline and the
+tagline; said once, never repeated as a page block. Copy rules for v2: `docs/product/copy-v2.md`.
+
 ---
 
 ## 2. Personas and jobs to be done

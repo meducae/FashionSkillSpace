@@ -9,7 +9,7 @@
   "compare": {
     "title": "V{base} → V{proposed}",
     "first": "V{proposed} — birinchi versiya",
-    "broken": "buzilgan: versiyalar zanjiri mos kelmaydi",
+    "broken": "Tarix tekshiruvi oʻtmadi: versiya yozuvi mos kelmaydi.",
     "mode": "Solishtirish rejimi",
     "split": "Boʻlish",
     "toggle": "Almashtirish",
@@ -24,8 +24,7 @@
       "three_quarter": "Uchdan toʻrt",
       "back": "Orqa tomondan"
     },
-    "chain": "Xesh zanjiri tekshirildi · {from} → {to}",
-    "chainHelp": "Har bir versiya oʻz holati va ota-versiyasini xeshlaydi; sahifa yuklanganda qayta tekshirildi."
+    "chain": "Tarix tekshirilgan"
   },
   "why": {
     "title": "Kim oʻzgartirdi va nega",
@@ -126,7 +125,6 @@
   },
   "pending": {
     "title": "Tasdiqlash kutilmoqda",
-    "help": "Taqrizchilar versiyani brif mezonlari boʻyicha baholaydi.",
     "criteria": "Baholash mezonlari"
   }
 }

@@ -80,7 +80,7 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(fun
       aria-keyshortcuts={shortcut ? ariaKeyShortcuts(shortcut, platform) : undefined}
       className={composeRenderProps(className, (cn) =>
         cx(
-          "relative isolate inline-flex shrink-0 select-none items-center justify-center gap-(--ui-gap) rounded-sm in-data-[variant=segmented]:rounded-pill font-text font-medium",
+          "relative isolate inline-flex shrink-0 select-none items-center justify-center gap-(--ui-gap) rounded-(--ui-r-control) in-data-[variant=segmented]:rounded-pill font-text font-medium",
           "cursor-default text-ink-2 transition-colors duration-(--a-dur-1) ease-atelier-out",
           "data-hovered:text-ink data-hovered:not-data-selected:bg-(color:--ui-wash) data-selected:text-ink data-disabled:opacity-40",
           appearance === "plain"
@@ -125,7 +125,11 @@ function GroupIndicator() {
       selectedSelector="[data-selected]"
       itemSelector="button"
       selectionKey={[...state.selectedKeys].join("|")}
-      className="-z-10 h-(--ind-h) w-(--ind-w) translate-x-(--ind-x) translate-y-(--ind-y) rounded-sm in-data-[variant=segmented]:rounded-pill bg-(color:--ui-wash-strong) data-ready:duration-(--a-dur-2)"
+      className={cx(
+        "-z-10 h-(--ind-h) w-(--ind-w) translate-x-(--ind-x) translate-y-(--ind-y) data-ready:duration-(--a-dur-2)",
+        "rounded-(--ui-r-control) bg-(color:--ui-tone-3)",
+        "in-data-[variant=segmented]:rounded-pill in-data-[variant=segmented]:bg-(color:--ui-seg-thumb) in-data-[variant=segmented]:shadow-[var(--ui-shadow-raise)]",
+      )}
     />
   );
 }
@@ -139,7 +143,7 @@ export function ToggleButtonGroup({ variant = "segmented", className, children, 
         cx(
           "relative isolate inline-flex gap-px",
           orientation === "vertical" ? "flex-col" : "flex-row",
-          variant === "segmented" && "rounded-pill border border-line-strong p-px",
+          variant === "segmented" && "rounded-pill bg-(color:--ui-seg-track) p-[3px]",
           cn,
         ),
       )}

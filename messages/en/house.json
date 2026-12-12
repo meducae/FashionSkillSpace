@@ -142,7 +142,7 @@
       "createFailed": "The project could not be created. Please try again.",
       "created": "Project created. Now invite the people this brief needs.",
       "needed": "Roles this brief needs",
-      "filled": "{filled} of {count}",
+      "filled": "{filled} of {count} filled",
       "yourself": "You",
       "search": "Find a {role}",
       "searchHint": "Ordered by verified evidence for this role.",
@@ -156,7 +156,8 @@
       "inviteFailed": "The invitation could not be sent.",
       "goToProject": "Go to the project",
       "signInFirst": "Sign in to start a project.",
-      "notOpen": "This brief is not accepting new projects."
+      "notOpen": "This brief is not accepting new projects.",
+      "pending": "{count, plural, one {# invitation pending} other {# invitations pending}}"
     },
     "notFound": "This brief does not exist or is not visible to you.",
     "error": "This brief could not be loaded.",

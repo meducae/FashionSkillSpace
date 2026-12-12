@@ -45,8 +45,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Product rules (non-negotiable)
 - Every visible control works. No dead buttons and no "coming soon" in primary flows. If it is not built, do not show it.
-- Never fabricate AI output, contributions, achievements or metrics. Seeded records carry `isSeed` and are labelled
-  "Demo data" (`common.demoData`) wherever they are shown.
+- Never fabricate AI output, contributions, achievements or metrics. Seeded records carry `isSeed` and show ONE quiet
+  marker: the word "Demo" once per record in its metadata line (once per detail page in the header meta), with the
+  accessible name "Demo data" (`common.demoData`) and a popover explaining it (`common.demoExplain`). No dashed badges.
 - AI states reflect real system activity (architecture §6). No decorative or simulated progress.
 - Every data view has loading, empty and error states. Every control is keyboard-reachable with a visible focus state.
   Respect `prefers-reduced-motion`.

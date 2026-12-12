@@ -72,6 +72,9 @@ export interface SeedHouse {
   website: null; // fictional houses have no website
   identity: BrandIdentity;
   members: { personKey: string; title: string }[];
+  /** Optional local imagery ("/images/…"), added once licensed assets exist. */
+  logoUrl?: string;
+  coverUrl?: string;
   createdAt: Iso;
 }
 
@@ -107,6 +110,8 @@ export interface SeedBrief {
   plan: ProjectPlan | null;
   planApprovedByKey: string | null;
   publishedAt: Iso | null; // null for drafts
+  /** Optional local cover image ("/images/…"). */
+  coverUrl?: string;
   createdAt: Iso;
 }
 
@@ -268,6 +273,8 @@ export interface SeedProject {
   reviews: SeedReview[];
   submission?: SeedSubmission;
   portfolio?: SeedPortfolioItem[];
+  /** Optional local cover; without it the project falls back to its best approved garment preview. */
+  coverUrl?: string;
 }
 
 /* ------------------------------------------------------------------ */

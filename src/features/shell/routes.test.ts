@@ -15,6 +15,20 @@ describe("safeNextPath (post-auth redirect)", () => {
     expect(safeNextPath(["/studio"])).toBe("/studio");
     expect(safeNextPath("/" + "a".repeat(600))).toBe("/studio");
   });
+
+  it("re-checks the path after dot-segment normalisation (no protocol-relative result)", () => {
+    for (const bad of ["/.//evil.com", "/a/..//evil.com", "/%2e//evil.com", "/%2E%2E//evil.com", "/././/evil.com/x?y#z"]) {
+      expect(safeNextPath(bad)).toBe("/studio");
+    }
+    expect(safeNextPath("/briefs/./b1/../b2")).toBe("/briefs/b2");
+  });
+
+  it("never sends a signed-in person back to the auth pages (no redirect loop)", () => {
+    for (const loop of ["/signin", "/signin?next=/signin", "/signup", "/signup/", "/signin#x"]) {
+      expect(safeNextPath(loop)).toBe("/studio");
+    }
+    expect(safeNextPath("/signing-guide")).toBe("/signing-guide");
+  });
 });
 
 describe("safeExternalUrl (user and brand links)", () => {

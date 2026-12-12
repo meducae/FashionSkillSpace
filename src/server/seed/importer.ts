@@ -257,8 +257,8 @@ export async function importSeedContent(
         slug: h.slug,
         name: h.name,
         city: h.city,
-        logoUrl: null,
-        coverUrl: null,
+        logoUrl: (h as { logoUrl?: string | null }).logoUrl ?? null,
+        coverUrl: (h as { coverUrl?: string | null }).coverUrl ?? null,
         about: h.about,
         website: h.website,
         kind: h.kind === "school" ? "education" : "house",
@@ -295,7 +295,7 @@ export async function importSeedContent(
           compensation: b.compensation,
           ipTerms: b.ipTerms,
           portfolioPolicy: b.portfolioPolicy,
-          coverUrl: null,
+          coverUrl: (b as { coverUrl?: string | null }).coverUrl ?? null,
         },
         { id: b.key },
       );
@@ -337,6 +337,8 @@ export async function importSeedContent(
         { id: p.key, planStartsAt: p.planStartsAt ? new Date(p.planStartsAt) : undefined },
       );
       taskIds = created.taskIds;
+      const cover = (p as { coverUrl?: string | null }).coverUrl;
+      if (cover) seeded.db.update(projects).set({ coverUrl: cover }).where(eq(projects.id, p.key)).run();
       if (!p.briefKey && p.plan) {
         taskIds = writeTx(seeded.db, (tx) =>
           instantiatePlan(tx, seeded, p.key, p.plan!.plan, new Date(p.planStartsAt ?? p.createdAt), null).taskIds,

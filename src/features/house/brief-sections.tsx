@@ -163,7 +163,7 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
           {identity.palette.length > 0 ? (
             <div className="md:col-span-2">
               <p className="font-mono text-label text-ink-2 uppercase">{th("identity.palette")}</p>
-              <PaletteStrip palette={identity.palette} className="mt-3" />
+              <PaletteStrip palette={identity.palette} names={identity.paletteNames} className="mt-3" />
             </div>
           ) : null}
           {identity.values.length > 0 ? (

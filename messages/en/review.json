@@ -9,7 +9,7 @@
   "compare": {
     "title": "V{base} → V{proposed}",
     "first": "V{proposed} — first version",
-    "broken": "broken: the version chain does not check out",
+    "broken": "History check failed: this version's record does not match.",
     "mode": "Comparison mode",
     "split": "Split",
     "toggle": "Toggle",
@@ -24,8 +24,7 @@
       "three_quarter": "Three-quarter",
       "back": "Back"
     },
-    "chain": "Hash chain verified · {from} → {to}",
-    "chainHelp": "Every version hashes its state and its parent; re-verified when this page loaded."
+    "chain": "History verified"
   },
   "why": {
     "title": "Who changed it, and why",
@@ -126,7 +125,6 @@
   },
   "pending": {
     "title": "Awaiting sign-off",
-    "help": "The reviewers score this version against the brief's criteria.",
     "criteria": "Scored against"
   }
 }

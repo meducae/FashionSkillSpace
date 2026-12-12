@@ -90,6 +90,8 @@ export interface BriefDTO {
 export interface BrandDetailDTO extends BrandSummary {
   /** House or education partner (always filled by the platform; optional for older fixtures). */
   kind?: "house" | "education";
+  /** The house's campaign image (local /images/… path), null when none (optional for older fixtures). */
+  coverUrl?: string | null;
   about: string;
   identity: BrandIdentity;
   website: string | null;

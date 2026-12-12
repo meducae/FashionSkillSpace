@@ -88,7 +88,6 @@ export function MentorVerification({
                   {e.user.name}
                 </Link>{" "}
                 <span className="text-ink-3">· {tr(`roles.${e.role}.short`)}</span>
-                {e.version && <span className="font-mono text-ui-sm text-ink-3"> · V{e.version.number}</span>}
               </p>
               <p className="text-ui-sm text-ink-2">“{e.statement}”</p>
               <p className="flex flex-wrap gap-1.5 text-ui-xs">

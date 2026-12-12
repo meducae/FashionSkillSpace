@@ -32,17 +32,42 @@ export const handleSchema = z
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
 export const passwordSchema = z.string().min(10, "at least 10 characters").max(200);
 
-/** A same-origin relative path for ?next= redirects ("/studio", never "//evil.com" or "https://…"). */
+const DUMMY_ORIGIN = "http://atelier.invalid";
+
+/**
+ * Normalise a same-origin relative path for ?next= redirects, or return null when it could leave the site.
+ * Rejects protocol-relative ("//evil"), backslashes, encoded slashes/backslashes (%2f, %5c), absolute URLs and control
+ * characters, then resolves against a dummy origin and re-checks the NORMALISED result: dot segments
+ * ("/.//evil", "/a/..//evil", "/%2e//evil") collapse to "//evil", which a browser would follow off-site.
+ * Returns the normalised path (+ query + hash), so callers never redirect to the raw input.
+ */
+export function sameOriginPath(value: unknown): string | null {
+  if (typeof value !== "string" || value.length === 0 || value.length > 512) return null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  if (value.includes("\\")) return null;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return null;
+  if (/%(?:2f|5c)/i.test(value.slice(1))) return null;
+  let url: URL;
+  try {
+    url = new URL(value, DUMMY_ORIGIN);
+  } catch {
+    return null;
+  }
+  if (url.origin !== DUMMY_ORIGIN) return null;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null;
+  return path;
+}
+
+/** A same-origin relative path for ?next= redirects ("/studio", never "//evil.com" or "https://…"); outputs the normalised path. */
 export const nextPathSchema = z
   .string()
   .max(512)
-  .refine((v) => v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") && !/[\r\n\t]/.test(v), {
-    message: "must be a same-origin path",
-  });
+  .refine((v) => sameOriginPath(v) !== null, { message: "must be a same-origin path" })
+  .transform((v) => sameOriginPath(v) as string);
 
 export function safeNextPath(value: unknown, fallback = "/studio"): string {
-  const parsed = nextPathSchema.safeParse(value);
-  return parsed.success ? parsed.data : fallback;
+  return sameOriginPath(value) ?? fallback;
 }
 
 export const annotationAnchorSchema = z

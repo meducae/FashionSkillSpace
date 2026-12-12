@@ -14,9 +14,9 @@ export function LeftPanel() {
   const { store, actions } = useWorkspace();
   const tab = useStore(store, (s) => s.leftTab);
   return (
-    <aside aria-label={t("panels.left")} className="flex h-full min-h-0 flex-col border-r border-line bg-surface">
+    <aside aria-label={t("panels.left")} className="flex h-full min-h-0 flex-col">
       <Tabs selectedKey={tab} onSelectionChange={(k: Key) => actions.setLeftTab(k as LeftTab)} className="flex min-h-0 flex-1 flex-col">
-        <TabList aria-label={t("panels.left")} className="shrink-0 px-2">
+        <TabList aria-label={t("panels.left")} className="shrink-0 px-3 pt-2">
           <Tab id="parts">{t("tabs.parts")}</Tab>
           <Tab id="look">{t("tabs.look")}</Tab>
           <Tab id="library">{t("tabs.library")}</Tab>

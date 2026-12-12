@@ -199,7 +199,6 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
       <SectionTitle id="masthead-h" issue={t("issue", { n: "05" })}>
         {t("masthead.title")}
       </SectionTitle>
-      <p className="-mt-2 mb-4 text-ui-sm text-ink-3">{t("masthead.help")}</p>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
         {masthead.map((r) => (
           <div key={r.role} className="flex flex-col gap-1.5">
@@ -212,11 +211,7 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
                 <span className="text-ui-sm text-ink-3">
                   {p.approved > 0 ? t("masthead.approved", { count: p.approved }) : p.versions > 0 ? t("masthead.credited") : t("masthead.noCredits")}
                 </span>
-                {p.highlight && (
-                  <span className="text-ui-sm text-ink-2">
-                    “{p.highlight.text}” <span className="font-mono text-ink-3">V{p.highlight.versionNumber}</span>
-                  </span>
-                )}
+                {p.highlight && <span className="text-ui-sm text-ink-2">“{p.highlight.text}”</span>}
               </dd>
             ))}
           </div>
@@ -248,7 +243,6 @@ export async function Members({ members, viewerId }: { members: ProjectDetail["m
               <span className="truncate text-ui-sm text-ink-3">{m.roles.map((r) => tr(`roles.${r}.short`)).join(" · ")}</span>
             </span>
             {m.isOwner && <span className="text-ui-xs text-ink-3">{t("members.owner")}</span>}
-            {m.user.isSeed && <StatusTag status="seed" />}
           </li>
         ))}
       </ul>

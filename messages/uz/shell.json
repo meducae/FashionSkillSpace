@@ -74,7 +74,8 @@
     "custom": "Mahsulot uchun shu tarmoqda chizilgan ATELIER glifflari.",
     "libraryPending": "3D kutubxona katalogi hali eʼlon qilinmagan; uning aktivlari va litsenziyalari shu yerda avtomatik koʻrsatiladi.",
     "softwareLede": "Toʻgʻridan-toʻgʻri bogʻliqliklar va har bir paket eʼlon qilgan litsenziya.",
-    "unknown": "koʻrsatilmagan"
+    "unknown": "koʻrsatilmagan",
+    "missing": "Ushbu yigʻmada mavjud emas: manba fayllarini oʻqib boʻlmadi."
   },
   "loading": "Yuklanmoqda…"
 }

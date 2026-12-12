@@ -113,7 +113,12 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
                 <p className="mt-3 max-w-[44ch] text-body-sm text-ink-2">{tsub("lede")}</p>
               </div>
               <div className="lg:col-span-7 lg:col-start-6">
-                <SubmitWork briefId={brief.id} house={brief.brand.name} projects={submittable} />
+                <SubmitWork
+                  key={submittable.map((p) => p.id).join("|")}
+                  briefId={brief.id}
+                  house={brief.brand.name}
+                  projects={submittable}
+                />
               </div>
             </div>
           </section>

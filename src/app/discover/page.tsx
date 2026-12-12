@@ -53,7 +53,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
       ? { ok: true as const, data: pieces.data.filter((p) => p.credits.some((c) => c.role === params.role)) }
       : pieces;
   const categories =
-    allPieces?.ok ? [...new Set(allPieces.data.map((p) => p.design.category.toLowerCase()))].sort() : [];
+    allPieces?.ok ? [...new Set(allPieces.data.map((p) => p.design.category))].sort((a, b) => a.localeCompare(b)) : [];
   const retry = t("sections.retry");
 
   return (

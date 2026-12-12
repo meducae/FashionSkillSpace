@@ -82,11 +82,9 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
                   return (
                     <li key={user.id} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 border-b border-line py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
                       {group.key === "path" && demoStep != null ? (
-                        <span
-                          aria-label={t("step", { n: demoStep })}
-                          className="flex size-11 items-center justify-center bg-ink font-display text-display-xs text-ink-inverse"
-                        >
-                          {demoStep}
+                        <span className="flex size-11 items-center justify-center bg-ink font-display text-display-xs text-ink-inverse">
+                          <span aria-hidden="true">{demoStep}</span>
+                          <span className="sr-only">{t("step", { n: demoStep })}</span>
                         </span>
                       ) : (
                         <Monogram name={user.name} avatarUrl={user.avatarUrl} size={44} />

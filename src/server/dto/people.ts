@@ -88,6 +88,8 @@ export function toBrandDetail(db: Db, b: BrandRow): BrandDetailDTO {
     about: b.about,
     identity: b.identity,
     website: b.website,
+    coverUrl: b.coverUrl,
+    kind: b.kind,
     members: members
       .sort((x, y) => (x.createdAt < y.createdAt ? -1 : 1))
       .map((m) => ({ user: mustUser(people, m.userId), title: m.title ?? "" })),

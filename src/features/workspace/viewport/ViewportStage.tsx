@@ -314,21 +314,11 @@ function ContextBanner() {
       </div>
     );
   }
-  const v = base ? lookups.version(base.id) : undefined;
-  const badge =
-    base && !compare && !viewing && !preview ? (
-      <div className="pointer-events-none absolute top-2 left-2 z-20 rounded-xs bg-surface/80 px-1.5 py-0.5 font-mono text-ui-xs text-ink-3">
-        {dirty
-          ? t("working.basedOnDirty", { number: base.number })
-          : t("working.basedOn", { number: base.number })}
-        {v?.approved ? ` · ${t("working.approved")}` : ""}
-      </div>
-    ) : null;
+
 
   return (
     <>
-      {badge}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-2">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-3">
         <AnimatePresence mode="wait" initial={false}>
           {content && (
             <motion.div
@@ -427,7 +417,7 @@ function PatternControl() {
   );
   if (mode !== "pattern") return null;
   return (
-    <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 w-72 -translate-x-1/2 rounded-sm border border-line bg-surface/95 px-3 py-2 shadow-overlay">
+    <div className="pointer-events-auto absolute bottom-[calc(var(--dock-h,0px)+72px)] left-1/2 z-20 w-72 -translate-x-1/2 rounded-[var(--radius-popover,18px)] bg-surface/95 px-4 py-3 shadow-overlay">
       <Slider
         label={t("pattern.label")}
         minValue={0}
@@ -462,7 +452,7 @@ function StatusLayer({ onRetry }: { onRetry: () => void }) {
     );
   }
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-3">
+    <div className="pointer-events-none absolute inset-x-0 top-16 z-20 px-4">
       <ProgressBar
         aria-label={t("viewport.loading")}
         label={t("viewport.loading")}

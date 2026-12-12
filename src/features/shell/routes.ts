@@ -24,9 +24,14 @@ export const routes = {
   review: (projectId: string, reviewId: string) => `/projects/${seg(projectId)}/reviews/${seg(reviewId)}`,
 } as const;
 
+/** Where a signed-in person must never be sent back to (it would redirect to itself). */
+const AUTH_PATH = /^\/(?:signin|signup)(?:[/?#]|$)/;
+
 /**
  * Accept only same-origin relative paths for post-auth redirects ("/studio", "/briefs/b1?x=1").
- * Rejects protocol-relative ("//evil"), backslash tricks ("/\\evil") and absolute URLs.
+ * Rejects protocol-relative ("//evil"), backslash tricks ("/\\evil") and absolute URLs, and re-checks the result after
+ * URL normalisation: dot segments ("/.//evil", "/a/..//evil", "/%2e//evil") collapse to "//evil", which a browser
+ * would follow off-site. The auth pages themselves are refused so a signed-in redirect cannot loop.
  */
 export function safeNextPath(value: unknown, fallback: string = routes.studio): string {
   if (typeof value !== "string" || value.length === 0 || value.length > 512) return fallback;
@@ -35,7 +40,10 @@ export function safeNextPath(value: unknown, fallback: string = routes.studio): 
   try {
     const url = new URL(value, "http://atelier.invalid");
     if (url.origin !== "http://atelier.invalid") return fallback;
-    return `${url.pathname}${url.search}${url.hash}`;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return fallback;
+    if (AUTH_PATH.test(path)) return fallback;
+    return path;
   } catch {
     return fallback;
   }

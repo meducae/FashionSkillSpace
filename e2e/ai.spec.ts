@@ -47,7 +47,11 @@ test.describe("AI Creative Director", () => {
     const before = await json<VersionSummary[]>(await api.get(`/api/designs/${fx.design.id}/versions`));
     const head = before.filter((v) => v.alternativeId === fx.head.alternativeId).at(-1)!;
 
-    await page.getByRole("tab", { name: "AI" }).click();
+    // Retry until hydration has wired the tabs (first compile on the dev server).
+    await expect(async () => {
+      await page.getByRole("tab", { name: "AI" }).click();
+      await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
     const panel = page.getByRole("tabpanel", { name: "AI" });
     // The AI panel compiles on first open under `next dev`; allow for it.
     await panel.getByRole("button", { name: fill(ai.cd.run, { number: head.number }) }).click({ timeout: 60_000 });
@@ -92,7 +96,11 @@ test.describe("AI Creative Director", () => {
     test.skip(process.env.QA_AI !== "missing", "run with QA_AI=missing (server started with a missing Codex binary)");
     await signInContext(context, designer.user.handle);
     await page.goto(url);
-    await page.getByRole("tab", { name: "AI" }).click();
+    // Retry until hydration has wired the tabs (first compile on the dev server).
+    await expect(async () => {
+      await page.getByRole("tab", { name: "AI" }).click();
+      await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
     const panel = page.getByRole("tabpanel", { name: "AI" });
     await expect(panel.getByText(ai.unavailable.title)).toBeVisible({ timeout: 30_000 });
     await expect(panel.getByText(ai.unavailable.reasons.codex_missing)).toBeVisible();

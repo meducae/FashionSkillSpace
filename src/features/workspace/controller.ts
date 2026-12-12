@@ -186,6 +186,9 @@ export function createController(deps: ControllerDeps) {
     toggleRight() {
       store.set((s) => ({ rightOpen: !s.rightOpen }));
     },
+    toggleFocus() {
+      store.set((s) => ({ focus: !s.focus }));
+    },
     toggleTimeline() {
       store.set((s) => ({ timelineOpen: !s.timelineOpen }));
     },

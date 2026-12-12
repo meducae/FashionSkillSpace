@@ -44,8 +44,8 @@
     "context": {
       "pending": "Kontekstni yigʻish",
       "active": "Kontekst yigʻilmoqda",
-      "done": "Kontekst yigʻildi",
-      "failed": "Kontekstni yigʻib boʻlmadi"
+      "done": "Brif, versiya va izohlar yigʻildi",
+      "failed": "Brif, versiya va izohlarni yigʻib boʻlmadi"
     },
     "views": {
       "pending": "Koʻrinishlarni biriktirish",
@@ -54,10 +54,10 @@
       "failed": "Koʻrinishlarni oʻqib boʻlmadi"
     },
     "dispatch": {
-      "pending": "Codexni ishga tushirish",
-      "active": "Codex ishga tushmoqda",
-      "done": "Codex ishga tushdi",
-      "failed": "Codex ishga tushmadi"
+      "pending": "SIni ishga tushirish",
+      "active": "SI ishga tushmoqda",
+      "done": "SI ishga tushdi",
+      "failed": "SI ishga tushmadi"
     },
     "reasoning": {
       "pending": "Model mulohazasi",
@@ -94,7 +94,6 @@
     "effort": "mulohaza darajasi: {effort}",
     "reconnect": "qayta ulanish {reconnect}/{of}",
     "attempt": "{attempt}-urinish",
-    "tokens": "javobda {outputTokens} ta token",
     "adjusted": "{adjusted, plural, other {# ta maydon tuzatildi}}"
   },
   "stats": {
@@ -139,23 +138,23 @@
     "checking": "SI mavjudligi tekshirilmoqda…",
     "reasons": {
       "ai_disabled": "Bu serverda SI oʻchirilgan.",
-      "codex_missing": "Bu serverda Codex CLI oʻrnatilmagan.",
-      "auth_required": "Bu serverda Codexga kirilmagan.",
-      "usage_limited": "Umumiy Codex tarifi foydalanish limitiga yetdi.",
+      "codex_missing": "Bu serverda SI sozlanmagan.",
+      "auth_required": "Bu serverda SI tizimga kirmagan.",
+      "usage_limited": "SI hozircha limitga yetdi.",
       "unknown": "SI bilan bogʻlanib boʻlmadi."
     }
   },
   "errors": {
     "ai_disabled": "Bu serverda SI oʻchirilgan.",
-    "codex_missing": "Bu serverda Codex CLI oʻrnatilmagan.",
-    "auth_required": "Bu serverda Codexga kirilmagan.",
-    "usage_limited": "Umumiy Codex tarifi foydalanish limitiga yetdi.",
-    "rate_limited": "Codex hozir band. Bir daqiqadan keyin qayta urinib koʻring.",
-    "network": "Codex model xizmatiga ulana olmadi.",
+    "codex_missing": "Bu serverda SI sozlanmagan.",
+    "auth_required": "Bu serverda SI tizimga kirmagan.",
+    "usage_limited": "SI hozircha limitga yetdi.",
+    "rate_limited": "SI band. Bir daqiqadan keyin urinib koʻring.",
+    "network": "SI xizmatga ulana olmadi.",
     "timeout": "Model oʻz vaqtida javob bermadi.",
     "cancelled": "Bekor qilindi.",
     "schema_invalid": "Javob kutilgan tuzilmaga mos kelmadi, shuning uchun hech narsa koʻrsatilmadi.",
-    "codex_failed": "Codex vazifani bajara olmadi.",
+    "codex_failed": "SI bu vazifani bajara olmadi.",
     "context_unavailable": "Bu vazifa uchun kerakli maʼlumotlar mavjud emas.",
     "invalid_input": "Soʻrov notoʻgʻri.",
     "forbidden": "Rolingiz bunga ruxsat bermaydi.",
@@ -171,7 +170,7 @@
     "capability_field": "Loyihadagi rolingiz bunday oʻzgarish kirita olmaydi (masalan, matoni almashtirish). Taklifni dizayner yoki tekstil mutaxassisi qabul qilsin.",
     "no_changes": "Bu taklif saqlangan versiyani oʻzgartirmaydi.",
     "origin_mismatch": "Soʻrov boshqa saytdan kelgani uchun rad etildi.",
-    "tool_blocked": "Model vositadan foydalanmoqchi boʻldi, SI vazifalariga bu taqiqlangan. Ishga tushirish toʻxtatildi va hech narsa saqlanmadi.",
+    "tool_blocked": "SI ruxsat etilmagan amalni bajarmoqchi boʻldi. Ishga tushirish toʻxtatildi, hech narsa saqlanmadi.",
     "queue_full": "SI navbati hozir toʻla. Bir necha daqiqadan keyin qayta urinib koʻring."
   },
   "dropped": {
@@ -382,7 +381,7 @@
     "newCriterion": "Yangi mezon"
   },
   "talent": {
-    "title": "Mutaxassislar tahlili",
+    "title": "SI tavsiyalari",
     "subtitle": "Faqat qidiruvingizdagi odamlarni moda uyingiz koʻra oladigan tasdiqlangan dalillar boʻyicha saralaydi. Kim bilan bogʻlanishni siz hal qilasiz.",
     "start": "SI bilan {count, plural, other {# ta nomzodni}} saralash",
     "noCandidates": "Avval odamlarni qidiring — SI faqat qidiruvingiz qaytargan odamlarni saralaydi.",
@@ -439,16 +438,17 @@
       "succeeded": "Tayyor — takliflar, olib tashlanganlar",
       "unavailable": "Mavjud emas — limit",
       "failed": "Xato — tuzilma",
-      "testDouble": "Test dubleri"
+      "testDouble": "Test dubleri",
+      "checked": "Tayyor — nazorat roʻyxati, chiqarilganlar"
     }
   },
   "check": {
     "title": "Brif boʻyicha tekshiruv",
-    "subtitle": "Topshirigʻingizni brifning har bir talabi, natijasi va mezoni bilan solishtiradi.",
+    "subtitle": "Topshirayotgan ishingizni brifdagi har bir talab va mezon bilan solishtiradi.",
     "advisory": "Faqat maslahat — tekshiruv topshirishni hech qachon toʻsmaydi va dalil yaratmaydi.",
     "start": "Brif boʻyicha tekshirish",
     "running": "Paket tekshirilmoqda",
-    "counts": "bajarildi: {met} · qisman: {partly} · tasdiqlanmagan: {missing}",
+    "counts": "bajarildi: {met} · qisman: {partly} · tasdiqlanmagan: {missing}{unchecked, plural, =0 {} other { · tekshirilmagan: #}}",
     "status": {
       "met": "Bajarildi",
       "partly": "Qisman",
@@ -458,12 +458,13 @@
     "uncheckedHint": "Bu band uchun tekshiruv yaroqli javob bermadi.",
     "groups": {
       "requirement": "Talablar",
-      "deliverable": "Natijalar",
+      "deliverable": "Topshiriladigan ishlar",
       "criterion": "Baholash mezonlari"
     },
     "missing": "Topshirishdan oldin",
     "noProject": "Avval topshirayotgan loyihangizni tanlang.",
     "versionOpen": "Ochish: {label}",
-    "stale": "Tekshiruvdan keyin paket yoki matn oʻzgardi. Topshirishdan oldin qayta tekshiring."
+    "stale": "Tekshiruvdan keyin paket yoki matn oʻzgardi. Topshirishdan oldin qayta tekshiring.",
+    "noVersions": "Brif bilan solishtirish uchun topshirayotgan versiyalaringizni belgilang."
   }
 }

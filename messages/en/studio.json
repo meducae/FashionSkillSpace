@@ -184,7 +184,8 @@
     "required": "Required",
     "invalidHex": "Use #rrggbb",
     "openBrief": "Open the published brief",
-    "draftLoaded": "Continuing draft"
+    "draftLoaded": "Continuing draft",
+    "publishesAs": "Published by {name} for the house you chose."
   },
   "talent": {
     "eyebrow": "Talent",

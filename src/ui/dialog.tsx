@@ -60,7 +60,7 @@ export function Modal({ size = "md", className, isDismissable = true, ...props }
     >
       <RACModal
         className={cx(
-          "w-full rounded-sm border border-(color:--ui-overlay-border) bg-(color:--ui-overlay-bg) text-ink shadow-overlay outline-hidden",
+          "w-full overflow-hidden rounded-(--ui-r-dialog) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] outline-hidden",
           "data-entering:animate-[ui-dialog-in_var(--a-dur-2)_var(--a-ease-out)] data-exiting:animate-[ui-dialog-out_var(--a-dur-1)_var(--a-ease-out)]",
           MODAL_W[size],
           className,
@@ -82,14 +82,14 @@ export interface SheetProps extends Omit<ModalOverlayProps, "className"> {
 export function Sheet({ side = "end", width = 420, className, isDismissable = true, ...props }: SheetProps) {
   const surface = useSurfaceAttributes();
   return (
-    <ModalOverlay {...props} {...surface} isDismissable={isDismissable} className={cx(backdrop, "flex")}>
+    <ModalOverlay {...props} {...surface} isDismissable={isDismissable} className={cx(backdrop, "flex p-2")}>
       <RACModal
-        style={{ width: `min(${width}px, 100vw)` }}
+        style={{ width: `min(${width}px, calc(100vw - 16px))` }}
         className={cx(
-          "flex h-full flex-col bg-(color:--ui-overlay-bg) text-ink shadow-overlay outline-hidden",
+          "flex h-full flex-col overflow-hidden rounded-(--ui-r-surface) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] outline-hidden",
           side === "end"
-            ? "ml-auto border-l border-(color:--ui-overlay-border) data-entering:animate-[ui-sheet-in-end_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-end_var(--a-dur-2)_var(--a-ease-in-out)]"
-            : "mr-auto border-r border-(color:--ui-overlay-border) data-entering:animate-[ui-sheet-in-start_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-start_var(--a-dur-2)_var(--a-ease-in-out)]",
+            ? "ml-auto data-entering:animate-[ui-sheet-in-end_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-end_var(--a-dur-2)_var(--a-ease-in-out)]"
+            : "mr-auto data-entering:animate-[ui-sheet-in-start_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-start_var(--a-dur-2)_var(--a-ease-in-out)]",
           className,
         )}
       >
@@ -121,7 +121,7 @@ export function Dialog({ title, description, footer, hideClose = false, children
       {({ close }) => (
         <>
           {title || !hideClose ? (
-            <div className="flex shrink-0 items-start gap-3 border-b border-line px-5 py-3.5">
+            <div className="flex shrink-0 items-start gap-3 px-6 pt-5 pb-1">
               <div className="min-w-0 flex-1">
                 {title ? (
                   <Heading slot="title" className={cx("m-0 text-ink", titleClass)}>
@@ -131,15 +131,15 @@ export function Dialog({ title, description, footer, hideClose = false, children
                 {description ? <p className="m-0 mt-0.5 text-(length:--ui-fs-sm) text-ink-3">{description}</p> : null}
               </div>
               {!hideClose ? (
-                <IconButton label={t("close")} icon={<Glyph name="close" />} size="sm" onPress={close} className="-mr-1.5" />
+                <IconButton label={t("close")} icon={<Glyph name="close" />} size="sm" onPress={close} className="-mt-0.5 -mr-2" />
               ) : null}
             </div>
           ) : null}
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-(length:--ui-fs-md) text-ink-2">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-(length:--ui-fs-md) text-ink-2">
             {typeof children === "function" ? children({ close }) : children}
           </div>
           {footer ? (
-            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>
+            <div className="flex shrink-0 items-center justify-end gap-2 px-6 pt-2 pb-5">{footer}</div>
           ) : null}
         </>
       )}
@@ -192,14 +192,14 @@ export function AlertDialog({
       <RACDialog role="alertdialog" className="flex flex-col font-text outline-hidden">
         {({ close }) => (
           <>
-            <div className="px-5 pt-5 pb-4">
+            <div className="px-6 pt-6 pb-4">
               <Heading slot="title" className={cx("m-0 text-ink", titleClass)}>
                 {title}
               </Heading>
               {description ? <p className="m-0 mt-2 text-(length:--ui-fs-md) leading-normal text-ink-2">{description}</p> : null}
               {children}
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3">
+            <div className="flex items-center justify-end gap-2 px-6 pt-1 pb-5">
               <Button variant="quiet" size="sm" onPress={close} isDisabled={pending}>
                 {cancelLabel ?? t("cancel")}
               </Button>

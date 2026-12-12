@@ -44,8 +44,8 @@
     "context": {
       "pending": "Gather context",
       "active": "Gathering context",
-      "done": "Context assembled",
-      "failed": "Context could not be assembled"
+      "done": "Brief, version and notes gathered",
+      "failed": "Could not gather the brief, version and notes"
     },
     "views": {
       "pending": "Attach rendered views",
@@ -54,10 +54,10 @@
       "failed": "Rendered views could not be read"
     },
     "dispatch": {
-      "pending": "Start Codex",
-      "active": "Starting Codex",
-      "done": "Codex started",
-      "failed": "Codex did not start"
+      "pending": "Start the AI",
+      "active": "Starting the AI",
+      "done": "AI started",
+      "failed": "The AI did not start"
     },
     "reasoning": {
       "pending": "Model reasoning",
@@ -94,7 +94,6 @@
     "effort": "{effort} effort",
     "reconnect": "reconnecting {reconnect}/{of}",
     "attempt": "attempt {attempt}",
-    "tokens": "{outputTokens} output tokens",
     "adjusted": "{adjusted, plural, one {# field adjusted} other {# fields adjusted}}"
   },
   "stats": {
@@ -139,23 +138,23 @@
     "checking": "Checking AI availability…",
     "reasons": {
       "ai_disabled": "AI is turned off on this server.",
-      "codex_missing": "The Codex CLI is not installed on this server.",
-      "auth_required": "Codex is not signed in on this server.",
-      "usage_limited": "The shared Codex plan has reached its usage limit.",
+      "codex_missing": "AI is not set up on this server.",
+      "auth_required": "AI is not signed in on this server.",
+      "usage_limited": "The AI has reached its usage limit for now.",
       "unknown": "AI could not be reached."
     }
   },
   "errors": {
     "ai_disabled": "AI is turned off on this server.",
-    "codex_missing": "The Codex CLI is not installed on this server.",
-    "auth_required": "Codex is not signed in on this server.",
-    "usage_limited": "The shared Codex plan has reached its usage limit.",
-    "rate_limited": "Codex is busy right now. Try again in a minute.",
-    "network": "Codex could not reach the model service.",
+    "codex_missing": "AI is not set up on this server.",
+    "auth_required": "AI is not signed in on this server.",
+    "usage_limited": "The AI has reached its usage limit for now.",
+    "rate_limited": "The AI is busy. Try again in a minute.",
+    "network": "The AI could not reach its service.",
     "timeout": "The model did not answer in time.",
     "cancelled": "Cancelled.",
     "schema_invalid": "The answer did not match the expected structure, so nothing is shown.",
-    "codex_failed": "Codex could not complete the task.",
+    "codex_failed": "The AI could not finish this task.",
     "context_unavailable": "The data this task needs is not available.",
     "invalid_input": "This request is not valid.",
     "forbidden": "Your role does not allow this.",
@@ -171,7 +170,7 @@
     "capability_field": "Your role in this project cannot make this kind of change (for example a fabric change). Ask a designer or textile specialist to accept it.",
     "no_changes": "This proposal would not change the saved version.",
     "origin_mismatch": "The request came from another site and was refused.",
-    "tool_blocked": "The model tried to use a tool, which AI runs may not do. The run was stopped and nothing was kept.",
+    "tool_blocked": "The AI tried to do something it is not allowed to. The run was stopped and nothing was kept.",
     "queue_full": "The AI queue is full right now. Try again in a few minutes."
   },
   "dropped": {
@@ -382,7 +381,7 @@
     "newCriterion": "New criterion"
   },
   "talent": {
-    "title": "Talent Intelligence",
+    "title": "AI recommendations",
     "subtitle": "Ranks only the people in your search, using verified evidence your house can see. You decide whom to contact.",
     "start": "Rank {count, plural, one {# candidate} other {# candidates}} with AI",
     "noCandidates": "Search for people first — the AI ranks only the people your search returns.",
@@ -439,7 +438,8 @@
       "succeeded": "Succeeded — proposals, drops",
       "unavailable": "Unavailable — usage limit",
       "failed": "Failed — schema",
-      "testDouble": "Test double"
+      "testDouble": "Test double",
+      "checked": "Succeeded — checklist, drops"
     }
   },
   "check": {
@@ -448,7 +448,7 @@
     "advisory": "Advisory — it never blocks your submission and creates no evidence.",
     "start": "Check against the brief",
     "running": "Checking the package",
-    "counts": "{met, plural, other {# met}} · {partly, plural, other {# partly}} · {missing, plural, other {# not evidenced}}",
+    "counts": "{met, plural, other {# met}} · {partly, plural, other {# partly}} · {missing, plural, other {# not evidenced}}{unchecked, plural, =0 {} other { · # not checked}}",
     "status": {
       "met": "Met",
       "partly": "Partly",
@@ -464,6 +464,7 @@
     "missing": "Before you submit",
     "noProject": "Choose the project you are submitting first.",
     "versionOpen": "Open {label}",
-    "stale": "The package or statement changed since this check. Check again before submitting."
+    "stale": "The package or statement changed since this check. Check again before submitting.",
+    "noVersions": "Tick the versions you are submitting to check them against the brief."
   }
 }

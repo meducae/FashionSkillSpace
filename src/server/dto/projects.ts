@@ -16,6 +16,7 @@ import { projectCapabilities, type ProjectFacts, type Subject } from "../authz";
 import type { Db } from "../db";
 import {
   activity,
+  brands as brandsTable,
   briefs,
   designs,
   invitations,
@@ -27,10 +28,11 @@ import {
   submissions,
   submissionVersions,
   tasks,
+  versionPreviews,
   versions,
 } from "../db/schema";
 import { loadBrandSummaries, loadUserSummaries, mustUser } from "./people";
-import { versionDetails, versionSummaries } from "./versions";
+import { approvedVersionIds, blobUrl, versionDetails, versionSummaries } from "./versions";
 
 export type ProjectRow = typeof projects.$inferSelect;
 export type BriefRow = typeof briefs.$inferSelect;
@@ -44,6 +46,14 @@ export function briefDTOs(db: Db, rows: BriefRow[]): BriefDTO[] {
   const brands = loadBrandSummaries(
     db,
     rows.map((b) => b.brandId),
+  );
+  const houseCovers = new Map(
+    db
+      .select({ id: brandsTable.id, coverUrl: brandsTable.coverUrl })
+      .from(brandsTable)
+      .where(inArray(brandsTable.id, [...new Set(rows.map((b) => b.brandId))]))
+      .all()
+      .map((b) => [b.id, b.coverUrl]),
   );
   const people = loadUserSummaries(
     db,
@@ -82,7 +92,7 @@ export function briefDTOs(db: Db, rows: BriefRow[]): BriefDTO[] {
     // For "after_decision": the actual decision when the house closed the brief, else the planned review date.
     decisionAt: b.portfolioPolicy === "after_decision" ? (b.decidedAt ?? b.reviewDate ?? null) : null,
     status: b.status,
-    coverUrl: b.coverUrl,
+    coverUrl: b.coverUrl ?? houseCovers.get(b.brandId) ?? null,
     teamsCount: teams.get(b.id) ?? 0,
     aiPlanRunId: b.aiPlanRunId,
     plan: b.plan ?? null,
@@ -96,9 +106,48 @@ export function briefDTOs(db: Db, rows: BriefRow[]): BriefDTO[] {
 /* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
+const VIEW_PREFERENCE = ["three_quarter", "front", "back", "left", "right", "detail"];
+
+/**
+ * Imagery for projects without an explicit cover: the most recent approved version's preview (three-quarter view
+ * first), else the most recent preview of any version. Callers only map projects the viewer can see, and preview
+ * blobs are readable by exactly those viewers.
+ */
+function fallbackCovers(db: Db, projectIds: string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!projectIds.length) return out;
+  const rows = db
+    .select({ projectId: designs.projectId, versionId: versions.id, createdAt: versions.createdAt, view: versionPreviews.view, hash: versionPreviews.blobHash })
+    .from(versionPreviews)
+    .innerJoin(versions, eq(versions.id, versionPreviews.versionId))
+    .innerJoin(designs, eq(designs.id, versions.designId))
+    .where(inArray(designs.projectId, projectIds))
+    .all();
+  if (!rows.length) return out;
+  const approved = approvedVersionIds(db, [...new Set(rows.map((r) => r.versionId))]);
+  const rank = (r: (typeof rows)[number]) => [approved.has(r.versionId) ? 1 : 0, r.createdAt, -VIEW_PREFERENCE.indexOf(r.view)] as const;
+  const better = (a: (typeof rows)[number], b: (typeof rows)[number]) => {
+    const [ra, rb] = [rank(a), rank(b)];
+    if (ra[0] !== rb[0]) return ra[0] > rb[0];
+    if (ra[1] !== rb[1]) return ra[1] > rb[1];
+    return ra[2] > rb[2];
+  };
+  const best = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    const current = best.get(r.projectId);
+    if (!current || better(r, current)) best.set(r.projectId, r);
+  }
+  for (const [projectId, r] of best) out.set(projectId, blobUrl(r.hash));
+  return out;
+}
+
 export function projectSummaries(db: Db, rows: ProjectRow[]): ProjectSummary[] {
   if (!rows.length) return [];
   const ids = rows.map((p) => p.id);
+  const covers = fallbackCovers(
+    db,
+    rows.filter((p) => !p.coverUrl).map((p) => p.id),
+  );
   const members = db
     .select()
     .from(projectMembers)
@@ -142,7 +191,7 @@ export function projectSummaries(db: Db, rows: ProjectRow[]): ProjectSummary[] {
       visibility: p.visibility,
       status: p.status,
       brief: brief ? { id: brief.id, title: brief.title, brand: brands.get(brief.brandId)! } : null,
-      coverUrl: p.coverUrl,
+      coverUrl: p.coverUrl ?? covers.get(p.id) ?? null,
       members: members
         .filter((m) => m.projectId === p.id)
         .map((m) => ({

@@ -136,7 +136,7 @@ at the fitting." (Confirm on the seeded build; it depends on the review span.)
 **Click:** Nilufar → **Shortlist** → **Invite**.
 
 *Say:*
-> "A Copenhagen house just found a Tashkent graduate through verified work. Create, collaborate, prove, get hired."
+> "A Copenhagen house just found a Tashkent graduate through verified work."
 
 ### 3:20–4:30 · AI that knows the work
 
@@ -166,7 +166,7 @@ with the AI run attached).
 > "In October Uzbekistan created the Tashkent International Fashion Academy, with dual education: study while working
 > on real industry briefs. That work needs a record that a house, a mentor and the next employer can all trust.
 > ATELIER 3D is that record. Everything you saw ran live: the 3D, the versions, the AI runs. The history before today
-> is labelled demo data. Create. Collaborate. Prove. Get hired."
+> is labelled demo data. Make it. Prove it."
 
 (Academy: presidential resolution of 16 Oct 2026, reported by Daryo, UzA and FashionUnited; see
 `docs/research/product-landscape.md` §7.)
@@ -183,8 +183,7 @@ with the AI run attached).
    own criteria."
 4. **(40–50 s)** Nilufar's Folio: colour direction Emerging → Proficient, with the evidence behind it. "One credible
    approval, not a hundred uploads."
-5. **(50–60 s)** Window C: Freja in Copenhagen finds her through that evidence → **Invite**. "Create. Collaborate.
-   Prove. Get hired."
+5. **(50–60 s)** Window C: Freja in Copenhagen finds her through that evidence → **Invite**. "Make it. Prove it."
 
 ---
 
@@ -244,8 +243,7 @@ Baholar → **Tasdiqlash**.
 > huquqi buzilmaydi, isbot esa koʻrinadi."
 
 **Saralanganlar** → **Taklif qilish**.
-> "Kopengagendagi moda uyi toshkentlik bitiruvchini tasdiqlangan ishi orqali topdi. Yarat. Hamkorlik qil. Isbotla.
-> Ishga kir."
+> "Kopengagendagi moda uyi toshkentlik bitiruvchini tasdiqlangan ishi orqali topdi."
 
 ### 3:20–4:30 · Ishni biladigan SI
 > "Bu chatbot emas. Creative Director TOLA brifini, versiyani, ochiq izohlarni va renderlarni oʻqidi. U mezonlar
@@ -259,7 +257,7 @@ Baholar → **Tasdiqlash**.
 > "Oktabr oyida Oʻzbekistonda dual taʼlimga asoslangan Toshkent xalqaro moda akademiyasi tashkil etildi: haqiqiy
 > sanoat brifi ustida ishlab oʻqish. Bu ishga moda uyi, ustoz va keyingi ish beruvchi ishonadigan qayd kerak.
 > ATELIER 3D shu qayd. Siz koʻrgan hamma narsa jonli ishladi: 3D, versiyalar, SI. Bugungacha boʻlgan tarix demo
-> maʼlumot deb belgilangan. Yarat. Hamkorlik qil. Isbotla. Ishga kir."
+> maʼlumot deb belgilangan. Yarat. Isbotla."
 
 ### 60 soniyalik variant
 1. "Ish beruvchilar malakali odam topa olmaydi, kurslar koʻnikma emas, sertifikat beradi. Biz haqiqiy ishdan isbot
@@ -267,7 +265,7 @@ Baholar → **Tasdiqlash**.
 2. Nilufar art-direktorning paltodagi izohiga javob beradi → **Versiyani saqlash** → **Tasdiqlashga yuborish**.
 3. Akmal V3 → V6 ni solishtiradi, TOLA mezonlari boʻyicha baholaydi → **Tasdiqlash**.
 4. Portfolio: rang yoʻnalishi Boshlangʻich → Malakali, ortidagi dalil bilan.
-5. Kopengagendagi Freja uni shu dalil orqali topadi → **Taklif qilish**. "Yarat. Hamkorlik qil. Isbotla. Ishga kir."
+5. Kopengagendagi Freja uni shu dalil orqali topadi → **Taklif qilish**. "Yarat. Isbotla."
 
 ---
 

@@ -58,10 +58,10 @@ export function RightPanel() {
   const comparing = useStore(store, (s) => s.compare !== null);
   const openNotes = boot.notes.filter((n) => !n.parentId && !n.resolvedAt).length;
   return (
-    <aside aria-label={t("panels.right")} className="flex h-full min-h-0 flex-col border-l border-line bg-surface">
+    <aside aria-label={t("panels.right")} className="flex h-full min-h-0 flex-col">
       {comparing ? <ComparePanel /> : (
       <Tabs selectedKey={tab} onSelectionChange={(k: Key) => actions.setRightTab(k as RightTab)} className="flex min-h-0 flex-1 flex-col">
-        <TabList aria-label={t("panels.right")} className="shrink-0 px-2">
+        <TabList aria-label={t("panels.right")} className="shrink-0 px-3 pt-2">
           <Tab id="inspector">{t("tabs.inspector")}</Tab>
           <Tab id="notes">
             {t("tabs.notes")}

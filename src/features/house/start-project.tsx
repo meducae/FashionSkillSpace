@@ -168,7 +168,9 @@ function RoleSlot({
   const [searchFailed, setSearchFailed] = useState(false);
   const [invited, setInvited] = useState<Record<string, "sending" | "sent" | "failed">>({});
   const [searching, startSearch] = useTransition();
-  const filled = (mine ? 1 : 0) + Object.values(invited).filter((s) => s === "sent").length;
+  // Only people who have joined fill a slot; invitations are pending until accepted (no fabricated progress).
+  const filled = mine ? 1 : 0;
+  const pending = Object.values(invited).filter((s) => s === "sent").length;
 
   function search(q: string) {
     setSearchFailed(false);
@@ -202,7 +204,10 @@ function RoleSlot({
           {roles.name(role)}
           {mine ? <span className="ml-2 font-mono text-label text-ink-2 uppercase">{t("yourself")}</span> : null}
         </p>
-        <p className="font-mono text-ui-sm text-ink-2">{t("filled", { filled: Math.min(filled, count), count })}</p>
+        <p className="font-mono text-ui-sm text-ink-2">
+          {t("filled", { filled: Math.min(filled, count), count })}
+          {pending > 0 ? ` · ${t("pending", { count: pending })}` : null}
+        </p>
       </div>
       {projectId ? (
         <SearchField

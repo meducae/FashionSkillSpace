@@ -30,10 +30,15 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
             <Eyebrow>
               {t(`visibility.${project.visibility}`)} · {t(`status.${project.status}`)}
               {project.brief ? ` · ${project.brief.brand.name}` : ""}
+              {project.isSeed && (
+                <>
+                  {" · "}
+                  <DemoDataMark />
+                </>
+              )}
             </Eyebrow>
             <h1 className="font-display text-display-lg text-ink">{project.title}</h1>
             {project.description && <p className="text-body-lg text-ink-2">{project.description}</p>}
-            {project.isSeed && <DemoDataMark className="w-fit" />}
           </div>
           {caps.includes("design.create") && (
             <CreatePieceDialog projectId={project.id} garments={data.garments} initialGarment={data.newPiece} locale={locale} />
@@ -52,7 +57,6 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
         <SectionTitle id="line-h" issue={t("issue", { n: "01" })} meta={t("line.count", { count: pieces.length })}>
           {t("line.title")}
         </SectionTitle>
-        <p className="-mt-2 mb-6 max-w-prose text-ui-md text-ink-3">{t("line.help")}</p>
         <LineBoard projectId={project.id} pieces={pieces} capabilities={caps} headApproved={headApproved} />
       </section>
 

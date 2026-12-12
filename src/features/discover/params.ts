@@ -22,7 +22,8 @@ export function parseDiscoverParams(raw: Raw): DiscoverParams {
   const view = first(raw.view);
   const role = first(raw.role);
   const skill = first(raw.skill);
-  const category = first(raw.category)?.trim().toLowerCase();
+  // Categories are the designer's own text; the server matches them exactly, so keep their case.
+  const category = first(raw.category)?.trim();
   return {
     view: (DISCOVER_VIEWS as readonly string[]).includes(view ?? "") ? (view as DiscoverView) : "all",
     role: (PROJECT_ROLES as readonly string[]).includes(role ?? "") ? (role as ProjectRole) : null,

@@ -90,16 +90,47 @@ const SHELL_SIZE: Record<ShellSize, string> = {
   lg: "h-(--ui-h-lg) text-(length:--ui-fs-lg)",
 };
 
-/** Shared box styles; `focus` selects which data attribute shows the focus state. */
-export function fieldShell(size: ShellSize = "md", focus: "focused" | "focus-within" = "focused") {
+/**
+ * The soft filled field (brief §06/§07): a tonal fill and a soft inner ring at rest; on hover the fill deepens and
+ * the ring strengthens; on focus the fill lifts and a 2px chalk-blue ring with a soft halo fades in (180 ms).
+ * Precedence: focus > invalid > hover > rest. `focus` picks the data attribute that carries focus
+ * (`focused` on an Input/Button, `focus-within` on a Group).
+ */
+// Spelled out per focus mode: Tailwind only generates classes it finds as complete strings in the source.
+const SHELL_STATES = {
+  focused:
+    "data-hovered:not-data-focused:bg-(color:--ui-field-bg-hover) " +
+    "data-hovered:not-data-focused:not-data-invalid:shadow-[inset_0_0_0_1px_var(--ui-field-ring-hover)] " +
+    "data-invalid:not-data-focused:shadow-[inset_0_0_0_1.5px_var(--a-danger)] " +
+    "data-focused:bg-(color:--ui-field-bg-focus) " +
+    "data-focused:shadow-[inset_0_0_0_2px_var(--a-focus),0_0_0_4px_color-mix(in_srgb,var(--a-focus)_18%,transparent)] " +
+    "data-invalid:data-focused:shadow-[inset_0_0_0_2px_var(--a-danger),0_0_0_4px_color-mix(in_srgb,var(--a-danger)_16%,transparent)]",
+  "focus-within":
+    "data-hovered:not-data-focus-within:bg-(color:--ui-field-bg-hover) " +
+    "data-hovered:not-data-focus-within:not-data-invalid:shadow-[inset_0_0_0_1px_var(--ui-field-ring-hover)] " +
+    "data-invalid:not-data-focus-within:shadow-[inset_0_0_0_1.5px_var(--a-danger)] " +
+    "data-focus-within:bg-(color:--ui-field-bg-focus) " +
+    "data-focus-within:shadow-[inset_0_0_0_2px_var(--a-focus),0_0_0_4px_color-mix(in_srgb,var(--a-focus)_18%,transparent)] " +
+    "data-invalid:data-focus-within:shadow-[inset_0_0_0_2px_var(--a-danger),0_0_0_4px_color-mix(in_srgb,var(--a-danger)_16%,transparent)]",
+} as const;
+
+const SHELL_SHAPE = {
+  field: "rounded-(--ui-r-field)",
+  search: "rounded-(--ui-r-search)",
+  composer: "rounded-(--ui-r-composer)",
+} as const;
+
+export function fieldShell(
+  size: ShellSize = "md",
+  focus: "focused" | "focus-within" = "focused",
+  shape: keyof typeof SHELL_SHAPE = "field",
+) {
   return cx(
-    "w-full min-w-0 rounded-(--ui-field-radius) border bg-(color:--ui-field-bg) text-ink outline-hidden",
-    "border-(color:--ui-field-border) border-b-(color:--ui-field-rule) transition-[border-color,box-shadow,background-color] duration-(--a-dur-1) ease-atelier-out",
-    "data-hovered:border-(color:--ui-field-border-hover)",
-    focus === "focused"
-      ? "data-focused:border-focus data-focused:ring-1 data-focused:ring-focus"
-      : "data-focus-within:border-focus data-focus-within:ring-1 data-focus-within:ring-focus",
-    "data-invalid:border-danger data-invalid:data-focused:ring-danger data-invalid:data-focus-within:ring-danger",
+    "w-full min-w-0 bg-(color:--ui-field-bg) text-ink outline-hidden",
+    SHELL_SHAPE[shape],
+    "shadow-[inset_0_0_0_1px_var(--ui-field-ring)]",
+    "transition-[background-color,box-shadow] duration-(--a-dur-2) ease-atelier-out",
+    SHELL_STATES[focus],
     "data-disabled:opacity-50",
     SHELL_SIZE[size],
   );

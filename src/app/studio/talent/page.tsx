@@ -39,7 +39,6 @@ export default async function TalentPage({ searchParams }: PageProps<"/studio/ta
   const explicitRole = (PROJECT_ROLES as readonly string[]).includes(roleParam ?? "") ? (roleParam as ProjectRole) : null;
   const skill = (SKILLS as readonly string[]).includes(pick(sp.skill) ?? "") ? (pick(sp.skill) as SkillId) : null;
   const minBand = (SKILL_BANDS as readonly string[]).includes(pick(sp.band) ?? "") ? (pick(sp.band) as SkillBand) : null;
-  const q = (pick(sp.q) ?? "").trim().slice(0, 80);
 
   const [tp, format, roles, skills, briefs] = await Promise.all([
     getTranslations("discover.person"),
@@ -59,7 +58,7 @@ export default async function TalentPage({ searchParams }: PageProps<"/studio/ta
         ? briefRoles
         : [undefined];
 
-  const filters = { skill: skill ?? undefined, minBand: minBand ?? undefined, q: q || undefined, limit: 24 };
+  const filters = { skill: skill ?? undefined, minBand: minBand ?? undefined, limit: 24 };
   const [shortlist, house, ...byRole] = await Promise.all([
     brief ? listShortlist(brief.id) : null,
     brief ? getBrandBySlug(brief.brand.slug) : null,
@@ -154,7 +153,6 @@ export default async function TalentPage({ searchParams }: PageProps<"/studio/ta
             </select>
           </label>
           <div className="flex items-end gap-2 lg:col-span-2">
-            <input type="hidden" name="q" value={q} />
             <button type="submit" className={buttonStyles({ variant: "primary", size: "md", className: "w-full" })}>
               {t("talent.search")}
             </button>
@@ -171,7 +169,11 @@ export default async function TalentPage({ searchParams }: PageProps<"/studio/ta
               </h2>
             </div>
             <p className="mt-3 mb-5 max-w-[64ch] text-ui-md text-ink-2">{t("talent.recommendationsLede")}</p>
-            {candidates.ok && candidates.data.length > 0 ? (
+            {!candidates.ok ? (
+              <p role="alert" className="flex items-center gap-3 text-body-sm text-ink-2">
+                {t("error")} <RetryButton label={t("retry")} />
+              </p>
+            ) : candidates.data.length > 0 ? (
               <TalentAi
                 briefId={brief.id}
                 candidateIds={candidates.data.slice(0, 12).map((c) => c.user.id)}

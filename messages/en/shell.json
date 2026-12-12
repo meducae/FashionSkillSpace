@@ -74,7 +74,8 @@
     "custom": "Custom ATELIER glyphs drawn for this product on the same grid.",
     "libraryPending": "The 3D library catalogue has not been published yet; its assets and licences will be listed here automatically.",
     "softwareLede": "Direct dependencies, with the licence each package declares.",
-    "unknown": "not declared"
+    "unknown": "not declared",
+    "missing": "Not available in this build: the source files could not be read."
   },
   "loading": "Loading…"
 }

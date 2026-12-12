@@ -95,7 +95,7 @@ export const creativeReviewSchema = z
           })
           .strict(),
       )
-      .max(4),
+      .max(6),
     /** Points that need physical sampling / technical validation — explicitly outside a visual review. */
     outOfScope: z.array(z.string().max(300)).max(6),
   })

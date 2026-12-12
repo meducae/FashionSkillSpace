@@ -22,6 +22,8 @@ export function signUpErrorKey(code: string): string {
     case "validation_failed":
     case "invalid_input":
       return "signup.errors.invalid";
+    case "rate_limited":
+      return "signup.errors.rateLimited";
     case "network":
       return "signup.errors.network";
     default:

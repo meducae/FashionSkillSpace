@@ -406,7 +406,7 @@ export function BriefWriter({
           <p className="text-ui-md text-ink-2">{ready ? t("handWritten") : t("needOne")}</p>
         </div>
         {error ? <InlineAlert tone="danger" className="mt-3">{error}</InlineAlert> : null}
-        <p className="sr-only">{publisherName}</p>
+        <p className="mt-2 text-ui-md text-ink-2">{t("publishesAs", { name: publisherName })}</p>
       </section>
     </div>
   );

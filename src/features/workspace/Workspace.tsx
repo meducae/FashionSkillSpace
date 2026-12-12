@@ -7,11 +7,11 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Group, Panel, usePanelRef } from "react-resizable-panels";
 import type { Locale } from "@/contracts/domain";
 import type { ProjectEvent } from "@/contracts/realtime";
 import type { Capability } from "@/contracts/roles";
-import { ResizeHandle, Surface, toast } from "@/ui";
+import { AnimatePresence, motion } from "motion/react";
+import { IconButton, Surface, toast } from "@/ui";
 import { EDIT_CAPABILITIES, createController, type Notifier } from "./controller";
 import { buildLookups } from "./data/lookups";
 import { useProjectStream } from "./data/realtime";
@@ -21,11 +21,13 @@ import { useShortcuts } from "./keyboard/useShortcuts";
 import type { ShortcutCommand } from "./keyboard/shortcuts";
 import { DraftSaver } from "./state/autosave";
 import { statesEqual } from "./state/history";
-import { createStore, useStore } from "./state/store";
+import { createStore, shallowEqual, useStore } from "./state/store";
 import { initialWorkspaceState, type WorkspaceState } from "./state/workspace";
-import { WorkspaceContext, type WorkspaceContextValue } from "./WorkspaceContext";
+import { WorkspaceContext, useWorkspace as useWorkspace_, type WorkspaceContextValue } from "./WorkspaceContext";
 import { TopBar } from "./chrome/TopBar";
-import { ToolRail } from "./chrome/ToolRail";
+import { FloatingToolbar } from "./chrome/FloatingToolbar";
+import { SHORTCUT_SPEC } from "./keyboard/shortcuts";
+import { WsIcon } from "./ui/icons";
 import { LeftPanel } from "./panels/LeftPanel";
 import { RightPanel } from "./panels/RightPanel";
 import { ViewportStage } from "./viewport/ViewportStage";
@@ -245,12 +247,15 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         return actions.toggleRight();
       case "help":
         return actions.openDialog({ kind: "shortcuts" });
+      case "view.focus":
+        return actions.toggleFocus();
       case "escape":
         if (s.pendingPin || s.anchorRequest) return actions.cancelPin();
         if (s.preview) return actions.previewState(null);
         if (s.compare) return actions.stopCompare();
         if (s.viewing) return actions.backToWorking();
         if (s.mode !== "navigate") return actions.setMode("navigate");
+        if (s.focus) return actions.toggleFocus();
         if (s.selectedPartId || s.selectedAccessoryId) return actions.selectPart(null);
         return false;
       default:
@@ -259,31 +264,14 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
     }
   }, isWide && !dialogOpen);
 
-  /* ---- panels follow [ and ] ---- */
-  const leftRef = usePanelRef();
-  const rightRef = usePanelRef();
-  const timelineRef = usePanelRef();
-  const timelineOpen = useStore(store, (s) => s.timelineOpen);
-  useEffect(() => {
-    const p = timelineRef.current;
-    if (!p) return;
-    if (timelineOpen && p.isCollapsed()) p.expand();
-    if (!timelineOpen && !p.isCollapsed()) p.collapse();
-  }, [timelineOpen, timelineRef]);
-  const leftOpen = useStore(store, (s) => s.leftOpen);
-  const rightOpen = useStore(store, (s) => s.rightOpen);
-  useEffect(() => {
-    const p = leftRef.current;
-    if (!p) return;
-    if (leftOpen && p.isCollapsed()) p.expand();
-    if (!leftOpen && !p.isCollapsed()) p.collapse();
-  }, [leftOpen, leftRef]);
-  useEffect(() => {
-    const p = rightRef.current;
-    if (!p) return;
-    if (rightOpen && p.isCollapsed()) p.expand();
-    if (!rightOpen && !p.isCollapsed()) p.collapse();
-  }, [rightOpen, rightRef]);
+  /* ---- panels ---- */
+  const { leftOpen, rightOpen, timelineOpen, focus } = useStore(
+    store,
+    (s) => ({ leftOpen: s.leftOpen, rightOpen: s.rightOpen, timelineOpen: s.timelineOpen, focus: s.focus }),
+    shallowEqual,
+  );
+  const showLeft = leftOpen && !focus;
+  const showRight = rightOpen && !focus;
 
   const ctx = useMemo<WorkspaceContextValue>(
     () => ({ store, boot, lookups, caps, versions, actions, viewportApiRef }),
@@ -296,68 +284,55 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         {isWide ? (
           <>
             <TopBar presence={presence} />
-            <div className="flex min-h-0 flex-1">
-              <ToolRail />
-              <Group orientation="horizontal" id="atelier-columns" className="min-w-0 flex-1">
-                <Panel
-                  id="left"
-                  panelRef={leftRef}
-                  defaultSize="280px"
-                  minSize="220px"
-                  maxSize="360px"
-                  collapsible
-                  collapsedSize="0px"
-                  groupResizeBehavior="preserve-pixel-size"
-                  onResize={(size) => {
-                    const open = size.inPixels > 1;
-                    if (open !== store.get().leftOpen) store.set({ leftOpen: open });
-                  }}
-                >
-                  <LeftPanel />
-                </Panel>
-                <ResizeHandle />
-                <Panel id="centre" minSize="40%">
-                  <Group orientation="vertical" id="atelier-centre" className="h-full">
-                    <Panel id="viewport" minSize="45%">
-                      <ViewportStage />
-                    </Panel>
-                    <ResizeHandle />
-                    <Panel
-                      id="timeline"
-                      panelRef={timelineRef}
-                      defaultSize="196px"
-                      minSize="120px"
-                      maxSize="45%"
-                      collapsible
-                      collapsedSize="33px"
-                      groupResizeBehavior="preserve-pixel-size"
-                      onResize={(size) => {
-                        const open = size.inPixels > 40;
-                        if (open !== store.get().timelineOpen) store.set({ timelineOpen: open });
-                      }}
-                    >
-                      <VersionTimeline />
-                    </Panel>
-                  </Group>
-                </Panel>
-                <ResizeHandle />
-                <Panel
-                  id="right"
-                  panelRef={rightRef}
-                  defaultSize="320px"
-                  minSize="260px"
-                  maxSize="380px"
-                  collapsible
-                  collapsedSize="0px"
-                  groupResizeBehavior="preserve-pixel-size"
-                  onResize={(size) => {
-                    const open = size.inPixels > 1;
-                    if (open !== store.get().rightOpen) store.set({ rightOpen: open });
-                  }}
-                >
-                  <RightPanel />
-                </Panel>
-              </Group>
+            {/* The stage: the garment gets the whole area; panels float over it and can all be put away (\). */}
+            <div
+              className="relative min-h-0 flex-1"
+              style={
+                {
+                  "--panel-left": showLeft ? "296px" : "12px",
+                  "--panel-right": showRight ? "344px" : "12px",
+                  "--dock-h": focus ? "0px" : timelineOpen ? "164px" : "44px",
+                } as React.CSSProperties
+              }
+            >
+              <div className="absolute inset-0">
+                <ViewportStage />
+              </div>
+              <AnimatePresence initial={false}>
+                {showLeft && (
+                  <motion.div
+                    key="left"
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute top-3 bottom-3 left-3 z-30 flex w-[272px] flex-col overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay"
+                  >
+                    <LeftPanel />
+                  </motion.div>
+                )}
+                {showRight && (
+                  <motion.div
+                    key="right"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 12 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute top-3 right-3 bottom-3 z-30 flex w-[320px] flex-col overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay"
+                  >
+                    <RightPanel />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {!focus && (
+                <div className="absolute bottom-3 z-20 left-(--panel-left) right-(--panel-right) h-[calc(var(--dock-h)-12px)] overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay transition-[left,right,height] duration-(--a-dur-2) ease-atelier-out">
+                  <VersionTimeline />
+                </div>
+              )}
+              <div className="pointer-events-none absolute z-30 flex justify-center left-(--panel-left) right-(--panel-right) bottom-[calc(var(--dock-h)+12px)] transition-[left,right,bottom] duration-(--a-dur-2) ease-atelier-out">
+                <FloatingToolbar />
+              </div>
+              <PanelToggles showLeft={showLeft} showRight={showRight} />
             </div>
             <WorkspaceDialogs />
           </>
@@ -366,5 +341,40 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         )}
       </Surface>
     </WorkspaceContext.Provider>
+  );
+}
+
+/** Small handles that bring a put-away panel back (the same as [ and ]). */
+function PanelToggles({ showLeft, showRight }: { showLeft: boolean; showRight: boolean }) {
+  const t = useTranslations("workspace");
+  const { store, actions } = useWorkspace_();
+  const focus = useStore(store, (s) => s.focus);
+  return (
+    <>
+      {!showLeft && (
+        <div className="absolute top-3 left-3 z-30">
+          <IconButton
+            label={focus ? t("tools.focusExit") : t("panels.showLeft")}
+            icon={<WsIcon name="parts" />}
+            shortcut={focus ? SHORTCUT_SPEC["view.focus"] : SHORTCUT_SPEC["panel.left"]}
+            tooltipPlacement="right"
+            variant="secondary"
+            onPress={() => (focus ? actions.toggleFocus() : actions.toggleLeft())}
+          />
+        </div>
+      )}
+      {!showRight && !focus && (
+        <div className="absolute top-3 right-3 z-30">
+          <IconButton
+            label={t("panels.showRight")}
+            icon={<WsIcon name="views" />}
+            shortcut={SHORTCUT_SPEC["panel.right"]}
+            tooltipPlacement="left"
+            variant="secondary"
+            onPress={() => actions.toggleRight()}
+          />
+        </div>
+      )}
+    </>
   );
 }
