@@ -1,0 +1,9 @@
+{
+  "brand": "ATELIER 3D",
+  "tagline": "Create. Collaborate. Prove. Get hired.",
+  "meta": {
+    "description": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry."
+  },
+  "locale": { "label": "Language", "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
+  "demoData": "Demo data"
+}

@@ -1,0 +1,204 @@
+/**
+ * AI contracts. Runs are real jobs executed by the local Codex bridge (docs/architecture.md §6).
+ * Output schemas below are validated with zod AFTER Codex's own JSON-Schema enforcement, then
+ * references are validated against real data (part ids, material ids, evidence ids).
+ * OWNER: lead. The ai session may propose refinements; UI sessions consume.
+ */
+import { z } from "zod";
+import { PROJECT_ROLES } from "./roles";
+import { STANDARD_VIEWS, designStatePatchSchema } from "./design-state";
+
+export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note"] as const;
+export type AiRunKind = (typeof AI_RUN_KINDS)[number];
+
+export const AI_RUN_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
+export type AiRunStatus = (typeof AI_RUN_STATUSES)[number];
+
+/** Real steps, emitted as they happen. `key` is an i18n key under messages/<locale>/ai.json → steps.<key>. */
+export const AI_STEP_KEYS = [
+  "context", // context assembled from project/design/version/brief
+  "views", // rendered views attached
+  "dispatch", // codex process started
+  "reasoning", // model is reasoning (from codex JSONL events)
+  "output", // model returned structured output
+  "schema", // zod schema validation
+  "references", // ids validated against real data
+  "persist", // results stored
+] as const;
+export type AiStepKey = (typeof AI_STEP_KEYS)[number];
+
+export interface AiRunStep {
+  key: AiStepKey;
+  status: "active" | "done" | "failed";
+  at: string; // ISO
+  /** Optional factual detail, e.g. "4 views, 1024px", "2 items dropped: unknown part p9". */
+  detail?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Creative Director                                                   */
+/* ------------------------------------------------------------------ */
+
+export const CREATIVE_CRITERIA = [
+  "colour_harmony",
+  "composition",
+  "brand_alignment",
+  "collection_consistency",
+  "creative_direction",
+  "brief_compliance",
+] as const;
+
+export const creativeReviewSchema = z
+  .object({
+    summary: z.string().max(1500),
+    scores: z
+      .array(
+        z
+          .object({
+            /** One of CREATIVE_CRITERIA or a brief evaluation-criterion id. */
+            criterionId: z.string(),
+            label: z.string(),
+            score: z.number().int().min(1).max(5),
+            rationale: z.string().max(700),
+          })
+          .strict(),
+      )
+      .max(14),
+    observations: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            kind: z.enum(["strength", "issue", "question"]),
+            title: z.string().max(140),
+            detail: z.string().max(900),
+            /** Must be a part id from the asset manifest, or null for whole-look remarks. */
+            partId: z.string().nullable(),
+            view: z.enum(STANDARD_VIEWS).nullable(),
+            severity: z.enum(["low", "medium", "high"]).nullable(),
+          })
+          .strict(),
+      )
+      .max(16),
+    proposals: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            title: z.string().max(140),
+            rationale: z.string().max(700),
+            expectedEffect: z.string().max(300),
+            patch: designStatePatchSchema,
+          })
+          .strict(),
+      )
+      .max(4),
+    /** Points that need physical sampling / technical validation — explicitly outside a visual review. */
+    outOfScope: z.array(z.string().max(300)).max(6),
+  })
+  .strict();
+export type CreativeReview = z.infer<typeof creativeReviewSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Project Architect                                                   */
+/* ------------------------------------------------------------------ */
+
+export const projectPlanSchema = z
+  .object({
+    title: z.string().max(140),
+    summary: z.string().max(1200),
+    roles: z
+      .array(
+        z
+          .object({
+            role: z.enum(PROJECT_ROLES),
+            count: z.number().int().min(1).max(6),
+            responsibility: z.string().max(400),
+            why: z.string().max(400),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(9),
+    milestones: z
+      .array(
+        z
+          .object({
+            key: z.string(),
+            title: z.string().max(140),
+            dueInDays: z.number().int().min(0).max(365),
+            deliverables: z.array(z.string().max(200)).max(8),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(10),
+    tasks: z
+      .array(
+        z
+          .object({
+            key: z.string(),
+            title: z.string().max(140),
+            description: z.string().max(600),
+            role: z.enum(PROJECT_ROLES),
+            milestoneKey: z.string(),
+            dependsOn: z.array(z.string()).max(6),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(40),
+    evaluationCriteria: z
+      .array(
+        z
+          .object({
+            key: z.string(),
+            name: z.string().max(120),
+            description: z.string().max(400),
+            weight: z.number().min(0).max(100),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(8),
+    deliverables: z.array(z.string().max(200)).max(12),
+    risks: z.array(z.string().max(300)).max(8),
+    questionsForBrand: z.array(z.string().max(300)).max(8),
+  })
+  .strict();
+export type ProjectPlan = z.infer<typeof projectPlanSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Talent Intelligence                                                 */
+/* ------------------------------------------------------------------ */
+
+export const talentMatchSchema = z
+  .object({
+    recommendations: z
+      .array(
+        z
+          .object({
+            userId: z.string(),
+            fit: z.enum(["strong", "promising", "partial"]),
+            summary: z.string().max(600),
+            /** Every reason must cite at least one evidence id belonging to this user. */
+            reasons: z
+              .array(z.object({ claim: z.string().max(300), evidenceIds: z.array(z.string()).min(1) }).strict())
+              .min(1)
+              .max(6),
+            gaps: z.array(z.string().max(300)).max(4),
+          })
+          .strict(),
+      )
+      .max(12),
+    method: z.string().max(600),
+  })
+  .strict();
+export type TalentMatch = z.infer<typeof talentMatchSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Change note (narrate a deterministic diff into an editable design note) */
+/* ------------------------------------------------------------------ */
+
+export const changeNoteSchema = z.object({ note: z.string().max(600) }).strict();
+export type ChangeNote = z.infer<typeof changeNoteSchema>;

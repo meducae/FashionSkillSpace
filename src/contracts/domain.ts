@@ -1,0 +1,385 @@
+/**
+ * Domain DTOs returned by server queries / API routes and consumed by UI sessions.
+ * The DB schema (src/server/db/schema.ts) is internal to the platform session; these shapes are the contract.
+ * All timestamps are ISO strings. Ids are opaque strings. `isSeed` marks demo data (label it in the UI).
+ * OWNER: lead.
+ */
+import type { AssetLicense, AssetManifest, AssetKind } from "./asset";
+import type { AiRunKind, AiRunStatus, AiRunStep } from "./ai";
+import type { AnnotationAnchor } from "./viewport";
+import type { DesignState, StandardView, StateChange } from "./design-state";
+import type { Capability, ProjectRole } from "./roles";
+import type { SkillBand, SkillId } from "./skills";
+
+export type Locale = "uz" | "ru" | "en";
+
+export interface UserSummary {
+  id: string;
+  handle: string;
+  name: string;
+  avatarUrl: string | null;
+  primaryRole: ProjectRole;
+  headline: string | null; // "Womenswear designer, Tashkent"
+  location: string | null;
+  isSeed: boolean;
+}
+
+export interface Viewer extends UserSummary {
+  email: string;
+  locale: Locale;
+  brandIds: string[]; // houses the viewer can act for
+}
+
+export interface BrandSummary {
+  id: string;
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  city: string | null;
+  isSeed: boolean;
+}
+
+export interface BrandIdentity {
+  palette: string[]; // hex
+  values: string[];
+  voice: string;
+  references: string[]; // free text (eras, artists, materials)
+}
+
+export interface Criterion {
+  id: string;
+  name: string;
+  description: string;
+  weight: number; // 0..100, sums to 100 per brief
+}
+
+export type BriefStatus = "draft" | "open" | "reviewing" | "closed";
+
+export interface BriefDTO {
+  id: string;
+  brand: BrandSummary;
+  title: string;
+  summary: string;
+  creativeDirection: string;
+  targetAudience: string;
+  identity: BrandIdentity;
+  requirements: string[];
+  deliverables: string[];
+  timeline: { opensAt: string; submissionDeadline: string; reviewDate: string | null };
+  requiredRoles: { role: ProjectRole; count: number }[];
+  evaluationCriteria: Criterion[];
+  compensation: { kind: "paid" | "internship" | "production" | "recognition"; detail: string };
+  ipTerms: string;
+  status: BriefStatus;
+  coverUrl: string | null;
+  teamsCount: number;
+  aiPlanRunId: string | null;
+  createdAt: string;
+  isSeed: boolean;
+}
+
+export type ProjectVisibility = "private" | "brief" | "public";
+
+export interface ProjectMemberDTO {
+  user: UserSummary;
+  roles: ProjectRole[];
+  isOwner: boolean;
+  joinedAt: string;
+}
+
+export interface ProjectSummary {
+  id: string;
+  title: string;
+  description: string;
+  visibility: ProjectVisibility;
+  status: "active" | "submitted" | "archived";
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  coverUrl: string | null;
+  members: ProjectMemberDTO[];
+  designsCount: number;
+  updatedAt: string;
+  isSeed: boolean;
+}
+
+export interface ProjectDetail extends ProjectSummary {
+  /** Capabilities of the current viewer in this project (empty for anonymous viewers). */
+  viewerCapabilities: Capability[];
+  plan: { milestones: MilestoneDTO[]; tasks: TaskDTO[] } | null;
+}
+
+export interface MilestoneDTO {
+  id: string;
+  title: string;
+  dueAt: string | null;
+  order: number;
+}
+
+export interface TaskDTO {
+  id: string;
+  milestoneId: string | null;
+  title: string;
+  description: string;
+  role: ProjectRole;
+  assignee: UserSummary | null;
+  status: "todo" | "doing" | "review" | "done";
+  dependsOn: string[];
+  sourceAiRunId: string | null;
+}
+
+export interface AssetDTO {
+  id: string;
+  kind: AssetKind;
+  name: string;
+  blobHash: string;
+  originalBlobHash: string;
+  manifest: AssetManifest;
+  license: AssetLicense | null; // null = uploaded by a user (their own work)
+  uploadedBy: UserSummary | null;
+  createdAt: string;
+}
+
+export type AlternativeKind = "main" | "colourway" | "fabrication" | "silhouette" | "styling";
+
+export interface AlternativeSummary {
+  id: string;
+  name: string;
+  kind: AlternativeKind;
+  status: "open" | "adopted" | "archived";
+  headVersionId: string | null;
+  forkedFromVersionId: string | null;
+  createdBy: UserSummary;
+  createdAt: string;
+}
+
+export interface VersionCredit {
+  userId: string;
+  role: ProjectRole;
+  contribution: string; // short human text, e.g. "Changed shell fabric to silk satin"
+}
+
+export type VersionOrigin = "manual" | "ai_proposal" | "restore" | "adopt" | "import";
+
+export interface VersionPreview {
+  view: StandardView;
+  url: string; // /api/blobs/<hash>
+  width: number;
+  height: number;
+}
+
+export interface VersionSummary {
+  id: string;
+  designId: string;
+  alternativeId: string;
+  number: number; // sequential per design: V1, V2…
+  hash: string; // chained commit hash
+  stateHash: string;
+  note: string; // the design note (why)
+  author: UserSummary;
+  credits: VersionCredit[];
+  origin: VersionOrigin;
+  aiRunId: string | null;
+  restoredFromVersionId: string | null;
+  adoptedFromVersionId: string | null;
+  parentId: string | null;
+  previews: VersionPreview[];
+  /** Approved by at least one sign-off. */
+  approved: boolean;
+  createdAt: string;
+}
+
+export interface VersionDetail extends VersionSummary {
+  state: DesignState;
+  /** Deterministic changes vs parent (empty for V1). */
+  changes: StateChange[];
+  /** Result of re-hashing state + chain on read. */
+  integrity: "verified" | "broken";
+}
+
+export interface DesignSummary {
+  id: string;
+  projectId: string;
+  title: string;
+  category: string; // dress, jacket…
+  baseAsset: { id: string; name: string; kind: AssetKind };
+  line: VersionSummary | null; // head of main
+  alternatives: AlternativeSummary[];
+  versionsCount: number;
+  openNotesCount: number;
+  updatedAt: string;
+}
+
+export type NoteKind = "note" | "fit" | "ai";
+
+export interface NoteDTO {
+  id: string;
+  projectId: string;
+  designId: string;
+  versionId: string | null;
+  reviewId: string | null;
+  kind: NoteKind;
+  author: UserSummary | null; // null for AI notes
+  aiRunId: string | null;
+  body: string;
+  anchor: AnnotationAnchor | null;
+  number: number; // per-design sequential number shown on the pin
+  parentId: string | null;
+  resolvedAt: string | null;
+  resolvedBy: UserSummary | null;
+  createdAt: string;
+  replies: NoteDTO[];
+}
+
+export type ReviewStatus = "open" | "approved" | "changes_requested" | "withdrawn" | "superseded";
+
+export interface ReviewDecisionDTO {
+  id: string;
+  reviewer: UserSummary;
+  reviewerRole: ProjectRole;
+  decision: "approve" | "request_changes" | "comment";
+  criteriaScores: { criterionId: string; score: number; note: string }[];
+  summary: string;
+  createdAt: string;
+}
+
+export interface ReviewDTO {
+  id: string;
+  projectId: string;
+  designId: string;
+  version: VersionSummary;
+  baseVersion: VersionSummary | null; // compared against (usually previous approved/parent)
+  title: string;
+  message: string;
+  status: ReviewStatus;
+  requestedBy: UserSummary;
+  reviewers: UserSummary[];
+  criteria: Criterion[];
+  decisions: ReviewDecisionDTO[];
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+export type EvidenceKind = "approved_version" | "brief_selection" | "mentor_verification" | "review_given";
+
+export interface EvidenceDTO {
+  id: string;
+  user: UserSummary;
+  kind: EvidenceKind;
+  role: ProjectRole;
+  skills: SkillId[];
+  project: { id: string; title: string; visibility: ProjectVisibility } | null;
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  version: VersionSummary | null;
+  verifier: UserSummary | null;
+  verifierRole: ProjectRole | null;
+  statement: string;
+  criteriaScores: { criterionId: string; name: string; score: number }[];
+  weight: number;
+  createdAt: string;
+  isSeed: boolean;
+}
+
+export interface SkillScore {
+  skillId: SkillId;
+  band: SkillBand;
+  score: number; // 0..100 (relative scale, explained in UI)
+  evidenceCount: number;
+  projectCount: number;
+  topEvidenceIds: string[];
+}
+
+export interface FolioDTO {
+  user: UserSummary;
+  bio: string | null;
+  disciplines: string[];
+  links: { label: string; url: string }[];
+  skills: SkillScore[];
+  evidence: EvidenceDTO[]; // visible to the viewer
+  portfolio: PortfolioItemDTO[];
+  credits: { project: ProjectSummary; roles: ProjectRole[]; versions: number }[];
+  briefs: { brief: BriefDTO; outcome: "submitted" | "shortlisted" | "selected" }[];
+}
+
+export interface PortfolioItemDTO {
+  id: string;
+  title: string;
+  statement: string;
+  project: { id: string; title: string };
+  design: { id: string; title: string };
+  version: VersionDetail; // includes state for the interactive 3D viewer
+  evidenceIds: string[];
+  order: number;
+}
+
+export interface SubmissionDTO {
+  id: string;
+  brief: { id: string; title: string };
+  project: ProjectSummary;
+  versions: VersionSummary[];
+  statement: string;
+  status: "submitted" | "shortlisted" | "selected" | "declined";
+  brandFeedback: string | null;
+  submittedBy: UserSummary;
+  createdAt: string;
+}
+
+export interface AiRunDTO {
+  id: string;
+  kind: AiRunKind;
+  status: AiRunStatus;
+  provider: "codex-cli";
+  model: string;
+  steps: AiRunStep[];
+  /** Validated output (CreativeReview | ProjectPlan | TalentMatch | ChangeNote), null until succeeded. */
+  output: unknown | null;
+  /** Items removed by reference validation, shown to the user for transparency. */
+  dropped: { path: string; reason: string }[];
+  error: { code: string; message: string } | null;
+  requestedBy: UserSummary;
+  projectId: string | null;
+  designId: string | null;
+  versionId: string | null;
+  briefId: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+export interface AiProposalDTO {
+  id: string;
+  runId: string;
+  designId: string;
+  baseVersionId: string;
+  title: string;
+  rationale: string;
+  expectedEffect: string;
+  status: "pending" | "accepted" | "rejected";
+  decidedBy: UserSummary | null;
+  decidedAt: string | null;
+  resultingVersionId: string | null;
+}
+
+export interface ActivityDTO {
+  id: string;
+  projectId: string;
+  actor: UserSummary | null;
+  verb:
+    | "project.created"
+    | "member.joined"
+    | "design.created"
+    | "version.created"
+    | "alternative.created"
+    | "alternative.adopted"
+    | "review.requested"
+    | "review.decided"
+    | "note.created"
+    | "ai.run.completed"
+    | "submission.created";
+  objectId: string;
+  summary: string;
+  createdAt: string;
+}
+
+/** Standard API error body for every non-2xx JSON response. */
+export interface ApiError {
+  error: { code: string; message: string; details?: unknown };
+}
