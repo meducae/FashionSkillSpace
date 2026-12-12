@@ -1,0 +1,27 @@
+/*
+ * OWNER: design session (initial file by lead).
+ * Tailwind v4 is used as a utility engine ONLY. The default palette, fonts, radii and shadows are
+ * removed so no session can fall back to Tailwind/shadcn defaults: every colour, font, radius and
+ * shadow must come from ATELIER tokens defined below by the design session (src/styles/tokens.css).
+ */
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
