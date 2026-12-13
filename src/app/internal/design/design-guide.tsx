@@ -10,7 +10,7 @@ import { WorkspaceSection } from "./section-workspace";
 
 const NAV = [
   ["tokens", "Tokens"],
-  ["workspace", "Workspace"],
+  ["workspace", "Studio"],
   ["actions", "Actions"],
   ["inputs", "Inputs"],
   ["overlays", "Overlays"],
@@ -23,7 +23,7 @@ export function DesignGuide({ title, lede }: { title: string; lede: string }) {
     <main className="min-h-dvh bg-bg font-text text-ink">
       <header className="border-b border-line px-10 pt-14 pb-8">
         <p className="m-0 mb-3 font-mono text-label text-ink-3 uppercase">/internal/design</p>
-        <h1 className="m-0 font-display text-display-lg font-normal">{title}</h1>
+        <h1 className="m-0 font-display text-display-lg font-semibold">{title}</h1>
         <p className="m-0 mt-5 max-w-[64ch] text-body-md text-ink-2">{lede}</p>
       </header>
       <nav

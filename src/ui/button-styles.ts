@@ -3,14 +3,15 @@
  * plain <a> or Next <Link> as a button: <Link className={buttonStyles({ variant: "primary" })} href="…">.
  *
  * Distinct roles (redesign brief §07), never one style for everything:
- *   primary        — the one decisive action in a view (save version, request review, publish brief): a filled ink PILL
- *   secondary      — a supporting action: a soft tonal fill, no outline
+ *   primary        — the one decisive action in a view (save version, request review, publish brief): the inverse PILL
+ *                    (warm off-white on dark planes, ink on mist)
+ *   secondary      — a supporting action: a surface-2 fill, no outline
  *   tertiary/quiet — low emphasis (cancel, view all, panel actions): text, with a tone that appears on hover
  *   danger         — a destructive action, QUIET at rest (danger text, a danger tint on hover)
  *   danger-strong  — the filled confirm inside AlertDialog only: destruction stays quiet until it is confirmed
  *   contextual     — tools on floating/contextual toolbars: ink text, a tone on hover
  *   link           — inline text action
- * Tactile: colour changes on hover in 120 ms, a 3 % press-in on press (transform only), and a real pending state
+ * Tactile: colour changes on hover in 120 ms, a 2 % press-in with the spring easing (scale only), and a real pending state
  * in <Button isPending>. Sizes follow the surface density (src/ui/ui.css): md is 42 px on paper, 30 px in the studio.
  */
 import { cx } from "./cx";
@@ -29,19 +30,27 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg";
 const BASE =
   "relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-text font-medium " +
   "border border-transparent cursor-default " +
-  "transition-[background-color,border-color,color,opacity,text-decoration-color,scale] duration-(--a-dur-1) ease-atelier-out " +
-  "data-pressed:scale-[0.97] data-disabled:opacity-40 data-pending:cursor-progress";
+  // Colour eases out; the press/release scale uses identity's spring (tactile, ≤ 180 ms).
+  "[transition:background-color_var(--a-dur-1)_var(--a-ease-out),color_var(--a-dur-1)_var(--a-ease-out),opacity_var(--a-dur-1)_var(--a-ease-out),text-decoration-color_var(--a-dur-1)_var(--a-ease-out),scale_160ms_var(--a-ease-spring)] " +
+  "data-pressed:scale-[0.98] data-disabled:opacity-40 data-pending:cursor-progress";
 
 const tertiary =
   "bg-transparent text-ink-2 data-hovered:bg-(color:--ui-tone-2) data-hovered:text-ink data-pressed:bg-(color:--ui-tone-3) data-pressed:text-ink";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-ink-inverse data-hovered:bg-ink/86 data-pressed:bg-ink/78",
+  // The warm off-white pill on dark planes (ink pill on mist): the one decisive action. Ember is never the primary.
+  primary:
+    "bg-surface-inverse text-ink-inverse data-hovered:bg-surface-inverse/88 data-pressed:bg-surface-inverse/80",
   secondary:
-    "bg-(color:--ui-tone-2) text-ink data-hovered:bg-(color:--ui-tone-3) data-pressed:bg-(color:--ui-tone-4)",
+    "bg-(color:--ui-fill) text-ink data-hovered:bg-(color:--ui-fill-hover) data-pressed:bg-(color:--ui-fill-press)",
   tertiary,
   quiet: tertiary,
-  danger: "bg-transparent text-danger data-hovered:bg-danger/10 data-pressed:bg-danger/16",
+  // Quiet danger: on hover/press the text deepens toward ink (more contrast on light AND dark planes, QA-025) while
+  // the tint stays light.
+  danger:
+    "bg-transparent text-danger " +
+    "data-hovered:bg-danger/8 data-hovered:text-[color-mix(in_srgb,var(--a-danger)_82%,var(--a-ink))] " +
+    "data-pressed:bg-danger/12 data-pressed:text-[color-mix(in_srgb,var(--a-danger)_72%,var(--a-ink))]",
   // Hover/press mix toward ink (never toward transparent): darker on paper, lighter on the dark studio,
   // so text contrast only ever increases (QA-011).
   "danger-strong":
@@ -63,7 +72,7 @@ const SHAPE: Record<ButtonVariant, string> = {
   danger: "rounded-(--ui-r-button)",
   "danger-strong": "rounded-(--ui-r-button)",
   contextual: "rounded-(--ui-r-control)",
-  link: "rounded-xs",
+  link: "rounded-(--ui-r-control)",
 };
 
 const SIZE: Record<ButtonSize, string> = {

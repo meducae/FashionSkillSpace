@@ -34,7 +34,6 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
     return (
       <>
         <StatusPage
-          eyebrow={t("eyebrow")}
           title={t("error")}
           body={ts("body")}
           actions={[]}
@@ -104,10 +103,10 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
           </p>
         )}
         {submittable.length > 0 ? (
-          <section id="submit" aria-labelledby="submit-title" className="scroll-mt-28 border-t border-ink py-14 lg:py-16">
+          <section id="submit" aria-labelledby="submit-title" className="scroll-mt-28 border-t border-line py-14 lg:py-16">
             <div className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-6 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <h2 id="submit-title" className="font-display text-display-md">
+                <h2 id="submit-title" className="font-display text-display-md font-bold">
                   {tsub("title")}
                 </h2>
                 <p className="mt-3 max-w-[44ch] text-body-sm text-ink-2">{tsub("lede")}</p>

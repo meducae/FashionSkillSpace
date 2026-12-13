@@ -6,9 +6,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { SKILLS, type SkillId } from "@/contracts/skills";
+import { Icon } from "@/icons";
 import { cx, frameClass } from "@/features/shell/editorial";
 import { useRoleLabels, useSkillLabels } from "@/features/shell/labels";
 import { DISCOVER_VIEWS, discoverHref, filtersFor, type DiscoverParams } from "./params";
@@ -20,6 +21,38 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const show = filtersFor(params.view);
+  // Phones: the view tabs scroll sideways; bring the current one into view (without moving the page) so a clipped
+  // row always reads as "more to scroll" with the selection visible (QA-038).
+  const viewsRef = useRef<HTMLElement>(null);
+  // Position-aware edge fade: each side fades only while there is more row beyond it (none when everything fits).
+  const [edges, setEdges] = useState({ start: true, end: true });
+  useEffect(() => {
+    const nav = viewsRef.current;
+    if (!nav) return;
+    const measure = () =>
+      setEdges({ start: nav.scrollLeft <= 1, end: nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 1 });
+    measure();
+    nav.addEventListener("scroll", measure, { passive: true });
+    const resize = new ResizeObserver(measure);
+    resize.observe(nav);
+    return () => {
+      nav.removeEventListener("scroll", measure);
+      resize.disconnect();
+    };
+  }, []);
+  const fade =
+    edges.start && edges.end
+      ? undefined
+      : `linear-gradient(90deg, ${edges.start ? "#000" : "transparent"}, #000 24px, #000 calc(100% - 24px), ${edges.end ? "#000" : "transparent"})`;
+  const fadeStyle: CSSProperties | undefined = fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined;
+  useEffect(() => {
+    const nav = viewsRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const left = active.offsetLeft - 16;
+    const right = active.offsetLeft + active.offsetWidth + 24;
+    if (left < nav.scrollLeft || right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = Math.max(0, left);
+  }, [params.view]);
   const activeCount =
     (show.role && params.role ? 1 : 0) + (show.skill && params.skill ? 1 : 0) + (show.category && params.category ? 1 : 0);
 
@@ -74,21 +107,23 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
     <div className="sticky top-14 z-30 border-y border-line bg-bg" aria-busy={pending || undefined}>
       <div className={cx(frameClass, "flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:gap-10")}>
         <nav
+          ref={viewsRef}
           aria-label={t("views.label")}
-          className="overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] lg:[mask-image:none]"
+          className="snap-x snap-proximity overflow-x-auto scroll-px-4"
+          style={fadeStyle}
         >
-          <ul className="flex min-w-max items-center gap-1">
+          <ul className="flex min-w-max items-center gap-1 rounded-pill bg-surface p-1">
             {DISCOVER_VIEWS.map((view) => {
               const current = params.view === view;
               return (
-                <li key={view}>
+                <li key={view} className="snap-start">
                   <Link
                     href={discoverHref({ ...params, view })}
                     scroll={false}
                     aria-current={current ? "page" : undefined}
                     className={cx(
-                      "inline-flex h-8 items-center px-2.5 text-ui-sm tracking-caps uppercase transition-colors duration-[var(--a-dur-1)] ease-atelier-out",
-                      current ? "bg-ink text-ink-inverse" : "text-ink-2 hover:text-ink",
+                      "inline-flex h-8 items-center rounded-pill px-4 text-ui-md transition-colors duration-[var(--a-dur-1)] ease-atelier-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
+                      current ? "bg-surface-2 text-ink" : "text-ink-2 hover:text-ink",
                     )}
                   >
                     {t(`views.${view}`)}
@@ -103,13 +138,11 @@ export function FilterBar({ params, categories }: { params: DiscoverParams; cate
           <>
             {/* Phones: one disclosure instead of three full-width selects eating the first screen. */}
             <details className="group lg:hidden">
-              <summary className="flex h-9 cursor-pointer list-none items-center justify-between border-t border-line text-ui-sm tracking-caps text-ink uppercase marker:hidden">
+              <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-field bg-surface px-3.5 text-ui-md text-ink outline-none marker:hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
                 <span>
                   {t("filters.label")} · {activeCount}
                 </span>
-                <span aria-hidden="true" className="transition-transform group-open:rotate-45">
-                  +
-                </span>
+                <Icon name="chevron-down" size={16} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
               <div className="pt-3 pb-2">{filters}</div>
             </details>
@@ -136,15 +169,15 @@ function FilterSelect({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="font-mono text-label text-ink-3 uppercase">{label}</span>
+      <span className="text-ui-md text-ink-3">{label}</span>
       <span className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cx(
-            "h-8 min-w-40 appearance-none rounded-none border-0 border-b bg-transparent pr-7 pl-0 text-ui-md text-ink",
-            value ? "border-ink" : "border-line-strong",
-            "hover:border-ink focus:border-ink",
+            "h-9 min-w-40 appearance-none rounded-field border-0 bg-surface-2 pr-9 pl-3.5 text-ui-md text-ink transition-colors",
+            "hover:bg-surface-2/80 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
+            value ? "text-ink" : "text-ink-2",
           )}
         >
           <option value="">{anyLabel}</option>
@@ -154,9 +187,7 @@ function FilterSelect({
             </option>
           ))}
         </select>
-        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-ui-xs text-ink-3">
-          ▾
-        </span>
+        <Icon name="chevron-down" size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-3" />
       </span>
     </label>
   );

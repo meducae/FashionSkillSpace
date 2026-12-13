@@ -114,12 +114,17 @@ export async function tabThrough(page: Page, maxStops = 80): Promise<{ label: st
       const targets = [el, el.parentElement, el.parentElement?.parentElement].filter((x): x is HTMLElement => !!x);
       const snap = () => targets.map((t) => PROPS.map((p) => getComputedStyle(t).getPropertyValue(p)).join("|")).join("#");
       await settle();
-      const focused = snap();
+      let focused = snap();
       el.blur();
       await settle();
       const unfocused = snap();
       el.focus({ preventScroll: true });
       await settle();
+      if (focused === unfocused) {
+        // Under load, React state behind data-focus-visible can commit late: sample once more before failing.
+        await new Promise((r) => setTimeout(r, 300));
+        focused = snap();
+      }
       const outline = focused !== unfocused;
       const ring = false;
       const label =

@@ -26,10 +26,9 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
     <>
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-16 py-14 lg:grid-cols-12 lg:py-24">
         <section aria-labelledby="signup-title" className="lg:col-span-6">
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1
             id="signup-title"
-            className="mt-4 max-w-[16ch] font-display text-display-md text-balance"
+            className="mt-4 max-w-[16ch] font-display text-display-md text-balance font-bold"
           >
             {t("title")}
           </h1>
@@ -44,17 +43,14 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
             <Eyebrow as="h2">
               <span id="signup-counts">{t("aside.title")}</span>
             </Eyebrow>
-            <ol className="mt-4 border-t border-line">
-              {COUNTED.map((key, i) => (
-                <li key={key} className="grid grid-cols-[2rem_1fr] border-b border-line py-5">
-                  <span className="font-mono text-label text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
-                    <p className="font-display text-display-xs">{t(`aside.${key}.name`)}</p>
-                    <p className="mt-2 text-body-sm text-ink-2">{t(`aside.${key}.body`)}</p>
-                  </div>
+            <ul className="mt-4 border-t border-line">
+              {COUNTED.map((key) => (
+                <li key={key} className="border-b border-line py-5">
+                  <p className="font-display text-display-xs font-semibold">{t(`aside.${key}.name`)}</p>
+                  <p className="mt-2 text-body-sm text-ink-2">{t(`aside.${key}.body`)}</p>
                 </li>
               ))}
-            </ol>
+            </ul>
             <p className="mt-5 text-body-sm text-ink-2">
               <span aria-hidden="true" className="mr-2 inline-block h-px w-6 translate-y-[-4px] bg-ink-2" />
               {t("aside.never")}

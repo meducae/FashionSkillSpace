@@ -5,18 +5,16 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { BriefDTO } from "@/contracts/domain";
-import { cx, DemoDataMark } from "@/features/shell/editorial";
+import { DemoDataMark, MetaLine, cx } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { routes } from "@/features/shell/routes";
 
 export async function BriefRow({
   brief,
-  index,
   compact = false,
   layout = "row",
 }: {
   brief: BriefDTO;
-  index?: number;
   compact?: boolean;
   layout?: "row" | "stack";
 }) {
@@ -27,11 +25,7 @@ export async function BriefRow({
   if (layout === "stack") {
     return (
       <article className="group relative border-b border-line py-5">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label text-ink-2 uppercase">
-          <span>{brief.brand.name}</span>
-          {brief.brand.city ? <span>{brief.brand.city}</span> : null}
-          {brief.isSeed ? <DemoDataMark /> : null}
-        </p>
+        <MetaLine items={[brief.brand.name, brief.brand.city, brief.isSeed ? <DemoDataMark key="demo" className="relative z-10" /> : null]} />
         <h3 className="mt-2 font-display text-display-sm text-balance">
           <Link
             href={routes.brief(brief.id)}
@@ -42,7 +36,7 @@ export async function BriefRow({
         </h3>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-ui-md text-ink-2">
           <span>{t(`status.${brief.status}`)}</span>
-          <span className="font-mono">{t("closes", { date: deadline })}</span>
+          <span>{t("closes", { date: deadline })}</span>
           {roleList ? <span>{roleList}</span> : null}
           <span>{t(`compensation.${brief.compensation.kind}`)}</span>
         </p>
@@ -51,16 +45,9 @@ export async function BriefRow({
   }
 
   return (
-    <article className="group relative grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-line py-6 sm:grid-cols-[3rem_1fr_auto] lg:grid-cols-[3rem_minmax(0,1.1fr)_minmax(0,1fr)_10rem]">
-      <span className="font-mono text-label text-ink-3">
-        {index !== undefined ? String(index + 1).padStart(2, "0") : ""}
-      </span>
+    <article className="group relative grid grid-cols-1 gap-x-8 border-b border-line py-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_10rem]">
       <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label text-ink-2 uppercase">
-          <span>{brief.brand.name}</span>
-          {brief.brand.city ? <span className="text-ink-3">{brief.brand.city}</span> : null}
-          {brief.isSeed ? <DemoDataMark /> : null}
-        </p>
+        <MetaLine items={[brief.brand.name, brief.brand.city, brief.isSeed ? <DemoDataMark key="demo" className="relative z-10" /> : null]} />
         <h3 className="mt-2 font-display text-display-sm text-balance">
           <Link
             href={routes.brief(brief.id)}
@@ -71,20 +58,20 @@ export async function BriefRow({
         </h3>
         {!compact ? <p className="mt-2 line-clamp-2 max-w-[60ch] text-body-sm text-ink-2">{brief.summary}</p> : null}
       </div>
-      <dl className={cx("col-start-2 mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-ui-md sm:col-start-auto sm:mt-0 lg:grid-cols-1", compact && "hidden lg:grid")}>
+      <dl className={cx("mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-ui-md lg:mt-0 lg:grid-cols-1", compact && "hidden lg:grid")}>
         <div>
-          <dt className="font-mono text-label text-ink-3 uppercase">{t("roles")}</dt>
+          <dt className="text-ui-md text-ink-3">{t("roles")}</dt>
           <dd className="mt-1 text-ink-2">{roleList || "—"}</dd>
         </div>
         <div>
-          <dt className="font-mono text-label text-ink-3 uppercase">{t("offer")}</dt>
+          <dt className="text-ui-md text-ink-3">{t("offer")}</dt>
           <dd className="mt-1 text-ink-2">{t(`compensation.${brief.compensation.kind}`)}</dd>
         </div>
       </dl>
-      <div className="col-start-2 mt-4 flex items-baseline justify-between gap-4 sm:col-start-auto sm:mt-0 sm:flex-col sm:items-end sm:justify-start sm:text-right">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:mt-0 lg:flex-col lg:items-end lg:text-right">
         <p className="text-ui-md text-ink">{t(`status.${brief.status}`)}</p>
-        <p className="font-mono text-ui-sm text-ink-2">{t("closes", { date: deadline })}</p>
-        <p className="font-mono text-ui-sm text-ink-3">{t("teams", { count: brief.teamsCount })}</p>
+        <p className="text-ui-md text-ink-2">{t("closes", { date: deadline })}</p>
+        <p className="text-ui-md text-ink-2">{t("teams", { count: brief.teamsCount })}</p>
       </div>
     </article>
   );

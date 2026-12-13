@@ -33,8 +33,25 @@ export function loadCatalog(): LibraryCatalog | null {
   return catalog;
 }
 
-/** Fabric ids known to the library, or null when the catalog is unavailable (validation is then skipped). */
+/**
+ * Fabric ids known to the library, or null when the catalog is unavailable or does not list fabrics yet (a partial
+ * publish) — validation is then skipped rather than rejecting every fabric.
+ */
+let fabricValidation = true;
+/** Seed-only: the product-fixture rehearsal profile skips fabric-id validation (process-local). */
+export function disableFabricValidation(): void {
+  fabricValidation = false;
+}
+
 export function knownFabricIds(): Set<string> | null {
+  if (!fabricValidation) return null;
   const catalog = loadCatalog();
-  return catalog ? new Set(catalog.materials.map((m) => m.id)) : null;
+  return catalog && catalog.materials.length ? new Set(catalog.materials.map((m) => m.id)) : null;
+}
+
+/** Garment, accessory and dress-form ids in the catalog (empty when there is no catalog). */
+export function catalogAssetIds(): Set<string> {
+  const catalog = loadCatalog();
+  if (!catalog) return new Set();
+  return new Set([...catalog.garments, ...catalog.accessories, ...catalog.mannequins].map((a) => a.id));
 }

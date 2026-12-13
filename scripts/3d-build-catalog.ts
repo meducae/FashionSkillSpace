@@ -1,0 +1,193 @@
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { getBounds, prune } from "@gltf-transform/functions";
+import sharp from "sharp";
+import { z } from "zod";
+import {
+  ASSET_KINDS, assetLicenseSchema, fabricMaterialSchema, libraryCatalogSchema, localizedTextSchema,
+  type LibraryCatalog, type FabricMaterial,
+} from "../src/contracts/asset";
+import { processAsset } from "../src/three/server/process-asset";
+
+const inbox = "assets-lab";
+const publicRoot = "public/library";
+const id = z.string().regex(/^[a-z0-9-]+$/);
+const file = z.object({ filename: z.string().regex(/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/),
+  url: z.url().startsWith("https://"), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
+const base = z.object({ id, license: assetLicenseSchema, files: z.record(z.string(), file) });
+const model = base.extend({ kind: z.enum(ASSET_KINDS), category: z.string(), name: localizedTextSchema,
+  curate: z.object({ height: z.number().positive(), hem: z.number(), yaw: z.number().optional(),
+    slots: z.array(z.object({ name: z.string(), material: z.number().int().nonnegative(), mesh: z.string().optional(),
+      color: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional() })).optional(),
+    omitNodes: z.array(z.string()).optional() }).optional() });
+const fabric = base.merge(fabricMaterialSchema.pick({ category: true, name: true, description: true,
+  defaults: true, tileSizeCm: true, tintable: true })).extend({ kind: z.literal("fabric"),
+  sourceTileHeightCm: z.number().positive().optional(),
+  crop: z.object({ left: z.number().int(), top: z.number().int(), width: z.number().int(), height: z.number().int() }).optional() });
+const sources = z.array(z.union([model, fabric, base.extend({ kind: z.literal("environment") })]));
+type Recipe = z.infer<typeof model>["curate"];
+const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+async function save(path: string, bytes: Uint8Array | string) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = path + "." + randomUUID() + ".tmp";
+  await writeFile(temporary, bytes);
+  await rename(temporary, path);
+}
+const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+
+async function sourceBytes(sourceId: string, spec: z.infer<typeof file>, download: boolean) {
+  const path = join(inbox, sourceId, spec.filename);
+  let bytes: Buffer;
+  try { bytes = await readFile(path); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT" || !download) throw error;
+    const res = await fetch(spec.url, { headers: { "User-Agent": "ATELIER-3D asset catalog" } });
+    if (!res.ok) throw new Error(`Download ${res.status}: ${spec.url}`);
+    bytes = Buffer.from(await res.arrayBuffer());
+    if (digest(bytes) === spec.sha256) await save(path, bytes);
+  }
+  if (digest(bytes) !== spec.sha256) throw new Error("Source checksum mismatch: " + path);
+  return bytes;
+}
+
+// Trusted, pinned library sources only. Upload processing never changes authored slot order.
+async function fitSample(bytes: Uint8Array, recipe: Recipe) {
+  if (!recipe) return bytes;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.readBinary(bytes);
+  const root = doc.getRoot();
+  const scene = root.getDefaultScene() ?? root.listScenes()[0];
+  const originals = root.listMaterials();
+  for (const node of root.listNodes()) if (recipe.omitNodes?.includes(node.getName())) node.dispose();
+  if (recipe.slots) {
+    const slots = recipe.slots.map((slot) => {
+      const material = originals[slot.material].clone().setName(slot.name);
+      if (slot.color) {
+        const rgb = [1, 3, 5].map((i) => parseInt(slot.color!.slice(i, i+2), 16)/255);
+        const linear = rgb.map((n) => n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4);
+        material.setBaseColorFactor([linear[0], linear[1], linear[2], 1]);
+      }
+      return { ...slot, output: material };
+    });
+    for (const mesh of root.listMeshes()) {
+      for (const primitive of mesh.listPrimitives()) {
+        const index = originals.indexOf(primitive.getMaterial()!);
+        const matches = slots.filter((slot) => slot.material === index);
+        const slot = matches.find((s) => s.mesh && new RegExp(s.mesh).test(mesh.getName())) ?? matches.find((s) => !s.mesh);
+        if (slot) primitive.setMaterial(slot.output);
+        else primitive.dispose();
+      }
+      if (!mesh.listPrimitives().length) mesh.dispose();
+    }
+    for (const material of originals) material.dispose();
+  }
+  await doc.transform(prune({ keepAttributes: true, keepIndices: true, keepSolidTextures: true }));
+  const wrapper = doc.createNode("Studio fit");
+  for (const node of scene.listChildren()) wrapper.addChild(node);
+  scene.addChild(wrapper);
+  const angle = (recipe.yaw ?? 0) * Math.PI / 360;
+  wrapper.setRotation([0, Math.sin(angle), 0, Math.cos(angle)]);
+  const b = getBounds(scene);
+  const scale = recipe.height/(b.max[1]-b.min[1]);
+  wrapper.setScale([scale, scale, scale]).setTranslation([
+    -(b.min[0]+b.max[0])*scale/2, recipe.hem-b.min[1]*scale, -(b.min[2]+b.max[2])*scale/2,
+  ]);
+  return io.writeBinary(doc);
+}
+
+async function prepare(download: boolean) {
+  const entries = sources.parse(JSON.parse(await readFile(join(publicRoot, "sources.json"), "utf8")));
+  if (new Set(entries.map((r) => r.id)).size !== entries.length) throw new Error("Duplicate asset id.");
+  const catalog: LibraryCatalog = { schema: "atelier/library-catalog@1", garments: [], accessories: [],
+    mannequins: [], materials: [], environments: [] };
+  for (const r of entries) {
+    const { id, license } = r;
+    console.log("Preparing", id);
+    const read = (slot: string) => sourceBytes(id, r.files[slot], download);
+    if (r.kind === "environment") {
+      const file = `/library/environments/${id}.hdr`;
+      await save("public"+file, await read("environment"));
+      catalog.environments.push({ id, file, license });
+    } else if (r.kind === "fabric") {
+      const prefix = `/library/materials/${id}`;
+      const maps: FabricMaterial["maps"] = { baseColor: null, normal: null, roughness: null, ao: null };
+      for (const slot of Object.keys(maps) as (keyof typeof maps)[]) {
+        if (!r.files[slot]) continue;
+        const bytes = await read(slot);
+        let img = sharp(bytes);
+        if (r.crop && slot === "baseColor") {
+          const tile = await img.extract(r.crop).resize(512, 512).removeAlpha().png().toBuffer();
+          const [horizontal, vertical, both] = await Promise.all([sharp(tile).flop().png().toBuffer(),
+            sharp(tile).flip().png().toBuffer(), sharp(tile).flip().flop().png().toBuffer()]);
+          img = sharp({ create: { width: 1024, height: 1024, channels: 3, background: "#000" } }).composite(
+            [tile, horizontal, vertical, both].map((input, i) => ({ input, left: (i%2)*512, top: Math.floor(i/2)*512 })));
+        }
+        maps[slot] = prefix + "/" + slot + ".webp";
+        await save("public"+maps[slot], await img.webp({ quality: slot === "normal" ? 95 : 89,
+          nearLossless: slot === "normal", effort: 4 }).toBuffer());
+      }
+      catalog.materials.push({ id, license, maps, category: r.category, name: r.name, description: r.description,
+        defaults: r.defaults, tileSizeCm: r.tileSizeCm, tintable: r.tintable, thumbnail: prefix+"/thumbnail.webp" });
+    } else {
+      const prefix = `/library/models/${id}`;
+      const input = await fitSample(await read("model"), r.curate);
+      const { manifest, optimized } = await processAsset(input, { filename: id+".glb", kind: r.kind });
+      await save("public"+prefix+"/model.glb", optimized);
+      const collection = r.kind === "garment" ? catalog.garments : r.kind === "accessory" ? catalog.accessories : catalog.mannequins;
+      collection.push({ id, kind: r.kind, name: r.name, category: r.category, manifest, file: prefix+"/model.glb",
+        thumbnail: prefix+"/thumbnail.webp", license });
+    }
+  }
+  await save(join(inbox, "preview-catalog.json"), json(libraryCatalogSchema.parse(catalog)));
+  return catalog;
+}
+
+async function publish(catalog: LibraryCatalog) {
+  const items = [...catalog.garments, ...catalog.accessories, ...catalog.mannequins, ...catalog.materials];
+  const previewSource = await readFile("src/app/internal/library/preview.tsx");
+  const environmentHash = digest(await readFile("public"+catalog.environments[0].file));
+  for (const entry of items) {
+    const resources = "file" in entry ? [entry.file] : Object.values(entry.maps).filter((v): v is string => !!v);
+    const hash = createHash("sha256").update(previewSource).update(environmentHash).update(json(entry));
+    for (const url of resources) hash.update(await readFile("public"+url));
+    const key = hash.digest("hex");
+    const stamp = join(inbox, entry.id, "thumbnail.sha256");
+    const saved = await readFile(stamp, "utf8").catch(() => "");
+    const thumbnail = "public" + entry.thumbnail;
+    if (saved === key && await sharp(thumbnail).metadata().then((m) => m.width === 640).catch(() => false)) continue;
+    const out = `${inbox}/${entry.id}/studio.png`;
+    const params = new URLSearchParams({ url: "http://127.0.0.1:3006/internal/library?staging=1&id=" + entry.id,
+      width: "640", height: "640", out, wait: "ready", timeout: "60000" });
+    const res = await fetch("http://127.0.0.1:3099/shot?" + params);
+    const shot = await res.json();
+    if (!shot.ok || shot.errors?.length || shot.console?.some((m: { type: string }) => m.type === "error")) {
+      throw new Error("Studio render failed for " + entry.id + ": " + JSON.stringify(shot));
+    }
+    await save(thumbnail, await sharp(out).webp({ quality: 92 }).toBuffer());
+    await save(stamp, key);
+    console.log("Rendered", entry.id, shot.ms, "ms");
+  }
+  const credits = ["# ATELIER 3D library credits", "", "Each record identifies the source work and its studio derivative.", ""];
+  for (const { id, license: l } of [...items, ...catalog.environments]) {
+    const licenseUrl = l.license === "CC0-1.0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "https://creativecommons.org/licenses/by/4.0/";
+    credits.push("## " + l.title + " (" + id + ")", "", l.author + ". [" + l.license + "](" + licenseUrl + "). [Source](" + l.sourceUrl + ").",
+      "", l.attribution ?? "Attribution is optional under CC0.", "", l.modifications ?? "Distributed as downloaded.", "");
+  }
+  await save(join(publicRoot, "CREDITS.md"), credits.join("\n"));
+  await save(join(publicRoot, "catalog.json"), json(libraryCatalogSchema.parse(catalog)));
+}
+
+async function main() {
+  const catalog = process.argv.includes("--render-only")
+    ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(inbox, "preview-catalog.json"), "utf8")))
+    : await prepare(process.argv.includes("--download"));
+  if (!process.argv.includes("--prepare-only")) await publish(catalog);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => { console.error(error); process.exitCode = 1; });
+}

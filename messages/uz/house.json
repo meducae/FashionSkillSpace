@@ -1,7 +1,6 @@
 {
   "house": {
     "metaDescription": "{name}: ATELIER 3D platformasidagi identitet, briflar, tanlangan ishlar va jamoa.",
-    "eyebrow": "Moda uyi",
     "about": "Moda uyi haqida",
     "website": "Veb-sayt",
     "identity": {
@@ -18,7 +17,6 @@
     },
     "work": {
       "title": "Tanlangan ishlar",
-      "lede": "Shu moda uyining briflari orqali tasdiqlangan yoki tanlangan buyumlar.",
       "empty": "Bu moda uyining briflari boʻyicha hali ochiq ishlar yoʻq.",
       "error": "Ishlarni yuklab boʻlmadi."
     },
@@ -31,7 +29,6 @@
   },
   "brief": {
     "metaDescription": "{house} brifi: {title}",
-    "eyebrow": "Brif",
     "from": "Brif muallifi",
     "timeline": {
       "title": "Muddatlar",
@@ -58,9 +55,8 @@
     },
     "roleCount": "{count} kishi",
     "weight": "{weight}%",
-    "criteriaNote": "Bu brif boʻyicha har bir tasdiqlash versiyani shu mezonlar asosida baholaydi. Vaznlar yigʻindisi — 100.",
+    "criteriaNote": "Har bir tasdiqlash shu mezonlar boʻyicha baholanadi.",
     "plan": {
-      "eyebrow": "Loyiha tuzilmasi",
       "title": "Ish qanday tashkil etilgan",
       "attribution": "SI loyiha arxitektori bilan tuzilgan, soʻng {name} tomonidan tahrirlanib tasdiqlangan.",
       "attributionHuman": "{name} tomonidan tasdiqlangan.",
@@ -120,19 +116,17 @@
         "saving": "Saqlanmoqda…",
         "failed": "Qarorni saqlab boʻlmadi. Qayta urinib koʻring.",
         "evidence": "Bu sizning nomingizdan jamoaning har bir aʼzosi uchun tasdiqlangan dalil yaratadi."
-      }
+      },
+      "version": "V{number}"
     },
     "start": {
       "metaTitle": "Loyiha boshlash",
-      "eyebrow": "Yangi loyiha",
       "title": "Shu brif uchun jamoa tuzing.",
-      "lede": "Loyihaga nom bering, oʻz rollaringizni tanlang, soʻng brifga kerakli odamlarni taklif qiling.",
       "steps": {
         "project": "Loyiha",
         "team": "Jamoa"
       },
       "projectTitle": "Loyiha nomi",
-      "projectTitleHint": "Odatda jamoalar loyihani kolleksiya yoki konsepsiya nomi bilan ataydi.",
       "description": "Nima yaratmoqchisiz",
       "myRoles": "Loyihadagi rollaringiz",
       "myRolesHint": "Koʻpi bilan toʻrttasi.",
@@ -164,7 +158,7 @@
     "retry": "Qayta urinish",
     "submit": {
       "title": "Jamoa ishini topshirish",
-      "lede": "Brifga javob beradigan versiyalarni tanlang va sababini yozing. Moda uyi aynan shu versiyalarni koʻradi.",
+      "lede": "Moda uyi aynan siz tanlagan versiyalarni koʻradi.",
       "project": "Loyiha",
       "versions": "Topshiriladigan versiyalar",
       "noVersions": "Loyihada hali saqlangan versiya yoʻq. Avval atelyeda versiya saqlang.",

@@ -4,9 +4,7 @@
     "description": "Moda uylarining ochiq briflari, tasdiqlangan ishlar va tasdiqlangan dalillar boʻyicha tartiblangan mutaxassislar."
   },
   "header": {
-    "eyebrow": "Kashf etish",
-    "title": "Ishlar, odamlar, briflar.",
-    "lede": "Bu yerda faqat ishtirok etish mumkin boʻlgan yoki ishonchli mutaxassis tasdiqlagan narsalar bor. Hech narsa mashhurlik boʻyicha tartiblanmaydi."
+    "title": "Ishlar, odamlar, briflar."
   },
   "views": {
     "label": "Koʻrsatish",
@@ -28,29 +26,25 @@
   "sections": {
     "briefs": {
       "title": "Ochiq briflar",
-      "lede": "Hozir jamoa izlayotgan moda uylari.",
       "all": "Barcha briflar",
       "empty": "Bu filtrlarga mos ochiq brif yoʻq.",
       "error": "Briflarni yuklab boʻlmadi."
     },
     "pieces": {
       "title": "Tasdiqlangan buyumlar",
-      "lede": "Art-direktor yoki moda uyi tasdiqlagan ishlar. Buyumni 3D formatda aylantirish uchun uni oching.",
       "all": "Barcha buyumlar",
       "empty": "Bu filtrlarga mos tasdiqlangan buyum yoʻq.",
-      "error": "Buyumlarni yuklab boʻlmadi.",
-      "ledeStill": "Art-direktor yoki moda uyi tasdiqlagan ishlar."
+      "error": "Buyumlarni yuklab boʻlmadi."
     },
     "people": {
       "title": "Tasdiqlangan koʻnikmalar boʻyicha mutaxassislar",
-      "lede": "Tartib mutaxassislar tasdiqlagan dalillarning kuchi bilan belgilanadi — hech qachon faollik yoki obunachilar bilan emas.",
+      "lede": "Tasdiqlangan ishlar boʻyicha",
       "all": "Barcha mutaxassislar",
       "empty": "Bu filtrlar boʻyicha hali hech kimda tasdiqlangan dalil yoʻq.",
       "error": "Mutaxassislarni yuklab boʻlmadi."
     },
     "houses": {
       "title": "Moda uylari",
-      "lede": "Bu yerda yosh mutaxassislarga brif beradigan brendlar.",
       "all": "Barcha moda uylari",
       "empty": "Hali moda uylari yoʻq.",
       "error": "Moda uylarini yuklab boʻlmadi."
@@ -109,9 +103,7 @@
   },
   "briefsIndex": {
     "metaTitle": "Briflar",
-    "eyebrow": "Briflar",
     "title": "Moda uylaridan ish takliflari.",
-    "lede": "Har bir brifda identitet, auditoriya, natijalar, muddatlar, rollar va baholash mezonlari koʻrsatilgan. Jamoa tuzing, atelyeda ishlang, ishingizni topshiring.",
     "status": {
       "open": "Ochiq",
       "reviewing": "Saralanmoqda",
@@ -121,8 +113,6 @@
   },
   "housesIndex": {
     "metaTitle": "Moda uylari",
-    "eyebrow": "Moda uylari",
-    "title": "Mutaxassislarga brif beradigan moda uylari.",
-    "lede": "Brif eʼlon qiladigan, topshirilgan ishlarni koʻrib chiqadigan va koʻrsatilgan mahorat asosida ishga oladigan brendlar."
+    "title": "Mutaxassislarga brif beradigan moda uylari."
   }
 }

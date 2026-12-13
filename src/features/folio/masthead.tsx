@@ -27,19 +27,20 @@ export async function FolioMasthead({
     <header className="border-b border-line">
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-12 lg:grid-cols-12 lg:pt-16 lg:pb-16">
         <div className="lg:col-span-9">
-          <div className="flex flex-wrap items-center gap-3">
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-            {user.isSeed ? <DemoDataMark /> : null}
-          </div>
-          <h1 className="mt-5 font-display text-display-xl font-light text-balance font-stretch-condensed">{user.name}</h1>
+          <h1 className="font-display text-display-xl font-bold text-balance">{user.name}</h1>
           <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body-lg">
             <span>{roles.name(user.primaryRole)}</span>
             {user.location ? <span className="text-ink-2">{user.location}</span> : null}
             <span className="font-mono text-ui-sm text-ink-3">@{user.handle}</span>
+            {user.isSeed ? (
+              <span className="text-ui-md text-ink-2">
+                <DemoDataMark />
+              </span>
+            ) : null}
           </p>
           {user.headline ? <p className="mt-2 max-w-[60ch] text-body-md text-ink-2">{user.headline}</p> : null}
         </div>
-        <div className="flex items-start gap-4 lg:col-span-3 lg:justify-end">
+        <div className="hidden items-start gap-4 lg:col-span-3 lg:flex lg:justify-end">
           <Monogram name={user.name} avatarUrl={user.avatarUrl} size={112} className="text-display-md" />
         </div>
 

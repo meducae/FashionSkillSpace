@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import type { EvidenceDTO } from "@/contracts/domain";
 import { getAttention, getBrief, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
-import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { DemoDataMark, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
 import { RetryButton } from "@/features/shell/retry-button";
@@ -11,14 +11,16 @@ import { getPublicViewer } from "@/features/shell/viewer";
 import { AttentionList, attentionCount } from "@/features/studio/attention";
 import { STUDIO_TOOLS } from "@/features/studio/flags";
 import { PublishDialog } from "@/features/studio/publish-dialog";
+import { LiveRefresh } from "@/features/studio/live-refresh";
+import { NewProject } from "@/features/studio/new-project";
 import { buttonStyles } from "@/ui/button-styles";
 import { StatusTag } from "@/ui/status";
 
 function Block({ id, title, children, aside }: { id: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <section aria-labelledby={`${id}-title`} className="py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ink pb-3">
-        <h2 id={`${id}-title`} className="font-display text-display-sm">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+        <h2 id={`${id}-title`} className="font-display text-display-sm font-bold">
           {title}
         </h2>
         {aside}
@@ -43,9 +45,10 @@ export default async function StudioPage() {
   if (!viewer) return null; // the layout renders the signed-out state
   const isRep = viewer.brandIds.length > 0;
 
-  const [t, td, format, requestTime, roles, attention, projects, folio, houseBriefs, brands] = await Promise.all([
+  const [t, td, tp, format, requestTime, roles, attention, projects, folio, houseBriefs, brands] = await Promise.all([
     getTranslations("studio"),
     getTranslations("discover.brief"),
+    getTranslations("discover.piece"),
     getFormatter(),
     getNow(), // the request's time, from the i18n config (render stays pure)
     getRoleLabels(),
@@ -115,12 +118,12 @@ export default async function StudioPage() {
 
   return (
     <>
+      <LiveRefresh />
       <Frame className="grid grid-cols-1 gap-6 border-b border-line pt-10 pb-10 lg:grid-cols-12 lg:items-end lg:pt-14">
         <div className="flex items-center gap-5 lg:col-span-7">
           <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={72} className="text-display-xs" />
           <div className="min-w-0">
-            <Eyebrow>{t("header.eyebrow")}</Eyebrow>
-            <h1 className="mt-1 font-display text-display-lg">{viewer.name}</h1>
+            <h1 className="mt-1 font-display text-display-lg font-bold">{viewer.name}</h1>
             <p className="mt-1 text-body-md text-ink-2">
               {roles.name(viewer.primaryRole)}
               {houseNames.length > 0 ? <span> · {t("header.house", { house: houseNames.join(", ") })}</span> : null}
@@ -138,6 +141,7 @@ export default async function StudioPage() {
               {secondary.label}
             </Link>
           ) : null}
+          {!isRep ? <NewProject defaultRole={viewer.primaryRole} /> : null}
         </div>
       </Frame>
 
@@ -158,12 +162,16 @@ export default async function StudioPage() {
                             <StatusTag tone={b.status === "open" ? "info" : b.status === "draft" ? "neutral" : "muted"}>
                               {td(`status.${b.status}`)}
                             </StatusTag>
-                            {b.isSeed ? <DemoDataMark /> : null}
+                            {b.isSeed ? (
+                              <span className="text-ui-md text-ink-2">
+                                <DemoDataMark />
+                              </span>
+                            ) : null}
                           </p>
                           <Link href={routes.brief(b.id)} className="mt-1.5 block font-display text-display-xs hover:underline decoration-1 underline-offset-[5px]">
                             {b.title}
                           </Link>
-                          <p className="mt-1 font-mono text-ui-sm text-ink-2">
+                          <p className="mt-1 text-ui-md text-ink-2">
                             {td("closes", { date: date(b.timeline.submissionDeadline) })} · {td("teams", { count: b.teamsCount })}
                           </p>
                         </div>
@@ -204,6 +212,7 @@ export default async function StudioPage() {
                   <Link href={routes.briefs} className={buttonStyles({ size: "sm" })}>
                     {t("projects.emptyAction")}
                   </Link>
+                  {!isRep ? <NewProject defaultRole={viewer.primaryRole} size="md" /> : null}
                 </div>
               ) : (
                 <ul>
@@ -216,7 +225,7 @@ export default async function StudioPage() {
                         <p className="mt-1 text-ui-md text-ink-2">
                           {p.brief ? `${p.brief.brand.name} · ${p.brief.title}` : t(`projects.visibility.${p.visibility}`)}
                         </p>
-                        <p className="mt-1 font-mono text-ui-sm text-ink-2">
+                        <p className="mt-1 text-ui-md text-ink-2">
                           {t("projects.pieces", { count: p.designsCount })} · {t("projects.updated", { date: date(p.updatedAt) })}
                         </p>
                       </div>
@@ -231,12 +240,16 @@ export default async function StudioPage() {
                             </li>
                           ))}
                           {p.members.length > 3 ? (
-                            <li aria-hidden="true" className="pl-1 font-mono text-ui-sm text-ink-2">
+                            <li aria-hidden="true" className="pl-1 text-ui-md text-ink-2">
                               +{p.members.length - 3}
                             </li>
                           ) : null}
                         </ul>
-                        {p.isSeed ? <DemoDataMark /> : null}
+                        {p.isSeed ? (
+                          <p className="text-ui-md text-ink-2">
+                            <DemoDataMark />
+                          </p>
+                        ) : null}
                       </div>
                     </li>
                   ))}
@@ -252,7 +265,7 @@ export default async function StudioPage() {
             title={t("attention.title")}
             aside={
               attention.ok && attentionCount(attention.data) > 0 ? (
-                <span className="font-mono text-ui-sm text-ink">{attentionCount(attention.data)}</span>
+                <span className="text-ui-md text-ink tabular-nums">{attentionCount(attention.data)}</span>
               ) : null
             }
           >
@@ -272,7 +285,7 @@ export default async function StudioPage() {
                     <li key={e.id} className="flex items-center justify-between gap-4 border-b border-line py-3">
                       <div className="min-w-0">
                         <p className="text-body-sm text-ink">
-                          {e.project?.title} <span className="font-mono text-ui-sm text-ink-2">V{e.version?.number}</span>
+                          {e.project?.title} <span className="text-ui-md text-ink-2">{tp("version", { number: e.version?.number ?? 0 })}</span>
                         </p>
                         <p className="text-ui-md text-ink-2">
                           {t("publish.approvedOn", { date: date(e.createdAt) })}

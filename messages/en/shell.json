@@ -24,27 +24,19 @@
     "signedInAs": "Signed in as {name}"
   },
   "footer": {
-    "statement": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry.",
     "explore": "Explore",
-    "participate": "Take part",
-    "colophon": "Colophon",
     "credits": "Credits & licences",
     "signIn": "Sign in",
     "join": "Create an account",
-    "studio": "Studio",
-    "hackathon": "Built for the Fashion × IT × AI Hackathon, December 2026.",
-    "demoNote": "Seeded demonstration content is labelled “Demo data” wherever it appears.",
-    "aiNote": "AI assists, people decide. AI output is labelled and never counted as evidence."
+    "studio": "Studio"
   },
   "notFound": {
-    "eyebrow": "Not found · 404",
     "title": "This page is not in the collection.",
     "body": "The link may be mistyped, or the work may be private to its team.",
     "home": "Front page",
     "discover": "Discover the work"
   },
   "error": {
-    "eyebrow": "Error",
     "title": "Something went wrong on our side.",
     "body": "Try again. If it keeps happening, quote the reference below.",
     "retry": "Try again",
@@ -52,16 +44,15 @@
     "reference": "Reference {digest}"
   },
   "viewer": {
-    "pending": "3D engine not connected yet",
+    "pending": "3D preview unavailable",
     "parts": "{count, plural, one {# part} other {# parts}}",
     "loading": "Loading the 3D piece…",
     "error": "The 3D piece could not be displayed."
   },
   "credits": {
     "metaTitle": "Credits & licences",
-    "eyebrow": "Colophon",
     "title": "Credits and licences",
-    "lede": "Every typeface, icon, photograph, 3D asset and open-source package this product is made with, with its licence and attribution. Read from the files in the repository, not typed by hand.",
+    "lede": "Typefaces, icons, images, 3D assets and software used in ATELIER 3D, with their licences.",
     "typefaces": "Typefaces",
     "icons": "Icons",
     "images": "Photographs",
@@ -72,7 +63,7 @@
     "attribution": "Attribution",
     "modified": "Changes",
     "custom": "Custom ATELIER glyphs drawn for this product on the same grid.",
-    "libraryPending": "The 3D library catalogue has not been published yet; its assets and licences will be listed here automatically.",
+    "libraryPending": "The 3D library is not published yet.",
     "softwareLede": "Direct dependencies, with the licence each package declares.",
     "unknown": "not declared",
     "missing": "Not available in this build: the source files could not be read."

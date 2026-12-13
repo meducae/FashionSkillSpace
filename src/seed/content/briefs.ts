@@ -53,7 +53,7 @@ const TM_CRITERIA: Criterion[] = [
 const TM_PLAN: ProjectPlan = {
   title: "Tashkent Modernism — AW27 capsule plan",
   summary:
-    "Three looks on TOLA's core blocks (coat, jacket, dress), developed in colour and cloth over eight weeks, checked at a physical toile fitting, signed off by TOLA's art director and rendered for the AW27 lookbook.",
+    "Three looks on TOLA's core blocks (shirt, trousers, dress), developed in colour and cloth over eight weeks, checked at a physical toile fitting, signed off by TOLA's art director and rendered for the AW27 lookbook.",
   roles: [
     {
       role: "designer",
@@ -65,7 +65,7 @@ const TM_PLAN: ProjectPlan = {
       role: "textile_specialist",
       count: 1,
       responsibility: "Builds the capsule's fabric board, sets scale and finish, and proposes a fabrication or colourway alternative per look.",
-      why: "Winter outerwear lives or dies by its cloth.",
+      why: "A winter capsule lives or dies by its cloth.",
     },
     {
       role: "3d_artist",
@@ -109,7 +109,7 @@ const TM_PLAN: ProjectPlan = {
       key: "m2",
       title: "Line versions of the three looks",
       dueInDays: 28,
-      deliverables: ["A line version of the coat, the jacket and the dress, each with a design note"],
+      deliverables: ["A line version of the shirt, the trousers and the dress, each with a design note"],
     },
     {
       key: "m3",
@@ -128,7 +128,7 @@ const TM_PLAN: ProjectPlan = {
     {
       key: "t1",
       title: "Map the palette to the looks",
-      description: "Assign the brief's six colours to shell, lining and details of the coat, jacket and dress; no more than two accents per look.",
+      description: "Assign the brief's six colours to the body, collar and details of the shirt, trousers and dress; no more than two accents per look.",
       role: "designer",
       milestoneKey: "m1",
       dependsOn: [],
@@ -144,23 +144,23 @@ const TM_PLAN: ProjectPlan = {
     {
       key: "t3",
       title: "Prepare the blocks on the dress form",
-      description: "Load TOLA's coat, jacket and dress blocks, check their scale against the dress form and set the atelier environment.",
+      description: "Load TOLA's shirt, trousers and dress blocks, check their scale against the dress form and set the atelier environment.",
       role: "3d_artist",
       milestoneKey: "m1",
       dependsOn: [],
     },
     {
       key: "t4",
-      title: "Coat: line version",
-      description: "First complete colour and cloth version of the coat, with a design note.",
+      title: "Shirt: line version",
+      description: "First complete colour and cloth version of the shirt, with a design note.",
       role: "designer",
       milestoneKey: "m2",
       dependsOn: ["t1", "t2", "t3"],
     },
     {
       key: "t5",
-      title: "Jacket: line version",
-      description: "First complete colour and cloth version of the jacket, with a design note.",
+      title: "Trousers: line version",
+      description: "First complete colour and cloth version of the trousers, with a design note.",
       role: "textile_specialist",
       milestoneKey: "m2",
       dependsOn: ["t1", "t2", "t3"],
@@ -224,7 +224,7 @@ const TM_PLAN: ProjectPlan = {
   ],
   evaluationCriteria: TM_CRITERIA.map((c) => ({ key: c.id, name: c.name, description: c.description, weight: c.weight })),
   deliverables: [
-    "Three looks (coat, jacket, dress) signed off by TOLA's art director",
+    "Three looks (shirt, trousers, dress) signed off by TOLA's art director",
     "One colourway or fabrication alternative per look",
     "Front, back and three-quarter renders of each signed-off look",
     "A 150-word capsule statement",
@@ -242,13 +242,13 @@ const tashkentModernism: SeedBrief = {
   houseKey: H.tola,
   createdByKey: P.dildora,
   language: "en",
-  title: "Tashkent Modernism — AW27 outerwear capsule",
+  title: "Tashkent Modernism — AW27 capsule",
   summary:
-    "Develop the colour and cloth of a three-look AW27 capsule on TOLA's core coat, jacket and dress, taking the city's modernist architecture as the source.",
+    "Develop the colour and cloth of a three-look AW27 capsule on TOLA's core shirt, trousers and dress, taking the city's modernist architecture as the source.",
   creativeDirection:
     "After 1966 Tashkent rebuilt itself in concrete, brick and ceramic mosaic: sun-screens over facades, terracotta under the render, mosaic panels gone soft turquoise in the sun. We want that city as cloth, not printed on it. Keep TOLA's straight, layered cut and let colour and the surface of the fabric do the work. Concrete sand is the ground, brick terracotta the warmth, mosaic teal the one cool note; ochre and indigo only as accents. Texture should read from a metre away. Ornament should not appear at all.",
   targetAudience:
-    "Women aged 25 to 40 in Tashkent, Almaty and Istanbul who work in offices and studios, buy a few pieces a season and keep them for years. Their outerwear has to handle a Tashkent winter (cold mornings, mild afternoons) and still look considered at dinner.",
+    "Women aged 25 to 40 in Tashkent, Almaty and Istanbul who work in offices and studios, buy a few pieces a season and keep them for years. Their clothes have to work through a Tashkent winter (layered on cold mornings, light by the afternoon) and still look considered at dinner.",
   identity: {
     palette: [COLOUR.concreteSand, COLOUR.brickTerracotta, COLOUR.mosaicTeal, COLOUR.ochre, COLOUR.indigoNight, COLOUR.chalk],
     paletteNames: ["Concrete sand", "Brick terracotta", "Mosaic teal", "Ochre", "Indigo night", "Chalk"],
@@ -262,7 +262,7 @@ const tashkentModernism: SeedBrief = {
     ],
   },
   requirements: [
-    "Work on TOLA's three core blocks in the project library: coat, jacket and dress. No new silhouettes; this capsule is a colour and cloth development.",
+    "Work on TOLA's three core blocks in the project library: shirt, trousers and dress. No new silhouettes; this capsule is a colour and cloth development.",
     "Use only the brief's palette, with at most two accent colours per look.",
     "Shell fabrics in natural fibres (wool, cotton, silk, linen); linings in cotton or silk.",
     "Every version carries a design note that says why, not only what.",
@@ -271,7 +271,7 @@ const tashkentModernism: SeedBrief = {
     "Present on the dress form in the atelier or studio environment.",
   ],
   deliverables: [
-    "Three looks (coat, jacket, dress) signed off by TOLA's art director",
+    "Three looks (shirt, trousers, dress) signed off by TOLA's art director",
     "One colourway or fabrication alternative per look",
     "Front, back and three-quarter renders of each signed-off look",
     "A 150-word capsule statement",
@@ -377,9 +377,9 @@ const secondLife: SeedBrief = {
   createdByKey: P.freja,
   language: "en",
   title: "Second Life — evening pieces from our archive",
-  summary: "Two evening pieces, a dress and a coat, made only from the cloth in Halde Mørk's deadstock archive.",
+  summary: "Two evening pieces, a dress and a pair of trousers, made only from the cloth in Halde Mørk's deadstock archive.",
   creativeDirection:
-    "Our archive holds velvet, satin, lamé and gabardine left over from ten years of collections. We want evening pieces that look intended, not salvaged: deep colour, one point of light, nothing added that we would have to buy.",
+    "Our archive holds velvet, satin, jacquard and coating wool left over from ten years of collections. We want evening pieces that look intended, not salvaged: deep colour, one point of light, nothing added that we would have to buy.",
   targetAudience: "Women aged 30 to 55 in Copenhagen, Stockholm and Berlin who buy an evening piece to wear for a decade.",
   identity: {
     palette: [COLOUR.aubergine, COLOUR.bottleBlack, COLOUR.oxblood, COLOUR.oldGold, COLOUR.eveningGround],
@@ -389,13 +389,13 @@ const secondLife: SeedBrief = {
     references: ["Candle-lit interiors", "Darned and mended textiles", "Scandinavian evening tailoring"],
   },
   requirements: [
-    "Use only the archive fabrics: velvet, silk satin, metallic lamé and wool gabardine.",
-    "One dress and one coat.",
-    "No more than one metallic element per piece.",
+    "Use only the archive fabrics: velvet, crêpe satin, floral jacquard and coating wool.",
+    "One dress and one pair of trousers.",
+    "No more than one patterned element per piece.",
     "Present in the evening environment.",
   ],
   deliverables: [
-    "A signed-off dress and coat",
+    "A signed-off dress and trousers",
     "Evening renders: front, back, three-quarter",
     "A note on which archive cloth each piece uses",
   ],
@@ -428,7 +428,7 @@ const secondLife: SeedBrief = {
   ],
   compensation: {
     kind: "paid",
-    detail: "EUR 4,000 design fee for the selected team and a production run of the selected coat in AW26, credited to the team.",
+    detail: "EUR 4,000 design fee for the selected team and a production run of the selected trousers in AW26, credited to the team.",
   },
   ipTerms: HM_IP,
   portfolioPolicy: "after_decision",
@@ -458,7 +458,7 @@ const archiveTailoring: SeedBrief = {
     references: ["Dry stone walls", "Sea glass", "Unlined summer tailoring"],
   },
   requirements: [
-    "Archive cloth only: wool gabardine, linen, cotton poplin.",
+    "Archive cloth only: wool herringbone, linen and poplin.",
     "A jacket and trousers on our blocks.",
     "Unlined or half-lined; show the lining decision.",
     "Two colourways.",

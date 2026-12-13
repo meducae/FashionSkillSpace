@@ -6,7 +6,7 @@
  *      designer through talent search.
  * Writes data: QA server only. AI runs use the labelled test double.
  */
-import type { ReviewDTO, VersionSummary } from "../src/contracts/domain";
+import type { EvidenceDTO, ReviewDTO, VersionSummary } from "../src/contracts/domain";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
 import { requiresMutations } from "./support/env";
@@ -128,19 +128,36 @@ test("B4 · the art director scores the brief's criteria and approves", async ({
   await page.getByRole("button", { name: "Approve" }).click();
 
   const api = await apiAs(director.user.handle);
-  await expect.poll(async () => (await json<ReviewDTO>(await api.get(`/api/reviews/${review.id}`))).status, { timeout: 30_000 }).toBe("approved");
-  const decided = await json<ReviewDTO>(await api.get(`/api/reviews/${review.id}`));
-  expect(decided.decisions.at(-1)?.reviewer.id).toBe(director.user.id);
-  expect(decided.decisions.at(-1)?.criteriaScores.every((s) => s.score === 4)).toBe(true);
+  // GET /api/reviews/:id → { review, evidence } (evidence recorded by the decision).
+  type ReviewRead = { review: ReviewDTO; evidence: EvidenceDTO[] };
+  await expect.poll(async () => (await json<ReviewRead>(await api.get(`/api/reviews/${review.id}`))).review.status, { timeout: 30_000 }).toBe("approved");
+  const decided = await json<ReviewRead>(await api.get(`/api/reviews/${review.id}`));
+  expect(decided.review.decisions.at(-1)?.reviewer.id).toBe(director.user.id);
+  expect(decided.review.decisions.at(-1)?.criteriaScores.every((s) => s.score === 4)).toBe(true);
+  // Evidence only from the verifiable event: the designer is credited on the approved version.
+  const mine = decided.evidence.filter((e) => e.user.id === designer.user.id);
+  expect(mine.length, "approval records evidence for the credited designer").toBeGreaterThan(0);
+  expect(mine.every((e) => e.kind === "approved_version" && e.verifier?.id === director.user.id && e.version?.id === saved.id)).toBe(true);
   await api.dispose();
 });
 
-test("B5 · the approval becomes verified evidence on the designer's Folio", async ({ page }) => {
+test("B5 · the approval becomes verified evidence on the designer's Folio, redacted for people outside the project", async ({ page }) => {
+  // Signed out: the brief project is not visible, so the new item shows who verified it and the criteria scores,
+  // but not the project's details or version (privacy before proof).
+  await page.goto(`/u/${designer.user.handle}`);
+  const ledger = page.getByRole("region", { name: /Evidence/ }).or(page.locator("#evidence")).first();
+  await expect(ledger).toContainText("Approved version");
+  await expect(ledger).toContainText(director.user.name);
+  await expect(ledger).toContainText("4 of 5");
+  await expect(ledger).not.toContainText(fx.project.title);
+});
+
+test("B5b · the designer sees the full evidence item, with the approved version", async ({ page, context }) => {
+  await signInContext(context, designer.user.handle);
   await page.goto(`/u/${designer.user.handle}`);
   const ledger = page.getByRole("region", { name: /Evidence/ }).or(page.locator("#evidence")).first();
   await expect(ledger).toContainText(`V${saved.number}`);
   await expect(ledger).toContainText(director.user.name);
-  await expect(ledger).toContainText("Approved version");
 });
 
 test("B6 · the house finds the designer through talent search", async ({ page, context }) => {

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { SkillScore } from "@/contracts/domain";
 import type { SkillId } from "@/contracts/skills";
 import { BandMark } from "@/features/shell/band-mark";
-import { cx, Eyebrow } from "@/features/shell/editorial";
+import { cx } from "@/features/shell/editorial";
 import { getSkillLabels } from "@/features/shell/labels-server";
 
 /**
@@ -27,14 +27,12 @@ export async function SkillBands({
     <section id="skills" aria-labelledby="skills-title" className="scroll-mt-28 py-14 lg:py-20">
       <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-12">
         <header className="lg:col-span-4">
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <h2 id="skills-title" className="mt-3 font-display text-display-md">
+          <h2 id="skills-title" className="mt-3 font-display text-display-md font-bold">
             {t("title")}
           </h2>
-          <p className="mt-3 max-w-[40ch] text-body-sm text-ink-2">{t("lede")}</p>
           {method ? (
             <details className="group mt-6 border-t border-line pt-4">
-              <summary className="cursor-pointer list-none text-ui-sm tracking-caps text-ink uppercase marker:hidden">
+              <summary className="cursor-pointer list-none text-ui-md text-ink marker:hidden">
                 <span className="mr-2 inline-block transition-transform group-open:rotate-45">+</span>
                 {t("method")}
               </summary>
@@ -63,7 +61,7 @@ export async function SkillBands({
                       <p className="font-display text-display-xs">{labels.name(s.skillId)}</p>
                       {evidenceNote ? <p className="mt-1 text-ui-md text-ink-3">{evidenceNote}</p> : null}
                     </div>
-                    <p className="flex items-center gap-2 self-start pt-1.5 font-mono text-label text-ink uppercase lg:justify-start">
+                    <p className="flex items-center gap-2 self-start pt-1.5 text-ui-md text-ink lg:justify-start">
                       <BandMark band={s.band} />
                       {labels.band(s.band)}
                     </p>
@@ -75,7 +73,7 @@ export async function SkillBands({
                       >
                         <span className="absolute inset-y-[-1px] left-0 bg-ink" style={{ width: `${Math.max(2, Math.min(100, s.score))}%` }} />
                       </div>
-                      <p className="flex flex-wrap items-baseline justify-between gap-x-4 font-mono text-ui-sm text-ink-3">
+                      <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-ui-md text-ink-2">
                         <span>{t("basedOn", { items: s.evidenceCount, projects: s.projectCount })}</span>
                         <Link
                           href={`/u/${encodeURIComponent(handle)}?skill=${s.skillId}#evidence`}

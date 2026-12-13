@@ -131,7 +131,7 @@ function Chip({ icon, children, title }: { icon: IconName; children: ReactNode; 
   return (
     <li
       title={title}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-xs border border-line px-1.5 py-0.5 text-(length:--ui-fs-xs) text-ink-2"
+      className="inline-flex max-w-full items-center gap-1.5 rounded-control bg-surface-2 px-2 py-0.5 text-(length:--ui-fs-xs) text-ink-2"
     >
       <Icon name={icon} size={12} className="shrink-0 text-ink-3" />
       <span className="truncate">{children}</span>
@@ -175,7 +175,7 @@ export function ContextChips({ context, className }: { context: AiContextSummary
                   width={40}
                   height={40}
                   loading="lazy"
-                  className="size-10 rounded-xs border border-line bg-(color:--a-viewport) object-cover"
+                  className="size-10 rounded-media bg-(color:--a-viewport) object-cover"
                 />
               ))
             ) : (

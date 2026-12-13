@@ -48,7 +48,7 @@ describe("privacy", () => {
     });
     const note = createNote(w.ctx, { id: "u-ad" }, { designId, kind: "note", body: "Confidential", anchor: null, versionId: v2.id, parentId: null });
     const review = requestReview(w.ctx, { id: "u-des" }, { designId, versionId: v2.id, baseVersionId: null, title: "Sign-off", message: "", reviewerIds: ["u-ad"] });
-    decideReview(w.ctx, { id: "u-ad" }, review.id, { decision: "approve", criteriaScores: [], summary: "Yes" });
+    decideReview(w.ctx, { id: "u-ad" }, review.id, { decision: "approve", criteriaScores: [], summary: "Unreleased capsule: approve the colour" });
     const image = await uploadImage(w.ctx, { id: "u-des" }, priv, PNG);
     ids = { designId, v2: v2.id, reviewId: review.id, noteId: note.id, imageHash: image.hash };
   });
@@ -95,7 +95,8 @@ describe("privacy", () => {
     const mine = own.evidence.find((e) => e.id === item.id)!;
     expect(mine.redacted).toBe(false);
     expect(mine.project?.id).toBe(priv);
-    expect(mine.statement).toContain("Unreleased");
+    // The statement quotes the VERIFIER (their decision summary), never the contributor's own notes.
+    expect(mine.statement).toBe("Unreleased capsule: approve the colour");
   });
 
   it("publishing from a private project is refused (IP rule); public work becomes public", async () => {

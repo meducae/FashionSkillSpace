@@ -14,7 +14,7 @@ export function Skeleton({ className, style }: { className?: string; style?: CSS
       aria-hidden
       style={style}
       className={cx(
-        "block rounded-xs bg-(color:--ui-skeleton) animate-[ui-breathe_1.8s_ease-in-out_infinite]",
+        "block rounded-(--ui-r-control) bg-(color:--ui-skeleton) animate-[ui-breathe_1.8s_ease-in-out_infinite]",
         // Nothing loops in the workspace (design-system §7): a static placeholder there.
         "in-data-[density=workspace]:animate-none",
         className,
@@ -61,7 +61,7 @@ export function EmptyState({ title, description, icon, action, align = "center",
       <p
         className={cx(
           "m-0 text-ink",
-          size === "page" ? "font-display text-display-xs" : "text-(length:--ui-fs-md) font-medium",
+          size === "page" ? "font-display text-display-xs font-semibold" : "text-(length:--ui-fs-md) font-medium",
         )}
       >
         {title}
@@ -78,12 +78,13 @@ export function EmptyState({ title, description, icon, action, align = "center",
 
 export type AlertTone = "info" | "success" | "warning" | "danger" | "ai";
 
-const ALERT: Record<AlertTone, { glyph: GlyphName; rule: string; ink: string }> = {
-  info: { glyph: "info", rule: "before:bg-info", ink: "text-info" },
-  success: { glyph: "success", rule: "before:bg-success", ink: "text-success" },
-  warning: { glyph: "warning", rule: "before:bg-warning", ink: "text-warning" },
-  danger: { glyph: "error", rule: "before:bg-danger", ink: "text-danger" },
-  ai: { glyph: "ai", rule: "before:bg-ai", ink: "text-ai" },
+/** A soft container tinted by the tone (no outline, no side rule): tonal separation (brief §06). */
+const ALERT: Record<AlertTone, { glyph: GlyphName; tint: string; ink: string }> = {
+  info: { glyph: "info", tint: "bg-info/9", ink: "text-info" },
+  success: { glyph: "success", tint: "bg-success/9", ink: "text-success" },
+  warning: { glyph: "warning", tint: "bg-warning/10", ink: "text-warning" },
+  danger: { glyph: "error", tint: "bg-danger/9", ink: "text-danger" },
+  ai: { glyph: "ai", tint: "bg-ai/9", ink: "text-ai" },
 };
 
 export interface InlineAlertProps {
@@ -96,7 +97,7 @@ export interface InlineAlertProps {
 }
 
 /**
- * A message in the flow of the page: a 2px tone rule on the left, no tinted box.
+ * A message in the flow of the page: a soft container tinted by its tone, with the tone's icon.
  * Danger/warning are announced (role="alert"); info/success/ai are polite (role="status").
  */
 export function InlineAlert({ tone = "info", title, children, action, className }: InlineAlertProps) {
@@ -105,9 +106,8 @@ export function InlineAlert({ tone = "info", title, children, action, className 
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
       className={cx(
-        "relative flex items-start gap-2.5 py-2 pr-2 pl-3.5 font-text",
-        "before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:rounded-pill before:content-['']",
-        a.rule,
+        "relative flex items-start gap-2.5 rounded-(--ui-r-field) py-3 pr-3 pl-3.5 font-text",
+        a.tint,
         className,
       )}
     >

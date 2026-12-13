@@ -127,7 +127,8 @@ function GroupIndicator() {
       selectionKey={[...state.selectedKeys].join("|")}
       className={cx(
         "-z-10 h-(--ind-h) w-(--ind-w) translate-x-(--ind-x) translate-y-(--ind-y) data-ready:duration-(--a-dur-2)",
-        "rounded-(--ui-r-control) bg-(color:--ui-tone-3)",
+        // rail: the active tool is tinted with the selection colour (its icon is `selection` too)
+        "rounded-(--ui-r-control) bg-selection/15",
         "in-data-[variant=segmented]:rounded-pill in-data-[variant=segmented]:bg-(color:--ui-seg-thumb) in-data-[variant=segmented]:shadow-[var(--ui-shadow-raise)]",
       )}
     />

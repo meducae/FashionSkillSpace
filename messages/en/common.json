@@ -1,6 +1,6 @@
 {
   "brand": "ATELIER 3D",
-  "tagline": "Create. Collaborate. Prove. Get hired.",
+  "tagline": "Make it. Prove it.",
   "meta": {
     "description": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry."
   },
@@ -39,6 +39,47 @@
     "vestEmbroidered": {
       "alt": "A short sleeveless vest densely embroidered with gold cord and set with rows of round buttons, on a dress form.",
       "caption": "Vest, Albania, fourth quarter of the 19th century. Silk, metal, wool. The Met, CC0."
+    },
+    "oliveJacket": {
+      "alt": "A model in a structured olive jacket with a high collar, one hand raised to her hair."
+    },
+    "hoodOnWhite": {
+      "alt": "A figure in a dark hooded jacket and knit beanie, seen from behind against a white ground."
+    },
+    "coatArcade": {
+      "alt": "A woman in a pale coat standing in a long stone arcade."
+    },
+    "skateMotion": {
+      "alt": "A skateboarder mid-trick under a stone archway, the board flipping below."
+    },
+    "twoDancers": {
+      "alt": "Two people in matching patterned outfits striding across a brick plaza."
+    },
+    "figureFog": {
+      "alt": "A lone figure in dark clothing walking into dense fog."
+    },
+    "hoodMist": {
+      "alt": "A person in a hooded sweatshirt photographing misty hills."
+    },
+    "furParka": {
+      "alt": "A woman in a parka with a fur-trimmed hood on a steel bridge."
+    },
+    "pufferCrouch": {
+      "alt": "A runner in a quilted puffer jacket crouching to tie a shoe."
+    },
+    "tailoredPortrait": {
+      "alt": "A man in a black tailored jacket, resting his head on his hand."
+    },
+    "coatWall": {
+      "alt": "A smiling woman in a black coat against a concrete wall."
+    },
+    "denimJacket": {
+      "alt": "A man in a denim jacket and red cap leaning in a doorway."
+    },
+    "fernHood": {
+      "alt": "A hooded figure holding a fern frond across the face by the sea."
     }
-  }
+  },
+  "demoShort": "Demo",
+  "demoExplain": "Fictional houses, people and work created to show how ATELIER 3D works."
 }

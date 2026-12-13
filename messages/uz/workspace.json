@@ -25,10 +25,11 @@
     "redo": "Qayta bajarish",
     "exportGlb": "GLB eksport (CLO 3D, Blender, Browzwear uchun)",
     "shortcuts": "Tezkor tugmalar",
-    "requestSignoff": "Koʻrib chiqishni soʻrash",
+    "requestSignoff": "Tasdiqlashga yuborish",
     "signoffPending": "Tasdiqlash kutilmoqda · ochish",
     "saveVersion": "Versiyani saqlash",
-    "share": "Ulashish"
+    "share": "Ulashish",
+    "saveWhileViewing": "Oldingi versiya ochiq"
   },
   "saveState": {
     "viewOnly": "Faqat koʻrish",
@@ -139,9 +140,10 @@
       "description": "Grafik kontekst yoʻqoldi, odatda kompyuter uyqu rejimidan keyin. Ishingiz saqlangan — koʻrinishni qayta yuklang."
     },
     "unknown": {
-      "title": "3D koʻrinish toʻxtadi",
-      "description": "Ishingiz saqlangan. Davom etish uchun koʻrinishni qayta yuklang."
-    }
+      "title": "3D koʻrinish ishlamay qoldi",
+      "description": "Izohlar, versiyalar va tasdiqlash ishlaydi."
+    },
+    "reload": "3D ni qayta yuklash"
   },
   "compare": {
     "nothing": "Hozircha solishtirish uchun oldingi versiya yoʻq.",
@@ -312,7 +314,9 @@
     "cameraSaved": "Bu obraz uchun kamera saqlangan.",
     "cameraKeep": "Shu kamerani saqlash",
     "cameraGo": "Saqlangan kameraga oʻtish",
-    "more": "Yana"
+    "more": "Yana",
+    "allFabrics": "Barcha matolar ({count})",
+    "fewerFabrics": "Kamroq"
   },
   "notes": {
     "filter": "Izohlarni koʻrsatish",
@@ -385,7 +389,6 @@
       "import": "Import qilingan"
     },
     "approvedParallelHelp": "Parallel variant sifatida tasdiqlangan. Qabul qilish liniyani almashtiradi.",
-    "noPreview": "Prevyu yoʻq",
     "noPreviewHelp": "Prevyular versiya atelyeda saqlanganda olinadi.",
     "collapse": "Versiyalar shkalasini yigʻish",
     "expand": "Versiyalar shkalasini yoyish"
@@ -494,7 +497,7 @@
   },
   "adopt": {
     "title": "«{name}» liniyaga qabul qilinsinmi?",
-    "explain": "«{name}» ning V{number} versiyasi mualliflari saqlangan holda yangi versiya sifatida liniyaga aylanadi. Uni parallel variant sifatida qoldirish uchun tasdiqlash orqali maʼqullang.",
+    "explain": "«{name}»ning V{number} versiyasi mualliflari saqlangan holda yangi versiya sifatida liniyaga aylanadi. Uni parallel variant sifatida qoldirish uchun tasdiqlash orqali maʼqullang.",
     "confirm": "Liniyaga qabul qilish",
     "done": "Liniyaga V{number} sifatida qabul qilindi",
     "failed": "Muqobil qabul qilinmadi."
@@ -622,5 +625,17 @@
     "copyLink": "Kiyimga havolani nusxalash",
     "copied": "Havola nusxalandi",
     "copyFailed": "Havolani nusxalab boʻlmadi"
+  },
+  "partNames": {
+    "body": "Asosiy qism",
+    "collar": "Yoqa",
+    "buttons": "Tugmalar",
+    "button": "Tugma",
+    "front-panel": "Old boʻlak",
+    "button-detail": "Bezak tugma",
+    "trim": "Hoshiya",
+    "shell": "Ust qavat",
+    "lining": "Astar",
+    "waistband": "Belbogʻ"
   }
 }

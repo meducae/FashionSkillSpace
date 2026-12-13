@@ -320,6 +320,7 @@ export function decideSubmission(
       briefId: sub.briefId,
       status: input.status,
       deciderId: actor.id,
+      feedback: input.feedback,
     });
   });
   return {

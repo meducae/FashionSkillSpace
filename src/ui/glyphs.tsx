@@ -31,7 +31,7 @@ export type GlyphName = Extract<
   | "approve"
   | "request-changes"
   | "history"
-  | "close"
+  | "fabric"
 >;
 
 export type GlyphProps = Omit<IconProps, "name"> & { name: GlyphName };

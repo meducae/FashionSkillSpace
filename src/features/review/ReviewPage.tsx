@@ -4,6 +4,9 @@
  * why (design note, credits), the notes, the brief's criteria scored 1–5, and the decision. After approval the page
  * shows exactly which evidence was recorded, for whom, with which skills — the moment work becomes proof.
  */
+import { displayPartName } from "@/features/workspace/data/part-name";
+import { usePartNames } from "@/features/workspace/data/usePartNames";
+import { RelativeTime } from "@/features/workspace/ui/RelativeTime";
 import { useDates } from "@/features/workspace/ui/dates";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -40,10 +43,11 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
 
   const { proposed, base, baseAsset } = data;
   const parts = useMemo(() => new Map(baseAsset.manifest.parts.map((p) => [p.id, p])), [baseAsset]);
+  const partNames = usePartNames();
   const fabrics = useMemo(() => new Map(data.fabrics.map((f) => [f.id, f])), [data.fabrics]);
   const ctx: DescribeContext = useMemo(
     () => ({
-      partName: (id) => parts.get(id)?.name ?? null,
+      partName: (id) => (parts.has(id) ? displayPartName(parts.get(id)!.name, id, partNames) : null),
       partOrder: (id) => parts.get(id)?.materialIndex ?? 9999,
       fabric: (id) => {
         const f = fabrics.get(id);
@@ -53,7 +57,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
       accessoryAssetId: (accId) => proposed.state.accessories.find((a) => a.id === accId)?.assetId ?? null,
       colourName: (hex) => data.colourNames[hex.toLowerCase()] ?? null,
     }),
-    [parts, fabrics, locale, data.assetNames, data.colourNames, baseAsset, proposed.state.accessories],
+    [parts, partNames, fabrics, locale, data.assetNames, data.colourNames, baseAsset, proposed.state.accessories],
   );
   const groups = useMemo(() => (base ? describeChanges(diffStates(base.state, proposed.state), ctx) : []), [base, proposed, ctx]);
 
@@ -105,28 +109,32 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
 
   return (
     <Surface kind="editorial" className={frameClass}>
-      <header className="flex h-11 items-center gap-2 border-b border-line">
-        <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-sm">
-          <Link href={`/projects/${data.project.id}`} variant="quiet" className="max-w-56 truncate px-1 text-ink-2">
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line py-2 sm:h-11 sm:flex-nowrap sm:py-0">
+        <nav aria-label={t("breadcrumb")} className="flex w-full min-w-0 items-center gap-1 text-ui-sm sm:w-auto">
+          <Link href={`/projects/${data.project.id}`} variant="quiet" className="hidden max-w-56 truncate px-1 text-ink-2 sm:inline">
             {data.project.title}
           </Link>
-          <span aria-hidden className="text-ink-3">/</span>
-          <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="max-w-48 truncate px-1 text-ink-2">
+          <span aria-hidden className="hidden text-ink-3 sm:inline">/</span>
+          <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="max-w-[40%] shrink-0 truncate px-1 text-ink-2 sm:max-w-48">
             {data.design.title}
           </Link>
           <span aria-hidden className="text-ink-3">/</span>
-          <h1 className="truncate px-1 text-ink">{review.title}</h1>
+          <h1 className="min-w-0 truncate px-1 text-ink">{review.title}</h1>
         </nav>
         <StatusTag status={review.status} />
-        {data.project.isSeed && <DemoDataBadge />}
+        {data.project.isSeed && (
+          <span className="text-ui-sm text-ink-3">
+            <DemoDataBadge />
+          </span>
+        )}
         <span className="flex-1" />
-        <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="text-ui-sm">
+        <Link href={`/projects/${data.project.id}/atelier/${data.design.id}`} variant="quiet" className="text-ui-sm whitespace-nowrap">
           {t("openAtelier")}
         </Link>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <main className="flex min-w-0 flex-col gap-8 py-6 lg:pr-8">
+        <div className="flex min-w-0 flex-col gap-8 py-6 lg:pr-8">
           <section aria-labelledby="compare-h" className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="compare-h" className="font-display text-display-xs text-ink">
@@ -138,14 +146,14 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               </span>
             </div>
             {/* Reviewers judge colour on neutral grey: the compare stage is an atelier island on paper. */}
-            <Surface kind="atelier" className="rounded-none p-3">
+            <Surface kind="atelier" className="rounded-surface p-3">
               <ReviewCompare proposed={proposed} base={base} manifest={baseAsset.manifest} />
             </Surface>
           </section>
 
           <section aria-labelledby="why-h" className="grid gap-6 xl:grid-cols-2">
             <div className="flex flex-col gap-3">
-              <h2 id="why-h" className="text-label text-ink-3 uppercase">
+              <h2 id="why-h" className="text-ui-sm font-medium text-ink-2">
                 {t("why.title")}
               </h2>
               <ol className="flex flex-col gap-4">
@@ -173,19 +181,19 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               </ol>
               {review.message && (
                 <div className="flex flex-col gap-1 border-t border-line pt-3">
-                  <p className="text-label text-ink-3 uppercase">{t("why.request", { name: review.requestedBy.name })}</p>
+                  <p className="text-ui-sm font-medium text-ink-2">{t("why.request", { name: review.requestedBy.name })}</p>
                   <p className="text-ui-md text-ink-2">{review.message}</p>
                 </div>
               )}
             </div>
             <div className="flex flex-col gap-3">
-              <h2 className="text-label text-ink-3 uppercase">{t("changes.title", { count: countItems(groups) })}</h2>
+              <h2 className="text-ui-sm font-medium text-ink-2">{t("changes.title", { count: countItems(groups) })}</h2>
               {base ? <ChangeList groups={groups} /> : <p className="text-ui-md text-ink-3">{t("changes.first")}</p>}
             </div>
           </section>
 
           <section aria-labelledby="notes-h" className="flex flex-col gap-3">
-            <h2 id="notes-h" className="text-label text-ink-3 uppercase">
+            <h2 id="notes-h" className="text-ui-sm font-medium text-ink-2">
               {t("notes.title", { count: data.notes.length })}
             </h2>
             {data.notes.length === 0 ? (
@@ -195,13 +203,13 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                 {data.notes.map((n) => (
                   <li key={n.id} className="flex flex-col gap-1 border-b border-line py-3">
                     <p className="flex flex-wrap items-baseline gap-2 text-ui-sm text-ink-3">
-                      <span className="font-mono text-ink-2">#{n.number}</span>
+                      <span className="tabular-nums text-ink-2">#{n.number}</span>
                       <span className="text-ink">{n.kind === "ai" ? t("notes.ai") : (n.author?.name ?? "—")}</span>
                       {n.kind === "fit" && <span className="text-warning">{t("notes.fit")}</span>}
-                      {n.anchor?.partId && <span>· {parts.get(n.anchor.partId)?.name ?? n.anchor.partId}</span>}
+                      {n.anchor?.partId && <span>· {displayPartName(parts.get(n.anchor.partId)?.name, n.anchor.partId, partNames)}</span>}
                       {n.resolvedAt && <span>· {t("notes.resolved")}</span>}
                       <time className="ml-auto" dateTime={n.createdAt}>
-                        {dates.relative(n.createdAt, now)}
+                        <RelativeTime value={n.createdAt} now={now} />
                       </time>
                     </p>
                     <p className="text-ui-md whitespace-pre-wrap text-ink">{n.body}</p>
@@ -210,14 +218,14 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               </ul>
             )}
           </section>
-        </main>
+        </div>
 
         <aside aria-label={t("decision.label")} className="flex flex-col gap-6 border-l border-line bg-surface px-5 py-6">
           {review.status === "approved" || evidence.length > 0 ? <EvidenceRecorded evidence={evidence} /> : null}
 
           {review.decisions.length > 0 && (
             <section aria-labelledby="decisions-h" className="flex flex-col gap-3">
-              <h2 id="decisions-h" className="text-label text-ink-3 uppercase">
+              <h2 id="decisions-h" className="text-ui-sm font-medium text-ink-2">
                 {t("decisions.title")}
               </h2>
               {review.decisions.map((d) => {
@@ -237,14 +245,14 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                           scoreMap[c.id] !== undefined ? (
                             <div key={c.id} className="contents">
                               <dt className="text-ink-3">{c.name}</dt>
-                              <dd className="font-mono text-ink">
+                              <dd className="tabular-nums text-ink">
                                 {scoreMap[c.id]}/{SCORE_MAX}
                               </dd>
                             </div>
                           ) : null,
                         )}
                         <dt className="text-ink-2">{t("decision.weighted")}</dt>
-                        <dd className="font-mono text-ink">{dates.number(weightedScore(criteria, scoreMap), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+                        <dd className="tabular-nums text-ink">{dates.number(weightedScore(criteria, scoreMap), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
                       </dl>
                     )}
                     <p className="text-ui-xs text-ink-3">{dates.dateTime(d.createdAt)}</p>
@@ -266,13 +274,13 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
                 <fieldset className="flex flex-col gap-4">
                   <legend className="mb-2 flex w-full items-baseline justify-between text-ui-sm text-ink-2">
                     <span>{t("decision.criteria")}</span>
-                    <span className="font-mono text-ink">{total > 0 ? `${dates.number(total, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${SCORE_MAX}` : "—"}</span>
+                    <span className="tabular-nums text-ink">{total > 0 ? `${dates.number(total, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / ${SCORE_MAX}` : "—"}</span>
                   </legend>
                   {criteria.map((c) => (
                     <div key={c.id} className="flex flex-col gap-1.5">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="text-ui-md text-ink">{c.name}</span>
-                        <span className="font-mono text-ui-xs text-ink-3">{c.weight}%</span>
+                        <span className="tabular-nums text-ui-xs text-ink-3">{c.weight}%</span>
                       </div>
                       {c.description && <p className="text-ui-xs text-ink-3">{c.description}</p>}
                       <ToggleButtonGroup
@@ -371,12 +379,12 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
               {viewerId === review.requestedBy.id && <p className="text-ui-sm text-ink-3">{t("decision.waitingYou")}</p>}
               {criteria.length > 0 && (
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-label text-ink-3 uppercase">{t("pending.criteria")}</h3>
+                  <h3 className="text-ui-sm font-medium text-ink-2">{t("pending.criteria")}</h3>
                   <dl className="grid grid-cols-[1fr_auto] border-t border-line text-ui-sm">
                     {criteria.map((c) => (
                       <div key={c.id} className="contents">
                         <dt className="border-b border-line py-1.5 text-ink">{c.name}</dt>
-                        <dd className="border-b border-line py-1.5 font-mono text-ink-3">{c.weight}</dd>
+                        <dd className="border-b border-line py-1.5 tabular-nums text-ink-3">{c.weight}</dd>
                       </div>
                     ))}
                   </dl>

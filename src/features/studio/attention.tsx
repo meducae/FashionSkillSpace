@@ -116,7 +116,12 @@ export async function AttentionList({ attention }: { attention: AttentionDTO }) 
                   </p>
                   <p className="flex flex-wrap items-center gap-2 text-ui-md text-ink-2">
                     {ti("as", { roles: inv.roles.map((r) => roles.name(r)).join(", ") })}
-                    {inv.isSeed ? <DemoDataMark /> : null}
+                    {inv.isSeed ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <DemoDataMark />
+                      </>
+                    ) : null}
                   </p>
                   {inv.message ? <p className="border-l border-line-strong pl-3 text-ui-md text-ink-2">{inv.message}</p> : null}
                   <InvitationActions invitationId={inv.id} openHref={href} />

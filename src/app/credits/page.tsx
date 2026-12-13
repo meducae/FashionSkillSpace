@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Eyebrow, Frame } from "@/features/shell/editorial";
+import { Frame } from "@/features/shell/editorial";
 import { safeExternalUrl } from "@/features/shell/routes";
 
 /**
@@ -133,7 +133,7 @@ async function software(): Promise<{ name: string; version: string; license: str
 
 function Band({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-4 border-t border-ink pt-5 pb-12 lg:grid-cols-12">
+    <section className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-4 border-t border-line pt-5 pb-12 lg:grid-cols-12">
       <h2 className="font-display text-display-sm lg:col-span-3">{title}</h2>
       <div className="lg:col-span-9">{children}</div>
     </section>
@@ -154,9 +154,8 @@ export default async function CreditsPage() {
   return (
     <>
       <Frame className="pt-10 pb-6 lg:pt-14">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
         <div className="mt-3 mb-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="font-display text-display-lg font-light lg:col-span-7">{t("title")}</h1>
+          <h1 className="font-display text-display-lg font-bold lg:col-span-7">{t("title")}</h1>
           <p className="max-w-[58ch] text-body-md text-ink-2 lg:col-span-5">{t("lede")}</p>
         </div>
 
@@ -168,7 +167,7 @@ export default async function CreditsPage() {
                 <p className="font-display text-display-xs">{f.family}</p>
                 <div className="text-body-sm text-ink-2">
                   <p>
-                    <span className="font-mono text-label text-ink-2 uppercase">{t("licence")}</span> {f.licence}
+                    <span className="text-ui-md text-ink-2">{t("licence")}</span> {f.licence}
                   </p>
                   {f.notices.map((n) => (
                     <p key={n} className="font-mono text-ui-sm">
@@ -185,7 +184,7 @@ export default async function CreditsPage() {
           <div className="border-b border-line py-4 text-body-sm text-ink-2">
             <p className="font-display text-display-xs text-ink">Phosphor Icons 2.1.1</p>
             <p className="mt-1">
-              <span className="font-mono text-label uppercase">{t("licence")}</span> MIT
+              <span className="text-ui-md">{t("licence")}</span> MIT
             </p>
             {phosphorNotice ? <p className="font-mono text-ui-sm">{phosphorNotice}</p> : null}
             <p className="mt-2">{t("custom")}</p>
@@ -197,8 +196,8 @@ export default async function CreditsPage() {
           {photos.items.length === 0 ? <p className="text-body-sm text-ink-2">{t("missing")}</p> : null}
           <ul className="divide-y divide-line border-y border-line">
             {photos.items.map((img) => (
-              <li key={img.key} className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[1fr_auto] md:gap-6">
-                <div className="text-body-sm">
+              <li key={img.key} className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-6">
+                <div className="min-w-0 text-body-sm [overflow-wrap:anywhere]">
                   <p className="text-ink">
                     {img.title}
                     {img.date ? <span className="text-ink-2"> · {img.date}</span> : null}
@@ -228,19 +227,19 @@ export default async function CreditsPage() {
           ) : (
             <ul className="divide-y divide-line border-y border-line">
               {library.map((a) => (
-                <li key={`${a.title}-${a.sourceUrl}`} className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[1fr_auto] md:gap-6">
-                  <div className="text-body-sm">
+                <li key={`${a.title}-${a.sourceUrl}`} className="grid grid-cols-1 gap-1 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-6">
+                  <div className="min-w-0 text-body-sm [overflow-wrap:anywhere]">
                     <p className="text-ink">
                       {a.title} <span className="text-ink-2">· {a.author}</span>
                     </p>
                     {a.attribution ? (
                       <p className="text-ui-md text-ink-2">
-                        <span className="font-mono text-label uppercase">{t("attribution")}</span> {a.attribution}
+                        <span className="text-ui-md">{t("attribution")}</span> {a.attribution}
                       </p>
                     ) : null}
                     {a.modifications ? (
                       <p className="text-ui-md text-ink-2">
-                        <span className="font-mono text-label uppercase">{t("modified")}</span> {a.modifications}
+                        <span className="text-ui-md">{t("modified")}</span> {a.modifications}
                       </p>
                     ) : null}
                   </div>

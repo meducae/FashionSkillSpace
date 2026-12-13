@@ -4,7 +4,7 @@
  */
 import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { CREATIVE_CRITERIA, creativeReviewSchema, type CreativeReview } from "@/contracts/ai";
-import type { DesignState, StandardView } from "@/contracts/design-state";
+import type { DesignState, PartOverride, StandardView } from "@/contracts/design-state";
 import { diffStates } from "@/lib/design-state";
 import { newId } from "@/lib/ids";
 import { requireProject } from "@/server/authz";
@@ -102,8 +102,12 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       const b = db.select().from(briefs).where(eq(briefs.id, project.briefId)).get();
       if (b) {
         const house = db.select({ name: brands.name }).from(brands).where(eq(brands.id, b.brandId)).get()?.name ?? "";
-        briefCriteria = b.evaluationCriteria.map((c) => ({ id: c.id, name: c.name, description: clip(c.description, 300), weight: c.weight }));
         briefRef = { id: b.id, title: b.title, house };
+      }
+      // The person may leave the brief out (a general creative review); the composer still offers it back.
+      if (b && input.withBrief !== false) {
+        const house = briefRef!.house;
+        briefCriteria = b.evaluationCriteria.map((c) => ({ id: c.id, name: c.name, description: clip(c.description, 300), weight: c.weight }));
         brief = {
           title: b.title,
           house,
@@ -206,7 +210,9 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       .all()
       .sort((a, b) => VIEW_ORDER.indexOf(a.view) - VIEW_ORDER.indexOf(b.view))
       .slice(0, MAX_VIEWS);
-    const views: AiContextImage[] = previewRows.map((p) => ({ ...p, source: "version_preview" as const }));
+    // A text-only review sends no images; the rendered views stay listed so the composer can offer them back.
+    const views: AiContextImage[] =
+      input.withViews === false ? [] : previewRows.map((p) => ({ ...p, source: "version_preview" as const }));
 
     const authorCredit = version.credits.find((c) => c.userId === version.authorId);
     const focusPart =
@@ -266,8 +272,16 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       previousDecisions,
       otherPieces,
       renderedViews: views.map((v) => v.view),
-      // Not shown to the model as text beyond this summary; kept for the context chips.
-      refs: { brief: briefRef },
+      // Never sent to the model (stripped in prompt()); kept for the context chips and the visual suggestions.
+      refs: {
+        brief: brief ? briefRef : null,
+        briefAvailable: briefRef,
+        availableViews: previewRows.map((p) => ({ view: p.view, blobHash: p.blobHash })),
+        looks: Object.fromEntries(manifestParts.map((p) => [p.id, { override: state.parts[p.id] ?? null, authoredColor: p.baseColor }])),
+        fabricInfo: catalog
+          ? Object.fromEntries(catalog.materials.map((m) => [m.id, { thumbnail: m.thumbnail, color: m.defaults.color, tintable: m.tintable }]))
+          : {},
+      },
     };
 
     const internal: Internal = {
@@ -360,7 +374,13 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
     const c = context as {
       piece: { title: string; category: string };
       version: { id: string; number: number };
-      refs?: { brief: { id: string; title: string; house: string } | null };
+      refs?: {
+        brief: { id: string; title: string; house: string } | null;
+        briefAvailable?: { id: string; title: string; house: string } | null;
+        availableViews?: { view: StandardView; blobHash: string }[];
+        looks?: Record<string, { override: PartOverride | null; authoredColor: string | null }>;
+        fabricInfo?: Record<string, { thumbnail: string; color: string; tintable: boolean }>;
+      };
       criteria: { standard: string[]; brief: unknown[] };
       changesFromPrevious: unknown[];
       openNotes: unknown[];
@@ -390,6 +410,10 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       partNames: Object.fromEntries(c.parts.map((p) => [p.id, p.name])),
       fabricNames: Object.fromEntries(c.fabricLibrary.map((f) => [f.id, f.name])),
       accessoryNames: Object.fromEntries((c.accessories ?? []).map((a) => [a.id, a.name])),
+      briefAvailable: c.refs?.briefAvailable ?? c.refs?.brief ?? null,
+      availableViews: (c.refs?.availableViews ?? []).map((v) => ({ view: v.view, url: blobUrl(v.blobHash) })),
+      looks: c.refs?.looks ?? {},
+      fabricInfo: c.refs?.fabricInfo ?? {},
     };
   },
 };

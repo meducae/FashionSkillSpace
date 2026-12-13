@@ -6,7 +6,7 @@ import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { BriefRow } from "@/features/discover/brief-row";
 import { DiscoverSection } from "@/features/discover/section";
 import { listBriefs } from "@/features/shell/data";
-import { cx, Eyebrow, Frame } from "@/features/shell/editorial";
+import { Frame, cx } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,22 +44,20 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
   return (
     <>
       <Frame className="pt-10 pb-6 lg:pt-14">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="max-w-[16ch] font-display text-display-lg lg:col-span-7">{t("title")}</h1>
-          <p className="max-w-[52ch] text-body-md text-ink-2 lg:col-span-5">{t("lede")}</p>
+          <h1 className="max-w-[16ch] font-display text-display-lg lg:col-span-7 font-bold">{t("title")}</h1>
         </div>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-4 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label={t("statusLabel")}>
-            <ul className="flex gap-1">
+            <ul className="flex w-max gap-1 rounded-pill bg-surface p-1">
               {STATUSES.map((s) => (
                 <li key={s}>
                   <Link
                     href={href({ status: s })}
                     aria-current={s === status ? "page" : undefined}
                     className={cx(
-                      "inline-flex h-8 items-center px-2.5 text-ui-sm tracking-caps uppercase",
-                      s === status ? "bg-ink text-ink-inverse" : "text-ink-2 hover:text-ink",
+                      "inline-flex h-8 items-center rounded-pill px-4 text-ui-md transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
+                      s === status ? "bg-surface-2 text-ink" : "text-ink-2 hover:text-ink",
                     )}
                   >
                     {t(`status.${s}`)}
@@ -68,8 +66,12 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
               ))}
             </ul>
           </nav>
-          <nav aria-label={td("filters.role")} className="overflow-x-auto">
-            <ul className="flex min-w-max items-center gap-x-4 text-ui-md">
+          {/* Phones: the role filters wrap (no hidden choices); wider screens: one row that scrolls with an edge fade. */}
+          <nav
+            aria-label={td("filters.role")}
+            className="sm:snap-x sm:snap-proximity sm:overflow-x-auto sm:scroll-px-4 sm:[mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] lg:[mask-image:none]"
+          >
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ui-md sm:min-w-max sm:flex-nowrap">
               <li>
                 <Link
                   href={href({ role: null })}
@@ -98,6 +100,7 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
         <DiscoverSection
           id="briefs-list"
           title={t(`status.${status}`)}
+          titleHidden
           state={state}
           emptyText={td("sections.briefs.empty")}
           errorText={td("sections.briefs.error")}
@@ -105,7 +108,7 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
           className="pt-4"
         >
           <div className="border-t border-line">
-            {briefs.ok ? briefs.data.map((b, i) => <BriefRow key={b.id} brief={b} index={i} />) : null}
+            {briefs.ok ? briefs.data.map((b) => <BriefRow key={b.id} brief={b} />) : null}
           </div>
         </DiscoverSection>
       </Frame>

@@ -308,6 +308,55 @@
       "sheenRoughness": "sheen softness",
       "pattern": "pattern",
       "visible": "visibility"
+    },
+    "live": "Reviewing V{number}",
+    "liveQueued": "Waiting for a free AI slot",
+    "composer": {
+      "label": "Ask the Creative Director",
+      "placeholder": "Ask about this version, or send for a full review",
+      "attachments": "Sent with this review",
+      "views": "{count, plural, one {# render} other {# renders}} · V{number}",
+      "removeViews": "Don't send the renders (text-only review)",
+      "addViews": "Renders",
+      "removePart": "Don't focus on {name}",
+      "removeBrief": "Review without the brief",
+      "addBrief": "Brief",
+      "send": "Review V{number}",
+      "noViews": "No renders yet. The first review captures them; if that fails, the AI reads the design only."
+    },
+    "suggestions": {
+      "title": "Suggestions",
+      "options": "{part} · {count, plural, other {# options}}",
+      "pick": "Options for {part}",
+      "status": {
+        "accepted": "applied",
+        "rejected": "rejected",
+        "pending": "open"
+      },
+      "now": "Now",
+      "suggested": "Suggested",
+      "original": "Original material",
+      "compare": "Compare in 3D",
+      "compareLabel": "Show in the viewport",
+      "stopCompare": "Stop comparing",
+      "before": "Before",
+      "after": "After",
+      "apply": "Apply",
+      "reject": "Reject",
+      "applied": "Applied as V{number} · {name}",
+      "appliedNoNumber": "Applied · {name}",
+      "appliedToast": "V{number} created from the AI suggestion",
+      "undo": "Undo",
+      "undoNote": "Undid the AI suggestion “{title}”",
+      "undone": "undone in V{number}",
+      "undoneToast": "V{number} restores the version before the suggestion",
+      "lineMoved": "the line has moved on since V{number}; restore from the version history",
+      "rejected": "Rejected · {name}"
+    },
+    "feedback": {
+      "title": "Feedback",
+      "more": "Show detail",
+      "less": "Hide detail"
     }
   },
   "plan": {

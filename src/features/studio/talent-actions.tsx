@@ -91,7 +91,7 @@ export function InviteToBrief({
 
   if (sent) {
     return (
-      <span role="status" className="font-mono text-label text-success uppercase">
+      <span role="status" className="text-ui-md text-success">
         {t("inviteSent")}
       </span>
     );

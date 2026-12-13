@@ -12,7 +12,6 @@
     "briefs": "Briefs"
   },
   "masthead": {
-    "eyebrow": "Folio",
     "standing": "{items, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}} · {projects, plural, one {# project} other {# projects}} · {reviewers, plural, one {verified by # person} other {verified by # people}}",
     "notCounted": "{versions, plural, one {# version saved} other {# versions saved}} · {notes, plural, one {# note written} other {# notes written}} — recorded, not counted toward skills",
     "disciplines": "Disciplines",
@@ -26,7 +25,6 @@
     "schools": "{count, plural, one {# school} other {# schools}}"
   },
   "work": {
-    "eyebrow": "Selected work",
     "title": "Selected work",
     "empty": "Nothing has been published to this Folio yet.",
     "emptyOwn": "Approved work you are credited on can be published from your Studio.",
@@ -46,9 +44,7 @@
     "privateItem": "Private project"
   },
   "skills": {
-    "eyebrow": "Proof of Skill",
     "title": "Verified skills",
-    "lede": "Bands come only from verified evidence. Every line links to the items behind it.",
     "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
     "seeEvidence": "See the evidence",
     "howMeasured": "What counts as evidence",
@@ -57,9 +53,7 @@
     "method": "How skills are computed"
   },
   "ledger": {
-    "eyebrow": "Evidence ledger",
     "title": "Evidence",
-    "lede": "Every item is a decision by someone credible, about a specific piece of work, on a specific date.",
     "filtered": "Evidence for {skill}",
     "showAll": "Show all evidence",
     "kind": {
@@ -100,16 +94,15 @@
       "repeat": "Repeated verifier",
       "critique": "Critique not yet confirmed by an outcome",
       "label": "Why this item weighs what it does"
-    }
+    },
+    "publishAfter": "Piece publishable after {house}’s decision on {date}"
   },
   "credits": {
-    "eyebrow": "Credits",
     "title": "Credits",
     "versions": "{count, plural, one {# version credited} other {# versions credited}}",
     "empty": "No project credits yet."
   },
   "briefs": {
-    "eyebrow": "Brief outcomes",
     "title": "Briefs",
     "outcome": {
       "submitted": "Submitted",

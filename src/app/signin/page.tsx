@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getDemoAccess } from "@/features/auth/data";
 import { DemoAccess } from "@/features/auth/demo-access";
 import { SignInForm } from "@/features/auth/sign-in-form";
-import { Eyebrow, Frame } from "@/features/shell/editorial";
+import { Frame } from "@/features/shell/editorial";
 import { safeNextPath } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
 
@@ -25,14 +25,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
     <>
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-20 py-14 lg:grid-cols-12 lg:py-24">
         <section aria-labelledby="signin-title" className={showDemo ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-4"}>
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <h1
             id="signin-title"
-            className="mt-4 font-display text-display-md text-balance"
+            className="mt-4 font-display text-display-md text-balance font-bold"
           >
             {t("title")}
           </h1>
-          <p className="mt-4 max-w-[44ch] text-body-md text-ink-2">{t("lede")}</p>
           <div className="mt-10">
             <SignInForm next={next} />
           </div>

@@ -16,8 +16,8 @@ export async function PieceDetails({ piece }: { piece: PublicPieceDTO }) {
     <div className="flex flex-col gap-6">
       {piece.version.note ? (
         <div>
-          <p className="font-mono text-label text-ink-2 uppercase">{tv("versionNote")}</p>
-          <p className="mt-2 font-display text-display-sm">{piece.version.note}</p>
+          <p className="text-ui-sm text-ink-3">{tv("versionNote")}</p>
+          <p className="mt-2 font-display text-display-sm font-semibold text-balance">{piece.version.note}</p>
         </div>
       ) : null}
       <dl className="divide-y divide-line border-y border-line">
@@ -38,7 +38,7 @@ export async function PieceDetails({ piece }: { piece: PublicPieceDTO }) {
             <dd className="text-body-sm text-ink">
               <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-pill bg-accent" />
               {t("approvedBy", { name: piece.approval.reviewer.name })} · {roles.name(piece.approval.reviewerRole)}
-              <span className="block font-mono text-ui-sm text-ink-2">
+              <span className="block text-ui-md text-ink-2">
                 {format.dateTime(new Date(piece.approval.decidedAt), { dateStyle: "medium" })}
               </span>
             </dd>

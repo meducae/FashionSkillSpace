@@ -25,10 +25,11 @@
     "redo": "Redo",
     "exportGlb": "Export GLB (for CLO 3D, Blender, Browzwear)",
     "shortcuts": "Keyboard shortcuts",
-    "requestSignoff": "Request review",
-    "signoffPending": "Sign-off requested · open",
+    "requestSignoff": "Request sign-off",
+    "signoffPending": "Awaiting sign-off · open",
     "saveVersion": "Save version",
-    "share": "Share"
+    "share": "Share",
+    "saveWhileViewing": "You are looking at an earlier version"
   },
   "saveState": {
     "viewOnly": "View only",
@@ -139,9 +140,10 @@
       "description": "The graphics context was lost, often after the computer slept. Your work is safe — reload the view."
     },
     "unknown": {
-      "title": "The 3D view stopped",
-      "description": "Your work is safe. Reload the view to continue."
-    }
+      "title": "The 3D view stopped working",
+      "description": "Notes, versions and reviews still work."
+    },
+    "reload": "Reload 3D"
   },
   "compare": {
     "nothing": "There is no earlier version to compare with yet.",
@@ -312,7 +314,9 @@
     "cameraSaved": "This look has a saved camera.",
     "cameraKeep": "Keep this camera",
     "cameraGo": "Go to saved camera",
-    "more": "More"
+    "more": "More",
+    "allFabrics": "All fabrics ({count})",
+    "fewerFabrics": "Fewer fabrics"
   },
   "notes": {
     "filter": "Show notes",
@@ -385,7 +389,6 @@
       "import": "Imported"
     },
     "approvedParallelHelp": "Approved as a parallel option. Adopting it would replace the line.",
-    "noPreview": "No preview yet",
     "noPreviewHelp": "Previews are captured when a version is saved from the atelier.",
     "collapse": "Collapse the timeline",
     "expand": "Expand the timeline"
@@ -622,5 +625,17 @@
     "copyLink": "Copy link to this piece",
     "copied": "Link copied",
     "copyFailed": "The link could not be copied"
+  },
+  "partNames": {
+    "body": "Body",
+    "collar": "Collar",
+    "buttons": "Buttons",
+    "button": "Button",
+    "front-panel": "Front panel",
+    "button-detail": "Button detail",
+    "trim": "Trim",
+    "shell": "Shell",
+    "lining": "Lining",
+    "waistband": "Waistband"
   }
 }

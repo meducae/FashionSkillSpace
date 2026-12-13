@@ -59,12 +59,9 @@ export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionD
               </ToggleButton>
             </ToggleButtonGroup>
           )}
-          <span className="ml-auto font-mono text-ui-sm text-ink-3">
-            V{base.number} → V{proposed.number}
-          </span>
         </div>
       )}
-      <div ref={stage} className="relative aspect-[16/9] max-h-[58dvh] w-full overflow-hidden rounded-xs border border-line bg-viewport">
+      <div ref={stage} className="relative aspect-[16/9] max-h-[58dvh] w-full overflow-hidden rounded-media bg-viewport">
         <ViewportHost
           state={proposed.state}
           manifest={manifest}
@@ -97,13 +94,13 @@ export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionD
             }}
           >
             <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink/70 group-focus-visible:bg-focus" />
-            <span className="absolute top-1/2 left-1/2 h-8 w-4 -translate-x-1/2 -translate-y-1/2 rounded-xs border border-line-strong bg-surface" />
+            <span className="absolute top-1/2 left-1/2 h-8 w-4 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-surface shadow-float" />
           </div>
         )}
         {base && mode === "split" && (
           <>
-            <span className="pointer-events-none absolute top-2 left-2 rounded-xs bg-surface/90 px-1.5 py-0.5 font-mono text-ui-xs text-ink-2">V{base.number}</span>
-            <span className="pointer-events-none absolute top-2 right-2 rounded-xs bg-surface/90 px-1.5 py-0.5 font-mono text-ui-xs text-ink">V{proposed.number}</span>
+            <span className="pointer-events-none absolute top-2 left-2 rounded-control bg-surface/90 px-1.5 py-0.5 font-mono text-ui-xs text-ink-2">V{base.number}</span>
+            <span className="pointer-events-none absolute top-2 right-2 rounded-control bg-surface/90 px-1.5 py-0.5 font-mono text-ui-xs text-ink">V{proposed.number}</span>
           </>
         )}
       </div>
@@ -118,9 +115,9 @@ export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionD
                   {[before, after].map((p, i) =>
                     p ? (
                       // eslint-disable-next-line @next/next/no-img-element -- authorised blob previews
-                      <img key={i} src={p.url} alt="" className="aspect-square w-full rounded-xs bg-surface-2 object-cover" />
+                      <img key={i} src={p.url} alt="" className="aspect-square w-full rounded-media bg-surface-2 object-cover" />
                     ) : (
-                      <span key={i} className="flex aspect-square items-center justify-center rounded-xs bg-surface-2 text-ui-xs text-ink-3">
+                      <span key={i} className="flex aspect-square items-center justify-center rounded-media bg-surface-2 text-ui-xs text-ink-3">
                         {t("compare.noPreview")}
                       </span>
                     ),

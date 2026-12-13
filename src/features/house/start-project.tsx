@@ -10,7 +10,7 @@ import { Form } from "react-aria-components";
 import type { BriefDTO, TalentCardDTO } from "@/contracts/domain";
 import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { requestJson } from "@/features/shell/api-client";
-import { cx, Eyebrow } from "@/features/shell/editorial";
+import { Eyebrow, cx } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { Monogram } from "@/features/shell/monogram";
 import { routes } from "@/features/shell/routes";
@@ -87,7 +87,6 @@ export function StartProject({ brief, viewerId }: { brief: BriefDTO; viewerId: s
               name="title"
               size="lg"
               label={t("projectTitle")}
-              description={t("projectTitleHint")}
               isRequired
               maxLength={120}
               validate={(v) => (v.trim() ? null : tf("required"))}
@@ -125,7 +124,7 @@ export function StartProject({ brief, viewerId }: { brief: BriefDTO; viewerId: s
         <h2 id="step-team" className="mt-2 font-display text-display-sm">
           {t("steps.team")}
         </h2>
-        <p className="mt-2 font-mono text-label text-ink-2 uppercase">{t("needed")}</p>
+        <p className="mt-2 text-ui-md text-ink-2">{t("needed")}</p>
         <ul className="mt-3 border-t border-line">
           {needed.map((r) => (
             <RoleSlot
@@ -202,7 +201,7 @@ function RoleSlot({
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="text-body-md text-ink">
           {roles.name(role)}
-          {mine ? <span className="ml-2 font-mono text-label text-ink-2 uppercase">{t("yourself")}</span> : null}
+          {mine ? <span className="ml-2 text-ui-md text-ink-2">{t("yourself")}</span> : null}
         </p>
         <p className="font-mono text-ui-sm text-ink-2">
           {t("filled", { filled: Math.min(filled, count), count })}
@@ -240,7 +239,7 @@ function RoleSlot({
                       </span>
                     </span>
                     {state === "sent" ? (
-                      <span role="status" className="font-mono text-label text-success uppercase">
+                      <span role="status" className="text-ui-md text-success">
                         {t("invited")}
                       </span>
                     ) : (

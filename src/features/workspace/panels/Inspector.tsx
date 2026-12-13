@@ -119,7 +119,7 @@ function PartInspector({ partId }: { partId: string }) {
     <div className="flex flex-col">
       <div className="flex items-start justify-between gap-2 px-4 pt-4 pb-1">
         <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-ui-lg font-medium text-ink">{part.name || part.id}</h2>
+          <h2 className="truncate font-display text-ui-lg font-semibold text-ink">{part.name || part.id}</h2>
           <p className="truncate text-ui-sm text-ink-3">{r.fabric ? lookups.localized(r.fabric.name) : t("parts.authored")}</p>
         </div>
         {editable && Object.keys(r.override).length > 0 && (
@@ -132,7 +132,7 @@ function PartInspector({ partId }: { partId: string }) {
 
       {boot.library.fabrics.length > 0 && (
         <Section title={t("inspector.fabric")}>
-          <MaterialGrid partId={partId} editable={editable} />
+          <MaterialGrid partId={partId} editable={editable} limit={6} />
           {r.missingFabricId && <p className="text-ui-xs text-warning">{t("inspector.missingFabric", { id: r.missingFabricId })}</p>}
         </Section>
       )}
@@ -150,7 +150,7 @@ function PartInspector({ partId }: { partId: string }) {
         <PaletteSwatches partId={partId} editable={editable} />
         {r.color ? (
           <ColorSwatchButton
-            aria-label={t("inspector.colour")}
+            aria-label={`${t("inspector.colour")} ${r.color.toLowerCase()}`}
             value={r.color}
             palette={palette}
             size="sm"
@@ -343,7 +343,7 @@ function PresentationInspector() {
   return (
     <div className="flex flex-col">
       <div className="px-4 pt-4 pb-1">
-        <h2 className="text-ui-lg font-medium text-ink">{t("inspector.presentation")}</h2>
+        <h2 className="font-display text-ui-lg font-semibold text-ink">{t("inspector.presentation")}</h2>
         <p className="text-ui-sm text-ink-3">{t("inspector.selectHint")}</p>
       </div>
       {!editable && !viewing && <ReadOnlyNote text={t("inspector.readOnlyPresentation")} />}

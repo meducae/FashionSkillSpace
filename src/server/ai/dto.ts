@@ -1,10 +1,10 @@
 /** Row → DTO mapping for AI runs and proposals. OWNER: atelier-ai. */
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { AiRunDTO, UserSummary } from "@/contracts/domain";
 import { designStateSchema, type DesignState } from "@/contracts/design-state";
 import { applyPatch } from "@/lib/design-state";
 import type { Db } from "@/server/db";
-import { notes, versions } from "@/server/db/schema";
+import { alternatives, notes, versions } from "@/server/db/schema";
 import { loadUserSummaries } from "@/server/dto/people";
 import { parseState } from "@/server/dto/versions";
 import type { AiPinnedObservation, AiProposalView } from "@/features/ai/api-types";
@@ -72,6 +72,28 @@ export function proposalViews(db: Db, rows: AiProposalRow[]): AiProposalView[] {
         }
       }),
   );
+  // Applied suggestions: is the applied version still its line's head (Undo possible), and was it undone?
+  const resultingIds = rows.map((r) => r.resultingVersionId).filter((x): x is string => !!x);
+  const heads = new Set<string>();
+  const undoneBy = new Map<string, number>(); // applied version id → number of the restore that undid it
+  if (resultingIds.length) {
+    for (const v of db
+      .select({ id: versions.id, alternativeId: versions.alternativeId })
+      .from(versions)
+      .where(inArray(versions.id, resultingIds))
+      .all()) {
+      const lane = db.select({ head: alternatives.headVersionId }).from(alternatives).where(eq(alternatives.id, v.alternativeId)).get();
+      if (lane?.head === v.id) heads.add(v.id);
+    }
+    for (const v of db
+      .select({ parentId: versions.parentId, restoredFrom: versions.restoredFromVersionId, number: versions.number, origin: versions.origin })
+      .from(versions)
+      .where(and(inArray(versions.parentId, resultingIds), eq(versions.origin, "restore")))
+      .all()) {
+      const proposal = rows.find((r) => r.resultingVersionId === v.parentId);
+      if (proposal && v.restoredFrom === proposal.baseVersionId && v.parentId) undoneBy.set(v.parentId, v.number);
+    }
+  }
   return rows
     .slice()
     .sort((a, b) => a.order - b.order)
@@ -100,6 +122,8 @@ export function proposalViews(db: Db, rows: AiProposalRow[]): AiProposalView[] {
         previewState,
         baseVersionNumber: numbers.get(r.baseVersionId) ?? null,
         resultingVersionNumber: r.resultingVersionId ? (numbers.get(r.resultingVersionId) ?? null) : null,
+        resultingIsHead: !!r.resultingVersionId && heads.has(r.resultingVersionId),
+        undoneVersionNumber: r.resultingVersionId ? (undoneBy.get(r.resultingVersionId) ?? null) : null,
       };
     });
 }

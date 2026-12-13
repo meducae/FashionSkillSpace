@@ -5,7 +5,7 @@
 import { z } from "zod";
 import type { AiProposalDTO, AiRunDTO, EvidenceKind, UserSummary } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
-import { designStateSchema, type DesignState, type DesignStatePatch, type StandardView } from "@/contracts/design-state";
+import { designStateSchema, type DesignState, type DesignStatePatch, type PartOverride, type StandardView } from "@/contracts/design-state";
 
 const id = z.string().trim().min(1).max(80);
 
@@ -17,6 +17,10 @@ export const creativeReviewRequestSchema = z
     focus: z.string().trim().max(400).optional(),
     /** Optional part the team has selected in the viewport. */
     focusPartId: z.string().trim().max(80).optional(),
+    /** Attach the version's rendered views (default true). False → a text-only review. */
+    withViews: z.boolean().optional(),
+    /** Review against the project's brief (default true). False → a general creative review. */
+    withBrief: z.boolean().optional(),
   })
   .strict();
 
@@ -78,6 +82,8 @@ export type BriefCheckRequest = z.infer<typeof briefCheckRequestSchema>;
 
 export const acceptProposalSchema = z.object({ note: z.string().trim().min(1).max(600).optional() }).strict();
 export const rejectProposalSchema = z.object({ reason: z.string().trim().max(400).optional() }).strict();
+/** Undo an applied suggestion: restores the reviewed version as a NEW version on the same line (history is kept). */
+export const undoProposalSchema = z.object({ note: z.string().trim().min(1).max(600) }).strict();
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 export const pinObservationSchema = z
@@ -123,6 +129,14 @@ export type AiContextSummary =
       fabricNames: Record<string, string>;
       /** accessory placement id → display name. */
       accessoryNames: Record<string, string>;
+      /** The project's brief even when the person left it out of this review (so the composer can offer it back). */
+      briefAvailable?: { id: string; title: string; house: string } | null;
+      /** The version's rendered views even when the person chose a text-only review. */
+      availableViews?: { view: StandardView; url: string }[];
+      /** Each part's look in the reviewed version: its override and the colour authored in the garment file. */
+      looks?: Record<string, { override: PartOverride | null; authoredColor: string | null }>;
+      /** Library fabrics: swatch thumbnail, default colour and whether a colour tints them (engine rule). */
+      fabricInfo?: Record<string, { thumbnail: string; color: string; tintable: boolean }>;
     }
   | {
       kind: "project_plan";
@@ -180,6 +194,10 @@ export interface AiProposalView extends AiProposalDTO {
   /** Number of the reviewed version (V7) and of the version created on acceptance (V8). */
   baseVersionNumber: number | null;
   resultingVersionNumber: number | null;
+  /** The applied version is still the head of its line (Undo is possible). */
+  resultingIsHead: boolean;
+  /** Number of the version that undid this suggestion (a restore of the reviewed version), if any. */
+  undoneVersionNumber: number | null;
 }
 
 export interface AiPinnedObservation {

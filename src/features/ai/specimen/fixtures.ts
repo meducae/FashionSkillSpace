@@ -59,7 +59,7 @@ export function healthFixture(kind: "available" | "limited" | "signed_out"): AiH
 const baseState: DesignState = {
   schema: "atelier/design-state@1",
   base: { assetId: "column-dress", blobHash: HASH },
-  parts: { "p0-shell": { material: "wool-crepe", color: "#2b2724" }, "p1-lining": { color: "#5a1e1e" } },
+  parts: { "p0-shell": { material: "crepe-satin", color: "#2b2724" }, "p1-lining": { color: "#5a1e1e" } },
   accessories: [],
   presentation: { environment: "atelier", exposure: 1, background: "#d8d5cf", mannequin: true },
 };
@@ -80,8 +80,20 @@ export const cdContext: AiContextSummary = {
   focus: "Does the lining fight the brief's palette?",
   focusPart: { id: "p1-lining", name: "Lining" },
   partNames: { "p0-shell": "Shell", "p1-lining": "Lining", "p2-waistband": "Waistband" },
-  fabricNames: { "wool-crepe": "Wool crêpe", "silk-satin": "Silk satin", "linen-plain": "Washed linen" },
+  fabricNames: { "crepe-satin": "Crêpe satin", linen: "Blue linen", "crepe-georgette": "Crêpe georgette" },
   accessoryNames: {},
+  briefAvailable: { id: "specimen-brief", title: "Resort 2028", house: "Maison Aral" },
+  availableViews: [],
+  looks: {
+    "p0-shell": { override: { material: "crepe-satin", color: "#2b2724" }, authoredColor: "#3a3a3a" },
+    "p1-lining": { override: { color: "#5a1e1e" }, authoredColor: "#1f1f1f" },
+    "p2-waistband": { override: null, authoredColor: "#2b2724" },
+  },
+  fabricInfo: {
+    "crepe-satin": { thumbnail: "/library/materials/crepe-satin/thumbnail.webp", color: "#ffffff", tintable: true },
+    linen: { thumbnail: "/library/materials/linen/thumbnail.webp", color: "#ffffff", tintable: true },
+    "crepe-georgette": { thumbnail: "/library/materials/crepe-georgette/thumbnail.webp", color: "#ffffff", tintable: true },
+  },
 };
 
 const steps = (upTo: number, failedAt?: number) => {
@@ -122,8 +134,7 @@ const runBase = (over: Partial<AiRunDTO>): AiRunDTO => ({
 });
 
 const review: CreativeReview = {
-  summary:
-    "The column reads clean and resort-appropriate, but the oxblood lining (#5a1e1e) is louder than the brief's sun-bleached palette and pulls the eye to the back vent. Bringing the lining into the walnut and sand range would let the crêpe shell lead.",
+  summary: "Clean, resort-right column — but the oxblood lining (#5A1E1E) fights the sun-bleached palette at the back vent.",
   scores: [
     { criterionId: "brief-palette", label: "Palette fidelity", score: 3, rationale: "Shell is on palette; the lining sits outside it in the back view." },
     { criterionId: "brief-silhouette", label: "Resort silhouette", score: 4, rationale: "Long column with ease at the hem suits warm-weather evenings." },
@@ -131,7 +142,7 @@ const review: CreativeReview = {
     { criterionId: "brand_alignment", label: "Brand alignment", score: 4, rationale: "Quiet, unbranded surfaces fit Maison Aral's restraint." },
   ],
   observations: [
-    { id: "o1", kind: "issue", title: "Lining louder than the shell", detail: "At the back vent the oxblood lining shows as a saturated flash against the charcoal crêpe.", partId: "p1-lining", view: "back", severity: "medium" },
+    { id: "o1", kind: "issue", title: "Lining louder than the shell", detail: "At the back vent the oxblood shows as a saturated flash against the charcoal satin.", partId: "p1-lining", view: "back", severity: "medium" },
     { id: "o2", kind: "strength", title: "Clean column", detail: "One uninterrupted vertical from shoulder to hem; nothing competes with the drape.", partId: "p0-shell", view: "front", severity: null },
     { id: "o3", kind: "question", title: "Waistband finish", detail: "Is the waistband meant to read as a separate band, or blend into the shell?", partId: "p2-waistband", view: null, severity: null },
   ],
@@ -145,34 +156,61 @@ export function cdDetail(state: "running" | "queued" | "succeeded" | "failed" | 
     runId: "specimen-run",
     designId: "specimen-design",
     baseVersionId: "specimen-v7",
-    title: "Walnut silk lining",
+    title: "Walnut lining",
     rationale: "Moves the lining into the brief's warm earth range so the shell leads.",
-    expectedEffect: "The back vent reads as a soft tonal step instead of a flash of red.",
+    expectedEffect: "The vent reads as a soft tonal step, not a flash of red.",
     status: "pending" as const,
     decidedBy: null,
     decidedAt: null,
     resultingVersionId: null,
     order: 0,
-    patch: [{ op: "set_part" as const, partId: "p1-lining", set: { material: "silk-satin", color: "#6b4f3a" } }],
+    patch: [{ op: "set_part" as const, partId: "p1-lining", set: { color: "#6b4f3a" } }],
     changedPartIds: ["p1-lining"],
-    previewState: { ...baseState, parts: { ...baseState.parts, "p1-lining": { material: "silk-satin", color: "#6b4f3a" } } },
+    previewState: { ...baseState, parts: { ...baseState.parts, "p1-lining": { color: "#6b4f3a" } } },
     baseVersionNumber: 7,
     resultingVersionNumber: null,
+    resultingIsHead: false,
+    undoneVersionNumber: null,
+  };
+  const liningSand = {
+    ...proposalWalnut,
+    id: "specimen-p1b",
+    title: "Sand lining",
+    rationale: "The lightest option: the lining disappears into the brief's sand.",
+    expectedEffect: "Almost no contrast at the vent.",
+    order: 1,
+    patch: [{ op: "set_part" as const, partId: "p1-lining", set: { color: "#c9b28f" } }],
+    previewState: { ...baseState, parts: { ...baseState.parts, "p1-lining": { color: "#c9b28f" } } },
+  };
+  const liningGeorgette = {
+    ...proposalWalnut,
+    id: "specimen-p1c",
+    title: "Stone georgette lining",
+    rationale: "A lighter, airier lining fabric in stone for warm evenings.",
+    expectedEffect: "Softer movement at the vent; reads cooler.",
+    order: 2,
+    status: "rejected" as const,
+    decidedBy: FX_PEOPLE.designer,
+    decidedAt: at(380),
+    patch: [{ op: "set_part" as const, partId: "p1-lining", set: { material: "crepe-georgette", color: "#bfb6a8" } }],
+    previewState: { ...baseState, parts: { ...baseState.parts, "p1-lining": { material: "crepe-georgette", color: "#bfb6a8" } } },
   };
   const proposalSand = {
     ...proposalWalnut,
     id: "specimen-p2",
-    title: "Sand linen waistband",
-    rationale: "Echoes the brief's sand tone at the waist to connect the look to the collection.",
+    title: "Linen waistband",
+    rationale: "A matt linen band at the waist connects the look to the collection.",
     expectedEffect: "A light break at the waist; proportions read longer.",
     status: "accepted" as const,
     decidedBy: FX_PEOPLE.designer,
     decidedAt: at(400),
     resultingVersionId: "specimen-v8",
-    order: 1,
-    patch: [{ op: "set_part" as const, partId: "p2-waistband", set: { material: "linen-plain", color: "#d8c3a0", roughness: 0.8 } }],
+    order: 3,
+    patch: [{ op: "set_part" as const, partId: "p2-waistband", set: { material: "linen", color: "#d8c3a0", roughness: 0.8 } }],
     changedPartIds: ["p2-waistband"],
     resultingVersionNumber: 8,
+    resultingIsHead: true,
+    undoneVersionNumber: null,
   };
   const base: AiRunDetail = {
     run: runBase({}),
@@ -205,7 +243,7 @@ export function cdDetail(state: "running" | "queued" | "succeeded" | "failed" | 
             { path: "proposals[2]", reason: "unknown_fabric:velvet-midnight-3" },
           ],
         }),
-        proposals: [proposalWalnut, proposalSand],
+        proposals: [proposalWalnut, liningSand, liningGeorgette, proposalSand],
         pinned: [{ observationId: "o1", noteId: "specimen-note", noteNumber: 4 }],
       };
   }

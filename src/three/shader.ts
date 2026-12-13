@@ -25,12 +25,9 @@ gl_Position = projectionMatrix * mvPosition;`).replace("#include <defaultnormal_
 transformedNormal = mix(transformedNormal, vec3(0., 0., 1.), atelierProgress);`);
     }
     shader.fragmentShader = "uniform float atelierRim; uniform vec3 atelierInk;\n" + shader.fragmentShader.replace(
-      "#include <opaque_fragment>", `float rim = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
-#ifdef FLAT_SHADED
-rim = 1. - abs(dot(normalize(normal), normalize(vViewPosition)));
-#endif
+      "#include <opaque_fragment>", `float rim = 1. - abs(dot(normalize(normal), normalize(vViewPosition)));
 outgoingLight = mix(outgoingLight, atelierInk, atelierRim * (.055 + .87 * smoothstep(.5,.92,rim)));
-#include <opaque_fragment>`.replace("normalize(vNormal)", "normalize(normal)"));
+#include <opaque_fragment>`);
   };
   material.needsUpdate = true;
 }

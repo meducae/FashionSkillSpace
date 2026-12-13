@@ -21,17 +21,17 @@ export function StudioNav({ isBrandRep }: { isBrandRep: boolean }) {
       : []),
   ];
   return (
-    <nav aria-label={t("label")} className="border-b border-line bg-surface">
-      <ul className={cx(frameClass, "flex min-w-max items-center gap-1 overflow-x-auto py-2")}>
+    <nav aria-label={t("label")} className="border-b border-line">
+      <ul className={cx(frameClass, "flex min-w-max items-center gap-1 overflow-x-auto py-3")}>
         {items.map((item) => (
           <li key={item.key}>
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               className={cx(
-                "inline-flex h-8 items-center px-3 text-ui-md transition-colors duration-[var(--a-dur-1)]",
+                "inline-flex h-8 items-center rounded-pill px-4 text-ui-md transition-colors duration-[var(--a-dur-1)]",
                 nativeFocusRing,
-                item.active ? "bg-ink text-ink-inverse" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                item.active ? "bg-surface-2 text-ink" : "text-ink-2 hover:text-ink",
               )}
             >
               {t(item.key)}

@@ -105,3 +105,52 @@ All 7 points were implemented and verified with fresh captures at 1440 px full p
 - Condensed Folio name; the house stripe appears only in house context.
 
 **Approved.** Nit: drop "Open a piece to turn it in 3D" until the viewer exists.
+
+## Redesign v2 reviews (13 Dec, from 06:10)
+
+- **components /internal/design v2:** approved after 5 notes:
+  - soft 6 px sliders
+  - the stage lift (`--a-viewport-lift` added)
+  - glass bars confirmed
+  - Pliant 600 headings
+  - soft value fields
+- **uipub landing v2:** the type system is approved (Pliant headline, RU as strong as Latin, mist band, ENTER STUDIO
+  close). It shipped without photography, so I sent fixes:
+  - the hero is now photo + type, using the cut-out recipe
+  - atmospheric bands
+  - honesty rule: campaign photos are never project thumbnails
+  - drop the v1 mono labels
+
+  The Pliant "N ilufar" kerning bug was found by uipub and fixed upstream-side in our build.
+- **uiws studio v2 (stub viewport):** the shell is approved: floating panels, the glass toolbar, the colour-strip
+  version lane. Asked for:
+  - swap to the real `@/three/viewport`
+  - a demo stage at #1E2227 (seed and default; asked of lead and product)
+  - top-bar weight
+  - larger part swatches
+- **3D colour (§11):** the engine uses NeutralToneMapping + sRGB and reads selection/AI colours from tokens.
+  codex-engine's `/internal/3d-lab` implements the ΔE00 ≤ 5 swatch test on #7A2E2A. **Not verified by identity:**
+  neither automation browser here exposes WebGL2 (`webgl_unavailable`). It must run in a GPU browser.
+- **Studio 3D error state (uiws):** verified in `engine-error-honest.png`. The overlay now distinguishes a real
+  missing WebGL2 context ("not available in this browser") from an engine failure after a context exists ("The 3D
+  view stopped working", plus Reload 3D and a console code). The engine's own status line "3D graphics are
+  unavailable." in `src/three/stage.tsx` still uses the misleading code; uiws routed it to codex-engine via the
+  lead. The §11 colour review stays open until the engine renders without error.
+- **uipub landing v2b:** approved (`.sessions/shots/uipub/v2b-*`). The hero cut-out layering, RU fit, phone
+  composition and full-page rhythm all work. Follow-ups:
+  - EN/UZ: shift the subject about 72 px right so each "IT." keeps its "I" visible (rule: layering hides at most the
+    last glyph plus its period).
+  - Cut-out fringe fixed on the identity side: edge colour decontamination plus a 2 px erode, same paths.
+- **uipub discover v2b:** approved. Desktop header crop fix: object-position about 55% 6% (or 62% 6%) at ≥1024 px so the arcade photo doesn't cut the face.
+- **QA v2 visual audit (docs/qa/redesign-audit.md §9):** answered. Hero EN shift already sent; radius map sent to uipub (target ≤ 4 radii per page); the signed-off tile uses the real colour strip, never a campaign photo. Both rules added to design-system §5.
+- **product walkthrough notes:** (1) hero matte rebuilt (de-jagged, halo-free, bottom fade). Check: `.sessions/shots/atelier-identity/matte-v3.png`. (2) Pliant's Uzbek ʻ was undersized upstream (143 vs 245 units); U+02BB is now mapped to Pliant's turned-comma glyph. Both fixed.
+- **uipub hero v2d:** approved. Type in front of the subject where they cross (every letter readable in en/ru/uz at 1280/1440/1920). Layering rule added to design-system §3. Radii reduced to 4 tokens. Signed-off tile uses the colour strip (in progress).
+- **uipub colour-strip tiles v2e:** approved at palette-card scale. Discover: use a uniform 3:4 grid (4/3/2 columns) instead of a half-page flat-colour feature; phone: 2 columns. Uzbek ʻ in seed titles verified as U+02BB (render oddity was the pre-fix Pliant glyph).
+- **uipub v2f:** Discover grid approved (uniform 3:4 tiles; 4/3/2 columns; asymmetric lead only with real previews).
+- **product:** verified on :3006 that the Uzbek ʻ renders as a turned comma at display size and the hero cut-out sits cleanly. Closed.
+- **QA joint pass 768/390 (audit §10):** holds overall (no overflow, hero stacks whole, ʻ correct ×88). Radius budget clarified in design-system §5: public and auth pages ≤ 4 (+ overlays), studio uses the token set only. Auth and brief-detail sweep sent to uipub. Studio stub visuals are engine-blocked (QA-036). QA-037 and QA-038 are with their owners.
+- **QA radius audit (QA-039 + radius map):** all public radii are tokens; one raw value (kbd). Rulings recorded in design-system §5: Join → pill; inline focus → control; avatars → pill; Kbd → control; no xs/sm on v2. Public pages end at none/control/field/pill.
+- **uipub radius sweep + QA-038:** approved (public pages at 1–2 visible radii; Join is a pill via scoped `--ui-r-button`). Follow-up: the tab-row fade should be two-sided and position-aware, because when scrolled to the end the left edge cuts "Everything" with no fade. The 2 px focus radii (DemoDataBadge, Link) are with components.
+- **QA re-measure after uipub's pass:** public pages at 2–3 radii, all tokens; the remaining xs is the components focus ring. Legacy xs/sm sweep (components 17 + kbd, uiws 23, ai 5) routed with role mappings: focus targets and small items → control; floating viewport chips → toolbar; drop zone → field. QA-038 verified.
+- **Radius sweep results:** uiws 0 and ai 0 raw-radius findings. Added token `--radius-mark: 6px` for elements under 28 px (keycaps, 20 px thumbnails), because larger radii are clamped into circles. Kbd (QA-039) and the ai composer thumbnail now use mark. QA asked to add it to the scan's token list. components pending.
+- **ai:** composer thumbnail → rounded-mark; focus targets → control; status badges and swatch dots stay pill. ai done.

@@ -70,10 +70,11 @@ export function useDates() {
   const relative = useCallback(
     (d: Date | string, now: Date) => {
       const v = typeof d === "string" ? new Date(d) : d;
-      if (!custom) return format.relativeTime(v, now);
       const seconds = Math.round((v.getTime() - now.getTime()) / 1000);
       const abs = Math.abs(seconds);
+      // Under a minute is "just now" in every locale: a seconds count is noise and changes between render and hydration.
       if (abs < 45) return t("justNow");
+      if (!custom) return format.relativeTime(v, now);
       for (const [unit, size] of UNITS) {
         if (abs >= size || unit === "minute") {
           const count = Math.max(1, Math.round(abs / size));

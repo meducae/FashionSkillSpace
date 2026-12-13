@@ -1,6 +1,6 @@
 {
   "brand": "ATELIER 3D",
-  "tagline": "Yarating. Hamkorlik qiling. Isbotlang. Ishga kiring.",
+  "tagline": "Yarat. Isbotla.",
   "meta": {
     "description": "Moda isteʼdodlari yaratadigan, hamkorlik qiladigan, mahoratini isbotlaydigan va sanoat bilan bogʻlanadigan professional 3D atelye."
   },
@@ -39,6 +39,47 @@
     "vestEmbroidered": {
       "alt": "Maneken ustidagi oltin ip bilan zich kashta qilingan, dumaloq tugmalar qatori bor qisqa yengsiz nimcha.",
       "caption": "Nimcha, Albaniya, XIX asrning soʻnggi choragi. Ipak, metall, jun. The Met, CC0."
+    },
+    "oliveJacket": {
+      "alt": "Baland yoqali, shakli aniq zaytun rang jaketdagi model sochini toʻgʻrilamoqda."
+    },
+    "hoodOnWhite": {
+      "alt": "Oq fonda orqa tomondan koʻrinib turgan kapyushonli qora kurtka va toʻqilgan bosh kiyimdagi odam."
+    },
+    "coatArcade": {
+      "alt": "Uzun tosh ravoqda turgan och rangli paltodagi ayol."
+    },
+    "skateMotion": {
+      "alt": "Tosh ravoq ostida sakrab turgan skeytbordchi, taxta ostida aylanmoqda."
+    },
+    "twoDancers": {
+      "alt": "Bir xil naqshli liboslardagi ikki kishi gʻisht maydon boʻylab yurmoqda."
+    },
+    "figureFog": {
+      "alt": "Quyuq tumanga kirib borayotgan qora kiyimdagi yolgʻiz odam."
+    },
+    "hoodMist": {
+      "alt": "Kapyushonli sviterdagi odam tumanli tepaliklarni suratga olmoqda."
+    },
+    "furParka": {
+      "alt": "Poʻlat koʻprikda moʻynali kapyushonli parkadagi ayol."
+    },
+    "pufferCrouch": {
+      "alt": "Qavilgan puxovikdagi yuguruvchi qiz poyabzal ipini bogʻlash uchun choʻkkalagan."
+    },
+    "tailoredPortrait": {
+      "alt": "Qora moslashtirilgan pidjakdagi erkak boshini qoʻliga tiragan."
+    },
+    "coatWall": {
+      "alt": "Beton devor oldida qora paltodagi jilmaygan ayol."
+    },
+    "denimJacket": {
+      "alt": "Eshik oʻrnida suyanib turgan jinsi kurtka va qizil kepkadagi erkak."
+    },
+    "fernHood": {
+      "alt": "Dengiz boʻyida yuziga paporotnik bargini tutgan kapyushonli odam."
     }
-  }
+  },
+  "demoShort": "Demo",
+  "demoExplain": "ATELIER 3D qanday ishlashini koʻrsatish uchun yaratilgan toʻqima moda uylari, odamlar va ishlar."
 }

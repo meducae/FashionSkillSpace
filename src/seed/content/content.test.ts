@@ -12,7 +12,7 @@ import { designStateSchema, type DesignState } from "@/contracts/design-state";
 import { capabilitiesFor, type Capability, type ProjectRole } from "@/contracts/roles";
 import { diffStates } from "@/lib/design-state";
 import { DEMO, seedContent } from "./index";
-import { ACCESSORY, FABRIC, GARMENT, LIBRARY_IDS_PROVISIONAL, PART } from "./library-ids";
+import { ACCESSORY, FABRIC, GARMENT, LIBRARY_IDS_PROVISIONAL, LIBRARY_PROFILE, PART } from "./library-ids";
 import type { SeedDesignState, SeedProject } from "./types";
 
 const C = seedContent;
@@ -210,8 +210,8 @@ describe("seed content: projects replay cleanly through services and authz", () 
         }
         if (n.anchor) {
           const design = p.designs.find((d) => d.key === n.designKey)!;
-          const slot = Object.entries(GARMENT).find(([, id]) => id === design.garmentId)![0] as keyof typeof PART;
-          expect(Object.values(PART[slot]), `${n.key} anchor part`).toContain(n.anchor.partId);
+          const slots = Object.entries(GARMENT).filter(([, id]) => id === design.garmentId).map(([slot]) => slot as keyof typeof PART);
+          expect(slots.flatMap((slot) => Object.values(PART[slot])), `${n.key} anchor part`).toContain(n.anchor.partId);
         }
         for (const r of n.replies ?? []) {
           expect(t(r.at), r.key).toBeGreaterThan(t(n.at));
@@ -284,9 +284,9 @@ describe("seed content: the demo's starting position", () => {
   const cc = projects.get(DEMO.project)!;
 
   it("leaves the art director's collar note open and the coat's last decision as 'request changes'", () => {
-    const note = cc.notes.find((n) => n.key === DEMO.coatOpenNote)!;
+    const note = cc.notes.find((n) => n.key === DEMO.mainPieceOpenNote)!;
     expect(note.resolved).toBeUndefined();
-    const coatReviews = cc.reviews.filter((r) => r.designKey === DEMO.coat);
+    const coatReviews = cc.reviews.filter((r) => r.designKey === DEMO.mainPiece);
     expect(coatReviews.at(-1)!.decisions.at(-1)!.decision).toBe("request_changes");
   });
 
@@ -325,8 +325,9 @@ describe("seed content: library references", () => {
   it("only names garments, fabrics, accessories and parts from library-ids.ts", () => {
     for (const { v, d } of allVersions.values()) {
       expect(garments.has(d.garmentId), d.key).toBe(true);
-      const slot = Object.entries(GARMENT).find(([, id]) => id === d.garmentId)![0] as keyof typeof PART;
-      const parts = new Set<string>(Object.values(PART[slot]));
+      // Every slot that maps to this garment id (in the fixture profile all slots share one asset).
+      const slots = Object.entries(GARMENT).filter(([, id]) => id === d.garmentId).map(([slot]) => slot as keyof typeof PART);
+      const parts = new Set<string>(slots.flatMap((slot) => Object.values(PART[slot])));
       for (const [partId, o] of Object.entries(v.state.parts)) {
         expect(parts.has(partId), `${v.key} part ${partId}`).toBe(true);
         if (o.material) expect(fabrics.has(o.material), `${v.key} fabric ${o.material}`).toBe(true);
@@ -336,7 +337,7 @@ describe("seed content: library references", () => {
   });
 
   const catalogPath = path.join(process.cwd(), "public", "library", "catalog.json");
-  it.runIf(existsSync(catalogPath))("matches public/library/catalog.json", () => {
+  it.runIf(existsSync(catalogPath) && LIBRARY_PROFILE === "catalog")("matches public/library/catalog.json", () => {
     const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
       garments: { id: string; manifest: { parts: { id: string }[] } }[];
       accessories: { id: string }[];

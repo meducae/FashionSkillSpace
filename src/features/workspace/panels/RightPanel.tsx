@@ -46,6 +46,7 @@ function AiTab() {
         actions.frame();
       }}
       onRequestAnchor={(o) => actions.requestAnchor(o)}
+      onShowView={(view) => actions.setView(view)}
       className="min-h-0 flex-1"
     />
   );

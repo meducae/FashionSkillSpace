@@ -140,12 +140,12 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
           xChannel="saturation"
           yChannel="brightness"
           onChangeEnd={end}
-          className="aspect-[4/3] w-full shrink-0 rounded-xs"
+          className="aspect-[4/3] w-full shrink-0 rounded-(--ui-r-media)"
         >
           <ColorThumb className={thumb} />
         </ColorArea>
         <ColorSlider aria-label={t("hue")} colorSpace="hsb" channel="hue" onChangeEnd={end}>
-          <SliderTrack className="h-3 w-full rounded-xs">
+          <SliderTrack className="h-3.5 w-full rounded-pill">
             <ColorThumb className={cx(thumb, "top-1/2")} />
           </SliderTrack>
         </ColorSlider>
@@ -160,7 +160,7 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
             aria-label={t("palette")}
             layout="grid"
             onChange={(c) => end(c)}
-            className="flex flex-wrap gap-1.5 border-t border-line pt-2.5"
+            className="flex flex-wrap gap-2 pt-1"
           >
             {palette.map((entry) => {
               const hex = typeof entry === "string" ? entry : entry.color;
@@ -170,13 +170,13 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
                   key={hex}
                   color={hex}
                   className={cx(
-                    "group/swatch relative size-5 cursor-default rounded-xs outline-hidden",
+                    "group/swatch relative size-6 cursor-default rounded-pill outline-hidden",
                     "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
                   )}
                 >
                   <ColorSwatch
                     colorName={name}
-                    className="size-full rounded-xs ring-1 ring-ink/12 ring-inset group-data-selected/swatch:ring-2 group-data-selected/swatch:ring-ink group-data-selected/swatch:ring-offset-1 group-data-selected/swatch:ring-offset-bg"
+                    className="size-full rounded-pill ring-1 ring-ink/12 ring-inset transition-[scale] duration-(--a-dur-1) group-data-hovered/swatch:scale-110 group-data-selected/swatch:shadow-[0_0_0_2px_var(--ui-overlay-bg),0_0_0_3.5px_var(--a-ink)]"
                   />
                 </ColorSwatchPickerItem>
               );
@@ -231,11 +231,11 @@ export function ColorSwatchButton({
           aria-labelledby={label ? `${labelId} ${valueId}` : undefined}
           className={cx(
             fieldShell(size),
-            "flex cursor-default items-center gap-2 px-1 text-left",
+            "flex cursor-default items-center gap-2 pr-(--ui-px-sm) pl-1.5 text-left",
             "data-focus-visible:border-focus data-focus-visible:ring-1 data-focus-visible:ring-focus data-focus-visible:outline-hidden",
           )}
         >
-          <ColorSwatch color={current} className={cx("size-[calc(var(--ui-h-sm)-8px)] shrink-0 rounded-xs", swatchRing)} />
+          <ColorSwatch color={current} className={cx("size-[calc(var(--ui-h-sm)-10px)] shrink-0 rounded-pill", swatchRing)} />
           <span id={valueId} className="min-w-0 flex-1 truncate font-mono tracking-wide text-ink uppercase tabular-nums">
             {current}
           </span>

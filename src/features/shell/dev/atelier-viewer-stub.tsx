@@ -18,7 +18,7 @@ export default function AtelierViewerStub({ state, className }: AtelierViewerPro
       aria-label={t("pending")}
       className={cx("flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-2 text-center", className)}
     >
-      <p className="font-mono text-label text-ink-3 uppercase">{t("pending")}</p>
+      <p className="text-ui-md text-ink-3">{t("pending")}</p>
       <p className="font-mono text-ui-xs text-ink-3">
         {state.schema} · {t("parts", { count: parts })}
       </p>

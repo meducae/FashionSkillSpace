@@ -11,7 +11,7 @@ import type { AiRunDTO, BriefDTO } from "@/contracts/domain";
 import { ProjectArchitectPlan } from "@/features/ai";
 import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
 import { requestJson } from "@/features/shell/api-client";
-import { cx, Eyebrow } from "@/features/shell/editorial";
+import { cx } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { routes } from "@/features/shell/routes";
 import {
@@ -41,12 +41,11 @@ const COMPENSATION: CompensationKind[] = ["paid", "internship", "production", "r
 const POLICIES: PortfolioPolicy[] = ["allowed", "after_decision", "not_allowed"];
 const CAST_ROLES = PROJECT_ROLES.filter((r) => r !== "brand_rep");
 
-function Section({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-5 border-t border-ink pt-6 pb-10 lg:grid-cols-12">
+    <section className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-5 border-t border-line pt-6 pb-10 lg:grid-cols-12">
       <div className="lg:col-span-3">
-        <Eyebrow>{n}</Eyebrow>
-        <h2 className="mt-2 font-display text-display-sm">{title}</h2>
+        <h2 className="font-display text-display-sm font-bold">{title}</h2>
       </div>
       <div className="flex flex-col gap-5 lg:col-span-8 lg:col-start-5">{children}</div>
     </section>
@@ -175,7 +174,7 @@ export function BriefWriter({
 
   return (
     <div className="flex flex-col">
-      <Section n="01" title={t("steps.brief")}>
+      <Section title={t("steps.brief")}>
         {houses.length > 1 ? (
           <Select label={t("house")} selectedKey={form.brandId} onSelectionChange={(k) => set("brandId", String(k))}>
             {houses.map((h) => (
@@ -185,13 +184,13 @@ export function BriefWriter({
             ))}
           </Select>
         ) : null}
-        <TextField label={t("fields.title")} description={t("fields.titleHint")} value={form.title} onChange={(v) => set("title", v)} isRequired maxLength={140} size="lg" />
+        <TextField label={t("fields.title")} value={form.title} onChange={(v) => set("title", v)} isRequired maxLength={140} size="lg" />
         <TextArea label={t("fields.summary")} description={t("fields.summaryHint")} value={form.summary} onChange={(v) => set("summary", v)} maxLength={1200} />
         <TextArea label={t("fields.creativeDirection")} value={form.creativeDirection} onChange={(v) => set("creativeDirection", v)} maxLength={4000} />
         <TextArea label={t("fields.targetAudience")} value={form.targetAudience} onChange={(v) => set("targetAudience", v)} maxLength={1200} />
       </Section>
 
-      <Section n="02" title={t("sections.identity")}>
+      <Section title={t("sections.identity")}>
         <div className="flex flex-col gap-2">
           <p className="text-ui-md font-medium text-ink">{t("fields.palette")}</p>
           <ul className="flex flex-col gap-2">
@@ -258,13 +257,12 @@ export function BriefWriter({
         <TextArea label={t("fields.references")} description={t("fields.referencesHint")} value={form.references} onChange={(v) => set("references", v)} />
       </Section>
 
-      <Section n="03" title={t("sections.scope")}>
+      <Section title={t("sections.scope")}>
         <TextArea label={t("fields.requirements")} description={t("fields.requirementsHint")} value={form.requirements} onChange={(v) => set("requirements", v)} />
         <TextArea label={t("fields.deliverables")} description={t("fields.deliverablesHint")} value={form.deliverables} onChange={(v) => set("deliverables", v)} />
       </Section>
 
-      <Section n="04" title={t("manual.title")}>
-        <p className="text-body-sm text-ink-2">{t("manual.lede")}</p>
+      <Section title={t("manual.title")}>
         <div className="flex flex-col gap-3">
           {form.roles.map((r, i) => (
             <div key={`${r.role}-${i}`} className="grid grid-cols-[1fr_7rem_auto] items-end gap-3">
@@ -338,7 +336,7 @@ export function BriefWriter({
               {t("manual.addCriterion")}
             </Button>
             {form.criteria.length > 0 ? (
-              <p className={cx("font-mono text-ui-sm", weightTotal === 100 ? "text-ink-2" : "text-warning")}>
+              <p className={cx("text-ui-md tabular-nums", weightTotal === 100 ? "text-ink-2" : "text-warning")}>
                 {t("manual.weightsTotal", { total: weightTotal })}
               </p>
             ) : null}
@@ -346,9 +344,10 @@ export function BriefWriter({
         </div>
       </Section>
 
-      <Section n="05" title={t("steps.plan")}>
+      <Section title={t("steps.plan")}>
         {draftId ? (
           <ProjectArchitectPlan
+            hideTitle
             briefId={draftId}
             initialRunId={aiPlanRunId}
             onApprove={onApproveAiPlan}
@@ -360,7 +359,7 @@ export function BriefWriter({
         )}
       </Section>
 
-      <Section n="06" title={t("sections.timing")}>
+      <Section title={t("sections.timing")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <DateField label={t("fields.opensAt")} value={form.opensAt} onChange={(v) => set("opensAt", v)} />
           <DateField label={t("fields.deadline")} value={form.deadline} onChange={(v) => set("deadline", v)} required />
@@ -392,7 +391,7 @@ export function BriefWriter({
         </RadioGroup>
       </Section>
 
-      <section aria-labelledby="publish-title" className="sticky bottom-0 z-20 border-t border-ink bg-bg py-4">
+      <section aria-labelledby="publish-title" className="sticky bottom-0 z-20 border-t border-line bg-bg py-4">
         <h2 id="publish-title" className="sr-only">
           {t("steps.publish")}
         </h2>

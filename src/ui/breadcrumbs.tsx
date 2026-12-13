@@ -41,7 +41,7 @@ export function Breadcrumb({ href, children, className, ...props }: BreadcrumbPr
       <RACLink
         href={href}
         className={cx(
-          "min-w-0 truncate rounded-xs text-ink-3 no-underline transition-colors duration-(--a-dur-1)",
+          "min-w-0 truncate rounded-(--ui-r-control) text-ink-3 no-underline transition-colors duration-(--a-dur-1)",
           "data-hovered:text-ink data-current:font-medium data-current:text-ink data-disabled:cursor-default",
           href ? "cursor-pointer" : "cursor-default",
         )}

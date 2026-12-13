@@ -1,38 +1,35 @@
 /**
- * OWNER: atelier-identity. ATELIER 3D typography (decision D-identity-1, docs/design-system.md §Type).
+ * OWNER: atelier-identity. ATELIER 3D typography v2 (redesign D-018; docs/design-system.md §Type).
  *
- *   --ff-display  Noto Serif Display (variable: wght 200–700, wdth 62.5–100, roman + italic)
- *                 editorial display only — mastheads use the condensed width (font-stretch 62.5–75 %)
- *   --ff-text     Onest (variable: wght 100–900) — UI, workspace and reading text
- *   --ff-mono     Atelier Mono = IBM Plex Mono 2.3 subset (300/400/500 + italic) — data, codes, hashes,
- *                 measurements, credits. Renamed internally because "Plex" is an OFL Reserved Font Name.
+ *   --ff-display  Pliant (variable: wght 100–900, wdth 100–125, roman + italic) — oversized campaign type,
+ *                 headlines, the studio's large numerals. Heavy (800–900) for composition, 500–600 for headings.
+ *   --ff-text     Onest (variable: wght 100–900) — every product/UI string and reading text.
+ *   --ff-mono     Atelier Mono = IBM Plex Mono 2.3 subset (+ ⌘⇧⌥⌃⏎⌫⎋⇥ from Fira Code) — technical only:
+ *                 version ids, hex, hashes, measurements, keyboard shortcuts. Never decorative microcopy.
  *
- * All files are self-hosted WOFF2 subsets (Basic Latin, Latin-1, Latin Ext-A, Uzbek ʻ U+02BB / ʼ U+02BC,
- * Cyrillic U+0400–04FF incl. Uzbek Ўў Ққ Ғғ Ҳҳ, punctuation, №, arrows). Licences: OFL-1.1, see
- * src/styles/fonts/<family>/OFL.txt. Rebuild instructions: docs/research/typography-icons.md.
- *
- * Preloading: only the text face and the roman display face are preloaded (above-the-fold on every page).
- * The display italic and the mono load on demand (font-display: swap) to keep the critical path small.
+ * All three cover English, Russian (native Cyrillic, incl. Uzbek Cyrillic) and Uzbek Latin ʻ U+02BB / ʼ U+02BC.
+ * Self-hosted WOFF2 subsets; licences OFL-1.1 (src/styles/fonts/<family>/OFL*.txt).
+ * Preloading: text + display roman. Display italic and mono load on demand.
  */
 import localFont from "next/font/local";
 
 const atelierDisplay = localFont({
-  src: [{ path: "./fonts/noto-serif-display/NotoSerifDisplay-Roman.var.woff2", style: "normal" }],
-  weight: "200 700",
+  src: [{ path: "./fonts/pliant/Pliant-Roman.var.woff2", style: "normal" }],
+  weight: "100 900",
   display: "swap",
   variable: "--ff-display",
-  adjustFontFallback: "Times New Roman",
-  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Arial",
+  fallback: ["system-ui", "Arial", "sans-serif"],
   declarations: [
     { prop: "font-family", value: "atelierDisplay" },
-    { prop: "font-stretch", value: "62.5% 100%" },
+    { prop: "font-stretch", value: "100% 125%" },
   ],
 });
 
-/* Same @font-face family name as `atelierDisplay`, so `font-style: italic` resolves to this file. Not preloaded. */
+/* Same @font-face family as `atelierDisplay`, so `font-style: italic` resolves here. Not preloaded. */
 const displayItalic = localFont({
-  src: [{ path: "./fonts/noto-serif-display/NotoSerifDisplay-Italic.var.woff2", style: "italic" }],
-  weight: "200 700",
+  src: [{ path: "./fonts/pliant/Pliant-Italic.var.woff2", style: "italic" }],
+  weight: "100 900",
   display: "swap",
   preload: false,
   adjustFontFallback: false,
@@ -40,7 +37,7 @@ const displayItalic = localFont({
   variable: "--ff-display-italic",
   declarations: [
     { prop: "font-family", value: "atelierDisplay" },
-    { prop: "font-stretch", value: "62.5% 100%" },
+    { prop: "font-stretch", value: "100% 125%" },
   ],
 });
 

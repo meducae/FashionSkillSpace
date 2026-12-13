@@ -28,6 +28,8 @@ export interface ProjectArchitectPlanProps {
   onRunChange?: (run: AiRunDTO | null) => void;
   /** The page is publishing (pending state of the approve button). */
   isApproving?: boolean;
+  /** The page already titles this section: drop the heading, keep the AI mark and the description. */
+  hideTitle?: boolean;
   className?: string;
 }
 
@@ -101,8 +103,11 @@ function Editor({
   );
 }
 
-export function ProjectArchitectPlan({ briefId, initialRunId, onApprove, onRunChange, isApproving, className }: ProjectArchitectPlanProps) {
+export function ProjectArchitectPlan({ briefId, initialRunId, onApprove, onRunChange, isApproving, hideTitle = false, className }: ProjectArchitectPlanProps) {
   const t = useTranslations("ai.plan");
+  // Under the page's own heading the root is a plain div (no second region with the same name).
+  const Root = hideTitle ? "div" : "section";
+  const rootLabel = hideTitle ? {} : { "aria-label": t("title") };
   const ta = useTranslations("ai.actions");
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
@@ -171,13 +176,22 @@ export function ProjectArchitectPlan({ briefId, initialRunId, onApprove, onRunCh
   const [instructions, setInstructions] = useState("");
 
   return (
-    <section aria-label={t("title")} className={cx("flex flex-col gap-4", className)}>
+    <Root {...rootLabel} className={cx("flex flex-col gap-4", className)}>
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <h2 className="m-0 text-(length:--ui-fs-lg) font-semibold text-ink">{t("title")}</h2>
-          <AiMark />
-        </div>
-        <p className="m-0 max-w-[68ch] text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+        {hideTitle ? (
+          <p className="m-0 flex max-w-[68ch] items-start gap-2 text-(length:--ui-fs-sm) text-ink-3">
+            <AiMark className="mt-0.5 shrink-0" />
+            <span>{t("subtitle")}</span>
+          </p>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <h2 className="m-0 text-(length:--ui-fs-lg) font-semibold text-ink">{t("title")}</h2>
+              <AiMark />
+            </div>
+            <p className="m-0 max-w-[68ch] text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+          </>
+        )}
       </header>
 
       {unavailable ? <AiUnavailable reason={health.reason} retryAt={health.retryAt} onCheck={() => void health.refresh()} checking={health.checking} /> : null}
@@ -186,7 +200,7 @@ export function ProjectArchitectPlan({ briefId, initialRunId, onApprove, onRunCh
         <div className="flex flex-col gap-3">
           {!unavailable ? (
             <div className="flex flex-col gap-2">
-              <p className="m-0 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{tc("title")}</p>
+              <p className="m-0 text-(length:--ui-fs-xs) font-semibold text-ink-3">{tc("title")}</p>
               {preview.context ? (
                 <ContextChips context={preview.context} />
               ) : preview.error ? (
@@ -287,6 +301,6 @@ export function ProjectArchitectPlan({ briefId, initialRunId, onApprove, onRunCh
           {startError ? <RunErrorLine code={startError} className="mt-2" /> : null}
         </Dialog>
       </Modal>
-    </section>
+    </Root>
   );
 }

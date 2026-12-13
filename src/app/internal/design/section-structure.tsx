@@ -66,7 +66,7 @@ function StructureSpecimen() {
   const [selected, setSelected] = useState<Selection>(new Set(["#8e2a1e"]));
   return (
     <div>
-      <Row label="tabs" className="flex-col items-stretch">
+      <Row label="tabs · segmented" className="flex-col items-stretch">
         <Tabs>
           <TabList aria-label="Inspector">
             <Tab id="design">Design</Tab>
@@ -81,6 +81,24 @@ function StructureSpecimen() {
           </TabPanel>
           <TabPanel id="history" className="pt-3 text-[13px] text-ink-2">
             Twelve versions on the Line.
+          </TabPanel>
+        </Tabs>
+      </Row>
+      <Row label="tabs · underline" className="flex-col items-stretch">
+        <Tabs>
+          <TabList aria-label="Brief sections" variant="underline">
+            <Tab id="direction">Direction</Tab>
+            <Tab id="deliverables">Deliverables</Tab>
+            <Tab id="criteria">Criteria</Tab>
+          </TabList>
+          <TabPanel id="direction" className="pt-3 text-ui-md text-ink-2">
+            Quiet utility; ecru and oxblood; natural fibres only.
+          </TabPanel>
+          <TabPanel id="deliverables" className="pt-3 text-ui-md text-ink-2">
+            Three looks, one 3D piece each.
+          </TabPanel>
+          <TabPanel id="criteria" className="pt-3 text-ui-md text-ink-2">
+            Brand fit, craft, originality.
           </TabPanel>
         </Tabs>
       </Row>
@@ -104,7 +122,7 @@ function StructureSpecimen() {
         </Breadcrumbs>
       </Row>
       <Row label="tree" className="flex-col items-stretch">
-        <div className="max-w-80 rounded-xs border border-line">
+        <div className="max-w-80 rounded-(--ui-r-surface) bg-(color:--ui-tone-1)">
           <PartsTree />
         </div>
       </Row>
@@ -122,7 +140,7 @@ function StructureSpecimen() {
         >
           {(item) => (
             <GridListItem id={item.id} textValue={item.name} className="p-1">
-              <span className={cx("block aspect-square w-full rounded-xs", swatchRing)} style={{ background: item.color }} />
+              <span className={cx("block aspect-square w-full rounded-(--ui-r-control)", swatchRing)} style={{ background: item.color }} />
               <span className="mt-1.5 block truncate px-0.5 text-[12px] text-ink-2">{item.name}</span>
               <span className="block px-0.5 font-mono text-[10px] text-ink-3 uppercase">{item.color}</span>
             </GridListItem>

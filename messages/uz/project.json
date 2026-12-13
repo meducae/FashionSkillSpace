@@ -131,7 +131,8 @@
       "note_created": "izoh yozdi:",
       "ai_run_completed": "AI taqrizini ishga tushirdi",
       "submission_created": "topshirdi"
-    }
+    },
+    "showAll": "Barcha yangilanishlar ({count})"
   },
   "create": {
     "open": "Yangi kiyim",
@@ -188,6 +189,5 @@
   "error": {
     "title": "Loyiha ochilmadi",
     "description": "Yuklashda xatolik yuz berdi. Ishingiz saqlangan."
-  },
-  "issue": "Nº {n}"
+  }
 }

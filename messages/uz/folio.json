@@ -12,7 +12,6 @@
     "briefs": "Briflar"
   },
   "masthead": {
-    "eyebrow": "Portfolio",
     "standing": "{items, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}} · {projects} ta loyiha · {reviewers} kishi tasdiqlagan",
     "notCounted": "{versions} ta versiya saqlangan · {notes} ta izoh yozilgan — qayd etilgan, lekin koʻnikmalarga hisoblanmaydi",
     "disciplines": "Yoʻnalishlar",
@@ -26,7 +25,6 @@
     "schools": "{count} ta maktab"
   },
   "work": {
-    "eyebrow": "Tanlangan ishlar",
     "title": "Tanlangan ishlar",
     "empty": "Bu portfolioda hali hech narsa eʼlon qilinmagan.",
     "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni studiyadan eʼlon qilishingiz mumkin.",
@@ -46,9 +44,7 @@
     "privateItem": "Yopiq loyiha"
   },
   "skills": {
-    "eyebrow": "Tasdiqlangan koʻnikmalar",
     "title": "Tasdiqlangan koʻnikmalar",
-    "lede": "Darajalar faqat tasdiqlangan dalillardan tuziladi. Har bir qator oʻz dalillariga olib boradi.",
     "basedOn": "{projects} ta loyihadagi {items} ta tasdiqlangan dalil asosida",
     "seeEvidence": "Dalillarni koʻrish",
     "howMeasured": "Nima dalil hisoblanadi",
@@ -57,9 +53,7 @@
     "method": "Koʻnikmalar qanday hisoblanadi"
   },
   "ledger": {
-    "eyebrow": "Dalillar reyestri",
     "title": "Dalillar",
-    "lede": "Har bir yozuv — ishonchli mutaxassisning aniq bir ish haqida, aniq bir kunda qabul qilgan qarori.",
     "filtered": "«{skill}» koʻnikmasi uchun dalillar",
     "showAll": "Barcha dalillarni koʻrsatish",
     "kind": {
@@ -100,16 +94,15 @@
       "repeat": "Takroriy tekshiruvchi",
       "critique": "Natija bilan hali tasdiqlanmagan baho",
       "label": "Bu yozuv nega shunday vaznga ega"
-    }
+    },
+    "publishAfter": "Buyumni {house} qaroridan keyin eʼlon qilish mumkin ({date})"
   },
   "credits": {
-    "eyebrow": "Mualliflik",
     "title": "Mualliflik",
     "versions": "{count} ta versiyada muallif",
     "empty": "Hali mualliflik qilingan loyihalar yoʻq."
   },
   "briefs": {
-    "eyebrow": "Brif natijalari",
     "title": "Briflar",
     "outcome": {
       "submitted": "Topshirilgan",

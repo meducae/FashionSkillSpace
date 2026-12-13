@@ -32,7 +32,7 @@ import { createNote, decideReview, normalizeCriteria, requestReview, setNoteReso
 import { publishPortfolioItem, verifySkills } from "../services/portfolio";
 import { createProject, instantiatePlan } from "../services/projects";
 import { archiveAlternative, createAlternative, createVersion } from "../services/versions";
-import { buildDevFixtureGlb, DEV_FIXTURE_ID } from "./dev-fixture";
+import { buildDevFixtureGlb, DEV_FIXTURE_ACCESSORY_ID, DEV_FIXTURE_ID } from "./dev-fixture";
 import { processAsset } from "@/three/server/process-asset";
 
 export interface LibraryEntry {
@@ -76,13 +76,40 @@ export function wipeDatabase(db: Db): void {
 /* Library                                                             */
 /* ------------------------------------------------------------------ */
 
+/** Fabric ids a seed content references (part and accessory-part overrides). */
+export function referencedFabricIds(content: SeedContent): Set<string> {
+  const ids = new Set<string>();
+  for (const p of content.projects)
+    for (const d of p.designs)
+      for (const v of d.versions) {
+        for (const o of Object.values(v.state.parts)) if (o.material) ids.add(o.material);
+        for (const a of v.state.accessories) for (const o of Object.values(a.parts)) if (o.material) ids.add(o.material);
+      }
+  return ids;
+}
+
+/** Library ids (garments + accessories) a seed content references. */
+export function referencedLibraryIds(content: SeedContent): Set<string> {
+  const ids = new Set<string>();
+  for (const p of content.projects)
+    for (const d of p.designs) {
+      ids.add(d.garmentId);
+      for (const v of d.versions) {
+        ids.add(v.state.base.assetId);
+        for (const a of v.state.accessories) ids.add(a.assetId);
+      }
+    }
+  return ids;
+}
+
 /**
- * Import the curated library (public/library/catalog.json) as public assets. While the catalog does not exist,
- * import the development fixture instead (and say so).
+ * Import the library as public assets: the curated catalog (public/library/catalog.json) when it exists, plus the
+ * development fixture garment when `fixture` is requested (dev content, the product-fixture profile, or no catalog).
  */
-export async function importLibrary(ctx: Ctx, log: Logger): Promise<Map<string, LibraryEntry>> {
+export async function importLibrary(ctx: Ctx, log: Logger, opts: { fixture?: boolean } = {}): Promise<Map<string, LibraryEntry>> {
   const out = new Map<string, LibraryEntry>();
   const catalog = loadCatalog();
+  if (opts.fixture || !catalog) await importFixture(ctx, out, log);
   if (catalog) {
     for (const item of [...catalog.garments, ...catalog.accessories, ...catalog.mannequins]) {
       const file = path.join(process.cwd(), "public", item.file.replace(/^\/+/, ""));
@@ -93,9 +120,12 @@ export async function importLibrary(ctx: Ctx, log: Logger): Promise<Map<string, 
       const hash = await importLibraryAsset(ctx, item, new Uint8Array(fs.readFileSync(file)));
       out.set(item.id, { assetId: item.id, blobHash: hash, manifest: item.manifest });
     }
-    log(`library: ${out.size} assets from catalog.json`);
-    return out;
+    log(`library: ${catalog.garments.length + catalog.accessories.length + catalog.mannequins.length} catalog assets, ${catalog.materials.length} fabrics`);
   }
+  return out;
+}
+
+async function importFixture(ctx: Ctx, out: Map<string, LibraryEntry>, log: Logger): Promise<void> {
   const glb = await buildDevFixtureGlb();
   const processed = await processAsset(glb, { kind: "garment", filename: `${DEV_FIXTURE_ID}.glb` });
   const hash = await storeBlob(ctx, processed.optimized, "model/gltf-binary");
@@ -118,8 +148,28 @@ export async function importLibrary(ctx: Ctx, log: Logger): Promise<Map<string, 
     },
   });
   out.set(DEV_FIXTURE_ID, { assetId: DEV_FIXTURE_ID, blobHash: hash, manifest: processed.manifest });
-  log("library: catalog.json not found — imported the development fixture garment only");
-  return out;
+  // The same bytes as an accessory, so rehearsal content can place "accessories" without a real accessory library.
+  const accessoryManifest = { ...processed.manifest, kind: "accessory" as const };
+  upsertLibraryAsset(ctx.db, ctx, {
+    id: DEV_FIXTURE_ACCESSORY_ID,
+    kind: "accessory",
+    name: "Development fixture accessory",
+    names: null,
+    category: "accessory",
+    hash,
+    thumbnailUrl: null,
+    manifest: accessoryManifest,
+    license: {
+      license: "Original",
+      title: "Development fixture accessory",
+      author: "ATELIER 3D",
+      sourceUrl: "https://example.invalid/atelier3d/dev-fixture",
+      attribution: null,
+      modifications: null,
+    },
+  });
+  out.set(DEV_FIXTURE_ACCESSORY_ID, { assetId: DEV_FIXTURE_ACCESSORY_ID, blobHash: hash, manifest: accessoryManifest });
+  log(`library: imported the development fixture (${DEV_FIXTURE_ID}, ${DEV_FIXTURE_ACCESSORY_ID})`);
 }
 
 /* ------------------------------------------------------------------ */

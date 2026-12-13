@@ -24,27 +24,19 @@
     "signedInAs": "{name} sifatida kirgansiz"
   },
   "footer": {
-    "statement": "Moda isteʼdodlari yaratadigan, hamkorlik qiladigan, mahoratini isbotlaydigan va sanoat bilan bogʻlanadigan professional 3D atelye.",
     "explore": "Kashf etish",
-    "participate": "Ishtirok etish",
-    "colophon": "Nashr maʼlumotlari",
     "credits": "Mualliflar va litsenziyalar",
     "signIn": "Kirish",
     "join": "Hisob yaratish",
-    "studio": "Studiya",
-    "hackathon": "Fashion × IT × AI xakatoni uchun yaratilgan, 2026-yil dekabr.",
-    "demoNote": "Namoyish uchun kiritilgan kontent har joyda “Namuna maʼlumot” deb belgilanadi.",
-    "aiNote": "Sunʼiy intellekt yordam beradi, qarorni odamlar qabul qiladi. SI natijalari doim belgilanadi va dalil sifatida hisoblanmaydi."
+    "studio": "Studiya"
   },
   "notFound": {
-    "eyebrow": "Topilmadi · 404",
     "title": "Bu sahifa kolleksiyada yoʻq.",
     "body": "Havolada xato boʻlishi yoki ish faqat jamoasiga koʻrinadigan boʻlishi mumkin.",
     "home": "Bosh sahifa",
     "discover": "Ishlarni koʻrish"
   },
   "error": {
-    "eyebrow": "Xatolik",
     "title": "Biz tomonda nimadir notoʻgʻri ketdi.",
     "body": "Qayta urinib koʻring. Xato takrorlansa, quyidagi kodni bizga yuboring.",
     "retry": "Qayta urinish",
@@ -52,16 +44,15 @@
     "reference": "Kod {digest}"
   },
   "viewer": {
-    "pending": "3D dvigatel hali ulanmagan",
+    "pending": "3D koʻrinish mavjud emas",
     "parts": "{count} ta qism",
     "loading": "3D buyum yuklanmoqda…",
     "error": "3D buyumni koʻrsatib boʻlmadi."
   },
   "credits": {
     "metaTitle": "Mualliflar va litsenziyalar",
-    "eyebrow": "Nashr maʼlumotlari",
     "title": "Mualliflar va litsenziyalar",
-    "lede": "Mahsulot yaratilgan barcha shriftlar, ikonkalar, fotosuratlar, 3D aktivlar va ochiq kodli paketlar — litsenziyasi va mualliflik koʻrsatmasi bilan. Maʼlumotlar qoʻlda yozilmagan, repozitoriydagi fayllardan oʻqilgan.",
+    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D aktivlar va dasturlar hamda ularning litsenziyalari.",
     "typefaces": "Shriftlar",
     "icons": "Ikonkalar",
     "images": "Fotosuratlar",
@@ -72,7 +63,7 @@
     "attribution": "Mualliflik koʻrsatmasi",
     "modified": "Oʻzgarishlar",
     "custom": "Mahsulot uchun shu tarmoqda chizilgan ATELIER glifflari.",
-    "libraryPending": "3D kutubxona katalogi hali eʼlon qilinmagan; uning aktivlari va litsenziyalari shu yerda avtomatik koʻrsatiladi.",
+    "libraryPending": "3D kutubxona hali eʼlon qilinmagan.",
     "softwareLede": "Toʻgʻridan-toʻgʻri bogʻliqliklar va har bir paket eʼlon qilgan litsenziya.",
     "unknown": "koʻrsatilmagan",
     "missing": "Ushbu yigʻmada mavjud emas: manba fayllarini oʻqib boʻlmadi."

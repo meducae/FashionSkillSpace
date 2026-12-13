@@ -16,7 +16,7 @@ describe("seed importer", () => {
 
   async function seed() {
     wipeDatabase(w.db);
-    const library = await importLibrary(w.ctx, () => undefined);
+    const library = await importLibrary(w.ctx, () => undefined, { fixture: true });
     return importSeedContent(w.ctx, devSeedContent, library, () => undefined, { finalNow: new Date("2026-12-13T09:00:00.000Z") });
   }
 

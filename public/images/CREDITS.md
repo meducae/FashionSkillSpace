@@ -26,3 +26,32 @@ with sharp. Pixels were not otherwise altered (no filters on garments, for colou
 
 Planned use (art direction): see `role` in images.json. codex-assets may derive tileable fabric textures from the ikat images.
 Record any derivative here with its source key.
+
+## Campaign photography (redesign v2) — StockSnap, CC0 1.0
+
+Licence: StockSnap publishes its photos under Creative Commons CC0 1.0 (https://stocksnap.io/license): free for commercial use, no attribution
+required. We credit anyway. Files were retrieved through the Openverse public API (api.openverse.org) at the 960 px rendition
+StockSnap provides there, upscaled 2× (Lanczos) and graded with ATELIER's single 'Cold Atelier' treatment (matte blacks, steel
+shadows, 30 % desaturation with skin protection). The visible film grain is the CSS `.a-grain` overlay, not baked in. No AI-generated images.
+These photographs show people, not our product. They are campaign atmosphere and do not depict ATELIER users.
+
+| Key | File | Title | Photographer | Source |
+|---|---|---|---|---|
+| `oliveJacket` | `campaign/structured-olive-jacket.{webp,avif}` (1920×2570) | Fashion Model | Kris Kemp | https://stocksnap.io/photo/fashion-model-ZI3P3U28P8 |
+| `hoodOnWhite` | `campaign/hood-on-white.{webp,avif}` (1920×1280) | Woman Girl | Craig Dennis | https://stocksnap.io/photo/woman-girl-A093ZTSTZB |
+| `coatArcade` | `campaign/coat-in-arcade.{webp,avif}` (1920×2880) | People Woman | Freestocks.org | https://stocksnap.io/photo/people-woman-R9D4T9AAQK |
+| `skateMotion` | `campaign/skate-motion.{webp,avif}` (1920×2830) | Skateboard Skater | Skitter Photo | https://stocksnap.io/photo/skateboard-skater-FJN5J49TZ0 |
+| `twoDancers` | `campaign/two-dancers.{webp,avif}` (1920×1260) | People Woman | Clem Onojeghuo | https://stocksnap.io/photo/people-woman-FCX1H7XXFG |
+| `figureFog` | `campaign/figure-in-fog.{webp,avif}` (1920×1920) | Guy Man | Caleb Ekeroth | https://stocksnap.io/photo/guy-man-D4NWW5GFQR |
+| `hoodMist` | `campaign/hood-in-mist.{webp,avif}` (1920×1200) | People Hoodie | Creative Vix | https://stocksnap.io/photo/people-hoodie-EU4KRTXEQH |
+| `furParka` | `campaign/fur-hood-parka.{webp,avif}` (1920×1442) | People Woman | Guillaume Bolduc | https://stocksnap.io/photo/people-woman-JW524NM5ZH |
+| `pufferCrouch` | `campaign/puffer-crouch.{webp,avif}` (1920×1280) | Cold Weather | Matthew Henry | https://stocksnap.io/photo/cold-weather-X7BBEK50WK |
+| `tailoredPortrait` | `campaign/tailored-portrait.{webp,avif}` (1920×2400) | Classy Man | Jonas Svidras | https://stocksnap.io/photo/classy-man-XKAZLYB5NV |
+| `coatWall` | `campaign/coat-against-wall.{webp,avif}` (1920×1280) | Woman Urban | Matt Moloney | https://stocksnap.io/photo/woman-urban-RINKTXXV3I |
+| `denimJacket` | `campaign/denim-jacket.{webp,avif}` (1920×2880) | People Guy | Brooke Cagle | https://stocksnap.io/photo/people-guy-A26MYFX600 |
+| `fernHood` | `campaign/fern-hood.{webp,avif}` (1920×1280) | People Hoodie | Alexa Mazzarello | https://stocksnap.io/photo/people-hoodie-UGI1DQUSBS |
+
+Known limitation: the source renditions are 960 px wide. The hero should move to founder-supplied photography or our own 3D
+garment renders when available.
+
+Cut-outs (`campaign/cutouts/*.webp`) are derived from the same CC0 photographs (subject lifted on-device with macOS Vision).

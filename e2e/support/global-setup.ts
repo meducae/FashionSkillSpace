@@ -20,6 +20,15 @@ function runScript(name: string, env: NodeJS.ProcessEnv): void {
 }
 
 /** Remove data dirs of older runs (only `.data/qa/run-*`, never anything else). */
+/** Remove output dirs of older runs (only `test-results/run-*`), keeping the newest few for their traces. */
+function pruneOldOutputs(): void {
+  const parent = path.join(ROOT, "test-results");
+  if (!existsSync(parent)) return;
+  const current = `run-${process.env.QA_RUN_ID ?? ""}`;
+  const runs = readdirSync(parent).filter((d) => /^run-\d{4}-/.test(d) && d !== current).sort().reverse();
+  for (const old of runs.slice(4)) rmSync(path.join(parent, old), { recursive: true, force: true });
+}
+
 function pruneOldRuns(current: string): void {
   const parent = path.join(ROOT, ".data/qa");
   if (!existsSync(parent)) return;
@@ -31,14 +40,17 @@ function pruneOldRuns(current: string): void {
 }
 
 export default async function globalSetup(config: FullConfig): Promise<void> {
-  const baseURL = config.projects[0]?.use.baseURL ?? "http://127.0.0.1:3009";
-  const isQaServer = new URL(baseURL).port === "3009";
+  const qaPort = String(process.env.QA_PORT ?? 3009);
+  const baseURL = config.projects[0]?.use.baseURL ?? `http://127.0.0.1:${qaPort}`;
+  const isQaServer = new URL(baseURL).port === qaPort;
   const dataDir = process.env.QA_DATA_DIR ?? ".data/qa";
   console.log(`[qa] target ${baseURL}${isQaServer ? ` (QA server, data dir ${dataDir})` : " (external server, read-only)"}`);
 
+  pruneOldOutputs();
   if (isQaServer && process.env.QA_SKIP_SEED !== "1") {
     pruneOldRuns(dataDir);
-    const env = { ...process.env, ATELIER_DATA_DIR: dataDir };
+    // QA_SEED=product-fixture seeds atelier-product's rehearsal story (e2e/rehearsal.spec.ts); default: dev content.
+    const env = { ...process.env, ATELIER_DATA_DIR: dataDir, ...(process.env.QA_SEED ? { ATELIER_SEED: process.env.QA_SEED } : {}) };
     const haveMigrate = existsSync(path.join(ROOT, "scripts/db-migrate.ts"));
     const haveSeed = existsSync(path.join(ROOT, "scripts/db-seed.ts"));
     if (haveMigrate) runScript("db:migrate", env);

@@ -11,7 +11,7 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 ## 0. Before you go on stage (15 minutes before)
 
 1. **Fresh seed** on the demo server (lead runs `npm run db:seed`; the live demo is http://127.0.0.1:3000).
-   Check: Nilufar's Folio shows *Colour direction — Emerging*. TOLA's coat shows Akmal's **open** note on the collar.
+   Check: Nilufar's Folio shows *Colour direction — Emerging*. TOLA's overshirt shows Akmal's **open** note on the collar.
    Then render version previews for the seeded history (`scripts/3d-render-previews.ts`, run by the lead outside
    sandboxes), so the timeline, Discover and Folio show garments instead of "No preview yet".
 2. **AI health**: open `/api/ai/health` → it must say the AI is available. If not, use the fallbacks in §6.
@@ -21,7 +21,7 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
    - **C: Freja Holm** (Houses), opened on Studio → *Talent*, brief *Archive Tailoring — SS27* selected.
 4. **Start two real AI runs about two minutes before you speak**, so they finish while you talk. Both are real; say so
    if asked.
-   - In **A**: open *Look 03 — Dress* → AI panel → run the **Creative Director** review → go back to *Look 01 — Coat*.
+   - In **A**: open *Look 03 — Dress* → AI panel → run the **Creative Director** review → go back to *Look 01 — Overshirt*.
    - In **C**: Studio → *Your house's briefs* → *Resort 2028 — knitwear from archive jersey* → **Continue the draft**
      (`/studio/briefs/new?draft=b-resort-2028`) → **Draft a plan with AI** (Project Architect) → return to *Talent*.
 5. Screen: 1920×1080, browser zoom 90%, UI language **English** (or **Oʻzbekcha** for the Uzbek script). Content stays
@@ -31,13 +31,14 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 
 ## 1. Live-build status (update before rehearsal)
 
-| Step | Route / screen | Status at 13 Dec, 01:45 | Fallback if missing |
+| Step | Route / screen | Status at 13 Dec, 07:40 (real library) | Fallback if missing |
 |---|---|---|---|
 | Demo access | `/signin` → Demo access | built: numbered *Demo path* first (1 Nilufar, 2 Akmal, 3 Freja), then role groups | — |
-| Atelier: notes, inspector, Save version, Request sign-off, Compare | `/projects/p-concrete-clay/atelier/d-cc-coat` | page built; check save dialog + AI note draft | type the design note by hand |
+| Atelier: notes, inspector, Save version, Request sign-off, Compare | `/projects/p-concrete-clay/atelier/d-cc-overshirt` | page built; check save dialog + AI note draft | type the design note by hand |
 | Sign-off review page | `/projects/p-concrete-clay/reviews/<new review>` | built (01:50): compare, what changed, why, decisions, **Evidence recorded** per person | review panel inside the atelier |
 | Studio overview / sign-off queue | `/studio` | built: *Needs your attention* lists sign-off requests (reviewer) and changes requested (designer, via `getAttention`) | open the review link from the atelier |
 | Folio | `/u/nilufar`, `/u/sevara`, `/u/jasur` | page built | — |
+| 3D garment (atelier viewport, Folio piece, landing band) | real engine: atelier with `?engine`; public pages paused (`VIEWER_READY=false`) | **after the engine fix** (false "3D unavailable", lead); fabric colours need neutral maps (lead decides); seed shows looks without the dress form | atelier: parts list + inspector + change list; Folio: previews, colour strips, design notes (no empty 3D box) |
 | Talent search + AI recommendations | `/studio/talent` | built: brief selector, roles default to the brief's, house members excluded, candidates by verified evidence, **AI recommendations live**, Shortlist, Invite | search + shortlist without AI; say the AI explains the same evidence |
 | Brief draft + Project Architect | `/studio/briefs/new?draft=b-resort-2028` (Studio → *Continue the draft*) → **Draft a plan with AI** → edit → Approve | *Publish with these roles and criteria* builds a hand-written plan; or show TOLA's approved plan and say it is human-approved |
 | Creative Director panel | atelier → AI tab | **in build** (ai) | skip §3.1 |
@@ -56,14 +57,14 @@ Timings are cumulative. **Click** = what you do; *Say* = what you say (keep it c
 > courses often give a certificate, not a skill. Uzbekistan sews for Inditex and The North Face, but the same
 > materials say the country needs its own brands and qualified people. A certificate says you attended. A portfolio
 > says you can make pictures. Neither tells a house **who actually did what, and who with authority judged it good.**
-> ATELIER 3D produces that proof as a by-product of real work. Here is one coat, from feedback to a job offer."
+> ATELIER 3D produces that proof as a by-product of real work. Here is one overshirt, from feedback to a job offer."
 
 (Numbers are claims from the hackathon research materials. Say "the research the organisers gave us".)
 
 ### 0:30–1:30 · Create: a version answers feedback on the garment (window A, Nilufar)
 
-**Click:** window A shows Nilufar's Studio → *Needs your attention* → *Changes requested: Look 01 — Coat* (Akmal) →
-the atelier opens on the coat (project *Concrete & Clay — TOLA AW27*).
+**Click:** window A shows Nilufar's Studio → *Needs your attention* → *Changes requested: Look 01 — Overshirt* (Akmal) →
+the atelier opens on the overshirt (project *Concrete & Clay — TOLA AW27*).
 
 *Say:*
 > "Nilufar graduated this summer. Her team is answering a real brief from TOLA, a Tashkent label that used to sew
@@ -72,7 +73,7 @@ the atelier opens on the coat (project *Concrete & Clay — TOLA AW27*).
 **Click:** *Notes* tab → Akmal's note "The sand collar cuts the line at the neck…" → the view flies to the pin.
 
 **Click:** select the **collar** (click it in the viewport or in *Parts*) → Inspector → colour → the brief palette →
-**brick terracotta**. Select the **lining** → fabric **silk satin** → colour **mosaic teal**.
+**brick terracotta**. Select the **buttons** → colour **mosaic teal**.
 
 *Say:*
 > "This is the actual 3D piece, not a picture. The brief's palette sits in the inspector. Fabric and colour change
@@ -89,8 +90,9 @@ edit a word) → credits already say *Nilufar — designer* → *Save*. V6 appea
 
 ### 1:30–2:15 · Collaborate: the house signs off against its own criteria (window B, Akmal)
 
-**Click:** window B → the sign-off appears in Akmal's queue (live) → open *Look 01 — Coat: sign-off* → compare
-**V3 → V6** (split) → the change list: *collar sand → terracotta, lining ochre poplin → teal satin*.
+**Click:** window B → switching to Akmal's window refreshes his Studio at once and the sign-off request is there (it also
+refreshes every 10 s while visible; QA-027 fixed) → open *Look 01 — Overshirt: sign-off* → compare
+**V3 → V6** (split) → the change list: *collar sand → terracotta, buttons ochre → teal*.
 
 *Say:*
 > "Akmal sees exactly what changed since his note, who changed it and why. In the history he also sees the model's fit
@@ -104,9 +106,10 @@ collar fixes the neck. Approved." → **Approve**.
 > "This decision is the moment that matters. Watch what it records."
 
 The review shows the evidence recorded and for whom: *Nilufar: colour direction, brief interpretation, collection
-coherence*. *Aziza: fit assessment*. Her fit note from the 4 December fitting was resolved inside this sign-off's
-span, so catching the shoulder counts for the model too (D-014). Say: "Even the model is credited for what she caught
-at the fitting." (Confirm on the seeded build; it depends on the review span.)
+coherence*. *Zarina: textile selection, material realism* (she chose the cloth in V2). *Aziza: fit assessment*. Her fit note from the 4 December fitting was resolved inside this sign-off's
+span, so catching the shoulder counts for the model too (D-014). Say: "One approval, three people credited, each only for
+what they did: the designer for colour, the textile specialist for the cloth, the model for what she caught at the
+fitting." (Verified in QA rehearsal run 1.)
 
 ### 2:15–2:55 · Prove: evidence, not activity (any window)
 
@@ -177,8 +180,8 @@ with the AI run attached).
 
 1. **(0–10 s)** "Employers say they can't find qualified people; courses give certificates, not skills. We produce
    proof from real work."
-2. **(10–25 s)** Window A: Nilufar answers the art director's pinned note on TOLA's coat (collar terracotta, lining
-   teal) → **Save version** → **Request sign-off**. "Every change is an attributed, immutable version."
+2. **(10–25 s)** Window A: Nilufar answers the art director's pinned note on TOLA's overshirt (collar terracotta,
+   buttons teal) → **Save version** → **Request sign-off**. "Every change is an attributed, immutable version."
 3. **(25–40 s)** Window B: Akmal compares V3 → V6, scores TOLA's criteria, **Approve**. "The house signs off on its
    own criteria."
 4. **(40–50 s)** Nilufar's Folio: colour direction Emerging → Proficient, with the evidence behind it. "One credible
@@ -198,15 +201,16 @@ Bosish ketma-ketligi yuqoridagi bilan bir xil. Interfeys tili **Oʻzbekcha** bo�
 > materiallar mamlakatga oʻz brendlari va malakali kadrlar kerakligini aytadi. Sertifikat — qatnashganingizni,
 > portfolio — chiroyli surat qila olishingizni koʻrsatadi. Ikkalasi ham moda uyiga **kim aynan nima qilganini va uni
 > qaysi vakolatli odam yaxshi deb baholaganini** aytmaydi. ATELIER 3D bu dalilni haqiqiy ish jarayonida yaratadi.
-> Mana bitta palto: izohdan ish taklifigacha."
+> Mana bitta ustki koʻylak: izohdan ish taklifigacha."
 
 ### 0:30–1:30 · Yaratish (A oynasi, Nilufar)
-Studio → *Needs your attention* → Akmalning *Look 01 — Coat* boʻyicha oʻzgartirish soʻrovi → atelye ochiladi.
+Studio → *Needs your attention* → Akmalning *Look 01 — Overshirt* boʻyicha oʻzgartirish soʻrovi → atelye ochiladi.
 > "Nilufar bu yil oʻqishni bitirdi. Uning jamoasi TOLA brifi ustida ishlayapti. TOLA — avval Yevropa brendlari uchun
 > tikkan, endi oʻz kiyimlarini chiqaradigan Toshkent brendi. TOLA art-direktori yoqa ustiga izoh qoldirgan."
 
-*Izohlar* → Akmalning izohi → kamera belgiga uchadi. Yoqani tanlang → rang: brif palitrasidan **gʻisht-terrakota**.
-Astarni tanlang → mato **ipak atlas**, rang **mozaika-firuza**.
+*Izohlar* → Akmalning izohi → kamera belgiga uchadi. Yoqani tanlang → rang: brif palitrasidan **Brick terracotta** (gʻisht-terrakota).
+Tugmalarni tanlang → rang **Mosaic teal** (mozaika-firuza). Rang nomlari TOLA brifidagi brend nomlari, ekranda
+inglizcha turadi; ovoz chiqarib oʻzbekchasini ayting.
 > "Bu rasm emas, haqiqiy 3D buyum. Brif palitrasi inspektorning oʻzida. Mato va rang har bir qism uchun darhol
 > oʻzgaradi."
 
@@ -218,8 +222,8 @@ saqlash.
 **Tasdiqlashga yuborish** → tasdiqlovchi: *Akmal Yunusov*.
 
 ### 1:30–2:15 · Hamkorlik (B oynasi, Akmal)
-Tasdiqlash soʻrovini oching → **V3 → V6** solishtirish → oʻzgarishlar: *yoqa: qum → terrakota; astar: oxra poplin →
-firuza atlas*.
+Tasdiqlash soʻrovini oching → **V3 → V6** solishtirish → oʻzgarishlar: *yoqa: qum → terrakota; tugmalar: oxra →
+firuza*.
 > "Akmal oʻz izohidan keyin aynan nima oʻzgarganini, kim va nega oʻzgartirganini koʻradi. Tarixda modelning kiyib
 > koʻrishdan keyingi izohi ham bor: oʻtirish ekranda emas, maketda hal qilinadi. Indigo rang varianti esa ikkinchi
 > variant sifatida qoladi. Endi u TOLAning oʻz mezonlari boʻyicha baholaydi."
@@ -262,7 +266,7 @@ Baholar → **Tasdiqlash**.
 ### 60 soniyalik variant
 1. "Ish beruvchilar malakali odam topa olmaydi, kurslar koʻnikma emas, sertifikat beradi. Biz haqiqiy ishdan isbot
    yaratamiz."
-2. Nilufar art-direktorning paltodagi izohiga javob beradi → **Versiyani saqlash** → **Tasdiqlashga yuborish**.
+2. Nilufar art-direktorning ustki koʻylakdagi izohiga javob beradi → **Versiyani saqlash** → **Tasdiqlashga yuborish**.
 3. Akmal V3 → V6 ni solishtiradi, TOLA mezonlari boʻyicha baholaydi → **Tasdiqlash**.
 4. Portfolio: rang yoʻnalishi Boshlangʻich → Malakali, ortidagi dalil bilan.
 5. Kopengagendagi Freja uni shu dalil orqali topadi → **Taklif qilish**. "Yarat. Isbotla."
@@ -287,6 +291,14 @@ Baholar → **Tasdiqlash**.
 
 ## 6. Fallbacks
 
+- **AI quota (known risk, 13 Dec):** the product's AI and the Codex coding sessions share one ChatGPT plan; at 07:10 it
+  was exhausted until 11:12 (the talent page says so honestly). After every reset, run the three demo AI jobs once
+  for real (Architect on *Resort 2028*, Creative Director on the overshirt or dress, talent ranking for *Archive
+  Tailoring*), so they exist as genuine history. On stage, if the AI is unavailable: open those runs ("this ran at
+  11:15 today; here is what it produced") and show the unavailable state. Never present an old run as live, and never
+  fake one.
+- **3D viewport still the development stub:** the parts list, inspector, timeline and change list tell the same story;
+  say the garment renders in 3D in the studio build, and do not show the stub as if it were the 3D view.
 - **AI unavailable or slow:** in the Save dialog, type the design note yourself. Skip §3.1/§3.2 and say: "AI runs are
   real jobs; today the provider is unavailable, and the product says so instead of faking an answer." Show the
   "AI unavailable" state; it is part of the design.

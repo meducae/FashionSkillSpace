@@ -7,9 +7,10 @@ import { discoverHref, filtersFor, parseDiscoverParams } from "@/features/discov
 import { PeopleLedger } from "@/features/discover/people-ledger";
 import { PieceGrid } from "@/features/discover/piece-grid";
 import { DiscoverSection, type SectionState } from "@/features/discover/section";
+import { Backdrop } from "@/features/landing/backdrop";
+import { campaignPhoto } from "@/features/landing/campaign";
 import { listBrands, listBriefs, listPublicPieces, listTalent, type Result } from "@/features/shell/data";
-import { Eyebrow, Frame } from "@/features/shell/editorial";
-import { VIEWER_READY } from "@/features/shell/engine";
+import { Frame } from "@/features/shell/editorial";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.meta");
@@ -55,16 +56,23 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
   const categories =
     allPieces?.ok ? [...new Set(allPieces.data.map((p) => p.design.category))].sort((a, b) => a.localeCompare(b)) : [];
   const retry = t("sections.retry");
+  const arcade = campaignPhoto("coatArcade");
 
   return (
     <>
-      <Frame className="pt-10 pb-8 lg:pt-14 lg:pb-10">
-        <Eyebrow>{t("header.eyebrow")}</Eyebrow>
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="font-display text-display-lg text-balance lg:col-span-8">{t("header.title")}</h1>
-          <p className="max-w-[44ch] text-body-md text-ink-2 lg:col-span-4">{t("header.lede")}</p>
-        </div>
-      </Frame>
+      <header className="relative isolate flex min-h-[38svh] items-end lg:min-h-[46svh]">
+        {arcade ? (
+          <Backdrop
+            photo={arcade}
+            position="55% 22%"
+            positionLg="55% 18%"
+            shade="linear-gradient(0deg, rgb(11 12 14 / 0.96) 0%, rgb(11 12 14 / 0.6) 55%, rgb(11 12 14 / 0.45) 100%)"
+          />
+        ) : null}
+        <Frame className="w-full pt-16 pb-10 lg:pb-14">
+          <h1 className="max-w-[16ch] font-display text-display-lg font-bold text-balance">{t("header.title")}</h1>
+        </Frame>
+      </header>
 
       <FilterBar params={params} categories={categories} />
 
@@ -72,9 +80,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
         {want.briefs ? (
           <DiscoverSection
             id="briefs"
-            index={showAll ? "01" : undefined}
             title={t("sections.briefs.title")}
-            lede={t("sections.briefs.lede")}
             all={showAll ? { href: discoverHref({ ...params, view: "briefs" }), label: t("sections.briefs.all") } : null}
             state={stateOf(briefs)}
             emptyText={t("sections.briefs.empty")}
@@ -83,7 +89,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
           >
             <div className="border-t border-line">
               {briefs?.ok
-                ? (showAll ? briefs.data.slice(0, 4) : briefs.data).map((b, i) => <BriefRow key={b.id} brief={b} index={i} />)
+                ? (showAll ? briefs.data.slice(0, 4) : briefs.data).map((b) => <BriefRow key={b.id} brief={b} />)
                 : null}
             </div>
           </DiscoverSection>
@@ -92,9 +98,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
         {want.pieces ? (
           <DiscoverSection
             id="pieces"
-            index={showAll ? "02" : undefined}
             title={t("sections.pieces.title")}
-            lede={VIEWER_READY ? t("sections.pieces.lede") : t("sections.pieces.ledeStill")}
             all={showAll ? { href: discoverHref({ ...params, view: "pieces" }), label: t("sections.pieces.all") } : null}
             state={stateOf(piecesByRole)}
             emptyText={t("sections.pieces.empty")}
@@ -108,7 +112,6 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
         {want.people ? (
           <DiscoverSection
             id="people"
-            index={showAll ? "03" : undefined}
             title={t("sections.people.title")}
             lede={t("sections.people.lede")}
             all={showAll ? { href: discoverHref({ ...params, view: "people" }), label: t("sections.people.all") } : null}
@@ -124,9 +127,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
         {want.houses ? (
           <DiscoverSection
             id="houses"
-            index={showAll ? "04" : undefined}
             title={t("sections.houses.title")}
-            lede={t("sections.houses.lede")}
             state={stateOf(houses)}
             emptyText={t("sections.houses.empty")}
             errorText={t("sections.houses.error")}

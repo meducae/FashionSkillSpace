@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { DemoPersonaDTO } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
-import { DemoDataMark, Eyebrow } from "@/features/shell/editorial";
+import { Eyebrow } from "@/features/shell/editorial";
 import { Button } from "@/ui";
 import { useRoleLabels } from "@/features/shell/labels";
 import { Monogram } from "@/features/shell/monogram";
@@ -58,11 +58,7 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
 
   return (
     <section aria-labelledby="demo-access-title" className="flex flex-col">
-      <div className="flex flex-wrap items-center gap-3">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <DemoDataMark />
-      </div>
-      <h2 id="demo-access-title" className="mt-4 font-display text-display-sm">
+      <h2 id="demo-access-title" className="font-display text-display-sm">
         {t("title")}
       </h2>
       <p className="mt-3 max-w-[56ch] text-body-sm text-ink-2">{t("lede")}</p>
@@ -92,7 +88,7 @@ export function DemoAccess({ personas, next }: { personas: DemoPersonaDTO[]; nex
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-baseline gap-x-3">
                           <span className="font-display text-display-xs">{user.name}</span>
-                          <span className="font-mono text-label text-ink-3 uppercase">
+                          <span className="text-ui-md text-ink-3">
                             {roles.short(user.primaryRole)}
                             {brand ? ` · ${brand.name}` : ""}
                           </span>

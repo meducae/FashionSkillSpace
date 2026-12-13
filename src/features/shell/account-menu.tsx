@@ -37,7 +37,7 @@ export function AccountMenu({ viewer }: { viewer: ShellViewer }) {
         {failed ? t("signOutFailed") : pending ? <span className="text-ink-3">{t("signingOut")}</span> : null}
       </span>
       <MenuTrigger>
-        <Button className="flex items-center rounded-xs outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus">
+        <Button className="flex items-center rounded-control outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus">
           {/* The visible initials are part of the name (WCAG 2.5.3): "NR Nilufar Rashidova, Account menu". */}
           <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={30} labelled />
           <span className="sr-only">

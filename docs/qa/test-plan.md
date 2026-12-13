@@ -26,6 +26,15 @@ npx playwright test e2e/a11y.spec.ts  # one suite
 QA_FEATURES=all npx playwright test   # also run suites for features not yet marked as landed
 ```
 
+**Parallel runs:** another session running the suite at the same time must use its own server and output dir:
+`QA_PORT=3019 QA_OUTPUT_DIR=test-results-<session> npx playwright test` (otherwise runs share :3009 and wipe each other's `test-results`).
+
+**Live behaviour needs a production build.** Under `next dev`, hot reload (any session editing any file) re-renders
+server components, so a "live update" test can pass without the product doing anything (QA-027). Tests of realtime
+behaviour count only on `next build` + `next start` (release checklist A9):
+`QA_SERVER=prod [QA_SEED=product-fixture] npx playwright test …` builds into `.next-qa-prod` and serves it with
+`next start` (the AI test double is allowed there only via `ATELIER_E2E=1`).
+
 **Feature gating** (`e2e/support/features.ts`): a suite for a feature that has not landed is skipped, and the skip
 names the feature. QA flips the flag when the feature lands. From then on, a missing route **fails**, so a
 regression can't hide as a skip.
@@ -63,8 +72,14 @@ Every e2e page is watched for uncaught exceptions, hydration errors, `console.er
 | Workspace (incl. idle render) | `e2e/workspace.spec.ts` | active (7); idle-render test gated on `engine` | after load the viewport issues **zero WebGL draw calls** during 3 s of idle (no continuous rendering); interaction renders; the panels stay responsive during an AI run |
 | Auth | `e2e/auth.spec.ts` | active (6) | wrong password; labelled demo personas → session → sign-out; taken handle on the field in en/ru/uz; client validation |
 | AI | `e2e/ai.spec.ts` | active (test double); `QA_AI=missing` run for the unavailable state | real step keys, test-double banner, preview, accept → `ai_proposal` version with run provenance and the human as author |
+| New project (step 2c) | `e2e/studio.spec.ts` | active (1) | Studio → New project → project page; owner; private by default; listed after refresh |
+| New piece (step 4) | `e2e/new-piece.spec.ts` | active (2) | library garment → piece with V1 (import); invalid file → specific help, nothing created; no console/hydration errors |
+| Brief submission (step 9b) | `e2e/submission.spec.ts` | active (3) | versions + statement → persisted; advisory brief check runs and never blocks; the house sees it with Shortlist/Select; outsiders don't |
 | Links | `e2e/links.spec.ts` | active | every internal link on the public pages answers < 400 |
-| Core demo flow | `e2e/demo-flow.spec.ts` | next |  brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
+| Review integrity | `e2e/review.spec.ts` | active (4) | no self-review; a designer cannot sign off; an approval scores every criterion; a decided review is closed |
+| Rehearsal story | `e2e/rehearsal.spec.ts` | active when product's story is seeded (default catalog profile or `QA_SEED=product-fixture`) (8) | product's demo-critical checks on the rehearsal seed: studio → main piece with the open collar note; colour change → sign-off → approval → evidence for the designer (colour direction…) and the model (fit assessment); Folio band Emerging → Proficient after refresh; redacted for another house's talent lead; self-review refused |
+| Core demo flow | `e2e/demo-flow.spec.ts` | active (8) |  brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
+| States and recovery | `e2e/states.spec.ts` | active (4) | failing draft save → "Draft not saved" → Retry recovers; offline edit → offline notice → syncs on reconnect; recent history browses offline; empty project shows its first action |
 
 ## Review of changes (each pass)
 

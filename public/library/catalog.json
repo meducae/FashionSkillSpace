@@ -1,0 +1,1806 @@
+{
+  "schema": "atelier/library-catalog@1",
+  "garments": [
+    {
+      "id": "shirt-classic",
+      "kind": "garment",
+      "name": {
+        "en": "Checked button-down shirt",
+        "uz": "Katak tugmali koʻylak",
+        "ru": "Клетчатая рубашка на пуговицах"
+      },
+      "category": "shirt",
+      "file": "/library/models/shirt-classic/model.glb",
+      "thumbnail": "/library/models/shirt-classic/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "garment",
+        "bytes": 2123748,
+        "originalBytes": 2279952,
+        "generator": "glTF-Transform v4.5.1",
+        "bounds": {
+          "min": [
+            -0.3521673189334672,
+            0.8299999803805388,
+            -0.15658117359570736
+          ],
+          "max": [
+            0.3521673189334672,
+            1.5499999911770026,
+            0.15658106295016694
+          ]
+        },
+        "dimensionsCm": [
+          70.43346378669344,
+          72.00000107964638,
+          31.31622365458743
+        ],
+        "triangles": 68468,
+        "vertices": 37637,
+        "meshes": 17,
+        "materials": 5,
+        "textures": 2,
+        "maxTextureSize": 512,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-body",
+            "name": "body",
+            "materialIndex": 0,
+            "meshNames": [
+              "Shirt01_Shirt00_1:Pattern2D_22591_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_7658_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_7659_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_14923_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_22590_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_7660_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_12616_Shirt00_1:Material4782_0"
+            ],
+            "triangles": 55968,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.3521673189334672,
+                0.8299999803805388,
+                -0.15658117359570736
+              ],
+              "max": [
+                0.3521673189334672,
+                1.503100538416668,
+                0.15324499189839355
+              ]
+            }
+          },
+          {
+            "id": "p1-collar",
+            "name": "collar",
+            "materialIndex": 1,
+            "meshNames": [
+              "Shirt01_Shirt00_1:Pattern2D_22589_Shirt00_1:Material4782_0",
+              "Shirt01_Shirt00_1:Pattern2D_21425_Shirt00_1:Material4782_0"
+            ],
+            "triangles": 2440,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.0648054727178102,
+                1.4156457202869146,
+                -0.08447035644132957
+              ],
+              "max": [
+                0.0865166436535893,
+                1.5499999911770026,
+                0.07481066937182279
+              ]
+            }
+          },
+          {
+            "id": "p2-buttons",
+            "name": "buttons",
+            "materialIndex": 2,
+            "meshNames": [
+              "Shirt01_Shirt00_1:Pattern2D_22597_Shirt00_1:Button_FRONT_0",
+              "Shirt01_Shirt00_1:Pattern2D_22592_Shirt00_1:Button_FRONT_0",
+              "Shirt01_Shirt00_1:Pattern2D_5118_Shirt00_1:Button_FRONT_0",
+              "Shirt01_Shirt00_1:Pattern2D_22595_Shirt00_1:Button_FRONT_0",
+              "Shirt01_Shirt00_1:Pattern2D_22594_Shirt00_1:Button_FRONT_0",
+              "Shirt01_Shirt00_1:Pattern2D_22593_Shirt00_1:Button_FRONT_0"
+            ],
+            "triangles": 480,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                0.0016265744566432982,
+                1.082899623466521,
+                0.05186866447021049
+              ],
+              "max": [
+                0.02412133812343878,
+                1.4830147108549736,
+                0.13726830039863336
+              ]
+            }
+          },
+          {
+            "id": "p3-front-panel",
+            "name": "front-panel",
+            "materialIndex": 3,
+            "meshNames": [
+              "Shirt00_1:Pattern2D_4228_Shirt01_Shirt00_1:Material4782_EY221.png_0"
+            ],
+            "triangles": 9500,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.007800422413923105,
+                0.8405069364286265,
+                -0.03537269838419675
+              ],
+              "max": [
+                0.2260639150658148,
+                1.4914117650469807,
+                0.15658106295016694
+              ]
+            }
+          },
+          {
+            "id": "p4-button-detail",
+            "name": "button-detail",
+            "materialIndex": 4,
+            "meshNames": [
+              "Shirt01_Shirt00_1:Pattern2D_22596_Shirt00_1:Button_FRONT_Button_Texture_00.jpg_0"
+            ],
+            "triangles": 80,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                0.0017980632517177898,
+                0.9782004515840315,
+                0.14388252038767843
+              ],
+              "max": [
+                0.02015991368965666,
+                0.9962605405640746,
+                0.148996044340183
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "messages": []
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC-BY-4.0",
+        "title": "Men's casual Shirt",
+        "author": "DineshThennarasan",
+        "sourceUrl": "https://sketchfab.com/3d-models/mens-casual-shirt-996c8d78905f433183ac368086580f82",
+        "attribution": "Men's casual Shirt by DineshThennarasan (https://sketchfab.com/dineshthennarasan). https://sketchfab.com/3d-models/mens-casual-shirt-996c8d78905f433183ac368086580f82 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "modifications": "Normalised to a 72 cm sample and separated the two collar pieces from the body slot. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+      }
+    },
+    {
+      "id": "trousers-wide",
+      "kind": "garment",
+      "name": {
+        "en": "Wide-leg denim trousers",
+        "uz": "Keng bichimli jinsi shim",
+        "ru": "Широкие джинсовые брюки"
+      },
+      "category": "trousers",
+      "file": "/library/models/trousers-wide/model.glb",
+      "thumbnail": "/library/models/trousers-wide/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "garment",
+        "bytes": 4511920,
+        "originalBytes": 5919832,
+        "generator": "glTF-Transform v4.5.1",
+        "bounds": {
+          "min": [
+            -0.2453819927598921,
+            0.05500000000000001,
+            -0.14158857900378105
+          ],
+          "max": [
+            0.24538199275989211,
+            1.1900000000000004,
+            0.14158857900378108
+          ]
+        },
+        "dimensionsCm": [
+          49.076398551978414,
+          113.50000000000004,
+          28.317715800756215
+        ],
+        "triangles": 59098,
+        "vertices": 32470,
+        "meshes": 2,
+        "materials": 2,
+        "textures": 7,
+        "maxTextureSize": 1024,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-body",
+            "name": "body",
+            "materialIndex": 0,
+            "meshNames": [
+              "Pants LP v2_Denim_FRONT_1918_0"
+            ],
+            "triangles": 56124,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "emissive",
+              "normal",
+              "metallicRoughness"
+            ],
+            "bounds": {
+              "min": [
+                -0.2453819927598921,
+                0.05500000000000001,
+                -0.14158857900378105
+              ],
+              "max": [
+                0.24538199275989211,
+                1.1900000000000004,
+                0.13571786271685493
+              ]
+            }
+          },
+          {
+            "id": "p1-button",
+            "name": "button",
+            "materialIndex": 1,
+            "meshNames": [
+              "Pants LP v2_Material6799682_0"
+            ],
+            "triangles": 2974,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal",
+              "metallicRoughness",
+              "emissive"
+            ],
+            "bounds": {
+              "min": [
+                0.017165195883488752,
+                1.1483725972547523,
+                0.12528333342443937
+              ],
+              "max": [
+                0.03562690364891394,
+                1.1668237550552647,
+                0.14158857900378108
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 4,
+          "messages": [
+            {
+              "code": "UNUSED_OBJECT",
+              "severity": "info",
+              "message": "This object may be unused.",
+              "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_1"
+            },
+            {
+              "code": "UNUSED_OBJECT",
+              "severity": "info",
+              "message": "This object may be unused.",
+              "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_2"
+            },
+            {
+              "code": "UNUSED_OBJECT",
+              "severity": "info",
+              "message": "This object may be unused.",
+              "pointer": "/meshes/1/primitives/0/attributes/TEXCOORD_1"
+            },
+            {
+              "code": "UNUSED_OBJECT",
+              "severity": "info",
+              "message": "This object may be unused.",
+              "pointer": "/meshes/1/primitives/0/attributes/TEXCOORD_2"
+            }
+          ]
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC-BY-4.0",
+        "title": "Baggy Pants FREE",
+        "author": "artemlevandovskiy24",
+        "sourceUrl": "https://sketchfab.com/3d-models/baggy-pants-free-5a9b5a0ce4944cad97fc9e2d6ddfc6a4",
+        "attribution": "Baggy Pants FREE by artemlevandovskiy24 (https://sketchfab.com/artemlevandovskiy24). https://sketchfab.com/3d-models/baggy-pants-free-5a9b5a0ce4944cad97fc9e2d6ddfc6a4 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "modifications": "Centred the sample and named its two actual material slots. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+      }
+    },
+    {
+      "id": "dress-midi",
+      "kind": "garment",
+      "name": {
+        "en": "Wrap-front midi dress",
+        "uz": "Oldi oʻrama midi koʻylak",
+        "ru": "Платье миди с запахом"
+      },
+      "category": "dress",
+      "file": "/library/models/dress-midi/model.glb",
+      "thumbnail": "/library/models/dress-midi/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "garment",
+        "bytes": 1188240,
+        "originalBytes": 1969452,
+        "generator": "glTF-Transform v4.5.1",
+        "bounds": {
+          "min": [
+            -0.23742962067260961,
+            0.44,
+            -0.12256206410855827
+          ],
+          "max": [
+            0.23742962067260961,
+            1.5500000000000003,
+            0.12256206410855827
+          ]
+        },
+        "dimensionsCm": [
+          47.48592413452192,
+          111.00000000000003,
+          24.512412821711653
+        ],
+        "triangles": 17054,
+        "vertices": 10379,
+        "meshes": 2,
+        "materials": 2,
+        "textures": 3,
+        "maxTextureSize": 1024,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-body",
+            "name": "body",
+            "materialIndex": 0,
+            "meshNames": [
+              "Object_0"
+            ],
+            "triangles": 4640,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.15795251403669006,
+                0.44,
+                -0.12256206410855827
+              ],
+              "max": [
+                0.17950780676051203,
+                1.5500000000000003,
+                0.12256206410855827
+              ]
+            }
+          },
+          {
+            "id": "p1-trim",
+            "name": "trim",
+            "materialIndex": 1,
+            "meshNames": [
+              "Object_2"
+            ],
+            "triangles": 12414,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal",
+              "metallicRoughness"
+            ],
+            "bounds": {
+              "min": [
+                -0.23742962067260961,
+                0.4405336224257109,
+                -0.1220704719865118
+              ],
+              "max": [
+                0.23742962067260961,
+                1.5492889563985277,
+                0.12118774006201279
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "messages": []
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC-BY-4.0",
+        "title": "Marvelous Designer 11 | Midi Dress | CLO3D |",
+        "author": "Shift4cube",
+        "sourceUrl": "https://sketchfab.com/3d-models/marvelous-designer-11-midi-dress-clo3d-e8c089a085884d2aa4cdf2a567f4e206",
+        "attribution": "Marvelous Designer 11 | Midi Dress | CLO3D | by Shift4cube (https://sketchfab.com/Shift4cube). https://sketchfab.com/3d-models/marvelous-designer-11-midi-dress-clo3d-e8c089a085884d2aa4cdf2a567f4e206 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "modifications": "Removed separate shoe geometry and scaled the garment to 111 cm. Body and secondary shell use separate material slots. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+      }
+    }
+  ],
+  "accessories": [
+    {
+      "id": "bag-tote",
+      "kind": "accessory",
+      "name": {
+        "en": "Top-handle bag",
+        "uz": "Kalta dastali sumka",
+        "ru": "Сумка с короткими ручками"
+      },
+      "category": "bag",
+      "file": "/library/models/bag-tote/model.glb",
+      "thumbnail": "/library/models/bag-tote/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "accessory",
+        "bytes": 4633564,
+        "originalBytes": 2198008,
+        "generator": "Khronos glTF Blender I/O v5.2.40",
+        "bounds": {
+          "min": [
+            -0.1573748141527176,
+            0,
+            -0.07025105506181717
+          ],
+          "max": [
+            0.15737377107143402,
+            0.3109422854613513,
+            0.07283969223499298
+          ]
+        },
+        "dimensionsCm": [
+          31.47485852241516,
+          31.094228546135128,
+          14.309074729681015
+        ],
+        "triangles": 6964,
+        "vertices": 4589,
+        "meshes": 4,
+        "materials": 4,
+        "textures": 6,
+        "maxTextureSize": 2048,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-burgundy-pebbled-leather",
+            "name": "Burgundy pebbled leather",
+            "materialIndex": 0,
+            "meshNames": [
+              "Front slip pocket",
+              "Handbag body",
+              "Handles and rings"
+            ],
+            "triangles": 4448,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal"
+            ],
+            "bounds": {
+              "min": [
+                -0.1573748141527176,
+                0.00008557774708606303,
+                -0.07025105506181717
+              ],
+              "max": [
+                0.15737377107143402,
+                0.3109422854613513,
+                0.07283969223499298
+              ]
+            }
+          },
+          {
+            "id": "p1-polished-gold-tone-metal",
+            "name": "Polished gold-tone metal",
+            "materialIndex": 1,
+            "meshNames": [
+              "Handles and rings",
+              "Stitching and zip"
+            ],
+            "triangles": 1356,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.125,
+                0,
+                -0.06254736334085464
+              ],
+              "max": [
+                0.125,
+                0.23640001635067165,
+                0.06256494671106339
+              ]
+            }
+          },
+          {
+            "id": "p2-cream-stitching",
+            "name": "Cream stitching",
+            "materialIndex": 2,
+            "meshNames": [
+              "Stitching and zip"
+            ],
+            "triangles": 688,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.11218364536762238,
+                0.030383550329133868,
+                0.06590332090854645
+              ],
+              "max": [
+                0.11218349635601044,
+                0.14620000938884914,
+                0.07245776802301407
+              ]
+            }
+          },
+          {
+            "id": "p3-brass-zipper-teeth",
+            "name": "Brass zipper teeth",
+            "materialIndex": 3,
+            "meshNames": [
+              "Stitching and zip"
+            ],
+            "triangles": 472,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal"
+            ],
+            "bounds": {
+              "min": [
+                -0.10400371998548508,
+                0.2242575369309634,
+                -0.003000000026077032
+              ],
+              "max": [
+                0.10400058329105377,
+                0.22652980010025203,
+                0.003000000026077032
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_specular"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 4,
+          "infos": 0,
+          "messages": [
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "severity": "warning",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "pointer": "/meshes/0/primitives/0/material"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "severity": "warning",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "pointer": "/meshes/1/primitives/0/material"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "severity": "warning",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "pointer": "/meshes/2/primitives/0/material"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "severity": "warning",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "pointer": "/meshes/3/primitives/1/material"
+            }
+          ]
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Handbag",
+        "author": "Innerscene Corp",
+        "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/handbag-e3e356ca",
+        "attribution": null,
+        "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+      }
+    },
+    {
+      "id": "sunglasses",
+      "kind": "accessory",
+      "name": {
+        "en": "Tortoiseshell sunglasses",
+        "uz": "Ola hoshiyali quyosh koʻzoynagi",
+        "ru": "Солнцезащитные очки в черепаховой оправе"
+      },
+      "category": "eyewear",
+      "file": "/library/models/sunglasses/model.glb",
+      "thumbnail": "/library/models/sunglasses/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "accessory",
+        "bytes": 339440,
+        "originalBytes": 1075184,
+        "generator": "Khronos glTF Blender I/O v5.2.40",
+        "bounds": {
+          "min": [
+            -0.07919337600469589,
+            0,
+            -0.14561310410499573
+          ],
+          "max": [
+            0.07919337600469589,
+            0.05237849144032225,
+            0.005688294302672148
+          ]
+        },
+        "dimensionsCm": [
+          15.838675200939178,
+          5.237849144032225,
+          15.130139840766788
+        ],
+        "triangles": 2760,
+        "vertices": 2069,
+        "meshes": 3,
+        "materials": 3,
+        "textures": 3,
+        "maxTextureSize": 2048,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-tortoiseshell-acetate",
+            "name": "Tortoiseshell acetate",
+            "materialIndex": 0,
+            "meshNames": [
+              "Frame front",
+              "Temples and hinges"
+            ],
+            "triangles": 2392,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.07919337600469589,
+                0,
+                -0.14561310410499573
+              ],
+              "max": [
+                0.07919337600469589,
+                0.05237849144032225,
+                0.005688294302672148
+              ]
+            }
+          },
+          {
+            "id": "p1-grey-green-tinted-lens",
+            "name": "Grey-green tinted lens",
+            "materialIndex": 1,
+            "meshNames": [
+              "Lenses"
+            ],
+            "triangles": 312,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.06317794322967529,
+                0.004174257803242654,
+                -0.003366784891113639
+              ],
+              "max": [
+                0.06317794322967529,
+                0.04857426224043593,
+                0.00336633063852787
+              ]
+            }
+          },
+          {
+            "id": "p2-polished-gold-tone-metal",
+            "name": "Polished gold-tone metal",
+            "materialIndex": 2,
+            "meshNames": [
+              "Temples and hinges"
+            ],
+            "triangles": 56,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.06766015291213989,
+                0.03413425845792517,
+                -0.0009777187369763851
+              ],
+              "max": [
+                0.06766015291213989,
+                0.042134259769227356,
+                0.0022222816478461027
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_clearcoat",
+          "KHR_materials_transmission"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "messages": []
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Sunglasses",
+        "author": "Innerscene Corp",
+        "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/sunglasses-453a7394",
+        "attribution": null,
+        "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+      }
+    },
+    {
+      "id": "shoe-leather",
+      "kind": "accessory",
+      "name": {
+        "en": "Panelled sneaker",
+        "uz": "Panelli krossovka",
+        "ru": "Кроссовок с фигурными вставками"
+      },
+      "category": "shoe",
+      "file": "/library/models/shoe-leather/model.glb",
+      "thumbnail": "/library/models/shoe-leather/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "accessory",
+        "bytes": 11064272,
+        "originalBytes": 7833592,
+        "generator": "THREE.GLTFExporter",
+        "bounds": {
+          "min": [
+            -0.1473290023,
+            -0.0006479932916700765,
+            -0.053048001191468776
+          ],
+          "max": [
+            0.1505499954549708,
+            0.1524530132916701,
+            0.06274999819146877
+          ]
+        },
+        "dimensionsCm": [
+          29.787899775497085,
+          15.310100658334019,
+          11.579799938293755
+        ],
+        "triangles": 22700,
+        "vertices": 13540,
+        "meshes": 1,
+        "materials": 3,
+        "textures": 5,
+        "maxTextureSize": 2048,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-phong1sg",
+            "name": "phong1SG",
+            "materialIndex": 0,
+            "meshNames": [
+              "shoe"
+            ],
+            "triangles": 22700,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal",
+              "occlusion",
+              "metallicRoughness"
+            ],
+            "bounds": {
+              "min": [
+                -0.1473290023,
+                -0.0006479932916700765,
+                -0.053048001191468776
+              ],
+              "max": [
+                0.1505499954549708,
+                0.1524530132916701,
+                0.06274999819146877
+              ]
+            }
+          },
+          {
+            "id": "p1-phong1sg",
+            "name": "phong1SG",
+            "materialIndex": 1,
+            "meshNames": [
+              "shoe"
+            ],
+            "triangles": 22700,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal",
+              "occlusion",
+              "metallicRoughness"
+            ],
+            "bounds": {
+              "min": [
+                -0.1473290023,
+                -0.0006479932916700765,
+                -0.053048001191468776
+              ],
+              "max": [
+                0.1505499954549708,
+                0.1524530132916701,
+                0.06274999819146877
+              ]
+            }
+          },
+          {
+            "id": "p2-phong1sg",
+            "name": "phong1SG",
+            "materialIndex": 2,
+            "meshNames": [
+              "shoe"
+            ],
+            "triangles": 22700,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor",
+              "normal",
+              "occlusion",
+              "metallicRoughness"
+            ],
+            "bounds": {
+              "min": [
+                -0.1473290023,
+                -0.0006479932916700765,
+                -0.053048001191468776
+              ],
+              "max": [
+                0.1505499954549708,
+                0.1524530132916701,
+                0.06274999819146877
+              ]
+            }
+          }
+        ],
+        "variants": [
+          "midnight",
+          "beach",
+          "street"
+        ],
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_variants"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 1,
+          "infos": 0,
+          "messages": [
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "severity": "warning",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "pointer": "/meshes/0/primitives/0/material"
+            }
+          ]
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC-BY-4.0",
+        "title": "Materials Variants Shoe",
+        "author": "Shopify",
+        "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/MaterialsVariantsShoe",
+        "attribution": "Materials Variants Shoe © 2021 Shopify. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/MaterialsVariantsShoe · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "modifications": "Optimised resources, converted textures to WebP, retained three colourways and rendered a thumbnail."
+      }
+    }
+  ],
+  "mannequins": [
+    {
+      "id": "atelier-dress-form",
+      "kind": "mannequin",
+      "name": {
+        "en": "Studio dress form",
+        "uz": "Tikuvchilik manekeni",
+        "ru": "Портновский манекен"
+      },
+      "category": "dress-form",
+      "file": "/library/models/atelier-dress-form/model.glb",
+      "thumbnail": "/library/models/atelier-dress-form/thumbnail.webp",
+      "manifest": {
+        "schema": "atelier/asset-manifest@1",
+        "kind": "mannequin",
+        "bytes": 492524,
+        "originalBytes": 2043816,
+        "generator": "Khronos glTF Blender I/O v5.2.40",
+        "bounds": {
+          "min": [
+            -0.20999999344348907,
+            0,
+            -0.15000000596046448
+          ],
+          "max": [
+            0.20999999344348907,
+            1.6430000513792038,
+            0.2240000031888485
+          ]
+        },
+        "dimensionsCm": [
+          41.999998688697815,
+          164.30000513792038,
+          37.4000009149313
+        ],
+        "triangles": 11792,
+        "vertices": 8749,
+        "meshes": 21,
+        "materials": 5,
+        "textures": 5,
+        "maxTextureSize": 2048,
+        "hasUVs": true,
+        "parts": [
+          {
+            "id": "p0-history-original-wood",
+            "name": "History original | wood",
+            "materialIndex": 0,
+            "meshNames": [
+              "Attached tripod base leg",
+              "Attached tripod base leg.001",
+              "Attached tripod base leg.002",
+              "Cylinder.002",
+              "Sphere",
+              "Cylinder"
+            ],
+            "triangles": 1560,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.18397018313407898,
+                0.0021667778491973877,
+                -0.11558845639228821
+              ],
+              "max": [
+                0.18397018313407898,
+                1.6430000513792038,
+                0.20650921761989594
+              ]
+            }
+          },
+          {
+            "id": "p1-black",
+            "name": "black",
+            "materialIndex": 1,
+            "meshNames": [
+              "Sphere.001",
+              "Sphere.002",
+              "Sphere.003",
+              "Sphere.004"
+            ],
+            "triangles": 896,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.19720507599413395,
+                0,
+                -0.12400000169873238
+              ],
+              "max": [
+                0.1972050778567791,
+                0.42799998726695776,
+                0.2240000031888485
+              ]
+            }
+          },
+          {
+            "id": "p2-history-original-linen",
+            "name": "History original | linen",
+            "materialIndex": 2,
+            "meshNames": [
+              "Covered MakeHuman CC0 torso section"
+            ],
+            "triangles": 3656,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.20999999344348907,
+                0.9100000262260437,
+                -0.15000000596046448
+              ],
+              "max": [
+                0.20999999344348907,
+                1.590000033378601,
+                0.15000000596046448
+              ]
+            }
+          },
+          {
+            "id": "p3-history-original-seam",
+            "name": "History original | seam",
+            "materialIndex": 3,
+            "meshNames": [
+              "Fitted vertical tailoring seam",
+              "Fitted vertical tailoring seam.001",
+              "Fitted vertical tailoring seam.002",
+              "Fitted vertical tailoring seam.003",
+              "Fitted vertical tailoring seam.004",
+              "Fitted vertical tailoring seam.005",
+              "Fitted waist reference tape"
+            ],
+            "triangles": 4892,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.13394491374492645,
+                0.9346789121627808,
+                -0.14250074326992035
+              ],
+              "max": [
+                0.13394491374492645,
+                1.5506004095077515,
+                0.15085840225219727
+              ]
+            }
+          },
+          {
+            "id": "p4-steel",
+            "name": "steel",
+            "materialIndex": 4,
+            "meshNames": [
+              "Cylinder.003",
+              "Seated clamp screw",
+              "Cylinder.001"
+            ],
+            "triangles": 788,
+            "hasUVs": true,
+            "baseColor": null,
+            "textures": [
+              "baseColor"
+            ],
+            "bounds": {
+              "min": [
+                -0.023000000044703484,
+                0.02000001072883606,
+                -0.023000000044703484
+              ],
+              "max": [
+                0.05000000074505806,
+                0.9249999821186066,
+                0.023000000044703484
+              ]
+            }
+          }
+        ],
+        "variants": [],
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "validation": {
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "messages": []
+        },
+        "optimizations": [
+          "weld (unindexed)",
+          "dedup (accessors and images)",
+          "prune (unused resources)",
+          "WebP ≤2048 px (lossless data maps)"
+        ]
+      },
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Female Dress Form Mannequin",
+        "author": "Innerscene Corp",
+        "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/female-dress-form-mannequin-365616e7",
+        "attribution": null,
+        "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "wool-herringbone",
+      "name": {
+        "en": "Wool-blend herringbone",
+        "uz": "Jun aralash archasimon mato",
+        "ru": "Полушерстяная ёлочка"
+      },
+      "category": "wool",
+      "description": {
+        "en": "Alternating grey twill ribs form narrow chevrons.",
+        "uz": "Kulrang sarja yoʻllari tutashib, mayda archa naqshini hosil qiladi.",
+        "ru": "Серые рубчики саржи складываются в узкую ёлочку."
+      },
+      "maps": {
+        "baseColor": "/library/materials/wool-herringbone/baseColor.webp",
+        "normal": "/library/materials/wool-herringbone/normal.webp",
+        "roughness": "/library/materials/wool-herringbone/roughness.webp",
+        "ao": "/library/materials/wool-herringbone/ao.webp"
+      },
+      "tileSizeCm": 27.008,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.88,
+        "metalness": 0,
+        "sheen": 0.38,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.7
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/wool-herringbone/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Poly Wool Herringbone",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/poly_wool_herringbone",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "wool-boucle",
+      "name": {
+        "en": "Wool bouclé",
+        "uz": "Bukle jun",
+        "ru": "Шерстяное букле"
+      },
+      "category": "wool",
+      "description": {
+        "en": "Raised yarn loops soften the edges of a woven check.",
+        "uz": "Boʻrtma ip halqalari katak naqshining chetlarini xira koʻrsatadi.",
+        "ru": "Выступающие петельки пряжи смягчают контуры тканой клетки."
+      },
+      "maps": {
+        "baseColor": "/library/materials/wool-boucle/baseColor.webp",
+        "normal": "/library/materials/wool-boucle/normal.webp",
+        "roughness": "/library/materials/wool-boucle/roughness.webp",
+        "ao": "/library/materials/wool-boucle/ao.webp"
+      },
+      "tileSizeCm": 31.478,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.95,
+        "metalness": 0,
+        "sheen": 0.52,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.75
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/wool-boucle/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Wool Boucle",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/wool_boucle",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "wool-coating",
+      "name": {
+        "en": "Brushed coating wool",
+        "uz": "Tukli palto jun matosi",
+        "ru": "Ворсованная пальтовая шерсть"
+      },
+      "category": "wool",
+      "description": {
+        "en": "A dense orange nap catches light along the folds.",
+        "uz": "Zich toʻq sariq tuklar burmalarda yorugʻlikni tutadi.",
+        "ru": "Густой оранжевый ворс светлеет на сгибах."
+      },
+      "maps": {
+        "baseColor": "/library/materials/wool-coating/baseColor.webp",
+        "normal": "/library/materials/wool-coating/normal.webp",
+        "roughness": "/library/materials/wool-coating/roughness.webp",
+        "ao": "/library/materials/wool-coating/ao.webp"
+      },
+      "tileSizeCm": 27.399,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.94,
+        "metalness": 0,
+        "sheen": 0.56,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.75
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/wool-coating/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Caban",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/caban",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "crepe-satin",
+      "name": {
+        "en": "Crêpe satin",
+        "uz": "Krep-satin",
+        "ru": "Креп-сатин"
+      },
+      "category": "silk",
+      "description": {
+        "en": "Gold satin reflects broad highlights over a finely pebbled weave.",
+        "uz": "Oltinrang atlasning mayda donador sirtida keng yaltiroq yoʻllar koʻrinadi.",
+        "ru": "На золотистой атласной поверхности с мелким рельефом видны широкие блики."
+      },
+      "maps": {
+        "baseColor": "/library/materials/crepe-satin/baseColor.webp",
+        "normal": "/library/materials/crepe-satin/normal.webp",
+        "roughness": "/library/materials/crepe-satin/roughness.webp",
+        "ao": "/library/materials/crepe-satin/ao.webp"
+      },
+      "tileSizeCm": 26.32,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.52,
+        "metalness": 0,
+        "sheen": 0.67,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.34
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/crepe-satin/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Crepe Satin",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/crepe_satin",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "crepe-georgette",
+      "name": {
+        "en": "Crêpe georgette",
+        "uz": "Krep-jorjet",
+        "ru": "Креп-жоржет"
+      },
+      "category": "other",
+      "description": {
+        "en": "A fine blue-green crêpe with an airy, granular surface.",
+        "uz": "Koʻkimtir yashil krep yengil va mayda donador koʻrinadi.",
+        "ru": "У тонкого сине-зелёного крепа воздушная мелкозернистая фактура."
+      },
+      "maps": {
+        "baseColor": "/library/materials/crepe-georgette/baseColor.webp",
+        "normal": "/library/materials/crepe-georgette/normal.webp",
+        "roughness": "/library/materials/crepe-georgette/roughness.webp",
+        "ao": "/library/materials/crepe-georgette/ao.webp"
+      },
+      "tileSizeCm": 26.119,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0,
+        "sheen": 0.28,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.7
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/crepe-georgette/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Crepe Georgette",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/crepe_georgette",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "cotton-poplin",
+      "name": {
+        "en": "Stretch poplin",
+        "uz": "Choʻziluvchan poplin",
+        "ru": "Поплин-стрейч"
+      },
+      "category": "cotton",
+      "description": {
+        "en": "Tight green cotton weave with a fine crosswise rib.",
+        "uz": "Zich toʻqilgan yashil paxta matosida koʻndalang mayda yoʻllar bor.",
+        "ru": "На плотном зелёном хлопковом полотне виден мелкий поперечный рубчик."
+      },
+      "maps": {
+        "baseColor": "/library/materials/cotton-poplin/baseColor.webp",
+        "normal": "/library/materials/cotton-poplin/normal.webp",
+        "roughness": "/library/materials/cotton-poplin/roughness.webp",
+        "ao": "/library/materials/cotton-poplin/ao.webp"
+      },
+      "tileSizeCm": 29.102,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0,
+        "sheen": 0.2,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.68
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/cotton-poplin/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Stretch Poplin",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/stretch_poplin",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "linen",
+      "name": {
+        "en": "Blue linen",
+        "uz": "Koʻk zigʻir mato",
+        "ru": "Синий лён"
+      },
+      "category": "linen",
+      "description": {
+        "en": "Uneven blue yarns cross in an open, matte weave.",
+        "uz": "Notekis koʻk iplar siyrak toʻqimada kesishib, xira sirt hosil qiladi.",
+        "ru": "Неровные синие нити образуют открытое матовое переплетение."
+      },
+      "maps": {
+        "baseColor": "/library/materials/linen/baseColor.webp",
+        "normal": "/library/materials/linen/normal.webp",
+        "roughness": "/library/materials/linen/roughness.webp",
+        "ao": "/library/materials/linen/ao.webp"
+      },
+      "tileSizeCm": 27.071,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "sheen": 0.24,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.72
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/linen/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Rough Linen",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/rough_linen",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "denim",
+      "name": {
+        "en": "Light indigo denim",
+        "uz": "Och indigo denim",
+        "ru": "Светлый индиго-деним"
+      },
+      "category": "denim",
+      "description": {
+        "en": "Pale weft shows between diagonal rows of blue twill.",
+        "uz": "Koʻk sarjaning qiya qatorlari orasidan och rangli arqoq iplari koʻrinadi.",
+        "ru": "Светлый уток виден между диагональными рядами синей саржи."
+      },
+      "maps": {
+        "baseColor": "/library/materials/denim/baseColor.webp",
+        "normal": "/library/materials/denim/normal.webp",
+        "roughness": "/library/materials/denim/roughness.webp",
+        "ao": "/library/materials/denim/ao.webp"
+      },
+      "tileSizeCm": 27.143,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.92,
+        "metalness": 0,
+        "sheen": 0.18,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.75
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/denim/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Denim Fabric 03",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/denim_fabric_03",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "leather-smooth",
+      "name": {
+        "en": "Brown grained leather",
+        "uz": "Jigarrang donador charm",
+        "ru": "Коричневая зернистая кожа"
+      },
+      "category": "leather",
+      "description": {
+        "en": "Soft creases interrupt a fine, matte grain.",
+        "uz": "Mayda donador xira sirtni yumshoq ajinlar kesib oʻtadi.",
+        "ru": "Неглубокие складки пересекают мелкую матовую мерею."
+      },
+      "maps": {
+        "baseColor": "/library/materials/leather-smooth/baseColor.webp",
+        "normal": "/library/materials/leather-smooth/normal.webp",
+        "roughness": "/library/materials/leather-smooth/roughness.webp",
+        "ao": "/library/materials/leather-smooth/ao.webp"
+      },
+      "tileSizeCm": 40,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.78,
+        "metalness": 0,
+        "sheen": 0.08,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.55
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/leather-smooth/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Brown Leather",
+        "author": "Rob Tuytel",
+        "sourceUrl": "https://polyhaven.com/a/brown_leather",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "suede",
+      "name": {
+        "en": "Scuba suede",
+        "uz": "Skuba zamsha",
+        "ru": "Скуба-замша"
+      },
+      "category": "synthetic",
+      "description": {
+        "en": "Short turquoise nap over a close, smooth backing.",
+        "uz": "Zich va silliq asosni kalta feruza rang tuk qoplaydi.",
+        "ru": "Короткий бирюзовый ворс покрывает плотную гладкую основу."
+      },
+      "maps": {
+        "baseColor": "/library/materials/suede/baseColor.webp",
+        "normal": "/library/materials/suede/normal.webp",
+        "roughness": "/library/materials/suede/roughness.webp",
+        "ao": "/library/materials/suede/ao.webp"
+      },
+      "tileSizeCm": 28.522,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.93,
+        "metalness": 0,
+        "sheen": 0.53,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.7
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/suede/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Scuba Suede",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/scuba_suede",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "velvet",
+      "name": {
+        "en": "Red velour",
+        "uz": "Qizil velyur",
+        "ru": "Красный велюр"
+      },
+      "category": "velvet",
+      "description": {
+        "en": "Deep red pile turns lighter where the nap changes direction.",
+        "uz": "Toʻq qizil tuk yoʻnalishi oʻzgargan joyda ochroq koʻrinadi.",
+        "ru": "Глубокий красный цвет светлеет там, где ворс меняет направление."
+      },
+      "maps": {
+        "baseColor": "/library/materials/velvet/baseColor.webp",
+        "normal": "/library/materials/velvet/normal.webp",
+        "roughness": "/library/materials/velvet/roughness.webp",
+        "ao": "/library/materials/velvet/ao.webp"
+      },
+      "tileSizeCm": 28.423,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0,
+        "sheen": 0.82,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.46
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/velvet/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Velour Velvet",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/velour_velvet",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "jersey-knit",
+      "name": {
+        "en": "Cotton jersey",
+        "uz": "Paxta trikotaji",
+        "ru": "Хлопковый трикотаж"
+      },
+      "category": "knit",
+      "description": {
+        "en": "Fine beige knit with narrow ribs and a soft matte face.",
+        "uz": "Bej rangli mayin trikotajning xira yuzasida ingichka yoʻllar koʻrinadi.",
+        "ru": "На мягкой матовой поверхности бежевого трикотажа видны узкие рубчики."
+      },
+      "maps": {
+        "baseColor": "/library/materials/jersey-knit/baseColor.webp",
+        "normal": "/library/materials/jersey-knit/normal.webp",
+        "roughness": "/library/materials/jersey-knit/roughness.webp",
+        "ao": "/library/materials/jersey-knit/ao.webp"
+      },
+      "tileSizeCm": 26.36,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.91,
+        "metalness": 0,
+        "sheen": 0.29,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.74
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/jersey-knit/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Cotton Jersey",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/cotton_jersey",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "polyester-stretch",
+      "name": {
+        "en": "Two-way stretch polyester",
+        "uz": "Ikki yoʻnalishda choʻziluvchan poliester",
+        "ru": "Двухосный стрейч-полиэстер"
+      },
+      "category": "synthetic",
+      "description": {
+        "en": "Warm yellow stretch cloth with a compact, even weave.",
+        "uz": "Iliq sariq rangli elastik mato zich va tekis toʻqilgan.",
+        "ru": "Тёплая жёлтая эластичная ткань с плотным ровным переплетением."
+      },
+      "maps": {
+        "baseColor": "/library/materials/polyester-stretch/baseColor.webp",
+        "normal": "/library/materials/polyester-stretch/normal.webp",
+        "roughness": "/library/materials/polyester-stretch/roughness.webp",
+        "ao": "/library/materials/polyester-stretch/ao.webp"
+      },
+      "tileSizeCm": 26.456,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.84,
+        "metalness": 0,
+        "sheen": 0.24,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.55
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/polyester-stretch/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Bi Stretch",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/bi_stretch",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    },
+    {
+      "id": "floral-jacquard",
+      "name": {
+        "en": "Floral jacquard",
+        "uz": "Gulli jakkard",
+        "ru": "Цветочный жаккард"
+      },
+      "category": "other",
+      "description": {
+        "en": "Raised black flowers reflect light against a darker ground.",
+        "uz": "Boʻrtma qora gullar toʻq fonda yaltirab koʻrinadi.",
+        "ru": "Рельефные чёрные цветы поблёскивают на тёмном фоне."
+      },
+      "maps": {
+        "baseColor": "/library/materials/floral-jacquard/baseColor.webp",
+        "normal": "/library/materials/floral-jacquard/normal.webp",
+        "roughness": "/library/materials/floral-jacquard/roughness.webp",
+        "ao": "/library/materials/floral-jacquard/ao.webp"
+      },
+      "tileSizeCm": 25.295,
+      "defaults": {
+        "color": "#ffffff",
+        "roughness": 0.79,
+        "metalness": 0,
+        "sheen": 0.49,
+        "sheenColor": "#ffffff",
+        "sheenRoughness": 0.48
+      },
+      "tintable": true,
+      "thumbnail": "/library/materials/floral-jacquard/thumbnail.webp",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Floral Jacquard",
+        "author": "colormass, Rico Cilliers",
+        "sourceUrl": "https://polyhaven.com/a/floral_jacquard",
+        "attribution": null,
+        "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+      }
+    }
+  ],
+  "environments": [
+    {
+      "id": "studio-small-09",
+      "file": "/library/environments/studio-small-09.hdr",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Studio Small 09",
+        "author": "Sergej Majboroda",
+        "sourceUrl": "https://polyhaven.com/a/studio_small_09",
+        "attribution": null,
+        "modifications": null
+      }
+    },
+    {
+      "id": "photo-studio-loft-hall",
+      "file": "/library/environments/photo-studio-loft-hall.hdr",
+      "license": {
+        "license": "CC0-1.0",
+        "title": "Photo Studio Loft Hall",
+        "author": "Sergej Majboroda",
+        "sourceUrl": "https://polyhaven.com/a/photo_studio_loft_hall",
+        "attribution": null,
+        "modifications": null
+      }
+    }
+  ]
+}

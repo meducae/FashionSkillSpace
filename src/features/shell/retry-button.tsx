@@ -12,7 +12,7 @@ export function RetryButton({ label }: { label: string }) {
       disabled={pending}
       aria-busy={pending || undefined}
       onClick={() => startTransition(() => router.refresh())}
-      className="text-ui-sm tracking-caps text-ink uppercase underline decoration-line-strong underline-offset-4 hover:decoration-ink disabled:text-ink-3"
+      className="text-ui-md text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink disabled:text-ink-3"
     >
       {label}
     </button>

@@ -122,7 +122,7 @@ function SplitHandle() {
       }}
     >
       <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink/70 group-focus-visible:bg-focus" />
-      <span className="absolute top-1/2 left-1/2 flex h-8 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xs border border-line-strong bg-surface text-ink-2 group-focus-visible:outline-2 group-focus-visible:outline-focus">
+      <span className="absolute top-1/2 left-1/2 flex h-8 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-control border border-line-strong bg-surface text-ink-2 group-focus-visible:outline-2 group-focus-visible:outline-focus">
         <span aria-hidden className="h-3 w-px bg-ink-3" />
       </span>
     </div>
@@ -140,7 +140,7 @@ function CompareBar() {
     return v ? `V${v.number}` : "—";
   };
   return (
-    <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-line bg-surface/95 px-2 py-1 text-ui-sm shadow-overlay">
+    <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 px-2 py-1 text-ui-sm shadow-overlay">
       <span
         className={
           compare.beforeId === "working" ? "text-ink-2" : "font-mono text-ink-2"
@@ -209,7 +209,7 @@ function CompareBar() {
 
 function ContextBanner() {
   const t = useTranslations("workspace");
-  const { store, actions, caps, lookups } = useWorkspace();
+  const { store, actions, caps } = useWorkspace();
   const { viewing, preview, compare, pendingPin, mode, base, dirty } = useStore(
     store,
     (s) => ({
@@ -229,7 +229,7 @@ function ContextBanner() {
   else if (viewing) {
     const author = viewing.author.name;
     content = (
-      <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
         <span>
           <span className="font-mono text-ink">V{viewing.number}</span>{" "}
           <span className="text-ink-2">
@@ -290,7 +290,7 @@ function ContextBanner() {
     );
   } else if (preview) {
     content = (
-      <div className="pointer-events-auto flex items-center gap-2 rounded-sm border border-ai/50 bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
+      <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-ai/50 bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
         <WsIcon name="ai" className="text-ai" />
         <span className="text-ink-2">{t("preview.label")}</span>
         <span className="max-w-80 truncate text-ink">{preview.label}</span>
@@ -308,7 +308,7 @@ function ContextBanner() {
     );
   } else if (mode === "annotate") {
     content = (
-      <div className="flex items-center gap-2 rounded-sm border border-line bg-surface/95 px-3 py-1 text-ui-sm text-ink-2 shadow-overlay">
+      <div className="flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 px-3 py-1 text-ui-sm text-ink-2 shadow-overlay">
         <WsIcon name="pin" />
         {pendingPin ? t("annotate.writeNote") : t("annotate.hint")}
       </div>
@@ -372,7 +372,7 @@ function LineMovedNotice() {
   )
     return null;
   return (
-    <div className="pointer-events-auto absolute top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-sm border border-warning/50 bg-surface px-3 py-1.5 text-ui-sm shadow-overlay">
+    <div className="pointer-events-auto absolute top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-toolbar border border-warning/50 bg-surface px-3 py-1.5 text-ui-sm shadow-overlay">
       <WsIcon name="warning" className="text-warning" />
       <span className="text-ink-2">
         {t("lineMoved.text", {
@@ -417,7 +417,7 @@ function PatternControl() {
   );
   if (mode !== "pattern") return null;
   return (
-    <div className="pointer-events-auto absolute bottom-[calc(var(--dock-h,0px)+72px)] left-1/2 z-20 w-72 -translate-x-1/2 rounded-[var(--radius-popover,18px)] bg-surface/95 px-4 py-3 shadow-overlay">
+    <div className="pointer-events-auto absolute bottom-[72px] left-1/2 z-20 w-72 -translate-x-1/2 rounded-popover bg-surface px-4 py-3 shadow-float">
       <Slider
         label={t("pattern.label")}
         minValue={0}
@@ -431,6 +431,17 @@ function PatternControl() {
       />
     </div>
   );
+}
+
+/** A capability probe: the engine reports any failure as webgl_unavailable, which must not be shown when WebGL2 works. */
+function canCreateWebGL2(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!gl;
+  } catch {
+    return false;
+  }
 }
 
 function StatusLayer({ onRetry }: { onRetry: () => void }) {
@@ -447,6 +458,7 @@ function StatusLayer({ onRetry }: { onRetry: () => void }) {
           onRetry={
             status.error.code === "webgl_unavailable" ? undefined : onRetry
           }
+          retryLabel={t("viewportError.reload")}
         />
       </div>
     );
@@ -517,7 +529,7 @@ export function ViewportStage() {
   return (
     <section
       aria-label={t("viewport.label")}
-      className="relative h-full min-h-0 overflow-hidden bg-bg"
+      className="relative h-full min-h-0 overflow-hidden bg-viewport"
     >
       <ViewportHost
         key={mountKey}
@@ -538,7 +550,15 @@ export function ViewportStage() {
         preview={displayed.preview}
         patternProgress={ui.patternProgress}
         onReady={onReady}
-        onError={(error) => store.set({ viewport: { kind: "error", error } })}
+        onError={(error) => {
+          // Keep the real code for diagnosis; only blame the browser when it truly cannot make a WebGL2 context.
+          console.error("[atelier] 3D viewport error", error.code, error.message);
+          const shown =
+            error.code === "webgl_unavailable" && canCreateWebGL2()
+              ? { ...error, code: "unknown" as const }
+              : error;
+          store.set({ viewport: { kind: "error", error: shown } });
+        }}
         onProgress={(progress) => {
           if (store.get().viewport.kind !== "ready")
             store.set({ viewport: { kind: "loading", progress } });

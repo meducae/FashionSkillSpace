@@ -308,6 +308,55 @@
       "sheenRoughness": "мягкость блеска",
       "pattern": "рисунок",
       "visible": "видимость"
+    },
+    "live": "Идёт ревью V{number}",
+    "liveQueued": "Ждёт свободного места в очереди ИИ",
+    "composer": {
+      "label": "Спросить креативного директора",
+      "placeholder": "Спросите об этой версии или отправьте на полное ревью",
+      "attachments": "Отправляется с ревью",
+      "views": "{count, plural, one {# рендер} few {# рендера} many {# рендеров} other {# рендера}} · V{number}",
+      "removeViews": "Не отправлять рендеры (ревью только по данным)",
+      "addViews": "Рендеры",
+      "removePart": "Не фокусироваться на «{name}»",
+      "removeBrief": "Ревью без брифа",
+      "addBrief": "Бриф",
+      "send": "Ревью V{number}",
+      "noViews": "Рендеров пока нет. Первое ревью их снимет; если не получится, ИИ прочитает только данные дизайна."
+    },
+    "suggestions": {
+      "title": "Предложения",
+      "options": "{part} · вариантов: {count}",
+      "pick": "Варианты для «{part}»",
+      "status": {
+        "accepted": "применено",
+        "rejected": "отклонено",
+        "pending": "открыто"
+      },
+      "now": "Сейчас",
+      "suggested": "Предложено",
+      "original": "Исходный материал",
+      "compare": "Сравнить в 3D",
+      "compareLabel": "Показать во вьюпорте",
+      "stopCompare": "Закончить сравнение",
+      "before": "До",
+      "after": "После",
+      "apply": "Применить",
+      "reject": "Отклонить",
+      "applied": "Применено как V{number} · {name}",
+      "appliedNoNumber": "Применено · {name}",
+      "appliedToast": "V{number} создана из предложения ИИ",
+      "undo": "Отменить",
+      "undoNote": "Отмена предложения ИИ «{title}»",
+      "undone": "отменено в V{number}",
+      "undoneToast": "V{number} возвращает версию до предложения",
+      "lineMoved": "после V{number} линия ушла вперёд; восстановите из истории версий",
+      "rejected": "Отклонено · {name}"
+    },
+    "feedback": {
+      "title": "Замечания",
+      "more": "Показать подробности",
+      "less": "Скрыть подробности"
     }
   },
   "plan": {

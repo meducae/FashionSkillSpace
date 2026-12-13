@@ -54,7 +54,9 @@
     ".next-identity/types/**/*.ts",
     ".next-identity/dev/types/**/*.ts",
     ".next-components/types/**/*.ts",
-    ".next-components/dev/types/**/*.ts"
+    ".next-components/dev/types/**/*.ts",
+    ".next-qa-prod/types/**/*.ts",
+    ".next-qa-prod/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -19,7 +19,7 @@ import { alternatives, assets, notes, versions } from "@/server/db/schema";
 import { parseState } from "@/server/dto/versions";
 import { AppError } from "@/server/errors";
 import { createAiNote } from "@/server/services/collab";
-import { createVersion } from "@/server/services/versions";
+import { createVersion, restoreVersion } from "@/server/services/versions";
 import type { AiProposalView } from "@/features/ai/api-types";
 import { proposalViews } from "./dto";
 import { AiError } from "./errors";
@@ -123,6 +123,47 @@ export function rejectProposal(ctx: Ctx, viewer: Viewer, proposalId: string, inp
     .run();
   notifyRun(ctx, proposal.runId);
   return proposalViews(ctx.db, [ctx.db.select().from(aiProposals).where(eq(aiProposals.id, proposal.id)).get()!])[0];
+}
+
+/**
+ * Undo an applied suggestion: the reviewed version is restored as a NEW version on the same line, parented on the
+ * applied one (origin "restore"), so history keeps both and the attribution of the applied version stays. Refuses
+ * when the line has moved on since: undoing then would silently drop someone's later work.
+ */
+export async function undoProposal(
+  ctx: Ctx,
+  viewer: Viewer,
+  proposalId: string,
+  input: { note: string },
+): Promise<{ proposal: AiProposalView; version: VersionSummary }> {
+  const proposal = loadProposal(ctx, proposalId);
+  const subject = loadSubject(ctx.db, viewer);
+  requireProject(ctx.db, subject, proposal.projectId, "design.version");
+  if (proposal.status !== "accepted" || !proposal.resultingVersionId) {
+    throw new AppError("invalid_input", "only an applied suggestion can be undone");
+  }
+  const applied = ctx.db.select().from(versions).where(eq(versions.id, proposal.resultingVersionId)).get();
+  if (!applied) throw new AppError("not_found", "applied version not found");
+  const lane = ctx.db.select().from(alternatives).where(eq(alternatives.id, applied.alternativeId)).get();
+  if (!lane || lane.headVersionId !== applied.id) {
+    throw new AiError("proposal_stale", "The line moved on since this suggestion was applied.");
+  }
+  let version: VersionSummary;
+  try {
+    version = await restoreVersion(ctx, { id: viewer.id }, proposal.baseVersionId, {
+      alternativeId: applied.alternativeId,
+      parentVersionId: applied.id,
+      note: clip(input.note.trim(), 600),
+    });
+  } catch (err) {
+    if (err instanceof AppError && err.code === "version_conflict") {
+      throw new AiError("proposal_stale", "The line moved on since this suggestion was applied.");
+    }
+    throw err;
+  }
+  notifyRun(ctx, proposal.runId);
+  const [view] = proposalViews(ctx.db, [ctx.db.select().from(aiProposals).where(eq(aiProposals.id, proposal.id)).get()!]);
+  return { proposal: view, version };
 }
 
 /** Approximate pin position when the person did not place it: the part's bounds, facing the observed view. */

@@ -164,9 +164,7 @@ function ShareMenu() {
   const { store, actions } = useWorkspace();
   return (
     <MenuTrigger>
-      <Button variant="quiet" size="sm" icon={<WsIcon name="externalLink" />}>
-        {t("actions.share")}
-      </Button>
+      <IconButton label={t("actions.share")} icon={<WsIcon name="externalLink" />} variant="quiet" tooltipPlacement="bottom" />
       <Menu
         onAction={async (key) => {
           if (key === "link") {
@@ -197,9 +195,9 @@ function ShareMenu() {
 export function TopBar({ presence }: { presence: PresenceUser[] }) {
   const t = useTranslations("workspace");
   const { boot, store, caps, actions } = useWorkspace();
-  const { dirty, viewing, baseId, hasVersion } = useStore(
+  const { dirty, viewing, baseId, baseNumber, hasVersion } = useStore(
     store,
-    (s) => ({ dirty: isDirty(s), viewing: !!s.viewing, baseId: s.base?.id ?? null, hasVersion: !!s.base }),
+    (s) => ({ dirty: isDirty(s), viewing: !!s.viewing, baseId: s.base?.id ?? null, baseNumber: s.base?.number ?? null, hasVersion: !!s.base }),
     shallowEqual,
   );
   const pendingReview = boot.reviews.find((r) => r.status === "open" && r.version.id === baseId);
@@ -207,12 +205,16 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 bg-bg pr-3 pl-2">
       <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-md">
-        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="max-w-56 truncate px-2 text-ink-3">
+        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="max-w-28 truncate px-2 text-ink-3 xl:max-w-56">
           {boot.project.title}
         </Link>
         <span aria-hidden className="text-ink-3">/</span>
-        <h1 className="max-w-64 truncate px-1 font-medium text-ink">{boot.design.title}</h1>
-        {boot.project.isSeed && <DemoDataBadge />}
+        <h1 className="max-w-40 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
+        {boot.project.isSeed && (
+          <span className="px-1 text-ui-sm text-ink-3">
+            <DemoDataBadge />
+          </span>
+        )}
       </nav>
       <AlternativeSwitcher />
       <SaveState />
@@ -220,11 +222,11 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
       <div className="flex-1" />
 
       <Presence users={presence} />
+      <MoreMenu />
+      <span aria-hidden className="mx-1 h-5 w-px bg-line" />
       <AiRun />
       {AI_AVAILABLE && (
-        <Button variant="quiet" size="sm" icon={<WsIcon name="ai" className="text-ai" />} onPress={() => actions.setRightTab("ai")}>
-          {t("tabs.ai")}
-        </Button>
+        <IconButton label={t("tabs.ai")} icon={<WsIcon name="ai" />} variant="quiet" tooltipPlacement="bottom" onPress={() => actions.setRightTab("ai")} />
       )}
       <ShareMenu />
       {caps.has("review.request") &&
@@ -232,7 +234,7 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
           <Link
             href={`/projects/${boot.project.id}/reviews/${pendingReview.id}`}
             variant="quiet"
-            className="inline-flex items-center gap-1.5 px-2 text-ui-sm"
+            className="inline-flex items-center gap-1.5 px-2 text-ui-sm whitespace-nowrap"
           >
             <WsIcon name="signoff" />
             {t("actions.signoffPending")}
@@ -248,17 +250,19 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
           </Button>
         ))}
       {caps.has("design.version") && (
-        <Button
-          variant="primary"
-          size="sm"
-          isDisabled={viewing || (hasVersion && !dirty)}
-          onPress={() => actions.openDialog({ kind: "save" })}
-          aria-keyshortcuts="Meta+S Control+S"
-        >
-          {t("actions.saveVersion")}
-        </Button>
+        // A disabled button cannot show a tooltip; the wrapper's title gives the reason on hover (the bar shows it too).
+        <span title={viewing ? t("actions.saveWhileViewing") : hasVersion && !dirty && baseNumber ? t("saveState.clean", { number: baseNumber }) : undefined}>
+          <Button
+            variant="primary"
+            size="sm"
+            isDisabled={viewing || (hasVersion && !dirty)}
+            onPress={() => actions.openDialog({ kind: "save" })}
+            aria-keyshortcuts="Meta+S Control+S"
+          >
+            {t("actions.saveVersion")}
+          </Button>
+        </span>
       )}
-      <MoreMenu />
     </header>
   );
 }

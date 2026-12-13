@@ -18,7 +18,7 @@ import {
   Popover,
   ToggleButton,
   ToggleButtonGroup,
-  Toolbar,
+  FloatingToolbar as SoftToolbar,
   ToolbarSeparator,
 } from "@/ui";
 import { canEditScope } from "../controller";
@@ -53,11 +53,9 @@ export function FloatingToolbar() {
   const selectedPart = selectedPartId ? lookups.part(selectedPartId) : undefined;
 
   return (
-    <Toolbar
-      aria-label={t("tools.label")}
-      className="pointer-events-auto flex items-center gap-1 rounded-[var(--radius-toolbar,22px)] bg-surface/95 px-1.5 py-1 shadow-overlay backdrop-blur-sm"
-    >
+    <SoftToolbar aria-label={t("tools.label")} className="pointer-events-auto">
       <ToggleButtonGroup
+        variant="rail"
         aria-label={t("tools.modes")}
         selectionMode="single"
         disallowEmptySelection
@@ -135,7 +133,9 @@ export function FloatingToolbar() {
           <IconButton label={t("tools.materials", { part: selectedPart.name })} icon={<WsIcon name="fabric" />} tooltipPlacement="top" variant="quiet" />
           <Popover placement="top">
             <Dialog title={selectedPart.name} className="w-80">
-              <MaterialQuickPick partId={selectedPart.id} />
+              <div className="-mx-1 max-h-[min(52dvh,420px)] overflow-y-auto px-1">
+                <MaterialQuickPick partId={selectedPart.id} />
+              </div>
             </Dialog>
           </Popover>
         </DialogTrigger>
@@ -161,6 +161,6 @@ export function FloatingToolbar() {
         isSelected={focus}
         onChange={() => actions.toggleFocus()}
       />
-    </Toolbar>
+    </SoftToolbar>
   );
 }

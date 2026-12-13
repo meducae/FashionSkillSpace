@@ -61,7 +61,7 @@ function Block({ title, children, action }: { title: string; children: ReactNode
   return (
     <section className="flex flex-col gap-2 border-t border-line pt-4">
       <header className="flex min-h-8 flex-wrap items-center gap-2">
-        <h3 className="m-0 flex-1 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{title}</h3>
+        <h3 className="m-0 flex-1 text-(length:--ui-fs-xs) font-semibold text-ink-3">{title}</h3>
         {action}
       </header>
       {children}
@@ -146,7 +146,7 @@ export function PlanEditor({ plan, onChange, isDisabled }: { plan: ProjectPlan; 
 
   return (
     <div className={cx("flex flex-col gap-5", isDisabled && "pointer-events-none opacity-60")} aria-disabled={isDisabled || undefined}>
-      <p className="m-0 font-mono text-(length:--ui-fs-xs) text-ink-3">
+      <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">
         {t("overview", { people, roles: plan.roles.length, milestones: plan.milestones.length, days: lastDay, tasks: plan.tasks.length, criteria: plan.evaluationCriteria.length })}
       </p>
       <div className="grid gap-3">

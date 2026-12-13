@@ -16,15 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StudioLayout({ children }: { children: ReactNode }) {
   const viewer = await getPublicViewer();
   if (!viewer) {
-    const [t, th, ta] = await Promise.all([
+    const [t, ta] = await Promise.all([
       getTranslations("studio.signedOut"),
-      getTranslations("studio.header"),
       getTranslations("shell.account"),
     ]);
     return (
-      <PublicShell>
+      <PublicShell pillActions={false}>
         <StatusPage
-          eyebrow={th("eyebrow")}
           title={t("title")}
           body={t("body")}
           actions={[
@@ -36,7 +34,7 @@ export default async function StudioLayout({ children }: { children: ReactNode }
     );
   }
   return (
-    <PublicShell>
+    <PublicShell pillActions={false}>
       <StudioNav isBrandRep={viewer.brandIds.length > 0} />
       {children}
     </PublicShell>

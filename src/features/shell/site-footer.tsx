@@ -1,105 +1,52 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Frame } from "./editorial";
-import { Wordmark } from "./wordmark";
 import { LocaleSwitch } from "./locale-switch";
 import { routes } from "./routes";
 import type { ShellViewer } from "./types";
+import { Wordmark } from "./wordmark";
 
-const linkClass = "text-body-sm text-ink-inverse/80 transition-colors hover:text-ink-inverse";
-const headClass = "mb-4 font-mono text-label text-ink-inverse/55 uppercase";
+const linkClass =
+  "rounded-control text-body-sm text-ink-2 transition-colors hover:text-ink outline-none data-[focus-visible]:outline-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-focus";
 
+/** One quiet row: the mark, where to go, the language. The value is said once, on the landing (copy-v2 rule 7). */
 export async function SiteFooter({ viewer }: { viewer: ShellViewer | null }) {
-  const [t, tc] = await Promise.all([getTranslations("shell"), getTranslations("common")]);
-  const verbs = tc("tagline")
-    .split(/(?<=\.)\s+/)
-    .filter(Boolean);
+  const t = await getTranslations("shell");
+  const links = [
+    { href: routes.discover, label: t("nav.discover") },
+    { href: routes.briefs, label: t("nav.briefs") },
+    { href: routes.houses, label: t("nav.houses") },
+    ...(viewer
+      ? [
+          { href: routes.studio, label: t("footer.studio") },
+          { href: routes.folio(viewer.handle), label: t("account.folio") },
+        ]
+      : [
+          { href: routes.signin, label: t("footer.signIn") },
+          { href: routes.signup, label: t("footer.join") },
+        ]),
+    { href: routes.credits, label: t("footer.credits") },
+  ];
 
   return (
-    <footer className="bg-surface-inverse text-ink-inverse">
-      <Frame className="pt-16 pb-10 lg:pt-24">
-        <p className="max-w-[16ch] font-display text-display-lg">
-          {verbs.map((verb, i) => (
-            <span key={i} className="block">
-              {verb}
-            </span>
-          ))}
-        </p>
-
-        <div className="mt-16 grid grid-cols-1 gap-10 border-t border-ink-inverse/15 pt-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <Wordmark tone="inverse" height={40} />
-            <p className="mt-4 max-w-[46ch] text-body-sm text-ink-inverse/70">{t("footer.statement")}</p>
-          </div>
-          <nav aria-label={t("footer.explore")} className="lg:col-span-2">
-            <h2 className={headClass}>{t("footer.explore")}</h2>
-            <ul className="flex flex-col gap-2.5">
-              <li>
-                <Link className={linkClass} href={routes.discover}>
-                  {t("nav.discover")}
-                </Link>
-              </li>
-              <li>
-                <Link className={linkClass} href={routes.briefs}>
-                  {t("nav.briefs")}
-                </Link>
-              </li>
-              <li>
-                <Link className={linkClass} href={routes.houses}>
-                  {t("nav.houses")}
-                </Link>
-              </li>
+    <footer className="border-t border-line bg-bg text-ink">
+      <Frame className="flex flex-col gap-10 pt-14 pb-8 lg:pt-20">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <Wordmark height={30} />
+          <nav aria-label={t("footer.explore")}>
+            <ul className="flex flex-wrap gap-x-7 gap-y-3">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link className={linkClass} href={l.href}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
-          <nav aria-label={t("footer.participate")} className="lg:col-span-2">
-            <h2 className={headClass}>{t("footer.participate")}</h2>
-            <ul className="flex flex-col gap-2.5">
-              {viewer ? (
-                <>
-                  <li>
-                    <Link className={linkClass} href={routes.studio}>
-                      {t("footer.studio")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link className={linkClass} href={routes.folio(viewer.handle)}>
-                      {t("account.folio")}
-                    </Link>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <Link className={linkClass} href={routes.signin}>
-                      {t("footer.signIn")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link className={linkClass} href={routes.signup}>
-                      {t("footer.join")}
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </nav>
-          <div className="lg:col-span-3">
-            <h2 className={headClass}>{t("footer.colophon")}</h2>
-            <ul className="flex flex-col gap-2.5">
-              <li>
-                <Link className={linkClass} href={routes.credits}>
-                  {t("footer.credits")}
-                </Link>
-              </li>
-            </ul>
-            <LocaleSwitch tone="inverse" className="mt-6" />
-          </div>
         </div>
-
-        <div className="mt-16 flex flex-col gap-2 border-t border-ink-inverse/15 pt-6 font-mono text-label text-ink-inverse/55 lg:flex-row lg:gap-8">
-          <p>{t("footer.hackathon")}</p>
-          <p>{t("footer.demoNote")}</p>
-          <p>{t("footer.aiNote")}</p>
+        <div className="flex justify-end border-t border-line pt-6">
+          <LocaleSwitch />
         </div>
       </Frame>
     </footer>

@@ -25,7 +25,7 @@ export function Swatch({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cx("relative inline-block shrink-0 overflow-hidden rounded-xs border border-line-strong", className)}
+      className={cx("relative inline-block shrink-0 overflow-hidden border border-line-strong", !className?.includes("rounded-") && (size < 28 ? "rounded-mark" : "rounded-media"), className)}
       style={{
         width: size,
         height: size,

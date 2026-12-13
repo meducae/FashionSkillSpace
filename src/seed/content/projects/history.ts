@@ -12,7 +12,6 @@ import { P } from "../people";
 import { CAMERA, COLOUR, garment } from "../state";
 import type { SeedProject } from "../types";
 
-const coat = garment("coat");
 const dress = garment("dress");
 const shirt = garment("shirt");
 const trousers = garment("trousers");
@@ -25,7 +24,7 @@ const slDress1 = dress.start();
 const slDress2 = dress.next(slDress1, {
   parts: {
     body: { material: FABRIC.velvet, color: COLOUR.aubergine },
-    trim: { material: FABRIC.lame, color: COLOUR.oldGold },
+    trim: { material: FABRIC.floralJacquard, color: COLOUR.oldGold },
   },
 });
 const slDress3 = dress.next(slDress2, { parts: { body: { sheen: 0.7, sheenColor: "#5a3f5c", roughness: 0.6 } } });
@@ -33,20 +32,19 @@ const slDress4 = dress.next(slDress3, {
   presentation: { environment: "evening", exposure: 0.85, background: COLOUR.eveningGround, camera: CAMERA.threeQuarterRight },
 });
 
-const slCoat1 = coat.start();
-const slCoat2 = coat.next(slCoat1, {
+const slTrousers1 = trousers.start();
+const slTrousers2 = trousers.next(slTrousers1, {
   parts: {
-    shell: { material: FABRIC.woolGabardine, color: COLOUR.bottleBlack },
-    lining: { material: FABRIC.silkSatin, color: COLOUR.oxblood },
+    body: { material: FABRIC.woolCoating, color: COLOUR.bottleBlack },
   },
 });
-const slCoat3 = coat.next(slCoat2, { parts: { buttons: { visible: false } } });
-const slCoat4 = coat.next(slCoat3, { parts: { shell: { sheen: 0.15, roughness: 0.75 } } });
+const slTrousers3 = trousers.next(slTrousers2, { parts: { button: { visible: false } } });
+const slTrousers4 = trousers.next(slTrousers3, { parts: { body: { sheen: 0.15, roughness: 0.75 } } });
 
 export const secondLife: SeedProject = {
   key: "p-second-life",
   title: "Second Life — Halde Mørk archive evening",
-  description: "Two evening pieces from Halde Mørk's deadstock archive: an aubergine velvet dress and a bottle-black coat.",
+  description: "Two evening pieces from Halde Mørk's deadstock archive: an aubergine velvet dress and bottle-black evening trousers.",
   visibility: "public",
   status: "submitted",
   briefKey: BRIEFS.secondLife.key,
@@ -85,8 +83,8 @@ export const secondLife: SeedProject = {
           key: "v-sl-dress-2",
           alternativeKey: "a-sl-dress-line",
           authorKey: P.sevara,
-          credits: [{ personKey: P.sevara, role: "designer", contribution: "Body in aubergine velvet, trim in old-gold lamé" }],
-          note: "Aubergine velvet from the archive's deepest roll, and the one point of light the brief allows: an old-gold lamé trim.",
+          credits: [{ personKey: P.sevara, role: "designer", contribution: "Body in aubergine velvet, trim in old-gold floral jacquard" }],
+          note: "Aubergine velvet from the archive's deepest roll, and the one point of light the brief allows: an old-gold jacquard trim.",
           origin: "manual",
           state: slDress2,
           at: "2026-02-16T15:00:00+05:00",
@@ -106,7 +104,7 @@ export const secondLife: SeedProject = {
           alternativeKey: "a-sl-dress-line",
           authorKey: P.elena,
           credits: [{ personKey: P.elena, role: "photographer", contribution: "Evening light and three-quarter camera" }],
-          note: "Вечерний свет и экспозиция ниже: ворс бархата и люрекс читаются, фон уходит в темноту.",
+          note: "Вечерний свет и экспозиция ниже: ворс бархата и жаккард читаются, фон уходит в темноту.",
           origin: "manual",
           state: slDress4,
           at: "2026-03-12T19:00:00+05:00",
@@ -114,54 +112,54 @@ export const secondLife: SeedProject = {
       ],
     },
     {
-      key: "d-sl-coat",
-      title: "Evening coat",
-      category: "coat",
-      garmentId: coat.id,
+      key: "d-sl-trousers",
+      title: "Evening trousers",
+      category: "trousers",
+      garmentId: trousers.id,
       createdByKey: P.bekzod,
       createdAt: "2026-02-08T12:30:00+05:00",
       alternatives: [
-        { key: "a-sl-coat-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.bekzod, createdAt: "2026-02-08T12:30:00+05:00" },
+        { key: "a-sl-trousers-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.bekzod, createdAt: "2026-02-08T12:30:00+05:00" },
       ],
       versions: [
         {
-          key: "v-sl-coat-1",
-          alternativeKey: "a-sl-coat-line",
+          key: "v-sl-trousers-1",
+          alternativeKey: "a-sl-trousers-line",
           authorKey: P.bekzod,
-          credits: [{ personKey: P.bekzod, role: "3d_artist", contribution: "Placed the coat block on the dress form" }],
-          note: "Halde Mørk's coat block on the form; scale checked.",
+          credits: [{ personKey: P.bekzod, role: "3d_artist", contribution: "Placed the trousers block on the dress form" }],
+          note: "Halde Mørk's trousers block on the form; scale checked.",
           origin: "import",
-          state: slCoat1,
+          state: slTrousers1,
           at: "2026-02-08T12:30:00+05:00",
         },
         {
-          key: "v-sl-coat-2",
-          alternativeKey: "a-sl-coat-line",
+          key: "v-sl-trousers-2",
+          alternativeKey: "a-sl-trousers-line",
           authorKey: P.sevara,
-          credits: [{ personKey: P.sevara, role: "designer", contribution: "Shell in bottle-black gabardine, oxblood satin lining" }],
-          note: "Bottle-black gabardine is the archive's largest roll, so the coat can go into production without buying cloth. Oxblood lining for the moment it opens.",
+          credits: [{ personKey: P.sevara, role: "designer", contribution: "Body in bottle-black coating wool" }],
+          note: "Bottle-black coating wool is the archive's largest roll, so the trousers can go into production without buying cloth.",
           origin: "manual",
-          state: slCoat2,
+          state: slTrousers2,
           at: "2026-02-18T16:00:00+05:00",
         },
         {
-          key: "v-sl-coat-3",
-          alternativeKey: "a-sl-coat-line",
+          key: "v-sl-trousers-3",
+          alternativeKey: "a-sl-trousers-line",
           authorKey: P.sevara,
-          credits: [{ personKey: P.sevara, role: "designer", contribution: "Concealed front: buttons hidden" }],
-          note: "Hid the buttons. A concealed front keeps the evening line unbroken; the coat closes with hooks inside.",
+          credits: [{ personKey: P.sevara, role: "designer", contribution: "Concealed fastening: button hidden" }],
+          note: "Hid the button. A concealed fastening keeps the evening line unbroken from waist to hem; the trousers close with hooks inside.",
           origin: "manual",
-          state: slCoat3,
+          state: slTrousers3,
           at: "2026-02-25T13:00:00+05:00",
         },
         {
-          key: "v-sl-coat-4",
-          alternativeKey: "a-sl-coat-line",
+          key: "v-sl-trousers-4",
+          alternativeKey: "a-sl-trousers-line",
           authorKey: P.zarina,
-          credits: [{ personKey: P.zarina, role: "textile_specialist", contribution: "Gabardine finish: matte with a faint twill sheen" }],
-          note: "Took the shine off the gabardine. The archive's bottle-black is matte with a faint twill sheen, not satin-like.",
+          credits: [{ personKey: P.zarina, role: "textile_specialist", contribution: "Coating-wool finish: matte with a faint brushed sheen" }],
+          note: "Took the shine off the coating wool. The archive's bottle-black is matte with a faint brushed sheen, not satin-like.",
           origin: "manual",
-          state: slCoat4,
+          state: slTrousers4,
           at: "2026-03-05T10:00:00+05:00",
         },
       ],
@@ -174,19 +172,19 @@ export const secondLife: SeedProject = {
       versionKey: "v-sl-dress-2",
       kind: "note",
       authorKey: P.mads,
-      body: "Keep the lamé to the trim only. The brief says one point of light, and this is it.",
+      body: "Keep the jacquard to the trim only. The brief says one point of light, and this is it.",
       anchor: { partId: dress.part("trim"), face: "front", u: 0.5, v: 0.5, view: "front" },
       at: "2026-02-17T13:00:00+05:00",
       replies: [{ key: "n-sl-dress-lame-r1", authorKey: P.sevara, body: "Agreed. Trim only.", at: "2026-02-17T15:30:00+05:00" }],
       resolved: { byKey: P.sevara, at: "2026-02-17T15:31:00+05:00" },
     },
     {
-      key: "n-sl-coat-roll",
-      designKey: "d-sl-coat",
-      versionKey: "v-sl-coat-2",
+      key: "n-sl-trousers-roll",
+      designKey: "d-sl-trousers",
+      versionKey: "v-sl-trousers-2",
       kind: "note",
       authorKey: P.zarina,
-      body: "The archive list shows enough bottle-black gabardine for a production run of the coat, so this choice does not block production.",
+      body: "The archive list shows enough bottle-black coating wool for a production run of the trousers, so this choice does not block production.",
       anchor: null,
       at: "2026-02-19T10:00:00+05:00",
     },
@@ -198,7 +196,7 @@ export const secondLife: SeedProject = {
       versionKey: "v-sl-dress-4",
       baseVersionKey: "v-sl-dress-1",
       title: "Evening dress: sign-off",
-      message: "Archive velvet and lamé only; evening light by Elena.",
+      message: "Archive velvet and jacquard only; evening light by Elena.",
       requestedByKey: P.sevara,
       reviewerKeys: [P.mads],
       at: "2026-03-20T10:00:00+05:00",
@@ -221,18 +219,18 @@ export const secondLife: SeedProject = {
       ],
     },
     {
-      key: "r-sl-coat-1",
-      designKey: "d-sl-coat",
-      versionKey: "v-sl-coat-4",
-      baseVersionKey: "v-sl-coat-1",
-      title: "Evening coat: sign-off",
-      message: "Bottle-black gabardine, concealed front, oxblood lining.",
+      key: "r-sl-trousers-1",
+      designKey: "d-sl-trousers",
+      versionKey: "v-sl-trousers-4",
+      baseVersionKey: "v-sl-trousers-1",
+      title: "Evening trousers: sign-off",
+      message: "Bottle-black coating wool, concealed fastening.",
       requestedByKey: P.sevara,
       reviewerKeys: [P.mads],
       at: "2026-03-21T10:00:00+05:00",
       decisions: [
         {
-          key: "rd-sl-coat-1",
+          key: "rd-sl-trousers-1",
           reviewerKey: P.mads,
           reviewerRole: "art_director",
           decision: "approve",
@@ -242,7 +240,7 @@ export const secondLife: SeedProject = {
             { criterionId: "c-sl-house", score: 4, note: "Restrained, as it should be." },
             { criterionId: "c-sl-present", score: 4, note: "Clear and honest." },
           ],
-          summary: "Approved. The concealed front is the right call and the oxblood lining earns its place. We would produce this coat.",
+          summary: "Approved. The concealed fastening is the right call; the line stays clean from waist to hem. We would produce these trousers.",
           at: "2026-04-02T12:00:00+05:00",
         },
       ],
@@ -252,22 +250,22 @@ export const secondLife: SeedProject = {
     key: "s-second-life",
     submittedByKey: P.sevara,
     statement:
-      "Two archive pieces: an aubergine velvet dress with one old-gold lamé trim, and a bottle-black gabardine coat with a concealed front and an oxblood lining. Every fabric is from the archive list; nothing is bought.",
-    versionKeys: ["v-sl-dress-4", "v-sl-coat-4"],
+      "Two archive pieces: an aubergine velvet dress with one old-gold jacquard trim, and bottle-black coating-wool trousers with a concealed fastening. Every fabric is from the archive list; nothing is bought.",
+    versionKeys: ["v-sl-dress-4", "v-sl-trousers-4"],
     at: "2026-04-05T17:00:00+05:00",
     decision: {
       status: "selected",
       byKey: P.freja,
       feedback:
-        "Selected. The only entry that stayed strictly inside the archive list and still felt like an evening. We will produce the coat in a run of 40 for AW26 and credit the team.",
+        "Selected. The only entry that stayed strictly inside the archive list and still felt like an evening. We will produce the trousers in a run of 40 for AW26 and credit the team.",
       at: "2026-04-20T12:00:00+05:00",
     },
   },
   portfolio: [
-    { personKey: P.sevara, designKey: "d-sl-coat", versionKey: "v-sl-coat-4", title: "Archive evening coat", statement: "Bottle-black archive gabardine, concealed front, oxblood lining. Selected by Halde Mørk for production.", order: 1 },
+    { personKey: P.sevara, designKey: "d-sl-trousers", versionKey: "v-sl-trousers-4", title: "Archive evening trousers", statement: "Bottle-black archive coating wool with a concealed fastening. Selected by Halde Mørk for production.", order: 1 },
     { personKey: P.sevara, designKey: "d-sl-dress", versionKey: "v-sl-dress-4", title: "Aubergine velvet dress", statement: "Archive velvet with a single old-gold trim.", order: 2 },
-    { personKey: P.elena, designKey: "d-sl-dress", versionKey: "v-sl-dress-4", title: "Evening light: velvet dress", statement: "Свет для бархата: ворс и люрекс читаются в темноте.", order: 1 },
-    { personKey: P.zarina, designKey: "d-sl-coat", versionKey: "v-sl-coat-4", title: "Matte archive gabardine", statement: "Finish tuned to the real archive cloth: matte with a faint twill sheen.", order: 1 },
+    { personKey: P.elena, designKey: "d-sl-dress", versionKey: "v-sl-dress-4", title: "Evening light: velvet dress", statement: "Свет для бархата: ворс и жаккард читаются в темноте.", order: 1 },
+    { personKey: P.zarina, designKey: "d-sl-trousers", versionKey: "v-sl-trousers-4", title: "Matte archive coating wool", statement: "Finish tuned to the real archive cloth: matte with a faint brushed sheen.", order: 1 },
   ],
 };
 
@@ -418,7 +416,7 @@ export const courtyardLinen: SeedProject = {
       kind: "fit",
       authorKey: P.aziza,
       body: "Kiyib koʻrishda belbogʻ orqada ochilib qoldi: konstruktor orqa choki boʻylab 1,5 sm toraytirsin.",
-      anchor: { partId: trousers.part("waistband"), face: "back", u: 0.5, v: 0.5, view: "back" },
+      anchor: { partId: trousers.part("body"), face: "back", u: 0.5, v: 0.97, view: "back" },
       at: "2025-04-25T16:00:00+05:00",
       replies: [
         { key: "n-cl-trousers-fit-r1", authorKey: P.sevara, body: "Sent to TOLA's pattern maker: taken in by 1.5 cm on the toile.", at: "2025-04-26T10:00:00+05:00" },
@@ -724,22 +722,22 @@ export const knitEssentials: SeedProject = {
 /* Sevara — Atlas, recut (self-initiated, December 2025)              */
 /* ------------------------------------------------------------------ */
 
-const arCoat1 = coat.start();
-const arCoat2 = coat.next(arCoat1, {
+const arShirt1 = shirt.start();
+const arShirt2 = shirt.next(arShirt1, {
   parts: {
-    shell: { material: FABRIC.silkSatin, color: COLOUR.pomegranate },
-    lining: { material: FABRIC.cottonPoplin, color: COLOUR.saffron },
+    body: { material: FABRIC.crepeSatin, color: COLOUR.pomegranate },
+    buttons: { color: COLOUR.saffron },
   },
 });
-const arCoat3 = coat.next(arCoat2, { parts: { collar: { material: FABRIC.velvet, color: COLOUR.black } } });
-const arCoat4 = coat.next(arCoat3, {
+const arShirt3 = shirt.next(arShirt2, { parts: { collar: { material: FABRIC.velvet, color: COLOUR.black } } });
+const arShirt4 = shirt.next(arShirt3, {
   presentation: { environment: "evening", exposure: 0.9, background: COLOUR.black, camera: CAMERA.threeQuarterLeft },
 });
 
 export const atlasRecut: SeedProject = {
   key: "p-atlas-recut",
   title: "Atlas, recut",
-  description: "A coat that takes the colours of khan-atlas silk without its pattern: pomegranate, saffron and a black velvet collar.",
+  description: "A shirt that takes the colours of khan-atlas silk without its pattern: pomegranate, saffron and a black velvet collar.",
   visibility: "public",
   status: "archived",
   briefKey: null,
@@ -751,54 +749,54 @@ export const atlasRecut: SeedProject = {
   ],
   designs: [
     {
-      key: "d-ar-coat",
-      title: "Atlas coat",
-      category: "coat",
-      garmentId: coat.id,
+      key: "d-ar-shirt",
+      title: "Atlas shirt",
+      category: "shirt",
+      garmentId: shirt.id,
       createdByKey: P.sevara,
       createdAt: "2025-11-10T12:00:00+05:00",
       alternatives: [
-        { key: "a-ar-coat-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.sevara, createdAt: "2025-11-10T12:00:00+05:00" },
+        { key: "a-ar-shirt-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.sevara, createdAt: "2025-11-10T12:00:00+05:00" },
       ],
       versions: [
         {
-          key: "v-ar-coat-1",
-          alternativeKey: "a-ar-coat-line",
+          key: "v-ar-shirt-1",
+          alternativeKey: "a-ar-shirt-line",
           authorKey: P.sevara,
-          credits: [{ personKey: P.sevara, role: "designer", contribution: "Started from the coat block" }],
-          note: "Coat block on the dress form.",
+          credits: [{ personKey: P.sevara, role: "designer", contribution: "Started from the shirt block" }],
+          note: "Shirt block on the dress form.",
           origin: "import",
-          state: arCoat1,
+          state: arShirt1,
           at: "2025-11-10T12:00:00+05:00",
         },
         {
-          key: "v-ar-coat-2",
-          alternativeKey: "a-ar-coat-line",
+          key: "v-ar-shirt-2",
+          alternativeKey: "a-ar-shirt-line",
           authorKey: P.sevara,
-          credits: [{ personKey: P.sevara, role: "designer", contribution: "Pomegranate satin shell; saffron lining" }],
-          note: "Khan-atlas is woven silk ikat and the library has none, so a plain pomegranate satin stands in for its colour. The saffron lining is the second colour of the atlas I grew up with.",
+          credits: [{ personKey: P.sevara, role: "designer", contribution: "Pomegranate satin body; saffron buttons" }],
+          note: "Khan-atlas is woven silk ikat and the library has none, so a plain pomegranate satin stands in for its colour. Saffron buttons carry the second colour of the atlas I grew up with.",
           origin: "manual",
-          state: arCoat2,
+          state: arShirt2,
           at: "2025-11-14T18:00:00+05:00",
         },
         {
-          key: "v-ar-coat-3",
-          alternativeKey: "a-ar-coat-line",
+          key: "v-ar-shirt-3",
+          alternativeKey: "a-ar-shirt-line",
           authorKey: P.sevara,
           credits: [{ personKey: P.sevara, role: "designer", contribution: "Black velvet collar" }],
-          note: "A black velvet collar, like the trim on old chapans. It frames the satin and stops it looking like a dressing gown.",
+          note: "A black velvet collar, like the trim on old chapans. It frames the satin and stops it looking like pyjamas.",
           origin: "manual",
-          state: arCoat3,
+          state: arShirt3,
           at: "2025-11-20T17:30:00+05:00",
         },
         {
-          key: "v-ar-coat-4",
-          alternativeKey: "a-ar-coat-line",
+          key: "v-ar-shirt-4",
+          alternativeKey: "a-ar-shirt-line",
           authorKey: P.sevara,
           credits: [{ personKey: P.sevara, role: "designer", contribution: "Evening presentation" }],
           note: "Evening light: satin needs a dark room to show its depth.",
           origin: "manual",
-          state: arCoat4,
+          state: arShirt4,
           at: "2025-11-28T20:00:00+05:00",
         },
       ],
@@ -807,11 +805,11 @@ export const atlasRecut: SeedProject = {
   notes: [],
   reviews: [
     {
-      key: "r-ar-coat-1",
-      designKey: "d-ar-coat",
-      versionKey: "v-ar-coat-4",
-      baseVersionKey: "v-ar-coat-1",
-      title: "Atlas coat: review",
+      key: "r-ar-shirt-1",
+      designKey: "d-ar-shirt",
+      versionKey: "v-ar-shirt-4",
+      baseVersionKey: "v-ar-shirt-1",
+      title: "Atlas shirt: review",
       message: "Timur, could you review this before I show it to houses?",
       requestedByKey: P.sevara,
       reviewerKeys: [P.timur],
@@ -819,7 +817,7 @@ export const atlasRecut: SeedProject = {
       at: "2025-12-01T10:00:00+05:00",
       decisions: [
         {
-          key: "rd-ar-coat-1",
+          key: "rd-ar-shirt-1",
           reviewerKey: P.timur,
           reviewerRole: "art_director",
           decision: "approve",
@@ -836,27 +834,27 @@ export const atlasRecut: SeedProject = {
     },
   ],
   portfolio: [
-    { personKey: P.sevara, designKey: "d-ar-coat", versionKey: "v-ar-coat-4", title: "Atlas, recut", statement: "The colours of khan-atlas without its pattern: pomegranate satin, saffron lining, black velvet collar.", order: 5 },
+    { personKey: P.sevara, designKey: "d-ar-shirt", versionKey: "v-ar-shirt-4", title: "Atlas, recut", statement: "The colours of khan-atlas without its pattern: pomegranate satin, saffron buttons, black velvet collar.", order: 5 },
   ],
 };
 
 /* ------------------------------------------------------------------ */
-/* Nilufar — Ustaxona graduation coat (June 2026)                      */
+/* Nilufar — Ustaxona graduation overshirt (June 2026)                      */
 /* ------------------------------------------------------------------ */
 
-const uxCoat1 = coat.start();
-const uxCoat2 = coat.next(uxCoat1, {
+const uxShirt1 = shirt.start();
+const uxShirt2 = shirt.next(uxShirt1, {
   parts: {
-    shell: { material: FABRIC.woolBoucle, color: COLOUR.slateBlue },
-    lining: { material: FABRIC.silkSatin, color: COLOUR.saffron },
+    body: { material: FABRIC.woolBoucle, color: COLOUR.slateBlue },
+    buttons: { color: COLOUR.saffron },
   },
 });
-const uxCoat3 = coat.next(uxCoat2, { parts: { collar: { visible: false } } });
+const uxShirt3 = shirt.next(uxShirt2, { parts: { collar: { visible: false } } });
 
 export const ustaxonaCapstone: SeedProject = {
   key: "p-ustaxona-capstone",
-  title: "Bitiruv ishi: chopon chizigʻidagi palto",
-  description: "Ustaxona bitiruv loyihasi: yoqasiz, toʻgʻri chiziqli palto, shifer-koʻk bukle va zaʼfaron atlas astar.",
+  title: "Bitiruv ishi: chopon chizigʻidagi ustki koʻylak",
+  description: "Ustaxona bitiruv loyihasi: yoqasiz, toʻgʻri chiziqli ustki koʻylak, shifer-koʻk bukle va zaʼfaron tugmalar.",
   visibility: "public",
   status: "archived",
   briefKey: null,
@@ -870,44 +868,44 @@ export const ustaxonaCapstone: SeedProject = {
   ],
   designs: [
     {
-      key: "d-ux-coat",
-      title: "Bitiruv paltosi",
-      category: "coat",
-      garmentId: coat.id,
+      key: "d-ux-shirt",
+      title: "Bitiruv koʻylagi",
+      category: "shirt",
+      garmentId: shirt.id,
       createdByKey: P.nilufar,
       createdAt: "2026-05-15T10:00:00+05:00",
       alternatives: [
-        { key: "a-ux-coat-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.nilufar, createdAt: "2026-05-15T10:00:00+05:00" },
+        { key: "a-ux-shirt-line", name: "Line", kind: "main", forkedFromVersionKey: null, createdByKey: P.nilufar, createdAt: "2026-05-15T10:00:00+05:00" },
       ],
       versions: [
         {
-          key: "v-ux-coat-1",
-          alternativeKey: "a-ux-coat-line",
+          key: "v-ux-shirt-1",
+          alternativeKey: "a-ux-shirt-line",
           authorKey: P.nilufar,
-          credits: [{ personKey: P.nilufar, role: "designer", contribution: "Palto bloki manekenga joylandi" }],
-          note: "Palto bloki manekenda, masshtab tekshirildi.",
+          credits: [{ personKey: P.nilufar, role: "designer", contribution: "Koʻylak bloki manekenga joylandi" }],
+          note: "Koʻylak bloki manekenda, masshtab tekshirildi.",
           origin: "import",
-          state: uxCoat1,
+          state: uxShirt1,
           at: "2026-05-15T10:00:00+05:00",
         },
         {
-          key: "v-ux-coat-2",
-          alternativeKey: "a-ux-coat-line",
+          key: "v-ux-shirt-2",
+          alternativeKey: "a-ux-shirt-line",
           authorKey: P.nilufar,
-          credits: [{ personKey: P.nilufar, role: "designer", contribution: "Ustki mato shifer-koʻk bukle, astar zaʼfaron atlas" }],
-          note: "Shifer-koʻk bukle va zaʼfaron rang astar: bobomning eski choponidagi ranglar.",
+          credits: [{ personKey: P.nilufar, role: "designer", contribution: "Asosiy mato shifer-koʻk bukle, tugmalar zaʼfaron" }],
+          note: "Shifer-koʻk bukle va zaʼfaron tugmalar: bobomning eski choponidagi ranglar.",
           origin: "manual",
-          state: uxCoat2,
+          state: uxShirt2,
           at: "2026-05-22T16:00:00+05:00",
         },
         {
-          key: "v-ux-coat-3",
-          alternativeKey: "a-ux-coat-line",
+          key: "v-ux-shirt-3",
+          alternativeKey: "a-ux-shirt-line",
           authorKey: P.nilufar,
           credits: [{ personKey: P.nilufar, role: "designer", contribution: "Yoqa olib tashlandi" }],
           note: "Yoqani olib tashladim: chopon kabi toʻgʻri, yoqasiz chiziq qoldi.",
           origin: "manual",
-          state: uxCoat3,
+          state: uxShirt3,
           at: "2026-06-02T18:30:00+05:00",
         },
       ],
@@ -915,35 +913,35 @@ export const ustaxonaCapstone: SeedProject = {
   ],
   notes: [
     {
-      key: "n-ux-coat-fit",
-      designKey: "d-ux-coat",
-      versionKey: "v-ux-coat-3",
+      key: "n-ux-shirt-fit",
+      designKey: "d-ux-shirt",
+      versionKey: "v-ux-shirt-3",
       kind: "fit",
       authorKey: P.aziza,
       body: "Yoqasiz variantda maketning boʻyin chizigʻi orqada 2 sm koʻtarilib qoldi.",
-      anchor: { partId: coat.part("shell"), face: "back", u: 0.5, v: 0.94, view: "back" },
+      anchor: { partId: shirt.part("body"), face: "back", u: 0.5, v: 0.94, view: "back" },
       at: "2026-06-05T15:00:00+05:00",
-      replies: [{ key: "n-ux-coat-fit-r1", authorKey: P.nilufar, body: "Konstruktor bilan birga 2 sm tushirdik, rahmat!", at: "2026-06-06T10:00:00+05:00" }],
+      replies: [{ key: "n-ux-shirt-fit-r1", authorKey: P.nilufar, body: "Konstruktor bilan birga 2 sm tushirdik, rahmat!", at: "2026-06-06T10:00:00+05:00" }],
       resolved: { byKey: P.nilufar, at: "2026-06-06T10:01:00+05:00" },
     },
     {
-      key: "n-ux-coat-mentor",
-      designKey: "d-ux-coat",
-      versionKey: "v-ux-coat-3",
+      key: "n-ux-shirt-mentor",
+      designKey: "d-ux-shirt",
+      versionKey: "v-ux-shirt-3",
       kind: "note",
       authorKey: P.gulchehra,
       body: "Gʻoya kuchli. Bukle naqshi juda mayda koʻrinyapti: masshtabni kattalashtir, aks holda uzoqdan shovqinga aylanadi.",
-      anchor: { partId: coat.part("shell"), face: "front", u: 0.55, v: 0.45, view: "front" },
+      anchor: { partId: shirt.part("body"), face: "front", u: 0.55, v: 0.45, view: "front" },
       at: "2026-06-07T11:00:00+05:00",
     },
   ],
   reviews: [
     {
-      key: "r-ux-coat-1",
-      designKey: "d-ux-coat",
-      versionKey: "v-ux-coat-3",
-      baseVersionKey: "v-ux-coat-1",
-      title: "Bitiruv paltosi: koʻrik",
+      key: "r-ux-shirt-1",
+      designKey: "d-ux-shirt",
+      versionKey: "v-ux-shirt-3",
+      baseVersionKey: "v-ux-shirt-1",
+      title: "Bitiruv koʻylagi: koʻrik",
       message: "Bitiruv koʻrigi uchun soʻnggi versiya.",
       requestedByKey: P.nilufar,
       reviewerKeys: [P.timur],
@@ -951,7 +949,7 @@ export const ustaxonaCapstone: SeedProject = {
       at: "2026-06-08T10:00:00+05:00",
       decisions: [
         {
-          key: "rd-ux-coat-1",
+          key: "rd-ux-shirt-1",
           reviewerKey: P.timur,
           reviewerRole: "art_director",
           decision: "approve",
@@ -969,7 +967,7 @@ export const ustaxonaCapstone: SeedProject = {
     },
   ],
   portfolio: [
-    { personKey: P.nilufar, designKey: "d-ux-coat", versionKey: "v-ux-coat-3", title: "Graduate coat: the chapan line", statement: "A collarless coat on the chapan's straight line, in slate-blue bouclé with a saffron satin lining.", order: 1 },
+    { personKey: P.nilufar, designKey: "d-ux-shirt", versionKey: "v-ux-shirt-3", title: "Graduate overshirt: the chapan line", statement: "A collarless overshirt on the chapan's straight line, in slate-blue bouclé with saffron buttons.", order: 1 },
   ],
 };
 

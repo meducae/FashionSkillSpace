@@ -534,3 +534,138 @@ accessible name "Demo data", popover explanation — replaces dashed "Demo data"
 Landing headline v2: "MAKE IT. PROVE IT." (ru «Создай. Докажи.», uz «Yarat. Isbotla.») — carries both halves of the
 product (create + prove), two beats like the references, stays two words in every language for oversized type. The
 founder's suggestion "CREATE WHAT'S NEXT." is the documented fallback; the founder can veto.
+
+**D-components-9 · Soft UI component layer (redesign v2, Phase 3)**
+- **Radii.** `src/ui` consumes identity's `--radius-*` tokens through density-aware component variables (`--ui-r-*`).
+  Compact studio controls scale them down (a 30 px field gets 10 px, not a pill). Primary buttons and search fields
+  are pills; icon buttons are circles; menu rows are concentric with their menu.
+- **Tonal separation instead of outlines.** Fills are ink mixed into transparency (`--ui-tone-1..4`), so one class
+  reads on every plane. Overlays use a whisper ring plus a soft float shadow (`--shadow-float`). Dialog headers and
+  footers, panels and disclosures lose their hairlines.
+- **Buttons have distinct roles.** primary (ink pill) · secondary (tonal) · tertiary/quiet · danger (quiet) ·
+  danger-strong (confirm only) · contextual (toolbars). A 3 % press-in on press, using transform only.
+- **Fields are soft and filled.** A tonal fill and a soft inner ring. On focus the fill lifts and a 2 px chalk ring
+  with a halo fades in over 180 ms; invalid fields get a danger ring plus an icon. Precedence: focus > invalid > hover.
+  WCAG 1.4.11 trade-off: the rest ring is subtle, so a field is identified by its label, its filled shape and the
+  strong focus state. Small binary controls (checkbox, radio, switch) keep a line-strong boundary.
+- **New primitives.** FloatingToolbar (selective `.ui-glass`, solid under reduced transparency), ContextualToolbar
+  (Motion presence, crossfade per context), MaterialTile (thumbnail + name inside a GridListItem with
+  `indicator="content"`). Tabs default to the segmented variant; the underline variant is kept.
+*Rejected:* a new component library (RAC behaviour and a11y are kept); glass everywhere (the brief allows it only
+for floating studio controls); per-page CSS patches (the brief's Phase 3 rule).
+
+**D-components-10 · Re-skin onto identity's v2 tokens**
+- **Mode-dependent values use `light-dark()`.** v2 surfaces are obsidian `:root` (dark), the carbon studio (dark) and
+  editorial mist (light). Overlay planes, tooltips, segmented thumbs, knobs and raise shadows therefore follow
+  `light-dark()`, keyed on each surface's `color-scheme`; tonal fills stay ink-in-transparency.
+- **Controls.** The primary is the inverse pill: warm off-white on dark planes, ink on mist; ember is never a button.
+  Secondary is a surface-2 fill. Fields are surface-2 with no border at rest and the glacier focus ring.
+  Press/release uses `--a-ease-spring` on scale only, at 0.98.
+- **Glass and shadow.** `.ui-glass` uses `--a-glass` and `--a-glass-line`, only for controls that float over the
+  viewport or photography. Dialogs use `shadow-overlay`; floating UI uses `shadow-float`.
+- **Type.** Dialog titles and page-level empty-state headlines use the display face at 600.
+- **Sample data (D-019).** `DemoDataBadge` is now the inline "Demo" button: metadata-line size, ink-3, underlined on
+  hover/focus, and a popover with `common.demoExplain`. Its accessible name is `common.demoData`.
+  `<StatusTag status="seed">` renders it.
+
+**D-product-4 · Seed follows the real library; fixture profile for rehearsal (atelier-product)**
+When codex-assets published the real catalog (06:17), the seed adopted its ids instead of asking for renames: fabric slots
+are now named after what renders (coating wool, wool herringbone, crêpe satin, crêpe georgette, stretch polyester, floral
+jacquard), and every note, brief line, credit and portfolio statement that named a fabric was rewritten to match
+(gabardine → coating wool, lamé → floral jacquard, silk satin → crêpe satin). Trousers expose a button, not a waistband;
+the fit-note pin moved to the body. A text that names a cloth the viewer cannot see would be a small fabrication.
+`ATELIER_SEED=product-fixture` (opt-in, never the default) runs the full story on the platform's fixture garment for
+rehearsal and as a backup; platform's guard keeps the default seed on dev content until every referenced id exists.
+*Rejected:* keeping provisional ids and asking codex to rename assets (names would misdescribe the scans).
+
+**D-ai-13 · Creative Director v2: real-context composer, visual suggestions, Undo as a restore** (atelier-ai, 13 Dec)
+Per the redesign brief §12 (approved plan): (1) The composer's attachments ARE the run's context: the version's renders
+(sent as images), the selected part (focus) and the brief. Removing a chip changes the request (`withViews` and
+`withBrief` default true), so what is shown is what is sent; the summary keeps `availableViews`/`briefAvailable` so a
+removed chip can be added back. (2) Suggestions render from data, not prose. The summary carries each part's look
+(override plus the colour authored in the garment file) and the library fabrics (thumbnail, default colour, tintable).
+The client resolves before → after with the 3D engine's own colour rule (src/three/asset.ts), so swatches match the
+viewport. (3) Alternatives are DERIVED, not trusted: proposals that change only the colour/fabric of the same single part
+form one pickable strip. The model is asked for 2–3 alternatives on that basis, and the lead raised `proposals` max to
+6. (4) Apply is one click (no dialog) because it is reversible: Undo = `POST /api/ai/proposals/:id/undo` →
+platform `restoreVersion(base onto the same line, parent = applied)`, a NEW "restore" version. The suggestion keeps
+status "accepted" (history stays honest) and shows "undone in V{n}". Undo is offered only while the applied version is
+the head; otherwise one line says the line has moved on. (5) The prompt asks for short output (summary ≤240 chars,
+observation title ≤60, detail one sentence ≤160, proposal title ≤50).
+*Rejected:* letting the model label alternative groups (it could group unrelated changes); a destructive undo that
+deletes the applied version (breaks the hash chain and attribution); offscreen "after" thumbnails (needs a new
+viewport capture API; the live 3D Before/After is the real render).
+
+**D-identity-4 · Visual identity v2 "Cold Atelier" (redesign D-018)** (atelier-identity, 13 Dec ~06:40)
+Two directions were rendered (`docs/research/design-specimens/v2-direction-{A,B}.jpg`). **A "Obsidian Campaign"**
+was chosen, borrowing type/subject layering, mist bands and steel atmosphere from B.
+- **Type:** display is **Pliant** (OFL 2026, variable wght/wdth + italic; heavy extended for the campaign); text
+  stays Onest; Atelier Mono is technical only. Rejected for coverage: Satoshi, General Sans, Switzer and Clash (no
+  Cyrillic or ʻʼ); TikTok Sans and Manrope (no ʻʼ). Science Gothic reads sci-fi.
+- **Colour:** obsidian default, carbon studio, mist island. Ember #FF6B35 is the single warm signal; glacier
+  #8AB4FF is focus and selection; the primary action is the warm off-white pill.
+- **Controls:** radius system per rule 9; float shadow; glass only on controls floating over the stage or
+  photography.
+- **Photography:** one "Cold Atelier" grade over 13 StockSnap CC0 photographs, with grain as a CSS overlay.
+- **Wordmark:** rebuilt in heavy Pliant with the mono "3D" edition mark.
+
+*Rejected:* direction B as the system (its rounded light gallery reads as e-commerce cards); baked grain (files
+5–10× larger); runway photos of real luxury houses (they would imply an association); Unsplash's internal
+endpoint (not a public API) and scripted access to StockSnap's bot-protected pages. The legitimate path is the
+Openverse public API (960 px renditions), documented as a known limitation.
+
+**D-uipub-6 · Public experience v2: campaign landing, quiet metadata, soft controls** (atelier-uipub, 13 Dec, following D-018/D-019)
+- Landing = six movements on obsidian (hero → [3D garment when `@/three` ships] → in the studio now → one piece, many
+  hands → evidence, not activity (mist band) → "Enter Studio" set large). One primary action (the inverse pill); the
+  header's Join is secondary. Supersedes D-uipub-2.
+- Hero headline is fitted per locale from its own words (`hero.tsx`): phones size by the longest word (beats may break
+  between words), lg+ by the longest beat, with measured per-script advances (Latin caps ≈0.82 em/letter, Cyrillic
+  ≈0.86). Verified: no overflow in en/ru/uz at 360–1920. The beats drift apart on scroll (Motion; at rest by default,
+  static under reduced motion). Content-height until the campaign photograph exists, so no empty frame.
+- Metadata is one sentence-case line (`MetaLine`, "TOLA · Tashkent · Demo"); the D-019 marker lives inside it, once per
+  record, never per row on detail pages. Mono only for functional ids (hex, @handle). Display titles bold Pliant.
+- Missing detail pages answer a real 404 (existence in segment layouts above the loading boundary, QA-022).
+*Rejected:* a fixed-size hero (clips «ДОКАЖИ.»/"ISBOTLA." on phones), placeholder gradients or the Met textiles as a
+stand-in hero image (identity: textiles are detail only).
+
+**D-uipub-7 · Campaign photography as atmosphere; live Studio; the 3D viewer on public pages** (atelier-uipub, 13 Dec)
+- Photography (identity's graded CC0 set) is atmosphere only: the layered hero cut-out (`campaign.cutouts.oliveJacket`
+  over a steel light pool, identity's recipe), `twoDancers` behind the collaboration band, `figureFog` behind the
+  close, `coatArcade` behind Discover's header. Never a thumbnail for a piece, project or person (identity's honesty
+  rule); credits on /credits. With the subject, the headline keeps every word clear of it except a beat's last glyph
+  and full stop (EN/UZ subject offset; per-locale word cap), measured at 360–1920 px in en/ru/uz.
+- Studio home refreshes its server data every 10 s while visible and at once on focus (QA-027, demo scene 2), instead
+  of a push channel; a viewer-scoped SSE stream can replace it without UI changes.
+- `VIEWER_READY = true` with codex-engine's `@/three/viewer`: without WebGL the stage says "3D preview unavailable"
+  (no error codes) and falls back to the piece's rendered preview when one exists; the interaction hint shows only
+  while a scene renders. *Open:* rendering not verifiable in headless captures; one-line revert in engine.ts.
+
+**D-product-5 · Demo story re-cast onto the garments the real library has (atelier-product, 07:00)**
+codex-assets published a shirt, trousers and a dress (no outerwear by the announced 07:00 decision point). The story now
+runs on them: Look 01 is an **overshirt** (TOLA's shirt block in brushed coating wool), and Akmal's open note "the sand collar
+cuts the line at the neck" sits on the shirt's real collar; the buttons take the lining's role (ochre → mosaic teal).
+Look 02 is trousers (chalk herringbone, one terracotta button), Second Life's coat became evening trousers with a concealed
+fastening, Atlas and the Ustaxona capstone became a shirt and a collarless overshirt; the TOLA brief is an "AW27 capsule"
+on shirt, trousers and dress. Verified: `npm run db:seed` with the default profile now imports the product content on the
+real library (7 assets, 14 fabrics, 362 events) and every demo invariant holds. QA specs use `DEMO` role ids, so they are
+unaffected. *Rejected:* waiting longer for outerwear (it blocked the real story and every rehearsal on the real garments).
+
+**D-uipub-8 · Readable layering, colour-strip tiles, four radii** (atelier-uipub, 13 Dec; with identity + product)
+- Hero: the headline sits in front of the cut-out where they cross (faint shadow), so a two-beat statement is never
+  partly hidden (product); identity adopted it as design-system §3's layering rule. Supersedes the subject-over-type
+  and per-script offset in D-uipub-7.
+- Pieces without a rendered preview show the colours their designer set (explicit part overrides from the design
+  state, merged with uiws's colourDistance) as a 3:4 strip; no colours → design note + credits. Campaign photographs
+  never stand in for a piece. Previews replace the strip automatically.
+- Radii in uipub paths are exactly four tokens: none (editorial imagery, 3D stage, gallery tiles), control (chips,
+  swatches, cards, link focus), field (selects, filters), pill (CTAs, segmented tabs, dots).
+
+**D-product-6 · Seeded looks render as one cloth in the real engine (atelier-product, 13 Dec 07:40)**
+Checked the real engine on the real library: (1) the shirt's right front panel (`p3-front-panel`) and covered hem
+button (`p4-button-detail`) kept the authored flannel check, so the overshirt showed two fabrics. They are now *linked
+parts* (`LINKED_PARTS` in library-ids.ts) that the seed writes together with the body. (2) In `dress-midi` the dress
+itself is `p1-trim` and the binding is `p0-body`; the seed maps roles by geometry (the manifest names are crossed;
+codex-assets to swap the labels, ids unchanged). (3) The library dress form does not fit the garments (its bust sits at
+z = +22.4 cm, garment fronts at ≤ +15.7 cm) and shows through the cloth, so seeded looks are presented without it until
+the engine fits the form. *Rejected:* hiding the hem button (a hidden part in the parts list reads as a defect); leaving
+the form on (it hides the work).

@@ -20,7 +20,8 @@ export function StatusPage({
   actions,
   aside,
 }: {
-  eyebrow: string;
+  /** @deprecated v2 has no eyebrows; kept optional for callers outside uipub. */
+  eyebrow?: string;
   title: string;
   body: string;
   actions: StatusAction[];
@@ -29,8 +30,8 @@ export function StatusPage({
   return (
     <Frame className="grid min-h-[62dvh] grid-cols-1 content-center gap-10 py-20 lg:grid-cols-12">
       <div className="lg:col-span-8">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-6 max-w-[18ch] font-display text-display-lg text-balance">
+        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+        <h1 className="mt-6 max-w-[18ch] font-display text-display-lg text-balance font-bold">
           {title}
         </h1>
         <p className="mt-6 max-w-[52ch] text-body-md text-ink-2">{body}</p>

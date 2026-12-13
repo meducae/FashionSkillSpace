@@ -6,10 +6,10 @@
  */
 import { test } from "@playwright/test";
 
-export const BASE_URL = (process.env.BASE_URL ?? "http://127.0.0.1:3009").replace(/\/$/, "");
+export const BASE_URL = (process.env.BASE_URL ?? `http://127.0.0.1:${process.env.QA_PORT ?? 3009}`).replace(/\/$/, "");
 
 const port = new URL(BASE_URL).port;
-export const IS_QA_SERVER = port === "3009";
+export const IS_QA_SERVER = port === String(process.env.QA_PORT ?? 3009);
 export const CAN_MUTATE = IS_QA_SERVER || process.env.QA_ALLOW_MUTATIONS === "1";
 
 if (port === "3000" && process.env.QA_ALLOW_LIVE_DEMO !== "1") {

@@ -15,7 +15,7 @@ export function PaletteStrip({
 }) {
   if (palette.length === 0) return null;
   return (
-    <div role="img" aria-label={label} className={cx("flex w-full overflow-hidden rounded-xs", className)} style={{ height }}>
+    <div role="img" aria-label={label} className={cx("flex w-full overflow-hidden rounded-mark", className)} style={{ height }}>
       {palette.map((s) => (
         <span key={s.hex} title={`${s.hex} · ${s.parts.join(", ")}`} style={{ backgroundColor: s.hex, flexGrow: s.share, flexBasis: 0 }} />
       ))}

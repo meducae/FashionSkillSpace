@@ -47,7 +47,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       }}
       className={composeRenderProps(className, (cn) =>
         cx(
-          "cursor-pointer rounded-xs transition-[color,text-decoration-color] duration-(--a-dur-1) ease-atelier-out",
+          "cursor-pointer rounded-(--ui-r-control) transition-[color,text-decoration-color] duration-(--a-dur-1) ease-atelier-out",
           "data-disabled:cursor-default data-disabled:opacity-40",
           variant === "inline" &&
             "text-ink underline decoration-line-strong decoration-1 underline-offset-[0.25em] data-hovered:decoration-ink",

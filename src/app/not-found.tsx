@@ -14,7 +14,6 @@ export default async function NotFound() {
   return (
     <PublicShell>
       <StatusPage
-        eyebrow={t("eyebrow")}
         title={t("title")}
         body={t("body")}
         actions={[

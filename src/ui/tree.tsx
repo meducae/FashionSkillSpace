@@ -24,7 +24,7 @@ export function Tree<T extends object>({ className, ...props }: RACTreeProps<T>)
   return (
     <RACTree
       {...props}
-      className={composeRenderProps(className, (cn) => cx("flex flex-col py-1 font-text outline-hidden", cn))}
+      className={composeRenderProps(className, (cn) => cx("flex flex-col gap-px p-1.5 font-text outline-hidden", cn))}
     />
   );
 }
@@ -47,10 +47,11 @@ export function TreeItem<T extends object>({ title, textValue, icon, meta, actio
       {...props}
       className={composeRenderProps(className, (cn) =>
         cx(
-          "group/row relative flex min-h-(--ui-row-h) cursor-default items-center pr-(--ui-row-px) outline-hidden select-none",
+          "group/row relative flex min-h-(--ui-row-h) cursor-default items-center rounded-(--ui-r-row) pr-(--ui-row-px) outline-hidden select-none",
+          "transition-colors duration-(--a-dur-1) ease-atelier-out",
           "text-(length:--ui-row-fs) text-ink-2",
-          "data-hovered:bg-(color:--ui-wash) data-hovered:text-ink",
-          "data-selected:bg-(color:--ui-wash-strong) data-selected:text-ink",
+          "data-hovered:bg-(color:--ui-tone-1) data-hovered:text-ink",
+          "data-selected:bg-(color:--ui-tone-3) data-selected:text-ink",
           "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
           "data-disabled:opacity-40",
           cn,
@@ -64,7 +65,7 @@ export function TreeItem<T extends object>({ title, textValue, icon, meta, actio
               <Button
                 slot="chevron"
                 aria-label={isExpanded ? t("collapse") : t("expand")}
-                className="flex size-4 shrink-0 cursor-default items-center justify-center rounded-xs text-ink-3 data-hovered:text-ink"
+                className="flex size-4 shrink-0 cursor-default items-center justify-center rounded-mark text-ink-3 data-hovered:text-ink"
               >
                 <Glyph
                   name="chevron-right"

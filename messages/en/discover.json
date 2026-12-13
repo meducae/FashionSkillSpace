@@ -4,9 +4,7 @@
     "description": "Open briefs from houses, approved work, and people ordered by verified evidence."
   },
   "header": {
-    "eyebrow": "Discover",
-    "title": "The work, the people, the briefs.",
-    "lede": "Everything here is either open for participation or has been signed off by someone credible. Nothing is ranked by popularity."
+    "title": "The work, the people, the briefs."
   },
   "views": {
     "label": "Show",
@@ -28,29 +26,25 @@
   "sections": {
     "briefs": {
       "title": "Open briefs",
-      "lede": "Houses looking for teams now.",
       "all": "All briefs",
       "empty": "No open briefs match these filters.",
       "error": "Briefs could not be loaded."
     },
     "pieces": {
       "title": "Approved pieces",
-      "lede": "Work signed off by an art director or a house. Open a piece to turn it in 3D.",
       "all": "All pieces",
       "empty": "No approved pieces match these filters.",
-      "error": "Pieces could not be loaded.",
-      "ledeStill": "Work signed off by an art director or a house."
+      "error": "Pieces could not be loaded."
     },
     "people": {
       "title": "People by verified skill",
-      "lede": "Ordered by the strength of reviewer-verified evidence — never by activity or followers.",
+      "lede": "Ordered by verified evidence",
       "all": "All people",
       "empty": "No one has verified evidence for these filters yet.",
       "error": "People could not be loaded."
     },
     "houses": {
       "title": "Houses",
-      "lede": "Brands that brief emerging talent here.",
       "all": "All houses",
       "empty": "No houses yet.",
       "error": "Houses could not be loaded."
@@ -109,9 +103,7 @@
   },
   "briefsIndex": {
     "metaTitle": "Briefs",
-    "eyebrow": "Briefs",
     "title": "Calls for work from houses.",
-    "lede": "Each brief states its identity, audience, deliverables, timeline, roles and how the work will be judged. Form a team, build in the atelier, submit.",
     "status": {
       "open": "Open",
       "reviewing": "In review",
@@ -121,8 +113,6 @@
   },
   "housesIndex": {
     "metaTitle": "Houses",
-    "eyebrow": "Houses",
-    "title": "The houses briefing talent.",
-    "lede": "Brands that publish briefs, review submissions and hire on demonstrated work."
+    "title": "The houses briefing talent."
   }
 }

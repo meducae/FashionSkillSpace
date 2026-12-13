@@ -38,7 +38,7 @@ export function Monogram({
         width={size}
         height={size}
         style={style}
-        className={cx("shrink-0 rounded-xs bg-surface-2 object-cover", className)}
+        className={cx("shrink-0 rounded-pill bg-surface-2 object-cover", className)}
       />
     );
   }
@@ -47,7 +47,7 @@ export function Monogram({
       aria-hidden={labelled ? undefined : true}
       style={{ ...style, fontSize: Math.max(10, Math.round(size * 0.38)) }}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-xs bg-surface-inverse font-display leading-none tracking-[0.04em] text-ink-inverse",
+        "inline-flex shrink-0 items-center justify-center rounded-pill bg-surface-inverse font-display leading-none tracking-[0.04em] text-ink-inverse",
         className,
       )}
     >

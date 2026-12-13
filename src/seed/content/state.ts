@@ -8,6 +8,7 @@ import {
   ACCESSORY,
   ACCESSORY_PLACEMENT,
   GARMENT,
+  LINKED_PARTS,
   PART,
   type AccessorySlot,
   type GarmentSlot,
@@ -31,7 +32,7 @@ export interface GarmentBuilder<G extends GarmentSlot> {
   id: string;
   /** Manifest part id for a part role. */
   part(key: PartKey<G>): string;
-  /** The garment as authored, on the dress form, in the default atelier presentation (plus an optional edit). */
+  /** The garment as authored, in the default atelier presentation without the dress form (plus an optional edit). */
   start(edit?: StateEdit<G>): SeedDesignState;
   /** A new state = previous state + edit. Never mutates `prev`. */
   next(prev: SeedDesignState, edit: StateEdit<G>): SeedDesignState;
@@ -40,11 +41,17 @@ export interface GarmentBuilder<G extends GarmentSlot> {
 function apply<G extends GarmentSlot>(slot: G, prev: SeedDesignState, edit: StateEdit<G>): SeedDesignState {
   const next: SeedDesignState = structuredClone(prev);
   const table = PART[slot] as Record<string, string>;
-  for (const [key, override] of Object.entries(edit.parts ?? {}) as [string, PartOverride | null][]) {
-    const id = table[key];
-    if (!id) throw new Error(`seed state: garment "${slot}" has no part "${key}"`);
-    if (override === null) delete next.parts[id];
-    else next.parts[id] = { ...(next.parts[id] ?? {}), ...override };
+  const linked = (LINKED_PARTS[slot] ?? {}) as Record<string, string[]>;
+  const edits = Object.entries(edit.parts ?? {}) as [string, PartOverride | null][];
+  const explicit = new Set(edits.map(([key]) => key));
+  for (const [key, override] of edits) {
+    // A linked part follows its lead part unless the same edit sets it explicitly.
+    for (const k of [key, ...(linked[key] ?? []).filter((l) => !explicit.has(l))]) {
+      const id = table[k];
+      if (!id) throw new Error(`seed state: garment "${slot}" has no part "${k}"`);
+      if (override === null) delete next.parts[id];
+      else next.parts[id] = { ...(next.parts[id] ?? {}), ...override };
+    }
   }
   if (edit.presentation) next.presentation = { ...next.presentation, ...edit.presentation };
   for (const id of edit.removeAccessories ?? []) next.accessories = next.accessories.filter((a) => a.id !== id);
@@ -73,7 +80,9 @@ export function garment<G extends GarmentSlot>(slot: G): GarmentBuilder<G> {
     base: { assetId: GARMENT[slot] },
     parts: {},
     accessories: [],
-    presentation: { ...DEFAULT_PRESENTATION },
+    // Without the dress form: the library form does not fit the garments yet (its bust sits ~7 cm in front of every
+    // garment front, so it shows through the cloth). Turn it back on here once the engine fits the form.
+    presentation: { ...DEFAULT_PRESENTATION, mannequin: false },
   };
   return {
     slot,

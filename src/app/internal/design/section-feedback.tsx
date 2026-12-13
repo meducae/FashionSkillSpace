@@ -53,9 +53,15 @@ function FeedbackSpecimen() {
         <StatusTag status="changes_requested" />
         <StatusTag status="withdrawn" />
         <StatusTag status="superseded" />
-        <StatusTag status="seed" />
         <StatusTag tone="ai">AI proposal</StatusTag>
-        <DemoDataBadge />
+      </Row>
+      <Row label="sample data">
+        <span className="text-ui-sm text-ink-3">
+          Maison Ipak · Spring capsule · <DemoDataBadge />
+        </span>
+        <span className="text-ui-xs text-ink-3">
+          Nodira Karimova · Womenswear designer · <StatusTag status="seed" />
+        </span>
       </Row>
       <Row label="progress" className="flex-col items-stretch">
         <ProgressBar label="Uploading coat.glb" value={62} className="max-w-80" />
@@ -102,7 +108,7 @@ function FeedbackSpecimen() {
         <InlineAlert tone="success" title="Approved by the art director." />
       </Row>
       <Row label="empty · error" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-xs border border-line">
+        <div className="rounded-(--ui-r-surface) bg-(color:--ui-tone-1)">
           <EmptyState
             icon={<Icon name="alternative" size={20} />}
             title="No alternatives yet"
@@ -110,7 +116,7 @@ function FeedbackSpecimen() {
             action={<Button size="sm">New alternative</Button>}
           />
         </div>
-        <div className="rounded-xs border border-line">
+        <div className="rounded-(--ui-r-surface) bg-(color:--ui-tone-1)">
           <RetryDemo />
         </div>
       </Row>

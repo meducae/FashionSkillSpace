@@ -40,7 +40,7 @@ export function ProgressBar({ label, showValue = true, className, ...props }: Pr
       {({ percentage, valueText, isIndeterminate }) => (
         <>
           <Header label={label} valueText={isIndeterminate ? undefined : valueText} showValue={showValue} />
-          <div className="relative h-0.5 w-full overflow-hidden rounded-pill bg-line">
+          <div className="relative h-1 w-full overflow-hidden rounded-pill bg-(color:--ui-tone-3)">
             {isIndeterminate ? (
               <div className="absolute inset-y-0 w-2/5 animate-[ui-indeterminate_1.4s_var(--a-ease-in-out)_infinite] rounded-pill bg-ink" />
             ) : (
@@ -68,7 +68,7 @@ export function Meter({ label, showValue = true, tone = "ink", className, ...pro
       {({ percentage, valueText }) => (
         <>
           <Header label={label} valueText={valueText} showValue={showValue} />
-          <div className="relative h-1 w-full overflow-hidden rounded-pill bg-line">
+          <div className="relative h-1.5 w-full overflow-hidden rounded-pill bg-(color:--ui-tone-3)">
             <div className={cx("absolute inset-y-0 left-0 rounded-pill", METER_FILL[tone])} style={{ width: `${percentage}%` }} />
           </div>
         </>

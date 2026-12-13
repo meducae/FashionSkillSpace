@@ -28,6 +28,7 @@ export { Kbd } from "./kbd";
 // structure
 export { Separator } from "./separator";
 export { Tab, TabList, TabPanel, Tabs } from "./tabs";
+export type { TabListProps } from "./tabs";
 export { Disclosure, DisclosureGroup, DisclosurePanel } from "./disclosure";
 export { PanelHeader, PanelSection, PropertyList, PropertyRow } from "./panel";
 export { ResizeHandle } from "./resize-handle";
@@ -69,6 +70,7 @@ export type { ColorPickerProps, ColorSwatchButtonProps, PaletteEntry } from "./c
 
 // overlays
 export { Popover } from "./popover";
+export type { PopoverProps } from "./popover";
 export { Menu, MenuItem, MenuSection, MenuSeparator, MenuTrigger, SubmenuTrigger } from "./menu";
 export type { MenuItemProps, MenuProps } from "./menu";
 export { AlertDialog, Dialog, DialogTrigger, Modal, Sheet } from "./dialog";
@@ -79,5 +81,9 @@ export { Breadcrumb, Breadcrumbs } from "./breadcrumbs";
 export { Tree, TreeItem } from "./tree";
 export type { TreeItemProps } from "./tree";
 export { GridList, GridListItem } from "./grid-list";
-export type { GridListProps } from "./grid-list";
+export type { GridListItemSoftProps as GridListItemProps, GridListProps } from "./grid-list";
+export { MaterialTile } from "./material-tile";
+export type { MaterialTileProps } from "./material-tile";
+export { ContextualToolbar, FloatingToolbar } from "./floating-toolbar";
+export type { ContextualToolbarProps, FloatingToolbarProps } from "./floating-toolbar";
 export { LocaleSwitcher } from "./locale-switcher";

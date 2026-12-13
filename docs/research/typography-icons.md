@@ -122,3 +122,35 @@ has no fitting metaphor:
   never a sparkle.
 
 Licence: Phosphor MIT, kept in `src/icons/LICENSE-phosphor.txt`. The custom glyphs are original ATELIER work.
+
+
+## v2 (redesign D-018): display face → Pliant
+
+The brief asks for a heavy *sans* display used compositionally (FRISKEY, FRZN and UNBORDERED), RU and Uzbek
+ʻ/ʼ that look designed, and evaluation of Satoshi, General Sans, Switzer, Manrope and Clash Display.
+
+| Candidate | ʻ ʼ | RU | Uz Cyr | Verdict |
+|---|---|---|---|---|
+| Satoshi, General Sans, Switzer, Clash (Fontshare ITF FFL) | ✗ | ✗ | ✗ | No Cyrillic at all. A unicode-range pairing would set every RU headline in a different typeface, so it was rejected. |
+| Manrope | ✗ | ok | ✗ | No ʻʼ |
+| TikTok Sans (OFL) | ✗ | ok | ok | No ʻʼ (and no №) |
+| Alumni Sans, Dela Gothic One | ✗ | ok | ✗ | ✗ |
+| Science Gothic | ok | ok | ok | Strong width axis, but the squarish forms read sci-fi |
+| Onest 900, Akt 900, Commissioner 900, Nata Sans 900, Moderustic 800, Fira Sans Extra Condensed | ok | ok | ok | Solid, but less distinctive at display size |
+| **Pliant** (OFL, Non Foundry 2026; variable wght 100–900, wdth 100–125 + italic) | ok | ok | ok | **Chosen.** Extended black gives the campaign voice and normal width the grotesk. Strong Cyrillic. |
+
+Specimen: `design-specimens/v2-display-sans.jpg`. Shipped as `src/styles/fonts/pliant/Pliant-{Roman,Italic}.var.woff2`
+(62 KB and 69 KB, same unicode subset as v1) with `OFL.txt`. Onest and Atelier Mono are kept. Noto Serif Display is
+retired. Icons: Phosphor is kept and re-evaluated for soft UI (its round caps and joins already read soft).
+
+**Kerning fix (13 Dec).** Upstream Pliant carries a bug: in GPOS lookup 0, a PairPos format-2 subtable whose class2
+contains only `i` adds about +90 units after capitals, so "Nilufar" renders as "N ilufar" (uipub spotted it). The
+build zeroes that column, 15 records in roman and 15 in italic, before subsetting. Other kerning is unchanged:
+verified with HarfBuzz, N→i = N→l at wght 400/700/880, while AV and To still kern. The OFL has no Reserved Font
+Name, so the modified files keep the family name. Script: identity scratch `fix_pliant_i.py`; it is worth
+reporting upstream to github.com/TheJonassss/Pliant.
+
+**Uzbek ʻ fix (13 Dec).** Upstream Pliant's `uni02BB` is drawn much smaller than its quotes: 143 units tall against
+245 for ‘, so it reads like a backtick at heading sizes (product spotted it in "koʻylak"). Our build maps U+02BB to
+Pliant's own `quoteleft` glyph, a proper turned comma in the same design (`fix_pliant_okina.py`). ʼ U+02BC was
+already identical to ’ and is unchanged. Onest's ʻ was already a full turned comma.

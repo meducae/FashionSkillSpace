@@ -26,7 +26,6 @@ export default function RouteError({ error, retry }: { error: unknown; retry: ()
       </header>
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <StatusPage
-          eyebrow={t("eyebrow")}
           title={t("title")}
           body={t("body")}
           actions={[

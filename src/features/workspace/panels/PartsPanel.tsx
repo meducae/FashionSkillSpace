@@ -8,6 +8,7 @@ import { GridList, GridListItem, IconButton, PanelSection, PropertyList, Propert
 import { modifiedPartIds, resolvePart } from "../data/parts";
 import { setPartVisible } from "../state/edits";
 import { shallowEqual, useStore } from "../state/store";
+import { cx } from "@/ui/cx";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
 import { canEditScope } from "../controller";
@@ -35,7 +36,6 @@ export function PartsPanel() {
 
   return (
     <div className="flex flex-col">
-      <p className="px-3 pt-2 pb-1 text-ui-xs text-ink-3">{t("parts.count", { count: parts.length })}</p>
       {parts.length === 0 ? (
         <p className="px-3 py-4 text-ui-sm text-ink-3">{t("parts.empty")}</p>
       ) : (
@@ -47,15 +47,13 @@ export function PartsPanel() {
             const id = keys === "all" ? null : ([...keys][0] as string | undefined);
             actions.selectPart(id ?? null);
           }}
-          className="px-1"
+          className="px-2 pt-2"
         >
           {parts.map((part) => {
             const r = resolvePart(part, shown, lookups);
             const fabricName = r.fabric ? lookups.localized(r.fabric.name) : r.missingFabricId ? t("parts.unknownFabric") : t("parts.authored");
-            // Colour set on top of the fabric: show it (by its brief name when it has one).
-            const colourNote = r.override.color
-              ? (lookups.describeContext(null).colourName?.(r.override.color) ?? r.override.color.toUpperCase())
-              : null;
+            // A colour from the brief's palette is named; any other colour speaks through the swatch.
+            const colourNote = r.override.color ? (lookups.describeContext(null).colourName?.(r.override.color) ?? null) : null;
             return (
               <GridListItem key={part.id} id={part.id} textValue={part.name}>
                 <div
@@ -63,7 +61,13 @@ export function PartsPanel() {
                   onPointerEnter={() => actions.hoverPart(part.id)}
                   onPointerLeave={() => actions.hoverPart(null)}
                 >
-                  <Swatch color={r.color} thumbnail={r.fabric?.thumbnail} tint={r.fabric?.tintable ?? true} className={r.visible ? "" : "opacity-40"} />
+                  <Swatch
+                    color={r.color}
+                    thumbnail={r.fabric?.thumbnail}
+                    tint={r.fabric?.tintable ?? true}
+                    size={32}
+                    className={cx("rounded-control", !r.visible && "opacity-40")}
+                  />
                   <span className="flex min-w-0 flex-1 flex-col leading-tight">
                     <span className={`truncate ${r.visible ? "text-ink" : "text-ink-3"}`}>{part.name || part.id}</span>
                     <span className="truncate text-ui-xs text-ink-3">
@@ -71,7 +75,7 @@ export function PartsPanel() {
                       {colourNote && (
                         <>
                           {" · "}
-                          <span className={colourNote.startsWith("#") ? "font-mono" : undefined}>{colourNote}</span>
+                          {colourNote}
                         </>
                       )}
                     </span>

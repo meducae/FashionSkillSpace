@@ -48,12 +48,12 @@ sample against criteria (our sign-off); the line review's **adopt/cancel** (our 
 
 ## 3. The end-to-end demo narrative
 
-### 3.1 The flow — "one coat, from feedback to a job offer"
+### 3.1 The flow — "one overshirt, from feedback to a job offer"
 
 | # | Pillar | Who | What happens on screen | What it proves |
 |---|---|---|---|---|
 | 1 | Brief | Freja (Halde Mørk) | Opens the unpublished draft "Resort 2028"; runs **AI Project Architect** live; edits the plan (roles, milestones, tasks, criteria); approves it | AI structures a creative brief; a person decides |
-| 2 | Create | Nilufar (designer) | Opens TOLA's coat in the atelier. Akmal's pinned note on the collar is open: "the sand collar cuts the line at the neck". She makes the collar tonal and the lining mosaic teal; the viewport shows it at once; the change list shows exactly what changed | A functional 3D atelier, feedback anchored on the garment |
+| 2 | Create | Nilufar (designer) | Opens TOLA's overshirt in the atelier. Akmal's pinned note on the collar is open: "the sand collar cuts the line at the neck". She makes the collar tonal and the buttons mosaic teal; the viewport shows it at once; the change list shows exactly what changed | A functional 3D atelier, feedback anchored on the garment |
 | 3 | Create + AI | Nilufar | Saves **V6**; the AI drafts the design note from the deterministic diff; she edits it; credits are filled from who changed what | Attributed, tamper-evident versions; AI narrates, never computes |
 | 4 | Collaborate | Nilufar | Runs the **AI Creative Director** against TOLA's brief: criteria scores, observations pinned on parts, a proposal previewed in the scene before anyone accepts it; labelled "visual review — not a manufacturing or fit validation". Requests sign-off | AI with context (brief, version, notes, rendered views), human approval |
 | 5 | Collaborate | Akmal (TOLA's AD) | Opens the sign-off: V3 → V6 compare, his resolved note, the model's fit note from the toile fitting, the Indigo night colourway kept as a second lane. Scores the five criteria and **approves** | Fashion review: curation, criteria, multi-role credits |

@@ -33,7 +33,7 @@ export function PaletteStrip({
       {palette.map((hex, i) => (
         <li key={`${hex}-${i}`} className="flex flex-col gap-1.5">
           <span
-            className={cx("block border border-line", size === "sm" ? "h-6 w-10" : "h-14 w-20")}
+            className={cx("block rounded-control border border-line", size === "sm" ? "h-6 w-10" : "h-14 w-20")}
             style={{ backgroundColor: hex }}
           />
           {names?.[i]?.trim() ? <span className="max-w-20 text-ui-sm text-ink">{names[i]!.trim()}</span> : null}

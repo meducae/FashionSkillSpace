@@ -19,7 +19,7 @@ import { createBlobStore } from "@/server/storage/blobs";
 import { createDesign, createVersion } from "@/server/services/versions";
 import { parseState } from "@/server/dto/versions";
 import { AiError } from "./errors";
-import { acceptProposal, pinObservation, rejectProposal } from "./proposals";
+import { acceptProposal, pinObservation, rejectProposal, undoProposal } from "./proposals";
 import { aiRuns } from "./schema";
 import { cancelRun, getRunDetail, listRuns, recoverInterrupted, startRun } from "./service";
 import { clearUsageLimit } from "./status";
@@ -174,6 +174,8 @@ beforeAll(async () => {
   const png = await blobs.put(PNG);
   db.insert(t.blobs).values({ hash: png.hash, size: png.size, contentType: "image/png", createdAt: at }).run();
   db.insert(t.versionPreviews).values({ versionId: v2.id, view: "front", blobHash: png.hash, width: 2, height: 2, createdAt: at }).run();
+  // As a real upload through the previews API would: the blob is referenced by this project (restores copy previews).
+  db.insert(t.blobRefs).values({ hash: png.hash, scope: "project", projectId: "pr_1", userId: null, refType: "preview", refId: v2.id, createdAt: at }).run();
 });
 
 afterAll(async () => {
@@ -278,6 +280,26 @@ describe("creative review", () => {
     await expect(acceptProposal(ctx, designer, detail.proposals[0].id, {})).rejects.toMatchObject({ code: "proposal_decided" });
   });
 
+  it("undo restores the reviewed version as a new restore version on the same line, and only while it is the head", async () => {
+    const applied = getRunDetail(ctx, designer, detail.run.id).proposals[0];
+    expect(applied.resultingIsHead).toBe(true);
+    expect(applied.undoneVersionNumber).toBeNull();
+    await expect(undoProposal(ctx, outsider, applied.id, { note: "Undo" })).rejects.toMatchObject({ code: "not_found" });
+    const { proposal, version } = await undoProposal(ctx, designer, applied.id, { note: "Undo: Walnut lining" });
+    expect(version.origin).toBe("restore");
+    expect(version.restoredFromVersionId).toBe(applied.baseVersionId);
+    expect(version.parentId).toBe(applied.resultingVersionId);
+    expect(version.note).toBe("Undo: Walnut lining");
+    expect(proposal.status).toBe("accepted"); // history stays honest: it was applied, then undone
+    expect(proposal.resultingIsHead).toBe(false);
+    expect(proposal.undoneVersionNumber).toBe(version.number);
+    const restored = db.select().from(t.versions).where(eq(t.versions.id, version.id)).get()!;
+    const base = db.select().from(t.versions).where(eq(t.versions.id, applied.baseVersionId)).get()!;
+    expect(parseState(restored)).toEqual(parseState(base));
+    // The line has moved on (the restore is now the head): a second undo is refused.
+    await expect(undoProposal(ctx, designer, applied.id, { note: "again" })).rejects.toMatchObject({ code: "proposal_stale" });
+  });
+
   it("refuses to accept a proposal for a version the line has moved past", async () => {
     await answer({ ...review, proposals: [review.proposals[0]] });
     const run = await finished((await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2 }, () => ctx)).run.id);
@@ -286,6 +308,8 @@ describe("creative review", () => {
     const rejected = rejectProposal(ctx, director, run.proposals[0].id, { reason: "Line moved" });
     expect(rejected.status).toBe("rejected");
     expect(rejected.decidedBy?.id).toBe(director.id);
+    // Only an applied suggestion can be undone.
+    await expect(undoProposal(ctx, designer, rejected.id, { note: "Undo" })).rejects.toMatchObject({ code: "invalid_input" });
   });
 
   it("pins an observation as an AI note anchored at the part, once", () => {
@@ -303,6 +327,30 @@ describe("creative review", () => {
 
   it("outsiders cannot start a review", async () => {
     await expect(startRun(ctx, outsider, { kind: "creative_review", versionId: ids.v2 }, () => ctx)).rejects.toMatchObject({ code: "not_found" });
+  });
+});
+
+describe("composer attachments", () => {
+  it("a text-only review without the brief sends no images and no brief, but still offers both back", async () => {
+    await answer({ ...review, proposals: [] });
+    const run = await finished(
+      (await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2, withViews: false, withBrief: false }, () => ctx)).run.id,
+    );
+    expect(run.run.status).toBe("succeeded");
+    expect(run.context).toMatchObject({ kind: "creative_review", brief: null, briefAvailable: { id: "br_1" }, views: [], criteria: { brief: 0 } });
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.images).toHaveLength(0);
+    expect(call.prompt).toContain('"brief": null');
+  });
+
+  it("the summary carries each part's look and the library swatches for visual suggestions", async () => {
+    await answer({ ...review, proposals: [] });
+    const run = await finished((await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2 }, () => ctx)).run.id);
+    const c = run.context as Extract<NonNullable<typeof run.context>, { kind: "creative_review" }>;
+    expect(Object.keys(c.looks ?? {})).toContain("p1-lining");
+    expect(c.looks?.["p1-lining"]).toHaveProperty("authoredColor");
+    expect(Object.values(c.fabricInfo ?? {}).every((f) => typeof f.thumbnail === "string" && /^#[0-9a-f]{6}$/i.test(f.color))).toBe(true);
   });
 });
 
@@ -468,6 +516,15 @@ describe("e2e test double (FAKE_CODEX_SCENARIO=auto)", () => {
     expect(output.observations[0].partId).toBe("p0-shell");
     expect(review.proposals).toHaveLength(1);
     expect(review.proposals[0].changedPartIds).toEqual(["p0-shell"]);
+
+    const check = await finished((await startRun(ctx, director, { kind: "brief_check", projectId: "pr_1" }, () => ctx)).run.id, director);
+    expect(check.run.status).toBe("succeeded");
+    expect(check.run.dropped).toEqual([]);
+    const checked = check.run.output as { summary: string; items: { id: string }[] };
+    expect(checked.summary.startsWith("[Test double]")).toBe(true);
+    if (check.context?.kind !== "brief_check") throw new Error("context");
+    // Every brief item gets an answer from the double, so e2e sees a full checklist (no "Not checked").
+    expect(checked.items.map((i) => i.id)).toEqual(check.context.checklist.map((c) => c.id));
 
     const plan = await finished((await startRun(ctx, houseRep, { kind: "project_plan", briefId: "br_1" }, () => ctx)).run.id, houseRep);
     expect(plan.run.status).toBe("succeeded");

@@ -67,8 +67,11 @@ test.describe("auth", () => {
       await page.getByLabel(msg(locale, "auth", "signup.email"), { exact: true }).fill(`qa-${locale}-${Date.now()}@example.com`);
       await page.getByLabel(msg(locale, "auth", "signup.password"), { exact: true }).fill("a-long-enough-password");
       const radios = page.getByRole("radio");
-      // React Aria renders the radio input visually hidden inside its label.
-      if ((await radios.count()) > 0) await radios.first().check({ force: true });
+      // React Aria renders the radio input visually hidden inside its label: click the label, as a person would.
+      if ((await radios.count()) > 0 && !(await radios.first().isChecked())) {
+        await page.locator("label", { has: radios.first() }).first().click();
+        await expect(radios.first()).toBeChecked();
+      }
       await page.getByRole("button", { name: msg(locale, "auth", "signup.submit"), exact: true }).click();
 
       const message = msg(locale, "auth", "signup.errors.handleTaken");

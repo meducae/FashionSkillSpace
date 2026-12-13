@@ -102,8 +102,8 @@ export function Tab({ className, ...props }: TabProps) {
           "relative flex cursor-default select-none items-center gap-1.5 font-text font-medium",
           "text-(length:--ui-fs-sm) transition-colors duration-(--a-dur-1) ease-atelier-out data-disabled:opacity-40",
           variant === "segmented"
-            ? "h-[calc(var(--ui-h-md)-6px)] rounded-pill px-(--ui-px-sm) text-ink-3 data-hovered:text-ink-2 data-selected:text-ink focus-visible:-outline-offset-1"
-            : "h-(--ui-h-md) px-(--ui-px-xs) text-ink-3 data-hovered:text-ink-2 data-selected:text-ink focus-visible:-outline-offset-2",
+            ? "h-[calc(var(--ui-h-md)-6px)] rounded-pill px-(--ui-px-sm) text-ink-2 data-hovered:text-ink data-selected:text-ink focus-visible:-outline-offset-1"
+            : "h-(--ui-h-md) px-(--ui-px-xs) text-ink-2 data-hovered:text-ink data-selected:text-ink focus-visible:-outline-offset-2",
           cn,
         ),
       )}

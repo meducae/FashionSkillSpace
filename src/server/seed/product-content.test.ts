@@ -13,10 +13,13 @@ import { storeBlob, upsertLibraryAsset } from "../services/assets";
 import { decideReview, requestReview } from "../services/collab";
 import { createVersion } from "../services/versions";
 import { createWorld, fakeManifest } from "../test/world";
+import { disableFabricValidation } from "../library";
 import { importSeedContent, type LibraryEntry } from "./importer";
 
 describe("product seed content (dry run on a synthetic library)", () => {
   it("replays every event through the services with verified chains", async () => {
+    // The synthetic library has no fabrics; independent of the live catalog's state (fabric ids are product's mapping).
+    disableFabricValidation();
     const w = await createWorld("2024-01-01T00:00:00.000Z");
     try {
       const parts = new Map<string, Set<string>>();
@@ -67,7 +70,7 @@ describe("product seed content (dry run on a synthetic library)", () => {
       expect(nilufar.skills.find((s) => s.skillId === "colour_direction")?.band).toBe("emerging");
 
       // The live demo beat: Nilufar saves a new coat version (a colour change) and Akmal approves it, 4/5 on every criterion.
-      const coat = seedContent.projects.flatMap((p) => p.designs).find((d) => d.key === DEMO.coat)!;
+      const coat = seedContent.projects.flatMap((p) => p.designs).find((d) => d.key === DEMO.mainPiece)!;
       const head = w.db.$client
         .prepare("SELECT id, state, alternative_id AS alt FROM versions WHERE design_id = ? AND alternative_id = ? ORDER BY number DESC LIMIT 1")
         .get(coat.key, coat.alternatives[0].key) as { id: string; state: string; alt: string };

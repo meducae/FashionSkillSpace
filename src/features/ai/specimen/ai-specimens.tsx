@@ -359,7 +359,7 @@ export function AiSpecimens({ only = null }: { only?: SpecimenGroup | null }) {
             <Frame title={states("idle")} width={560}>
               <div className="p-6">
                 <Fixture health={available} history={[]} context={checkContext}>
-                  <BriefChecklist projectId="specimen-project" />
+                  <BriefChecklist projectId="specimen-project" hideTitle />
                 </Fixture>
               </div>
             </Frame>

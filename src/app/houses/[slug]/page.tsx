@@ -7,7 +7,7 @@ import { PieceGrid } from "@/features/discover/piece-grid";
 import { DiscoverSection } from "@/features/discover/section";
 import { PaletteStrip } from "@/features/house/palette";
 import { getBrandBySlug, listBriefs, listPublicPieces } from "@/features/shell/data";
-import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { DemoDataMark, Frame, MetaLine } from "@/features/shell/editorial";
 import { Monogram } from "@/features/shell/monogram";
 import { RetryButton } from "@/features/shell/retry-button";
 import { routes, safeExternalUrl } from "@/features/shell/routes";
@@ -32,7 +32,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
   if (!houseResult.ok) {
     return (
       <>
-        <StatusPage eyebrow={t("eyebrow")} title={t("briefs.error")} body={ts("body")} actions={[]} aside={<RetryButton label={t("retry")} />} />
+        <StatusPage title={t("briefs.error")} body={ts("body")} actions={[]} aside={<RetryButton label={t("retry")} />} />
       </>
     );
   }
@@ -52,12 +52,8 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
         <PaletteStrip palette={identity.palette} size="band" />
         <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-14 lg:grid-cols-12 lg:pt-14">
           <div className="lg:col-span-8">
-            <p className="flex flex-wrap items-center gap-3">
-              <Eyebrow as="span">{t("eyebrow")}</Eyebrow>
-              {house.city ? <span className="font-mono text-label text-ink-2 uppercase">{house.city}</span> : null}
-              {house.isSeed ? <DemoDataMark /> : null}
-            </p>
-            <h1 className="mt-5 font-display text-display-2xl">{house.name}</h1>
+            <MetaLine className="text-body-md" items={[house.city, house.isSeed ? <DemoDataMark key="demo" /> : null]} />
+            <h1 className="mt-5 font-display text-display-2xl font-bold">{house.name}</h1>
             {house.about ? <p className="mt-8 max-w-[62ch] text-body-lg text-ink-2">{house.about}</p> : null}
             {safeExternalUrl(house.website) ? (
               <p className="mt-4 text-body-sm">
@@ -74,25 +70,25 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
             ) : null}
           </div>
           <aside aria-labelledby="identity-title" className="flex flex-col gap-6 lg:col-span-4 lg:pt-14">
-            <h2 id="identity-title" className="font-mono text-label text-ink-2 uppercase">
+            <h2 id="identity-title" className="text-ui-md text-ink-2">
               {t("identity.title")}
             </h2>
             {identity.palette.length > 0 ? <PaletteStrip palette={identity.palette} size="sm" /> : null}
             {identity.values.length > 0 ? (
               <div>
-                <p className="font-mono text-label text-ink-2 uppercase">{t("identity.values")}</p>
+                <p className="text-ui-md text-ink-2">{t("identity.values")}</p>
                 <p className="mt-1.5 font-display text-display-xs">{identity.values.join(" · ")}</p>
               </div>
             ) : null}
             {identity.voice ? (
               <div>
-                <p className="font-mono text-label text-ink-2 uppercase">{t("identity.voice")}</p>
+                <p className="text-ui-md text-ink-2">{t("identity.voice")}</p>
                 <p className="mt-1.5 text-body-sm text-ink">{identity.voice}</p>
               </div>
             ) : null}
             {identity.references.length > 0 ? (
               <div>
-                <p className="font-mono text-label text-ink-2 uppercase">{t("identity.references")}</p>
+                <p className="text-ui-md text-ink-2">{t("identity.references")}</p>
                 <p className="mt-1.5 text-body-sm text-ink-2">{identity.references.join(" · ")}</p>
               </div>
             ) : null}
@@ -110,14 +106,13 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
           retryLabel={t("retry")}
         >
           <div className="border-t border-line">
-            {briefs.ok ? briefs.data.map((b, i) => <BriefRow key={b.id} brief={b} index={i} />) : null}
+            {briefs.ok ? briefs.data.map((b) => <BriefRow key={b.id} brief={b} />) : null}
           </div>
         </DiscoverSection>
 
         <DiscoverSection
           id="house-work"
           title={t("work.title")}
-          lede={t("work.lede")}
           state={!pieces.ok ? "error" : pieces.data.length === 0 ? "empty" : "ready"}
           emptyText={t("work.empty")}
           errorText={t("work.error")}
@@ -128,7 +123,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
         </DiscoverSection>
 
         <section aria-labelledby="house-team-title" className="border-t border-line py-12 lg:py-16">
-          <h2 id="house-team-title" className="font-display text-display-md">
+          <h2 id="house-team-title" className="font-display text-display-md font-bold">
             {t("team.title", { house: house.name })}
           </h2>
           <p className="mt-2 max-w-[60ch] text-body-sm text-ink-2">{t("team.lede")}</p>
@@ -145,7 +140,6 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
                     </Link>
                     <p className="text-ui-md text-ink-2">{m.title}</p>
                   </div>
-                  {m.user.isSeed ? <DemoDataMark className="ml-auto" /> : null}
                 </li>
               ))}
             </ul>

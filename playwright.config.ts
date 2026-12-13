@@ -13,17 +13,20 @@
  */
 import { defineConfig, devices } from "@playwright/test";
 
-const QA_PORT = 3009;
+// Another session running the suite at the same time must use its own port and output dir (QA_PORT, QA_OUTPUT_DIR).
+const QA_PORT = Number(process.env.QA_PORT ?? 3009);
 const externalBaseUrl = process.env.BASE_URL?.replace(/\/$/, "");
 const baseURL = externalBaseUrl ?? `http://127.0.0.1:${QA_PORT}`;
 // One fresh data dir per run (migrated and seeded empty by e2e/support/global-setup.ts), so a run never depends on
 // re-seeding an old database. Workers inherit the runner's environment, so every process sees the same value.
-const qaDataDir = (process.env.QA_DATA_DIR ??= `.data/qa/run-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+const runId = (process.env.QA_RUN_ID ??= new Date().toISOString().replace(/[:.]/g, "-"));
+const qaDataDir = (process.env.QA_DATA_DIR ??= `.data/qa/run-${runId}`);
 
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
-  outputDir: "test-results",
+  // Per-run output dir: Playwright empties its output dir at start, so runs by different sessions never share one.
+  outputDir: process.env.QA_OUTPUT_DIR ?? `test-results/run-${runId}`,
   // Dev servers compile routes on first hit; allow for that without hiding real hangs.
   timeout: 120_000,
   expect: { timeout: 15_000 },
@@ -71,15 +74,19 @@ export default defineConfig({
   webServer: externalBaseUrl
     ? undefined
     : {
-        command: "npm run dev",
+        // QA_SERVER=prod: a production build (next build + next start) in .next-qa-prod. Required for realtime checks,
+        // because dev hot reload re-renders pages by itself (QA-027).
+        command: process.env.QA_SERVER === "prod" ? `npx next build && npx next start -p ${QA_PORT}` : "npm run dev",
         url: `${baseURL}/`,
         // Never reuse: a running server would be pointed at another run's data dir.
         reuseExistingServer: false,
-        timeout: 240_000,
+        timeout: process.env.QA_SERVER === "prod" ? 900_000 : 240_000,
         stdout: "ignore",
         stderr: "pipe",
         env: {
-          NEXT_DIST_DIR: ".next-qa",
+          NEXT_DIST_DIR: process.env.QA_SERVER === "prod" ? ".next-qa-prod" : QA_PORT === 3009 ? ".next-qa" : `.next-qa-${QA_PORT}`,
+          // The AI test double is refused in production unless the server runs for e2e (atelier-ai).
+          ...(process.env.QA_SERVER === "prod" ? { ATELIER_E2E: "1" } : {}),
           PORT: String(QA_PORT),
           ATELIER_DATA_DIR: qaDataDir,
           ATELIER_DEMO_LOGIN: "1",

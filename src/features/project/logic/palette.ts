@@ -6,6 +6,7 @@
  */
 import type { AssetPart } from "@/contracts/asset";
 import type { DesignState } from "@/contracts/design-state";
+import { displayPartName, type PartNameDictionary } from "@/features/workspace/data/part-name";
 
 export interface PaletteSwatch {
   hex: string;
@@ -35,7 +36,7 @@ export function dominantPalette(
   state: DesignState,
   parts: readonly Pick<AssetPart, "id" | "name" | "triangles" | "baseColor">[],
   fabricColour: (fabricId: string) => string | null,
-  opts: { max?: number; mergeBelow?: number } = {},
+  opts: { max?: number; mergeBelow?: number; partNames?: PartNameDictionary } = {},
 ): PaletteSwatch[] {
   const max = opts.max ?? 5;
   const mergeBelow = opts.mergeBelow ?? 40;
@@ -45,7 +46,7 @@ export function dominantPalette(
     if (o.visible === false) continue;
     const hex = (o.color ?? (o.material ? fabricColour(o.material) : null) ?? part.baseColor)?.toLowerCase();
     if (!hex || !/^#[0-9a-f]{6}$/.test(hex)) continue;
-    raw.push({ hex, weight: Math.max(1, part.triangles), name: part.name });
+    raw.push({ hex, weight: Math.max(1, part.triangles), name: displayPartName(part.name, part.id, opts.partNames) });
   }
   const total = raw.reduce((n, r) => n + r.weight, 0);
   if (total === 0) return [];

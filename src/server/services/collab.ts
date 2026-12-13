@@ -417,6 +417,7 @@ export function decideReview(
         reviewerRole,
         criteria: review.criteria,
         scores: args.criteriaScores,
+        summary: args.summary,
       });
     } else if (args.decision === "request_changes") {
       tx.update(reviews).set({ status: "changes_requested", decidedAt: at, updatedAt: at }).where(eq(reviews.id, review.id)).run();

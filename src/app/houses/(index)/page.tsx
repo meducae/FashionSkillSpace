@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { HouseList } from "@/features/discover/house-list";
 import { DiscoverSection } from "@/features/discover/section";
 import { listBrands } from "@/features/shell/data";
-import { Eyebrow, Frame } from "@/features/shell/editorial";
+import { Frame } from "@/features/shell/editorial";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.housesIndex");
@@ -20,10 +20,8 @@ export default async function HousesIndexPage() {
   return (
     <>
       <Frame className="pt-10 pb-2 lg:pt-14">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="max-w-[16ch] font-display text-display-lg lg:col-span-7">{t("title")}</h1>
-          <p className="max-w-[52ch] text-body-md text-ink-2 lg:col-span-5">{t("lede")}</p>
+          <h1 className="max-w-[16ch] font-display text-display-lg lg:col-span-7 font-bold">{t("title")}</h1>
         </div>
       </Frame>
       <Frame>

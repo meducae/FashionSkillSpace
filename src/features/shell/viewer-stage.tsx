@@ -1,16 +1,16 @@
 "use client";
 /**
  * The light read-only 3D viewer used by Folio, Discover and House (AtelierViewer contract, src/contracts/viewport.ts).
- * Loaded client-side only. Until codex-engine ships "@/three/viewer", this resolves to the dev stub.
+ * Loaded client-side only (next/dynamic, ssr: false) from codex-engine's "@/three/viewer".
  */
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { ViewportError } from "@/contracts/viewport";
 import { cx } from "./editorial";
 
-const AtelierViewer = dynamic(() => import("./dev/atelier-viewer-stub"), {
+const AtelierViewer = dynamic(() => import("@/three/viewer"), {
   ssr: false,
   loading: () => <StageMessage kind="loading" />,
 });
@@ -19,7 +19,8 @@ export const blobUrl = (hash: string) => `/api/blobs/${hash}`;
 
 export { VIEWER_READY } from "./engine";
 
-function StageMessage({ kind, detail }: { kind: "loading" | "error"; detail?: string }) {
+/** Loading, or why there is no 3D: a device without WebGL is told so plainly (no error codes on screen). */
+function StageMessage({ kind }: { kind: "loading" | "error" | "unavailable" }) {
   const t = useTranslations("shell.viewer");
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-surface-2 px-6 text-center">
@@ -30,9 +31,8 @@ function StageMessage({ kind, detail }: { kind: "loading" | "error"; detail?: st
         />
       ) : null}
       <p role={kind === "error" ? "alert" : "status"} className="text-ui-md text-ink-2">
-        {kind === "loading" ? t("loading") : t("error")}
+        {kind === "loading" ? t("loading") : kind === "unavailable" ? t("pending") : t("error")}
       </p>
-      {detail ? <p className="font-mono text-ui-xs text-ink-3">{detail}</p> : null}
     </div>
   );
 }
@@ -43,18 +43,27 @@ export function ViewerStage({
   interactive = true,
   autoRotate = true,
   className,
+  fallback,
+  hint,
+  onError,
 }: {
   state: DesignState;
   initialView?: StandardView;
   interactive?: boolean;
   autoRotate?: boolean;
   className?: string;
+  /** Shown instead of a message when the scene cannot render (e.g. the piece's rendered preview). */
+  fallback?: ReactNode;
+  /** How to interact ("Drag to turn…"), shown only while a scene is actually on screen. */
+  hint?: string;
+  /** Told when the scene cannot render (after the stage has switched to its fallback). */
+  onError?: (error: ViewportError) => void;
 }) {
   const [error, setError] = useState<ViewportError | null>(null);
   return (
     <div className={cx("relative h-full w-full overflow-hidden", className)}>
       {error ? (
-        <StageMessage kind="error" detail={error.code} />
+        (fallback ?? <StageMessage kind={error.code === "webgl_unavailable" ? "unavailable" : "error"} />)
       ) : (
         <AtelierViewer
           state={state}
@@ -62,10 +71,14 @@ export function ViewerStage({
           initialView={initialView}
           interactive={interactive}
           autoRotate={autoRotate}
-          onError={setError}
+          onError={(e) => {
+            setError(e);
+            onError?.(e);
+          }}
           className="h-full w-full"
         />
       )}
+      {hint && !error ? <p className="pointer-events-none absolute bottom-3 left-3 text-ui-md text-ink-2">{hint}</p> : null}
     </div>
   );
 }

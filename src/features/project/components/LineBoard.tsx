@@ -4,7 +4,7 @@
  * Open alternatives sit under each piece with their approval state; the art director adopts one into the line or
  * closes it from here.
  */
-import { useDates } from "@/features/workspace/ui/dates";
+import { RelativeTime } from "@/features/workspace/ui/RelativeTime";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useNow, useTranslations } from "next-intl";
@@ -35,7 +35,6 @@ export function LineBoard({
   headApproved: Record<string, boolean>;
 }) {
   const t = useTranslations("project");
-  const dates = useDates();
   const now = useNow({ updateInterval: 60_000 });
   const router = useRouter();
   const [pending, setPending] = useState<Pending>(null);
@@ -103,7 +102,7 @@ export function LineBoard({
               <div className="relative">
                 <Link
                   href={`/projects/${projectId}/atelier/${design.id}`}
-                  className="group block aspect-[4/5] overflow-hidden rounded-xs bg-surface-2"
+                  className="group block aspect-[4/5] overflow-hidden rounded-control bg-surface-2"
                   aria-label={t("line.open", { title: design.title })}
                 >
                   {preview ? (
@@ -115,7 +114,7 @@ export function LineBoard({
                 </Link>
                 {/* Visible text stays outside the link so its accessible name matches (WCAG 2.5.3). */}
                 {!preview && (
-                  <span className="pointer-events-none absolute bottom-2 left-2 rounded-xs bg-surface/90 px-1.5 py-0.5 text-ui-xs text-ink-2">
+                  <span className="pointer-events-none absolute bottom-2 left-2 rounded-control bg-surface/90 px-1.5 py-0.5 text-ui-xs text-ink-2">
                     {head ? t("line.noPreview") : t("line.noVersion")}
                   </span>
                 )}
@@ -134,9 +133,12 @@ export function LineBoard({
                 />
                 <p className="text-ui-sm text-ink-3">
                   {t(`category.${design.category}` as never)}
-                  {head
-                    ? ` · ${head.author.name} · ${dates.relative(head.createdAt, now)}`
-                    : ""}
+                  {head && (
+                    <>
+                      {` · ${head.author.name} · `}
+                      <RelativeTime value={head.createdAt} now={now} />
+                    </>
+                  )}
                 </p>
                 {head?.approved ? (
                   <p className="inline-flex items-center gap-1.5 text-ui-sm text-success">

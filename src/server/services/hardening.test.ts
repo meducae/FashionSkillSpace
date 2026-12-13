@@ -10,6 +10,7 @@ import { createBriefDraft, decideSubmission, publishBrief, submitToBrief } from 
 import { createNote, decideReview, requestReview, setNoteResolved } from "./collab";
 import { publishPortfolioItem } from "./portfolio";
 import { createProject, inviteToProject, respondToInvitation, updateMemberRoles, updateProject } from "./projects";
+import { loadWeights } from "./evidence";
 import { SCORING } from "./scoring";
 import { attachPreviews, createVersion } from "./versions";
 
@@ -168,6 +169,46 @@ describe("security hardening", () => {
     decideSubmission(w.ctx, { id: "u-rep" }, sub.id, { status: "shortlisted", feedback: "" });
     const selection = w.db.select().from(evidence).where(eq(evidence.kind, "brief_selection")).all();
     expect(selection.map((e) => e.userId)).toEqual(["u-des"]);
+  });
+
+  it("a house never verifies its own people: no selection evidence, no self-confirmed critique", async () => {
+    const { briefId } = createBriefDraft(w.ctx, { id: "u-rep" }, { brandId: "h", title: "B2", summary: "S", submissionDeadline: "2027-05-01T00:00:00.000Z" });
+    publishBrief(w.ctx, { id: "u-rep" }, briefId, {
+      aiPlanRunId: null,
+      plan: {
+        title: "P",
+        summary: "",
+        roles: [{ role: "designer", count: 1, responsibility: "", why: "" }],
+        milestones: [{ key: "m", title: "M", dueInDays: 5, deliverables: [] }],
+        tasks: [{ key: "t", title: "T", description: "", role: "designer", milestoneKey: "m", dependsOn: [] }],
+        evaluationCriteria: [{ key: "c", name: "C", description: "", weight: 100 }],
+        deliverables: [],
+        risks: [],
+        questionsForBrand: [],
+      },
+    });
+    const p = w.project("u-des", { briefId, visibility: "brief" });
+    w.member(p, "u-house-ad", ["art_director"]); // the house's own AD on the team
+    const { designId, mainId, v1 } = await w.design(p, "u-des");
+    const v2 = await createVersion(w.ctx, { id: "u-des" }, {
+      designId,
+      alternativeId: mainId,
+      parentVersionId: v1,
+      state: withParts(w.initialState(), { "p0-shell": { color: "#665544" } }),
+      note: "x",
+      origin: "manual",
+    });
+    const r = requestReview(w.ctx, { id: "u-des" }, { designId, versionId: v2.id, baseVersionId: null, title: "x", message: "", reviewerIds: ["u-house-ad"] });
+    decideReview(w.ctx, { id: "u-house-ad" }, r.id, { decision: "approve", criteriaScores: [{ criterionId: "c", score: 4, note: "" }], summary: "ok" });
+    const sub = submitToBrief(w.ctx, { id: "u-des" }, briefId, { projectId: p, statement: "", versionIds: [v2.id] });
+    decideSubmission(w.ctx, { id: "u-rep" }, sub.id, { status: "selected", feedback: "" });
+    const all = w.db.select().from(evidence).all();
+    // The external designer is verified by the house; the house's own AD earns nothing from its house's decision.
+    expect(all.filter((e) => e.kind === "brief_selection").map((e) => e.userId)).toEqual(["u-des"]);
+    // Her critique is not "confirmed" by her own house selecting the work.
+    const critique = all.find((e) => e.kind === "review_given" && e.userId === "u-house-ad")!;
+    const weight = loadWeights(w.db, [critique], w.ctx.now()).get(critique.id)!;
+    expect(weight).toBeLessThan(0.15);
   });
 
   it("previews are append-only; a private project withdraws its Folio pieces", async () => {

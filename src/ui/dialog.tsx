@@ -26,12 +26,12 @@ import { Glyph } from "./glyphs";
 import { IconButton } from "./icon-button";
 import { useSurface, useSurfaceAttributes } from "./surface";
 
-/** Dialog titles: editorial display on paper; UI type in the workspace (no display type there, design-system §10). */
+/** Dialog titles: the display face at 600 (design-system v2), sized by density. */
 function useTitleClass() {
   const { density } = useSurface();
   return density === "workspace"
-    ? "font-text text-(length:--ui-fs-lg) leading-snug font-semibold"
-    : "font-display text-display-xs font-normal";
+    ? "font-display text-(length:--ui-fs-lg) leading-snug font-semibold"
+    : "font-display text-display-xs font-semibold";
 }
 
 export function DialogTrigger(props: DialogTriggerProps) {
@@ -60,7 +60,7 @@ export function Modal({ size = "md", className, isDismissable = true, ...props }
     >
       <RACModal
         className={cx(
-          "w-full overflow-hidden rounded-(--ui-r-dialog) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] outline-hidden",
+          "w-full overflow-hidden rounded-(--ui-r-dialog) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-overlay outline-hidden",
           "data-entering:animate-[ui-dialog-in_var(--a-dur-2)_var(--a-ease-out)] data-exiting:animate-[ui-dialog-out_var(--a-dur-1)_var(--a-ease-out)]",
           MODAL_W[size],
           className,
@@ -86,7 +86,7 @@ export function Sheet({ side = "end", width = 420, className, isDismissable = tr
       <RACModal
         style={{ width: `min(${width}px, calc(100vw - 16px))` }}
         className={cx(
-          "flex h-full flex-col overflow-hidden rounded-(--ui-r-surface) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-[var(--ui-shadow-float)] outline-hidden",
+          "flex h-full flex-col overflow-hidden rounded-(--ui-r-surface) bg-(color:--ui-overlay-bg) text-ink ring-1 ring-[color:var(--ui-overlay-ring)] shadow-overlay outline-hidden",
           side === "end"
             ? "ml-auto data-entering:animate-[ui-sheet-in-end_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-end_var(--a-dur-2)_var(--a-ease-in-out)]"
             : "mr-auto data-entering:animate-[ui-sheet-in-start_var(--a-dur-3)_var(--a-ease-out)] data-exiting:animate-[ui-sheet-out-start_var(--a-dur-2)_var(--a-ease-in-out)]",

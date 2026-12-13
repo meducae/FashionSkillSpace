@@ -116,6 +116,7 @@ const SHELL_STATES = {
 
 const SHELL_SHAPE = {
   field: "rounded-(--ui-r-field)",
+  control: "rounded-(--ui-r-control)",
   search: "rounded-(--ui-r-search)",
   composer: "rounded-(--ui-r-composer)",
 } as const;

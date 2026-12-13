@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { PortfolioItemDTO, UserSummary } from "@/contracts/domain";
-import { cx, Eyebrow } from "@/features/shell/editorial";
+import { cx } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { VIEWER_READY, ViewerStage } from "@/features/shell/viewer-stage";
 
@@ -37,7 +37,6 @@ export function SelectedWork({
 
   return (
     <section id="work" aria-labelledby="work-title" className="scroll-mt-28 py-14 lg:py-20">
-      <Eyebrow>{t("eyebrow")}</Eyebrow>
       <h2 id="work-title" className="sr-only">
         {t("title")}
       </h2>
@@ -52,10 +51,18 @@ export function SelectedWork({
           {VIEWER_READY ? (
             <figure className="lg:col-span-7">
               <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-2 lg:aspect-square">
-                <ViewerStage key={current.version.id} state={current.version.state} className="absolute inset-0" />
-                <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-label text-ink-2 uppercase">
-                  {t("interact")}
-                </p>
+                <ViewerStage
+                  key={current.version.id}
+                  state={current.version.state}
+                  className="absolute inset-0"
+                  hint={t("interact")}
+                  fallback={
+                    previewUrl(current) ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- previews come from the authorised blob route
+                      <img src={previewUrl(current)!} alt="" className="absolute inset-0 h-full w-full object-contain" />
+                    ) : undefined
+                  }
+                />
               </div>
             </figure>
           ) : previewUrl(current) ? (
@@ -68,20 +75,20 @@ export function SelectedWork({
           ) : null}
 
           <div className={VIEWER_READY || previewUrl(current) ? "flex flex-col lg:col-span-5" : "flex flex-col lg:col-span-8"}>
-            <p className="font-mono text-label text-ink-2 uppercase">
+            <p className="text-ui-md text-ink-2">
               {t("version", { number: current.version.number })} · {current.design.title}
             </p>
-            <h3 className="mt-3 font-display text-display-md">{current.title}</h3>
+            <h3 className="mt-3 font-display text-display-md font-bold">{current.title}</h3>
             {current.statement ? <p className="mt-4 max-w-[52ch] text-body-md text-ink-2">{current.statement}</p> : null}
 
             <dl className="mt-8 divide-y divide-line border-y border-line">
               <div className="grid grid-cols-[8rem_1fr] gap-4 py-3">
-                <dt className="font-mono text-label text-ink-2 uppercase">{t("project")}</dt>
+                <dt className="text-ui-md text-ink-2">{t("project")}</dt>
                 <dd className="text-body-sm text-ink">{current.project.title}</dd>
               </div>
               {current.version.credits.length > 0 ? (
                 <div className="grid grid-cols-[8rem_1fr] gap-4 py-3">
-                  <dt className="font-mono text-label text-ink-2 uppercase">{t("credits")}</dt>
+                  <dt className="text-ui-md text-ink-2">{t("credits")}</dt>
                   <dd>
                     <ul className="flex flex-col gap-2">
                       {current.version.credits.map((c) => {
@@ -109,7 +116,7 @@ export function SelectedWork({
               ) : null}
               {current.evidenceIds.length > 0 ? (
                 <div className="grid grid-cols-[8rem_1fr] gap-4 py-3">
-                  <dt className="font-mono text-label text-ink-2 uppercase">{t("evidence")}</dt>
+                  <dt className="text-ui-md text-ink-2">{t("evidence")}</dt>
                   <dd className="flex flex-col items-start gap-1.5">
                     {current.evidenceIds
                       .filter((id) => evidenceLabels[id])
@@ -129,7 +136,7 @@ export function SelectedWork({
 
             {ordered.length > 1 ? (
               <div className="mt-8">
-                <p className="font-mono text-label text-ink-2 uppercase">{t("more")}</p>
+                <p className="text-ui-md text-ink-2">{t("more")}</p>
                 <ul className="mt-3 grid grid-cols-4 gap-3">
                   {ordered.map((item) => {
                     const thumb = previewUrl(item);
@@ -150,7 +157,7 @@ export function SelectedWork({
                             // eslint-disable-next-line @next/next/no-img-element -- previews come from the authorised blob route
                             <img src={thumb} alt="" className="h-full w-full object-contain" loading="lazy" />
                           ) : (
-                            <span className="flex h-full items-end p-1.5 text-left font-mono text-label text-ink-2 uppercase">
+                            <span className="flex h-full items-end p-1.5 text-left text-ui-md text-ink-2">
                               {t("noPreview")}
                             </span>
                           )}

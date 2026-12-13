@@ -27,10 +27,11 @@ const toPhysical = (source: Material) => {
 function disposeTree(gltf: GLTF) {
   const resources = new Set<Material | Texture | BufferGeometry>();
   const images = new Set<ImageBitmap>();
+  const skeletons = new Set<import("three").Skeleton>();
   for (const scene of gltf.scenes) scene.traverse(o => {
     if (!(o instanceof Mesh)) return;
     resources.add(o.geometry);
-    if ("skeleton" in o) (o as import("three").SkinnedMesh).skeleton.dispose();
+    if ("skeleton" in o) skeletons.add((o as import("three").SkinnedMesh).skeleton);
     for (const m of [o.material].flat() as Material[]) {
       resources.add(m);
       for (const tex of Object.values(m)) if (tex instanceof Texture) {
@@ -39,7 +40,7 @@ function disposeTree(gltf: GLTF) {
       }
     }
   });
-  return () => { resources.forEach(r => r.dispose()); images.forEach(i => i.close()); };
+  return () => { resources.forEach(r => r.dispose()); images.forEach(i => i.close()); skeletons.forEach(s => s.dispose()); };
 }
 
 export class TextureFailure extends Error {}

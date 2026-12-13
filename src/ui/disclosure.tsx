@@ -31,14 +31,14 @@ export function Disclosure({ title, actions, level = 3, children, className, ...
   return (
     <RACDisclosure
       {...props}
-      className={composeRenderProps(className, (cn) => cx("group/disclosure border-b border-line", cn))}
+      className={composeRenderProps(className, (cn) => cx("group/disclosure", cn))}
     >
       <div className="flex min-h-(--ui-h-md) items-center gap-1 pr-(--ui-panel-px)">
         <Heading level={level} className="m-0 min-w-0 flex-1">
           <Button
             slot="trigger"
             className={cx(
-              "flex w-full min-w-0 cursor-default items-center gap-1.5 py-1.5 pl-(--ui-panel-px) text-left font-text font-semibold",
+              "flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-(--ui-r-row) py-1.5 pl-(--ui-panel-px) text-left font-text font-semibold data-hovered:bg-(color:--ui-tone-1)",
               "text-(length:--ui-fs-sm) text-ink-2 transition-colors duration-(--a-dur-1) data-hovered:text-ink",
               "group-data-expanded/disclosure:text-ink focus-visible:-outline-offset-2",
             )}

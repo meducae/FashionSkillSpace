@@ -48,7 +48,7 @@ export function ErrorState({
       <p
         className={cx(
           "m-0 text-ink",
-          size === "page" ? "font-display text-display-xs" : "text-(length:--ui-fs-md) font-medium",
+          size === "page" ? "font-display text-display-xs font-semibold" : "text-(length:--ui-fs-md) font-medium",
         )}
       >
         {title ?? t("error.title")}

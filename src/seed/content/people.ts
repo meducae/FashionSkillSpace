@@ -24,9 +24,9 @@ export const PEOPLE = {
       order: 1,
       step: 1,
       story: {
-        en: "Graduated in 2026. Opens TOLA's coat in the atelier, answers the art director's note, saves a version and asks for sign-off.",
-        ru: "Выпускница 2026 года. Открывает пальто TOLA в ателье, отвечает на замечание арт-директора, сохраняет версию и отправляет её на утверждение.",
-        uz: "2026-yil bitiruvchisi. TOLA paltosini atelyeda ochadi, art-direktor izohiga javob beradi, versiyani saqlaydi va tasdiqlashga yuboradi.",
+        en: "Graduated in 2026. Opens TOLA's overshirt in the atelier, answers the art director's note, saves a version and asks for sign-off.",
+        ru: "Выпускница 2026 года. Открывает рубашку-куртку TOLA в ателье, отвечает на замечание арт-директора, сохраняет версию и отправляет её на утверждение.",
+        uz: "2026-yil bitiruvchisi. TOLA ustki koʻylagini atelyeda ochadi, art-direktor izohiga javob beradi, versiyani saqlaydi va tasdiqlashga yuboradi.",
       },
     },
     createdAt: "2026-05-14T09:00:00+05:00",
@@ -224,9 +224,9 @@ export const PEOPLE = {
     demo: {
       order: 10,
       story: {
-        en: "Stylist on the TOLA team. Composed the City styling alternative for the coat with a tote and leather shoes.",
-        ru: "Стилист команды TOLA. Собрала вариант стайлинга City для пальто: сумка-тоут и кожаные туфли.",
-        uz: "TOLA jamoasi stilisti. Palto uchun City stayling variantini sumka va charm tufli bilan tuzgan.",
+        en: "Stylist on the TOLA team. Composed the City styling alternative for the overshirt with a tote and leather shoes.",
+        ru: "Стилист команды TOLA. Собрала вариант стайлинга City для рубашки-куртки: сумка-тоут и кожаные туфли.",
+        uz: "TOLA jamoasi stilisti. Ustki koʻylak uchun City stayling variantini sumka va charm tufli bilan tuzgan.",
       },
     },
     createdAt: "2024-11-12T13:00:00+05:00",

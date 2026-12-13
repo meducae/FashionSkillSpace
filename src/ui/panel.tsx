@@ -24,7 +24,7 @@ export function PanelHeader({ title, meta, actions, level = 2, className, ...res
     <div
       {...rest}
       className={cx(
-        "flex h-(--a-panel-header-h) shrink-0 items-center gap-2 border-b border-line px-(--ui-panel-px)",
+        "flex h-(--a-panel-header-h) shrink-0 items-center gap-2 px-(--ui-panel-px)",
         className,
       )}
     >

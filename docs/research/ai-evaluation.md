@@ -68,3 +68,25 @@ failed with the usage limit; an unauthenticated home fails after Codex's own 5 W
    pieces' current looks (fabric/colour per part) and scores `collection_consistency` only when they exist. A
    dedicated multi-piece run with all previews would cost 3–6× the image tokens; deferred until latency numbers
    are known.
+
+## Tool-use defence (D-ai-11, 13 Dec)
+- Verified with `codex features list` (codex-cli 0.171.0-alpha.13.2): `unified_exec` stays **enabled** whatever
+  `config.toml`, `--disable unified_exec` or `-c features.unified_exec=false` say. `code_mode_host` and `unified_exec_tty`
+  can be disabled (now off in the isolated home).
+- Defence: the runner treats the FIRST tool item (`command_execution`, `mcp_tool_call`, `web_search`, file change…) as
+  fatal. It SIGKILLs the process group, the run fails `tool_blocked`, and nothing is parsed or persisted. The child runs with
+  `HOME` = its private 0700 run dir and no `SHELL`/`USER`. Prompts state "you have no tools".
+- Test: `runner.test.ts` "kills the run at the first tool event" (the fake emits `command_execution`, then tries to
+  answer with the "leaked" output 1.5 s later; the run dies in <1.4 s with `tool_blocked` and no output). Service test:
+  a creative review whose model tries a tool fails `tool_blocked` with no proposals.
+- Live check PENDING (after the 04:44 usage reset): one injection probe to confirm a real run produces no tool items.
+
+## Live attempt log
+| when (local, +05) | run | result |
+|---|---|---|
+| 13 Dec 06:26 | creative_review on `v-city-6` (TOLA city dress, medium) as `nilufar` via `POST /api/ai/runs` on :3006 | `usage_limited`. The shared Codex plan was exhausted again (by the 3D sessions after the 04:44 reset); retry at 11:12 (`retryAt` 06:12Z, parsed from the CLI message). Context, views and dispatch steps done; the run failed at reasoning after **one** attempt, **4.8 s** from start to failure. No retry was spent on a non-transient error. |
+| 13 Dec 06:27 | brief_check on `p-tola-city-dress` | Refused by the pre-flight in **6 ms** (HTTP 503 `usage_limited`, `retryAt` in details). No run row was created and no CLI call was made. Health showed `unavailable · usage_limited · retryAt`. |
+
+Latency, schema acceptance and the injection probe (change note whose intent asks the model to run `ls /`) stay
+PENDING until the limit resets. They are deliberately few runs: the 3D sessions have priority on the shared plan.
+| 13 Dec 07:10 | Context preview only (`POST /api/ai/context`, no model call) on the full product seed (platform reseed 07:06) | creative_review `v-cc-overshirt-3`: brief `b-tashkent-modernism` (5 criteria), 5 real shirt-classic parts with their looks, 14 catalog fabrics with thumbnails, 0 rendered views. brief_check `p-concrete-clay`: 3 package versions, 16 brief items. **Pending live runs now target these ids** (old dev ids are gone). |

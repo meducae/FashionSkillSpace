@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/contracts/domain";
 import type { ProjectEvent } from "@/contracts/realtime";
 import type { Capability } from "@/contracts/roles";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { IconButton, Surface, toast } from "@/ui";
 import { EDIT_CAPABILITIES, createController, type Notifier } from "./controller";
 import { buildLookups } from "./data/lookups";
@@ -34,6 +34,7 @@ import { ViewportStage } from "./viewport/ViewportStage";
 import { VersionTimeline } from "./timeline/VersionTimeline";
 import { WorkspaceDialogs } from "./dialogs/WorkspaceDialogs";
 import { NarrowWorkspace } from "./NarrowWorkspace";
+import { usePartNames } from "./data/usePartNames";
 
 const WIDE_QUERY = "(min-width: 1024px)";
 
@@ -81,7 +82,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const [versions] = useState(() => new VersionCache());
   versions.seed(boot.head, boot.draftBase, ...(boot.versionDetails ?? []));
 
-  const lookups = useMemo(() => buildLookups(boot, locale), [boot, locale]);
+  const partNames = usePartNames();
+  const lookups = useMemo(() => buildLookups(boot, locale, partNames), [boot, locale, partNames]);
   const caps = useMemo(() => new Set(boot.project.viewerCapabilities), [boot.project.viewerCapabilities]);
 
   // Latest values for the controller's callbacks (read only inside handlers, never during render).
@@ -265,9 +267,9 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   }, isWide && !dialogOpen);
 
   /* ---- panels ---- */
-  const { leftOpen, rightOpen, timelineOpen, focus } = useStore(
+  const { leftOpen, rightOpen, focus } = useStore(
     store,
-    (s) => ({ leftOpen: s.leftOpen, rightOpen: s.rightOpen, timelineOpen: s.timelineOpen, focus: s.focus }),
+    (s) => ({ leftOpen: s.leftOpen, rightOpen: s.rightOpen, focus: s.focus }),
     shallowEqual,
   );
   const showLeft = leftOpen && !focus;
@@ -284,55 +286,43 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         {isWide ? (
           <>
             <TopBar presence={presence} />
-            {/* The stage: the garment gets the whole area; panels float over it and can all be put away (\). */}
-            <div
-              className="relative min-h-0 flex-1"
-              style={
-                {
-                  "--panel-left": showLeft ? "296px" : "12px",
-                  "--panel-right": showRight ? "344px" : "12px",
-                  "--dock-h": focus ? "0px" : timelineOpen ? "164px" : "44px",
-                } as React.CSSProperties
-              }
-            >
-              <div className="absolute inset-0">
-                <ViewportStage />
-              </div>
-              <AnimatePresence initial={false}>
-                {showLeft && (
-                  <motion.div
-                    key="left"
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -12 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-3 bottom-3 left-3 z-30 flex w-[272px] flex-col overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay"
-                  >
-                    <LeftPanel />
-                  </motion.div>
-                )}
-                {showRight && (
-                  <motion.div
-                    key="right"
-                    initial={{ opacity: 0, x: 12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 12 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-3 right-3 bottom-3 z-30 flex w-[320px] flex-col overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay"
-                  >
-                    <RightPanel />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {!focus && (
-                <div className="absolute bottom-3 z-20 left-(--panel-left) right-(--panel-right) h-[calc(var(--dock-h)-12px)] overflow-hidden rounded-[var(--radius-surface,20px)] bg-surface shadow-overlay transition-[left,right,height] duration-(--a-dur-2) ease-atelier-out">
-                  <VersionTimeline />
-                </div>
+            {/* The stage: soft panels either side of the garment; the 3D view and the version dock share the middle.
+                The view is its own card so the engine frames the garment in the area you can actually see. */}
+            <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
+              {showLeft && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
+                  className="flex w-[232px] shrink-0 flex-col overflow-hidden rounded-surface bg-surface xl:w-[272px]"
+                >
+                  <LeftPanel />
+                </motion.div>
               )}
-              <div className="pointer-events-none absolute z-30 flex justify-center left-(--panel-left) right-(--panel-right) bottom-[calc(var(--dock-h)+12px)] transition-[left,right,bottom] duration-(--a-dur-2) ease-atelier-out">
-                <FloatingToolbar />
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div className="relative min-h-0 flex-1 overflow-hidden rounded-surface">
+                  <ViewportStage />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center px-3 xl:px-14">
+                    <FloatingToolbar />
+                  </div>
+                  <PanelToggles showLeft={showLeft} showRight={showRight} />
+                </div>
+                {!focus && (
+                  <div className="shrink-0 overflow-hidden rounded-surface bg-surface">
+                    <VersionTimeline />
+                  </div>
+                )}
               </div>
-              <PanelToggles showLeft={showLeft} showRight={showRight} />
+              {showRight && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.16 }}
+                  className="flex w-[288px] shrink-0 flex-col overflow-hidden rounded-surface bg-surface xl:w-[320px]"
+                >
+                  <RightPanel />
+                </motion.div>
+              )}
             </div>
             <WorkspaceDialogs />
           </>
@@ -344,33 +334,34 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   );
 }
 
-/** Small handles that bring a put-away panel back (the same as [ and ]). */
+/** Small handles that bring a put-away panel back (the same as [ and ]). Focus mode is left from the toolbar or with \ / Esc. */
 function PanelToggles({ showLeft, showRight }: { showLeft: boolean; showRight: boolean }) {
   const t = useTranslations("workspace");
   const { store, actions } = useWorkspace_();
   const focus = useStore(store, (s) => s.focus);
+  if (focus) return null;
   return (
     <>
       {!showLeft && (
-        <div className="absolute top-3 left-3 z-30">
+        <div className="absolute top-3 left-3 z-30 rounded-control bg-surface shadow-float">
           <IconButton
-            label={focus ? t("tools.focusExit") : t("panels.showLeft")}
+            label={t("panels.showLeft")}
             icon={<WsIcon name="parts" />}
-            shortcut={focus ? SHORTCUT_SPEC["view.focus"] : SHORTCUT_SPEC["panel.left"]}
+            shortcut={SHORTCUT_SPEC["panel.left"]}
             tooltipPlacement="right"
-            variant="secondary"
-            onPress={() => (focus ? actions.toggleFocus() : actions.toggleLeft())}
+            variant="quiet"
+            onPress={() => actions.toggleLeft()}
           />
         </div>
       )}
-      {!showRight && !focus && (
-        <div className="absolute top-3 right-3 z-30">
+      {!showRight && (
+        <div className="absolute top-3 right-3 z-30 rounded-control bg-surface shadow-float">
           <IconButton
             label={t("panels.showRight")}
             icon={<WsIcon name="views" />}
             shortcut={SHORTCUT_SPEC["panel.right"]}
             tooltipPlacement="left"
-            variant="secondary"
+            variant="quiet"
             onPress={() => actions.toggleRight()}
           />
         </div>

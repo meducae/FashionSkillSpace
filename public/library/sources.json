@@ -1,0 +1,1195 @@
+[
+  {
+    "id": "wool-herringbone",
+    "kind": "fabric",
+    "license": {
+      "title": "Poly Wool Herringbone",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/poly_wool_herringbone",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "fd889a46f617efd331e522e36b8ad2548e16e1cb018c001872f17537d7666af5"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "f2e3d60088b7416425b6e81c3285507d5c3d9d630e7a28016012a1befd1c04b1"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "028b4fb92c322a31b5374171f62f43af2cfd6a012748be175fd44dbf1109903c"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "dd9616be0ebef6752b64d45cecedab4d8ecc19bf6d50799c4df838227a5a3cf2"
+      }
+    },
+    "category": "wool",
+    "name": {
+      "en": "Wool-blend herringbone",
+      "uz": "Jun aralash archasimon mato",
+      "ru": "Полушерстяная ёлочка"
+    },
+    "description": {
+      "en": "Alternating grey twill ribs form narrow chevrons.",
+      "uz": "Kulrang sarja yoʻllari tutashib, mayda archa naqshini hosil qiladi.",
+      "ru": "Серые рубчики саржи складываются в узкую ёлочку."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.88,
+      "metalness": 0,
+      "sheen": 0.38,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.7
+    },
+    "tintable": true,
+    "tileSizeCm": 27.008,
+    "sourceTileHeightCm": 27.57
+  },
+  {
+    "id": "wool-boucle",
+    "kind": "fabric",
+    "license": {
+      "title": "Wool Boucle",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/wool_boucle",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "fee39653b3c78efe89636508f2c10ceb38ecb10c0d735ae8dd4e9935cf26540e"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/wool_boucle/wool_boucle_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "3c65b2c4b2bb2e01cfcb1b604891ecb8951ba0e58d02aa9453061df8b3eeafd1"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "f09f24bd26378b03bb798d4b75010ac8cc0fd1e4b858959e97e6d8d74fa3f6d8"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "f7d3d024686e099451f14ff5878b3e137b9295d3e4e8bb011bcc868331508a4a"
+      }
+    },
+    "category": "wool",
+    "name": {
+      "en": "Wool bouclé",
+      "uz": "Bukle jun",
+      "ru": "Шерстяное букле"
+    },
+    "description": {
+      "en": "Raised yarn loops soften the edges of a woven check.",
+      "uz": "Boʻrtma ip halqalari katak naqshining chetlarini xira koʻrsatadi.",
+      "ru": "Выступающие петельки пряжи смягчают контуры тканой клетки."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.95,
+      "metalness": 0,
+      "sheen": 0.52,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.75
+    },
+    "tintable": true,
+    "tileSizeCm": 31.478,
+    "sourceTileHeightCm": 39.01
+  },
+  {
+    "id": "wool-coating",
+    "kind": "fabric",
+    "license": {
+      "title": "Caban",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/caban",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "e6502a2516772c3158d11fc447a4d0972900dc81347334465b99b18f3b09524c"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/caban/caban_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "8a266ba7b6f0d8018867b6261482ceb070a16de32e7f6348c2f9476c5d1f08a8"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "625125e1ba8e741c87da18e45e45ff870bce13fa2bb81fecef2edc6255c79918"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "19203fd61adb4ba14b56e85b3d2f0b0a50693c1676052281e58c16364350b05b"
+      }
+    },
+    "category": "wool",
+    "name": {
+      "en": "Brushed coating wool",
+      "uz": "Tukli palto jun matosi",
+      "ru": "Ворсованная пальтовая шерсть"
+    },
+    "description": {
+      "en": "A dense orange nap catches light along the folds.",
+      "uz": "Zich toʻq sariq tuklar burmalarda yorugʻlikni tutadi.",
+      "ru": "Густой оранжевый ворс светлеет на сгибах."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.94,
+      "metalness": 0,
+      "sheen": 0.56,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.75
+    },
+    "tintable": true,
+    "tileSizeCm": 27.399,
+    "sourceTileHeightCm": 27.33
+  },
+  {
+    "id": "crepe-satin",
+    "kind": "fabric",
+    "license": {
+      "title": "Crepe Satin",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/crepe_satin",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_satin/crepe_satin_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "403b5af633cb194117bcd63b3158497507290ee3fd7b7092fb5638d05426bb86"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/crepe_satin/crepe_satin_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "89f25b39bbf985828b874115c2612d5ed328a6af799f6123bcab5525c4e06a02"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_satin/crepe_satin_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "8aa2fc46a9028f7404cecd9337b24f5b312a94bdee8301a281b955ebb4e877eb"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_satin/crepe_satin_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "0dde7f1c6942e905a4a40c81d715ee27cceb730d0df026db0c40cbe94e2a5af9"
+      }
+    },
+    "category": "silk",
+    "name": {
+      "en": "Crêpe satin",
+      "uz": "Krep-satin",
+      "ru": "Креп-сатин"
+    },
+    "description": {
+      "en": "Gold satin reflects broad highlights over a finely pebbled weave.",
+      "uz": "Oltinrang atlasning mayda donador sirtida keng yaltiroq yoʻllar koʻrinadi.",
+      "ru": "На золотистой атласной поверхности с мелким рельефом видны широкие блики."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.52,
+      "metalness": 0,
+      "sheen": 0.67,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.34
+    },
+    "tintable": true,
+    "tileSizeCm": 26.32,
+    "sourceTileHeightCm": 26.79
+  },
+  {
+    "id": "crepe-georgette",
+    "kind": "fabric",
+    "license": {
+      "title": "Crepe Georgette",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/crepe_georgette",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_georgette/crepe_georgette_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "6fdb3b245a8721aac49c293a47ebe58654618f7440631de5ac5b6cd67ab2db4a"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/crepe_georgette/crepe_georgette_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "dc5f8fc95c0fa6f0f0b654e54a9ecf062186b61c4f807f3d83c7209aa5408358"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_georgette/crepe_georgette_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "bc9ad923a5f24c0e735b941078a19e1b17aa0b5b619b5332640a5e26884f85df"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_georgette/crepe_georgette_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "ef892ca06cc02293d2121039d88565859fce18a86b1068d10cdef744211f7890"
+      }
+    },
+    "category": "other",
+    "name": {
+      "en": "Crêpe georgette",
+      "uz": "Krep-jorjet",
+      "ru": "Креп-жоржет"
+    },
+    "description": {
+      "en": "A fine blue-green crêpe with an airy, granular surface.",
+      "uz": "Koʻkimtir yashil krep yengil va mayda donador koʻrinadi.",
+      "ru": "У тонкого сине-зелёного крепа воздушная мелкозернистая фактура."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.85,
+      "metalness": 0,
+      "sheen": 0.28,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.7
+    },
+    "tintable": true,
+    "tileSizeCm": 26.119,
+    "sourceTileHeightCm": 26.56
+  },
+  {
+    "id": "cotton-poplin",
+    "kind": "fabric",
+    "license": {
+      "title": "Stretch Poplin",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/stretch_poplin",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stretch_poplin/stretch_poplin_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "43d1fa852fea75ef9ccb0832f70df3d717190263f3048c4d26a8ec764af49640"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/stretch_poplin/stretch_poplin_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "00a918963b9c30336a55367adb156fe11665ab5f51dc58086c891f2cada68935"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stretch_poplin/stretch_poplin_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "da4e8fd6176241d072616018c0ef8eec58880609658ed103f9f324d2b0331ad2"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stretch_poplin/stretch_poplin_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "493e8a8e366ed47041019bd8093eefe000060a214f360b82e060e8996ae44885"
+      }
+    },
+    "category": "cotton",
+    "name": {
+      "en": "Stretch poplin",
+      "uz": "Choʻziluvchan poplin",
+      "ru": "Поплин-стрейч"
+    },
+    "description": {
+      "en": "Tight green cotton weave with a fine crosswise rib.",
+      "uz": "Zich toʻqilgan yashil paxta matosida koʻndalang mayda yoʻllar bor.",
+      "ru": "На плотном зелёном хлопковом полотне виден мелкий поперечный рубчик."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.85,
+      "metalness": 0,
+      "sheen": 0.2,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.68
+    },
+    "tintable": true,
+    "tileSizeCm": 29.102,
+    "sourceTileHeightCm": 28.08
+  },
+  {
+    "id": "linen",
+    "kind": "fabric",
+    "license": {
+      "title": "Rough Linen",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/rough_linen",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rough_linen/rough_linen_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "ebafddfe30e304f9479e1005c800c4b0b2280fd8de9eeb1a96f92f57b999ea72"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "734ad6718841a6e296aacaa6e9ee2e1686eed5f62bb8d71c915c5605e162bcb4"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "05076a86deb0d7e60e722f746339a2598c3449e4fc013ac4ad63edebf1f16420"
+      }
+    },
+    "category": "linen",
+    "name": {
+      "en": "Blue linen",
+      "uz": "Koʻk zigʻir mato",
+      "ru": "Синий лён"
+    },
+    "description": {
+      "en": "Uneven blue yarns cross in an open, matte weave.",
+      "uz": "Notekis koʻk iplar siyrak toʻqimada kesishib, xira sirt hosil qiladi.",
+      "ru": "Неровные синие нити образуют открытое матовое переплетение."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.92,
+      "metalness": 0,
+      "sheen": 0.24,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.72
+    },
+    "tintable": true,
+    "tileSizeCm": 27.071,
+    "sourceTileHeightCm": 27.13
+  },
+  {
+    "id": "denim",
+    "kind": "fabric",
+    "license": {
+      "title": "Denim Fabric 03",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/denim_fabric_03",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric_03/denim_fabric_03_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "4a1d34077a5c999f590a31a056be5f70edac19f254b6d970e41942b335788575"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/denim_fabric_03/denim_fabric_03_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "6c03c82b1570d4263c7ad6e46a7c36dc97a2891b678e81a936b0afa03e9afb94"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric_03/denim_fabric_03_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "1c92a2278fb834849ae2c16379a6f5a0e6c616c237654791a93bbdc86c7b1d43"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric_03/denim_fabric_03_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "bafe8d0b12971a525da4fed336cdd1239cc7d162132d7e0d5679903d65baf5ce"
+      }
+    },
+    "category": "denim",
+    "name": {
+      "en": "Light indigo denim",
+      "uz": "Och indigo denim",
+      "ru": "Светлый индиго-деним"
+    },
+    "description": {
+      "en": "Pale weft shows between diagonal rows of blue twill.",
+      "uz": "Koʻk sarjaning qiya qatorlari orasidan och rangli arqoq iplari koʻrinadi.",
+      "ru": "Светлый уток виден между диагональными рядами синей саржи."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.92,
+      "metalness": 0,
+      "sheen": 0.18,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.75
+    },
+    "tintable": true,
+    "tileSizeCm": 27.143,
+    "sourceTileHeightCm": 27.1
+  },
+  {
+    "id": "leather-smooth",
+    "kind": "fabric",
+    "license": {
+      "title": "Brown Leather",
+      "author": "Rob Tuytel",
+      "sourceUrl": "https://polyhaven.com/a/brown_leather",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_albedo_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "7e9e1d6566d1fd91d4ceb4966c4820361e85d53a7a828b6bab3b2a093a876cd1"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/brown_leather/brown_leather_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "6354daff40330a2fcd6c1061912876ddc79889c960975adba336b013db5edcd5"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "f9739ef2da2e3d17b9ec253f5042f61b10dc10f3ae28f6cf6491650d3d1b0ca3"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "97492c06efca0ab7bdee4d948bcb8e440615065d0b71cd755958dc1e5c2f343c"
+      }
+    },
+    "category": "leather",
+    "name": {
+      "en": "Brown grained leather",
+      "uz": "Jigarrang donador charm",
+      "ru": "Коричневая зернистая кожа"
+    },
+    "description": {
+      "en": "Soft creases interrupt a fine, matte grain.",
+      "uz": "Mayda donador xira sirtni yumshoq ajinlar kesib oʻtadi.",
+      "ru": "Неглубокие складки пересекают мелкую матовую мерею."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.78,
+      "metalness": 0,
+      "sheen": 0.08,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.55
+    },
+    "tintable": true,
+    "tileSizeCm": 40.0,
+    "sourceTileHeightCm": 40.0
+  },
+  {
+    "id": "suede",
+    "kind": "fabric",
+    "license": {
+      "title": "Scuba Suede",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/scuba_suede",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "ec8af4e3cfa5a1ec30fd9fb116e1821bca1e847d7458ebd9a1ad49254a817c3f"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/scuba_suede/scuba_suede_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "9f0c13fb59d3a2eef455334454205dcb74d352cc7e5e75bd996d0276881f27be"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "4f920efccd7183340039dbccacdaab795ecb368a4d42801df586567adc2ece7e"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/scuba_suede/scuba_suede_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "306b71f7308a82e5048808b90f2ac820653e39b4f4f57ec3afb549362c963133"
+      }
+    },
+    "category": "synthetic",
+    "name": {
+      "en": "Scuba suede",
+      "uz": "Skuba zamsha",
+      "ru": "Скуба-замша"
+    },
+    "description": {
+      "en": "Short turquoise nap over a close, smooth backing.",
+      "uz": "Zich va silliq asosni kalta feruza rang tuk qoplaydi.",
+      "ru": "Короткий бирюзовый ворс покрывает плотную гладкую основу."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.93,
+      "metalness": 0,
+      "sheen": 0.53,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.7
+    },
+    "tintable": true,
+    "tileSizeCm": 28.522,
+    "sourceTileHeightCm": 27.89
+  },
+  {
+    "id": "velvet",
+    "kind": "fabric",
+    "license": {
+      "title": "Velour Velvet",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/velour_velvet",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "e6e92d808b3456deb892ff17905f3b44717fcfbcbce9fcf03ad7abcabda799df"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/velour_velvet/velour_velvet_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "0bfa4622e13072494f36ce32d6af5e95b1037eb05e6dac10e39e90aac4154ed1"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "82b6f22e9a225af76dc8960dab3ed4a936ad8a8061e9272137c3367af2970952"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "6a87649c0cbbd7e3438450fad7991ee29a95209694def84719c62c24713ebe02"
+      }
+    },
+    "category": "velvet",
+    "name": {
+      "en": "Red velour",
+      "uz": "Qizil velyur",
+      "ru": "Красный велюр"
+    },
+    "description": {
+      "en": "Deep red pile turns lighter where the nap changes direction.",
+      "uz": "Toʻq qizil tuk yoʻnalishi oʻzgargan joyda ochroq koʻrinadi.",
+      "ru": "Глубокий красный цвет светлеет там, где ворс меняет направление."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.85,
+      "metalness": 0,
+      "sheen": 0.82,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.46
+    },
+    "tintable": true,
+    "tileSizeCm": 28.423,
+    "sourceTileHeightCm": 27.35
+  },
+  {
+    "id": "jersey-knit",
+    "kind": "fabric",
+    "license": {
+      "title": "Cotton Jersey",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/cotton_jersey",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "0f1b790e4087223275aaa6fdffdd46a556a26d2af72cd811acf72ba9c21ec1f6"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/cotton_jersey/cotton_jersey_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "d2d3bf79f2dd4214d8efa4c82bec9ce5ef409daea33b7d3add10d4fed08bb5a4"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "89bed18f5c3f03fc7b4c2382446891629716278e521e06e8b7f6c8f02dd22590"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "faf1f559ec48a26796a42f58ed355a67e59f333c5a6861a81dad91fc82e8f7f6"
+      }
+    },
+    "category": "knit",
+    "name": {
+      "en": "Cotton jersey",
+      "uz": "Paxta trikotaji",
+      "ru": "Хлопковый трикотаж"
+    },
+    "description": {
+      "en": "Fine beige knit with narrow ribs and a soft matte face.",
+      "uz": "Bej rangli mayin trikotajning xira yuzasida ingichka yoʻllar koʻrinadi.",
+      "ru": "На мягкой матовой поверхности бежевого трикотажа видны узкие рубчики."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.91,
+      "metalness": 0,
+      "sheen": 0.29,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.74
+    },
+    "tintable": true,
+    "tileSizeCm": 26.36,
+    "sourceTileHeightCm": 26.38
+  },
+  {
+    "id": "polyester-stretch",
+    "kind": "fabric",
+    "license": {
+      "title": "Bi Stretch",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/bi_stretch",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bi_stretch/bi_stretch_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "435dbe90312a9666bdacd37a564c8f6938c3a0f2b31288d4ad2581c2aa1304c1"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bi_stretch/bi_stretch_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "b220bae7959d41affd4a35f35f16ee271bfafaec72d7db84dc50f0baca2057d0"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bi_stretch/bi_stretch_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "06ade3abeb3c08c6dd96c396757ca18d2e0cd1e5d6819ae4a585dc265ae9f3ee"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bi_stretch/bi_stretch_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "1a934fddb09722dca10e05fdc2e87df01d7e54f886dfbf2fd0da13f785a79332"
+      }
+    },
+    "category": "synthetic",
+    "name": {
+      "en": "Two-way stretch polyester",
+      "uz": "Ikki yoʻnalishda choʻziluvchan poliester",
+      "ru": "Двухосный стрейч-полиэстер"
+    },
+    "description": {
+      "en": "Warm yellow stretch cloth with a compact, even weave.",
+      "uz": "Iliq sariq rangli elastik mato zich va tekis toʻqilgan.",
+      "ru": "Тёплая жёлтая эластичная ткань с плотным ровным переплетением."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.84,
+      "metalness": 0,
+      "sheen": 0.24,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.55
+    },
+    "tintable": true,
+    "tileSizeCm": 26.456,
+    "sourceTileHeightCm": 26.44
+  },
+  {
+    "id": "floral-jacquard",
+    "kind": "fabric",
+    "license": {
+      "title": "Floral Jacquard",
+      "author": "colormass, Rico Cilliers",
+      "sourceUrl": "https://polyhaven.com/a/floral_jacquard",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
+    },
+    "files": {
+      "baseColor": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floral_jacquard/floral_jacquard_diff_1k.jpg",
+        "filename": "baseColor.jpg",
+        "sha256": "4534bf28534ebd8f24544c389a76f42630bca7621ae55feabbb8da32f98e6bf4"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/floral_jacquard/floral_jacquard_nor_gl_1k.png",
+        "filename": "normal.png",
+        "sha256": "77e46504e04452243f79fe32a5e1d0ca295365bacdb46c4a07d60f2b4dffff3d"
+      },
+      "roughness": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floral_jacquard/floral_jacquard_rough_1k.jpg",
+        "filename": "roughness.jpg",
+        "sha256": "08070e242615135bc2420e3859659a5533325cb07c78a9decffe3e0373ec6ef7"
+      },
+      "ao": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/floral_jacquard/floral_jacquard_ao_1k.jpg",
+        "filename": "ao.jpg",
+        "sha256": "174b4960558a60a8353fbd0a6cc7d7b17c219641d7f71bcee93e8739f3cfeae4"
+      }
+    },
+    "category": "other",
+    "name": {
+      "en": "Floral jacquard",
+      "uz": "Gulli jakkard",
+      "ru": "Цветочный жаккард"
+    },
+    "description": {
+      "en": "Raised black flowers reflect light against a darker ground.",
+      "uz": "Boʻrtma qora gullar toʻq fonda yaltirab koʻrinadi.",
+      "ru": "Рельефные чёрные цветы поблёскивают на тёмном фоне."
+    },
+    "defaults": {
+      "color": "#ffffff",
+      "roughness": 0.79,
+      "metalness": 0,
+      "sheen": 0.49,
+      "sheenColor": "#ffffff",
+      "sheenRoughness": 0.48
+    },
+    "tintable": true,
+    "tileSizeCm": 25.295,
+    "sourceTileHeightCm": 38.36
+  },
+  {
+    "id": "studio-small-09",
+    "kind": "environment",
+    "license": {
+      "title": "Studio Small 09",
+      "author": "Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/studio_small_09",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "environment": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+        "filename": "environment.hdr",
+        "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45"
+      }
+    }
+  },
+  {
+    "id": "photo-studio-loft-hall",
+    "kind": "environment",
+    "license": {
+      "title": "Photo Studio Loft Hall",
+      "author": "Sergej Majboroda",
+      "sourceUrl": "https://polyhaven.com/a/photo_studio_loft_hall",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "environment": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/photo_studio_loft_hall_1k.hdr",
+        "filename": "environment.hdr",
+        "sha256": "2243ac7b3418e0f4ade3a39ebf29856e6c581134ce8e557d9e6464ff15459513"
+      }
+    }
+  },
+  {
+    "id": "bag-tote",
+    "kind": "accessory",
+    "category": "bag",
+    "name": {
+      "en": "Top-handle bag",
+      "uz": "Kalta dastali sumka",
+      "ru": "Сумка с короткими ручками"
+    },
+    "license": {
+      "title": "Handbag",
+      "author": "Innerscene Corp",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/handbag-e3e356ca",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://www.innerscene.com/api/library/handbag-e3e356ca/download",
+        "sha256": "7179677548df840070718d07de0014839d0b84384441f84aeee04a35b1c164fc"
+      }
+    }
+  },
+  {
+    "id": "sunglasses",
+    "kind": "accessory",
+    "category": "eyewear",
+    "name": {
+      "en": "Tortoiseshell sunglasses",
+      "uz": "Ola hoshiyali quyosh koʻzoynagi",
+      "ru": "Солнцезащитные очки в черепаховой оправе"
+    },
+    "license": {
+      "title": "Sunglasses",
+      "author": "Innerscene Corp",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/sunglasses-453a7394",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://www.innerscene.com/api/library/sunglasses-453a7394/download",
+        "sha256": "555710a2e1ea18f502b25a52d1810c771226b3088a407a759a1d55a006e0861b"
+      }
+    }
+  },
+  {
+    "id": "atelier-dress-form",
+    "kind": "mannequin",
+    "category": "dress-form",
+    "name": {
+      "en": "Studio dress form",
+      "uz": "Tikuvchilik manekeni",
+      "ru": "Портновский манекен"
+    },
+    "license": {
+      "title": "Female Dress Form Mannequin",
+      "author": "Innerscene Corp",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/female-dress-form-mannequin-365616e7",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Optimised GLB resources, encoded embedded images as WebP and rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://www.innerscene.com/api/library/female-dress-form-mannequin-365616e7/download",
+        "sha256": "d1ae4f2405c01ebc5a8940ff05b8f01f70e4226450d32c3c396998f8f948b64c"
+      }
+    }
+  },
+  {
+    "id": "shoe-leather",
+    "kind": "accessory",
+    "category": "shoe",
+    "name": {
+      "en": "Panelled sneaker",
+      "uz": "Panelli krossovka",
+      "ru": "Кроссовок с фигурными вставками"
+    },
+    "license": {
+      "title": "Materials Variants Shoe",
+      "author": "Shopify",
+      "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/MaterialsVariantsShoe",
+      "license": "CC-BY-4.0",
+      "attribution": "Materials Variants Shoe © 2021 Shopify. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/MaterialsVariantsShoe · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "modifications": "Optimised resources, converted textures to WebP, retained three colourways and rendered a thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/MaterialsVariantsShoe/glTF-Binary/MaterialsVariantsShoe.glb",
+        "sha256": "e1d7cb190382111e5a5b37b51e9a7f007f7eb2ab1b6185e0188e8d0a0d1265a7"
+      }
+    }
+  },
+  {
+    "id": "shirt-classic",
+    "kind": "garment",
+    "category": "shirt",
+    "name": {
+      "en": "Checked button-down shirt",
+      "uz": "Katak tugmali koʻylak",
+      "ru": "Клетчатая рубашка на пуговицах"
+    },
+    "license": {
+      "title": "Men's casual Shirt",
+      "author": "DineshThennarasan",
+      "sourceUrl": "https://sketchfab.com/3d-models/mens-casual-shirt-996c8d78905f433183ac368086580f82",
+      "license": "CC-BY-4.0",
+      "attribution": "Men's casual Shirt by DineshThennarasan (https://sketchfab.com/dineshthennarasan). https://sketchfab.com/3d-models/mens-casual-shirt-996c8d78905f433183ac368086580f82 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "modifications": "Normalised to a 72 cm sample and separated the two collar pieces from the body slot. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/d77892b9b88fbd7967754d6f022fe8fe2bec15a9/glbs/000-116/996c8d78905f433183ac368086580f82.glb",
+        "sha256": "e5114703d1d090d43b3ec1212deb1d84c8d3f75fb4c17e991894ae5bf00b87db"
+      }
+    },
+    "curate": {
+      "height": 0.72,
+      "hem": 0.83,
+      "slots": [
+        {
+          "name": "body",
+          "material": 1
+        },
+        {
+          "name": "collar",
+          "material": 1,
+          "mesh": "Pattern2D_(22589|21425)"
+        },
+        {
+          "name": "buttons",
+          "material": 0
+        },
+        {
+          "name": "front-panel",
+          "material": 2
+        },
+        {
+          "name": "button-detail",
+          "material": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "trousers-wide",
+    "kind": "garment",
+    "category": "trousers",
+    "name": {
+      "en": "Wide-leg denim trousers",
+      "uz": "Keng bichimli jinsi shim",
+      "ru": "Широкие джинсовые брюки"
+    },
+    "license": {
+      "title": "Baggy Pants FREE",
+      "author": "artemlevandovskiy24",
+      "sourceUrl": "https://sketchfab.com/3d-models/baggy-pants-free-5a9b5a0ce4944cad97fc9e2d6ddfc6a4",
+      "license": "CC-BY-4.0",
+      "attribution": "Baggy Pants FREE by artemlevandovskiy24 (https://sketchfab.com/artemlevandovskiy24). https://sketchfab.com/3d-models/baggy-pants-free-5a9b5a0ce4944cad97fc9e2d6ddfc6a4 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "modifications": "Centred the sample and named its two actual material slots. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/d77892b9b88fbd7967754d6f022fe8fe2bec15a9/glbs/000-017/5a9b5a0ce4944cad97fc9e2d6ddfc6a4.glb",
+        "sha256": "0ccee4c3d3f7a364932438cd3b70a75a10fe94816b147132e6eaa4f36e1120e4"
+      }
+    },
+    "curate": {
+      "height": 1.135,
+      "hem": 0.055,
+      "slots": [
+        {
+          "name": "body",
+          "material": 0
+        },
+        {
+          "name": "button",
+          "material": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "dress-midi",
+    "kind": "garment",
+    "category": "dress",
+    "name": {
+      "en": "Wrap-front midi dress",
+      "uz": "Oldi oʻrama midi koʻylak",
+      "ru": "Платье миди с запахом"
+    },
+    "license": {
+      "title": "Marvelous Designer 11 | Midi Dress | CLO3D |",
+      "author": "Shift4cube",
+      "sourceUrl": "https://sketchfab.com/3d-models/marvelous-designer-11-midi-dress-clo3d-e8c089a085884d2aa4cdf2a567f4e206",
+      "license": "CC-BY-4.0",
+      "attribution": "Marvelous Designer 11 | Midi Dress | CLO3D | by Shift4cube (https://sketchfab.com/Shift4cube). https://sketchfab.com/3d-models/marvelous-designer-11-midi-dress-clo3d-e8c089a085884d2aa4cdf2a567f4e206 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "modifications": "Removed separate shoe geometry and scaled the garment to 111 cm. Body and secondary shell use separate material slots. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/d77892b9b88fbd7967754d6f022fe8fe2bec15a9/glbs/000-120/e8c089a085884d2aa4cdf2a567f4e206.glb",
+        "sha256": "7804f67bdc7dc988a973a094863a9a2049fff43ff2cee3a992a5cde360021a80"
+      }
+    },
+    "curate": {
+      "height": 1.11,
+      "hem": 0.44,
+      "slots": [
+        {
+          "name": "body",
+          "material": 0
+        },
+        {
+          "name": "trim",
+          "material": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "coat-tailored",
+    "kind": "garment",
+    "category": "coat",
+    "name": {
+      "en": "Belted gabardine trench",
+      "uz": "Belbogʻli gabardin trench",
+      "ru": "Габардиновый тренч с поясом"
+    },
+    "license": {
+      "title": "Trench coat, beige, with belt, on hanger",
+      "author": "Innerscene Corp",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/trench-coat-beige-with-belt-on-hanger-ae7f9051",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Removed the wooden hanger and hook, named the garment materials, normalised height and rendered in the studio."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://www.innerscene.com/api/library/trench-coat-beige-with-belt-on-hanger-ae7f9051/download",
+        "sha256": "57c5d6d2e1a1e2d7d63786f848e548af6d0ed38b6fc5a58bc6c58dae52a46d81"
+      }
+    },
+    "curate": {
+      "height": 1.08,
+      "hem": 0.47,
+      "slots": [
+        {
+          "name": "shell",
+          "material": 1
+        },
+        {
+          "name": "buttons",
+          "material": 0
+        },
+        {
+          "name": "buckle",
+          "material": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "jacket-tailored",
+    "kind": "garment",
+    "category": "jacket",
+    "name": {
+      "en": "Two-button tailored blazer",
+      "uz": "Ikki tugmali klassik pidjak",
+      "ru": "Приталенный пиджак на двух пуговицах"
+    },
+    "license": {
+      "title": "Tailored blazer on hanger",
+      "author": "Innerscene Corp",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/tailored-blazer-on-hanger-8c46001f",
+      "license": "CC0-1.0",
+      "attribution": null,
+      "modifications": "Removed the wooden hanger and hook, named the garment materials, normalised height and rendered in the studio."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://www.innerscene.com/api/library/tailored-blazer-on-hanger-8c46001f/download",
+        "sha256": "b16aa6b370a8515d6a200552065592b2b9fdab20e993e58f376534f17fcd3990"
+      }
+    },
+    "curate": {
+      "height": 0.77,
+      "hem": 0.78,
+      "slots": [
+        {
+          "name": "shell",
+          "material": 3
+        },
+        {
+          "name": "buttons",
+          "material": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "puffer-quilted",
+    "kind": "garment",
+    "category": "puffer",
+    "name": {
+      "en": "Quilted zip jacket",
+      "uz": "Qavilgan fermuarli kurtka",
+      "ru": "Стёганая куртка на молнии"
+    },
+    "license": {
+      "title": "Puffer Jacket",
+      "author": "oluwaphemi",
+      "sourceUrl": "https://sketchfab.com/3d-models/puffer-jacket-7d95660645834760a0a638775e5fe4a7",
+      "license": "CC-BY-4.0",
+      "attribution": "Puffer Jacket by oluwaphemi (https://sketchfab.com/oluwaphemi). https://sketchfab.com/3d-models/puffer-jacket-7d95660645834760a0a638775e5fe4a7 · CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+      "modifications": "Centred the garment and named its shell, ribbing and fastening slots. Optimised geometry resources and embedded maps, rendered a studio thumbnail."
+    },
+    "files": {
+      "model": {
+        "filename": "original.glb",
+        "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/d77892b9b88fbd7967754d6f022fe8fe2bec15a9/glbs/000-149/7d95660645834760a0a638775e5fe4a7.glb",
+        "sha256": "02012bc86d57896b8503b4a9261c87b8a1478f108030ec973b453fd5727014be"
+      }
+    },
+    "curate": {
+      "height": 0.76,
+      "hem": 0.92,
+      "slots": [
+        {
+          "name": "shell",
+          "material": 0
+        },
+        {
+          "name": "ribbing",
+          "material": 1
+        },
+        {
+          "name": "zip-pull",
+          "material": 2
+        },
+        {
+          "name": "zip-stop",
+          "material": 3
+        },
+        {
+          "name": "zip-teeth",
+          "material": 4
+        },
+        {
+          "name": "zip-slider",
+          "material": 5
+        },
+        {
+          "name": "zip-tape",
+          "material": 6
+        }
+      ]
+    }
+  }
+]

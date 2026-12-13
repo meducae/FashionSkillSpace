@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getBrief, listBrands } from "@/features/shell/data";
-import { Eyebrow, Frame } from "@/features/shell/editorial";
+import { Frame } from "@/features/shell/editorial";
 import { routes } from "@/features/shell/routes";
 import { StatusPage } from "@/features/shell/status-page";
 import { getPublicViewer } from "@/features/shell/viewer";
@@ -24,7 +24,6 @@ export default async function NewBriefPage({
   if (viewer.brandIds.length === 0) {
     return (
       <StatusPage
-        eyebrow={t("new.eyebrow")}
         title={t("notRep.title")}
         body={t("notRep.body")}
         actions={[{ label: t("header.findBrief"), href: routes.briefs, primary: true }]}
@@ -45,9 +44,9 @@ export default async function NewBriefPage({
 
   return (
     <Frame className="pt-10 pb-10 lg:pt-14">
-      <Eyebrow>{continuing ? `${t("new.eyebrow")} · ${t("new.draftLoaded")}` : t("new.eyebrow")}</Eyebrow>
+      {continuing ? <p className="text-ui-md text-ink-2">{t("new.draftLoaded")}</p> : null}
       <div className="mt-3 mb-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-        <h1 className="font-display text-display-lg font-light lg:col-span-7">{t("new.title")}</h1>
+        <h1 className="font-display text-display-lg font-bold lg:col-span-7">{t("new.title")}</h1>
         <p className="max-w-[56ch] text-body-md text-ink-2 lg:col-span-5">{t("new.lede")}</p>
       </div>
       <BriefWriter

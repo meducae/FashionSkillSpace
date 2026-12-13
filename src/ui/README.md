@@ -68,6 +68,22 @@ import { buttonStyles } from "@/ui/button-styles";                 // style a pl
 | Locale | `LocaleSwitcher` | UZ · RU · EN via the `setLocale` server action + `router.refresh()` |
 | Utils | `swatchRing` (1px inset ring for every colour chip), `cx`, `buttonStyles`, `fieldLayout`, `fieldShell`, `formatShortcut`, `parseShortcut`, `ariaKeyShortcuts`, `matchShortcut`, `usePlatform`, `scrubValue`, `toHex` | |
 
+## v2 Soft UI (redesign brief §06–§07, D-components-9)
+
+- Radii come from identity's `--radius-*` tokens via density-aware `--ui-r-*` variables. Use `rounded-(--ui-r-field)`
+  etc. in feature code that needs to match a control.
+- Tonal fills: `bg-(color:--ui-tone-1..4)` (ink mixed into transparency) instead of outlines.
+- Buttons: primary (ink pill) · secondary (tonal) · tertiary/quiet · danger · danger-strong (confirm only) ·
+  **contextual** (toolbars).
+- **FloatingToolbar** (`glass` default) · **ContextualToolbar** (`isOpen`, `contextKey`) · **MaterialTile**
+  (inside `GridListItem indicator="content"`; `tint` previews a tintable fabric in the part's colour by multiplying
+  the thumbnail).
+- Tabs: `TabList variant="segmented"` (default) | `"underline"`. Popover: `shape="menu" | "popover"`.
+- `.ui-glass`: identity's `--a-glass` tint; ONLY for controls floating over the 3D viewport or photography.
+- Primary = inverse pill (warm off-white on dark planes); secondary = surface-2 fill; fields = surface-2, no border.
+- **DemoDataBadge** = the one sample-data marker (D-019): the inline word "Demo" at the metadata line's size, a button
+  that explains sample data in a popover. Put it inside the metadata line of every seeded record.
+
 ## Design-system alignment (docs/design-system.md v1)
 
 Radii are sm for controls and pill for segmented toggles. Control boundaries are line-strong (workspace fields: a

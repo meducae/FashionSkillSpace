@@ -37,6 +37,8 @@ export interface AiSource {
   context(request: AiRunRequest): Promise<AiContextSummary>;
   accept(proposalId: string, note?: string): Promise<{ proposal: AiProposalView; version: VersionSummary }>;
   reject(proposalId: string, reason?: string): Promise<AiProposalView>;
+  /** Undo an applied suggestion (restores the reviewed version as a new version on the same line). */
+  undo(proposalId: string, note: string): Promise<{ proposal: AiProposalView; version: VersionSummary }>;
   pin(runId: string, observationId: string, anchor: AnnotationAnchor | null): Promise<{ noteId: string; noteNumber: number; created: boolean }>;
   /** Live updates for one run. Returns an unsubscribe function. `onError` → callers fall back to polling. */
   subscribe(runId: string, onUpdate: (update: RunStreamUpdate) => void, onError: () => void): () => void;
@@ -87,6 +89,7 @@ export const networkSource: AiSource = {
         json: reason ? { reason } : {},
       })
     ).proposal,
+  undo: (proposalId, note) => request(`/api/ai/proposals/${encodeURIComponent(proposalId)}/undo`, { method: "POST", json: { note } }),
   pin: (runId, observationId, anchor) =>
     request(`/api/ai/runs/${encodeURIComponent(runId)}/observations/${encodeURIComponent(observationId)}/note`, {
       method: "POST",

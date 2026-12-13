@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { decodeHandle } from "@/features/folio/handle";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import { SKILLS, type SkillId } from "@/contracts/skills";
 import { BriefOutcomes, CreditsMasthead } from "@/features/folio/credits-and-briefs";
 import { EvidenceLedger } from "@/features/folio/evidence-ledger";
@@ -9,7 +9,7 @@ import { FolioMasthead } from "@/features/folio/masthead";
 import { SelectedWork } from "@/features/folio/selected-work";
 import { SkillBands } from "@/features/folio/skill-bands";
 import { computeStanding, creditNameIndex, evidenceForSkill } from "@/features/folio/standing";
-import { getFolio } from "@/features/shell/data";
+import { getBrief, getFolio } from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
 import { RetryButton } from "@/features/shell/retry-button";
 import { StatusPage } from "@/features/shell/status-page";
@@ -47,7 +47,6 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
     return (
       <>
         <StatusPage
-          eyebrow={t("masthead.eyebrow")}
           title={t("error")}
           body={ts("body")}
           actions={[]}
@@ -81,6 +80,30 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
     }),
   );
 
+  // Step 10 of the core workflow: approved work is evidence at once; the piece itself waits for the brief's IP terms.
+  const published = new Set(data.portfolio.map((p) => p.version.id));
+  const waiting = data.evidence.filter(
+    (e) => e.kind === "approved_version" && !e.redacted && e.brief && e.version && !published.has(e.version.id),
+  );
+  const [format, requestTime, briefs] = await Promise.all([
+    getFormatter(),
+    getNow(),
+    Promise.all([...new Set(waiting.map((e) => e.brief!.id))].map((id) => getBrief(id))),
+  ]);
+  const pendingByBrief = new Map(
+    briefs.flatMap((r) => {
+      const b = r.ok ? r.data : null;
+      if (!b || b.portfolioPolicy !== "after_decision") return [];
+      const decided = b.status === "closed" || (b.decisionAt !== null && new Date(b.decisionAt).getTime() <= requestTime.getTime());
+      if (decided) return [];
+      const date = b.decisionAt ? format.dateTime(new Date(b.decisionAt), { day: "numeric", month: "short", year: "numeric" }) : "—";
+      return [[b.id, { house: b.brand.name, date }] as const];
+    }),
+  );
+  const awaitingDecision = Object.fromEntries(
+    waiting.flatMap((e) => (pendingByBrief.has(e.brief!.id) ? [[e.id, pendingByBrief.get(e.brief!.id)!] as const] : [])),
+  );
+
   return (
     <>
       <FolioMasthead folio={data} standing={standing} isOwner={isOwner} />
@@ -89,7 +112,7 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
           <ul className="flex min-w-max items-center gap-8 py-3">
             {SECTIONS.map((s) => (
               <li key={s}>
-                <a href={`#${s}`} className="text-ui-sm tracking-caps text-ink-2 uppercase hover:text-ink">
+                <a href={`#${s}`} className="rounded-control text-ui-md text-ink-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus">
                   {t(`nav.${s}`)}
                 </a>
               </li>
@@ -102,7 +125,7 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
         <div className="border-t border-line">
           <SkillBands skills={data.skills} handle={data.user.handle} activeSkill={activeSkill} />
         </div>
-        <EvidenceLedger evidence={ledger} handle={data.user.handle} activeSkill={activeSkill} />
+        <EvidenceLedger evidence={ledger} handle={data.user.handle} activeSkill={activeSkill} awaitingDecision={awaitingDecision} />
         <div className="grid grid-cols-1 gap-x-12 border-t border-line lg:grid-cols-2">
           <CreditsMasthead credits={data.credits} />
           <BriefOutcomes briefs={data.briefs} />

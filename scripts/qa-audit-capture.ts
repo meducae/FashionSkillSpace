@@ -10,6 +10,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { chromium, type Browser, type BrowserContext } from "@playwright/test";
+import { DEMO } from "../src/seed/content";
+
+// Ids from atelier-product's DEMO role names (the seeded story), never literal dev keys.
+const H = (userId: string) => userId.replace(/^u-/, "");
+const PROJECT = `/projects/${DEMO.project}`;
+const ATELIER = `${PROJECT}/atelier/${DEMO.mainPiece}`;
 
 const BASE = (process.argv[2] ?? "http://127.0.0.1:3006").replace(/\/$/, "");
 const OUT = path.resolve(process.argv[3] ?? ".sessions/shots/audit-v1");
@@ -34,23 +40,23 @@ const SHOTS: Shot[] = [
   { id: "landing", path: "/", as: null },
   { id: "discover", path: "/discover", as: null },
   { id: "briefs", path: "/briefs", as: null },
-  { id: "brief-detail", path: "/briefs/b-tola-ss27", as: null },
+  { id: "brief-detail", path: `/briefs/${DEMO.brief}`, as: null },
   { id: "houses", path: "/houses", as: null },
   { id: "house-detail", path: "/houses/tola", as: null },
-  { id: "folio", path: "/u/nilufar", as: null },
+  { id: "folio", path: `/u/${H(DEMO.designer)}`, as: null },
   { id: "credits", path: "/credits", as: null },
   { id: "signin", path: "/signin", as: null },
   { id: "signup", path: "/signup", as: null },
   { id: "not-found", path: "/qa-audit-missing", as: null },
   { id: "studio-signed-out", path: "/studio", as: null },
   // designer
-  { id: "designer-studio", path: "/studio", as: "nilufar" },
-  { id: "designer-project", path: "/projects/p-tola-city-dress", as: "nilufar" },
-  { id: "designer-atelier", path: "/projects/p-tola-city-dress/atelier/d-city-dress", as: "nilufar" },
+  { id: "designer-studio", path: "/studio", as: H(DEMO.designer) },
+  { id: "designer-project", path: PROJECT, as: H(DEMO.designer) },
+  { id: "designer-atelier", path: ATELIER, as: H(DEMO.designer) },
   {
     id: "designer-atelier-ai",
-    path: "/projects/p-tola-city-dress/atelier/d-city-dress",
-    as: "nilufar",
+    path: ATELIER,
+    as: H(DEMO.designer),
     prepare: async (page) => {
       await page.getByRole("tab", { name: "AI" }).click({ timeout: 10_000 }).catch(() => undefined);
       await page.waitForTimeout(800);
@@ -58,24 +64,24 @@ const SHOTS: Shot[] = [
   },
   {
     id: "designer-atelier-notes",
-    path: "/projects/p-tola-city-dress/atelier/d-city-dress",
-    as: "nilufar",
+    path: ATELIER,
+    as: H(DEMO.designer),
     prepare: async (page) => {
       await page.getByRole("tab", { name: /^Notes/ }).click({ timeout: 10_000 }).catch(() => undefined);
       await page.waitForTimeout(800);
     },
   },
-  { id: "designer-brief-submit", path: "/briefs/b-tola-ss27", as: "nilufar" },
-  { id: "designer-folio-own", path: "/u/nilufar", as: "nilufar" },
+  { id: "designer-brief-submit", path: `/briefs/${DEMO.brief}`, as: H(DEMO.designer) },
+  { id: "designer-folio-own", path: `/u/${H(DEMO.designer)}`, as: H(DEMO.designer) },
   // art director
-  { id: "ad-studio", path: "/studio", as: "akmal" },
-  { id: "ad-review-open", path: "/projects/p-tola-city-dress/reviews/r-city-2", as: "akmal" },
-  { id: "ad-review-approved", path: "/projects/p-tola-city-dress/reviews/r-city-1", as: "akmal" },
+  { id: "ad-studio", path: "/studio", as: H(DEMO.artDirector) },
+  { id: "ad-review-open", path: `${PROJECT}/reviews/${DEMO.mainPieceReview}`, as: H(DEMO.artDirector) },
+  { id: "ad-review-approved", path: `${PROJECT}/reviews/${DEMO.mainPieceReview}`, as: H(DEMO.artDirector) },
   // brand representative
-  { id: "brand-studio", path: "/studio", as: "rustam" },
-  { id: "brand-brief-writer", path: "/studio/briefs/new", as: "rustam" },
-  { id: "brand-talent", path: "/studio/talent", as: "rustam" },
-  { id: "brand-brief-submissions", path: "/briefs/b-tola-ss27", as: "rustam" },
+  { id: "brand-studio", path: "/studio", as: H(DEMO.talentLead) },
+  { id: "brand-brief-writer", path: "/studio/briefs/new", as: H(DEMO.talentLead) },
+  { id: "brand-talent", path: "/studio/talent", as: H(DEMO.talentLead) },
+  { id: "brand-brief-submissions", path: `/briefs/${DEMO.brief}`, as: H(DEMO.talentLead) },
   // internal specimen boards (dev only)
   { id: "internal-design", path: "/internal/design", as: null },
   { id: "internal-ai", path: "/internal/ai", as: null },

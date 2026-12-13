@@ -10,6 +10,7 @@ import type {
 } from "@/contracts/domain";
 import type { DescribeContext } from "../changes/describe";
 import type { LibraryFabric, LibraryItem, WorkspaceBootstrap } from "./types";
+import { displayPartName, type PartNameDictionary } from "./part-name";
 
 export interface Lookups {
   parts: AssetPart[];
@@ -26,8 +27,10 @@ export interface Lookups {
   localized(text: { en: string; uz: string; ru: string }): string;
 }
 
-export function buildLookups(boot: WorkspaceBootstrap, locale: Locale): Lookups {
-  const parts = [...boot.baseAsset.manifest.parts].sort((a, b) => a.materialIndex - b.materialIndex);
+export function buildLookups(boot: WorkspaceBootstrap, locale: Locale, partNames: PartNameDictionary = {}): Lookups {
+  const parts = [...boot.baseAsset.manifest.parts]
+    .sort((a, b) => a.materialIndex - b.materialIndex)
+    .map((p) => ({ ...p, name: displayPartName(p.name, p.id, partNames) }));
   const partMap = new Map(parts.map((p) => [p.id, p]));
   const fabrics = new Map(boot.library.fabrics.map((f) => [f.id, f]));
   const byAsset = new Map<string, LibraryItem>();

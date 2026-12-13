@@ -36,7 +36,24 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-019 | S2 | atelier-uiws | verified | Alternative switcher: accessible name "Switch alternative" omits the visible "The Line" (WCAG 2.5.3) |
 | QA-020 | S2 | atelier-uipub | fixed | Account menu button: name "Account menu" omits its visible monogram initials (every signed-in page, WCAG 2.5.3) |
 | QA-021 | S2 | atelier-uiws | fixed | Project line board: piece link named "Open {title} in the atelier" excludes its visible text (WCAG 2.5.3) |
-| QA-022 | S3 | atelier-uipub | open | Missing briefs, houses and Folio handles answer 200 (soft 404): route-level loading.tsx streams before notFound() |
+| QA-022 | S3 | atelier-uipub | verified | Missing briefs, houses and Folio handles answer 200 (soft 404): route-level loading.tsx streams before notFound() |
+| QA-023 | S2 | atelier-uiws | verified | Studio v2: Background colour button named "Background" without its visible value (WCAG 2.5.3) |
+| QA-024 | S2 | atelier-uipub (+ identity) | verified | Footer v2 regression: light footer keeps `text-ink-inverse/55` → 4.18:1 on every public page |
+| QA-025 | S2 | atelier-components (+ identity) | verified | v2 inactive Tabs text #58606a at 4.45:1 (studio panels use these tabs) |
+| QA-026 | S2 | atelier-ai | verified | AI composer v2: option captions at 50 % opacity (contrast) and 22 px-tall buttons (WCAG 2.2 target size) |
+| QA-027 | S2 | atelier-uipub (+ platform) | verified | Studio "Needs your attention" never updates live: a new sign-off request appears only after a reload (demo scene 2) |
+| QA-028 | S2 | atelier-uiws (+ lead: i18n `now`) | verified | Hydration mismatch on the project page: relative times computed with `new Date()` during render |
+| QA-029 | S3 | atelier-uiws (+ codex-assets) | verified | New piece dialog renders `<img src="">` for library garments without a thumbnail |
+| QA-030 | S1 (release) | codex-engine (via lead) | open | Production build fails type-check: `src/app/internal/3d-lab/fixture/route.ts:27` TS2345 |
+| QA-031 | S3 | atelier-uipub | open | `shadow-sm` produces no CSS in the v2 theme (briefs index, Discover filter bar) |
+| QA-032 | S2 | atelier-ai | fixed | Composer send button ("Review V{n}") shows no visible keyboard focus |
+| QA-033 | S2 | codex-engine (via lead) | open | 3D stage v2 `src/three/stage.tsx:29,67`: React hooks errors (mutating a local after render, reading refs during render) |
+| QA-034 | S2 | atelier-uiws | verified | Version timeline card: name "V1 by …" while the visible text is "No preview yet" (WCAG 2.5.3) |
+| QA-035 | S1 (demo) | codex-engine (via lead) | open | Engine reports `webgl_unavailable` where WebGL2 works: no 3D in any automated browser; the landing band silently disappears |
+| QA-036 | S1 (release) | atelier-uiws + lead | open | The atelier's 3D viewport is the dev stub by default (flat colour rectangles, "Dev viewport stub · engine pending"); the engine loads only with `?engine` |
+| QA-037 | S2 | atelier-uiws | verified | Review page header at 390: breadcrumb collapses to "C… / L… / L…" and "Open in the atelier →" wraps onto 4 lines under the site header |
+| QA-038 | S3 | atelier-uipub | verified | Phone: Discover tabs and Briefs role filters are clipped at the edge ("H…", "Stylis…") with no cue that the row scrolls |
+| QA-039 | S3 | atelier-components | verified | `src/ui/kbd.tsx:55` uses an arbitrary radius `rounded-[0.45em]`, the only raw radius in src (new scan rule ui/raw-radius) |
 
 ---
 
@@ -355,7 +372,7 @@ unavailable" with the real reason and no answer at all.
 - **Fix:** the same as QA-015. Move the visible text out of the link into a sibling overlay, or drop the aria-label and
   add sr-only text after the visible title.
 
-### QA-022 · S3 · atelier-uipub · open — soft 404s on /briefs/[id], /houses/[slug], /u/[handle]
+### QA-022 · S3 · atelier-uipub · verified — soft 404s on /briefs/[id], /houses/[slug], /u/[handle]
 
 - **Repro:** `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3006/u/nope-qa` → 200 (likewise `/briefs/b-nope-qa`,
   `/houses/nope-qa`). New smoke tests: `npx playwright test e2e/smoke.spec.ts -g "real 404"`.
@@ -363,3 +380,208 @@ unavailable" with the real reason and no answer at all.
   (the same mechanism as QA-016). No privacy leak: a draft brief and a missing one look the same.
 - **Fix:** as uiws did for QA-016, resolve existence and visibility in the segment's `layout.tsx` (above the loading
   boundary) and call `notFound()` there, or replace the route-level loading.tsx with an inner `<Suspense>`.
+
+**QA-022 verified 2026-12-13 (curl on :3006):** /u/nope-qa, /briefs/b-nope-qa and /houses/nope-qa → 404; real pages → 200.
+**Open-redirect fix (uipub, from an independent review) verified:** signed in, `/signin?next=` with `/.//evil.com`,
+`/a/..//evil.com`, `/%2e//evil.com`, `//evil.com` or `https://evil.com` → 307 to `/studio` (same origin), never off-site.
+
+**Open at 02:00 (QA paused, usage limit):** the redesign audit `docs/qa/redesign-audit.md` is not written yet. Screens
+and metrics are captured by `npx tsx scripts/qa-audit-capture.ts` into `.sessions/shots/audit-v1/` (+ `metrics.json`).
+`e2e/demo-flow.spec.ts` part A and B1–B2 pass; B3 has been hardened (tab hydration retry) but not re-run; B4–B6 have
+not run yet.
+
+### QA-023 · S2 · atelier-uiws · verified — studio v2: the Background button lost its value from the name
+
+- **Repro:** `npx playwright test e2e/workspace.spec.ts -g accessibility` → axe `label-content-name-mismatch` (serious) on
+  the inspector's Background colour button: `aria-label="Background"`, visible text "#d8d5cf". The v1 name was
+  "Background #d8d5cf".
+- **Fix:** include the visible value in the name (`aria-label={`${t("background")} ${hex}`}`), or drop the aria-label
+  and let the label + value form the name. Check the other swatch buttons (part colour, sheen colour) for the same pattern.
+
+### QA-024 · S2 · atelier-uipub (+ identity) · verified — footer contrast regression on every public page
+
+- **Repro:** `npx playwright test e2e/a11y.spec.ts` → 16+ failures, all axe `color-contrast` (serious) in the footer:
+  `text-ink-inverse/55` renders `#737271` on `#f2efe9` (4.18:1) for "Built for the Fashion × IT × AI Hackathon…" and
+  for the footer's UZ · RU · EN buttons.
+- **Cause:** the footer background is now light (v2), but its text still uses the inverse ink at 55 % opacity, which was
+  meant for the dark footer.
+- **Fix:** use a text token for the light surface (`text-ink-2`, or `text-ink-3` ≥ 4.5:1), not `ink-inverse/…`. Per
+  copy-v2 the hackathon line is removed anyway (audit X12).
+
+**QA-023 verified 2026-12-13 06:40:** the Background and part Colour buttons are named label + visible value; axe is clean
+on the studio v2 (`workspace.spec.ts`, 7/7).
+
+**QA-024 verified 2026-12-13 07:00:** the footer sits on the page's obsidian surface with ink-2 links; the hackathon line,
+slogan and notes are gone. axe is clean on every public page, desktop and phone, including landing v2. Review integrity:
+`e2e/review.spec.ts` 4/4 (no self-review, a designer can't sign off, an approval scores every criterion, a decided review is closed).
+
+### QA-025 · S2 · atelier-components (+ identity) · verified — inactive tab text below 4.5:1
+- **Repro:** `npx playwright test e2e/a11y.spec.ts -g "design kit"` → axe `color-contrast` (serious): inactive Tabs
+  ("Notes", "History") render `#58606a` at 4.45:1. The studio's panel tabs (Inspector / Notes / AI) use the same
+  component. The danger button's pressed state on the design kit also fails again.
+- **Fix:** an inactive-tab token at ≥ 4.5:1 on the panel surface (or `ink-2`), and re-check the danger pressed mix
+  against the v2 palette.
+
+### QA-026 · S2 · atelier-ai · verified — AI v2: low-contrast captions and small targets
+- **Repro:** `npx playwright test e2e/a11y-app.spec.ts -g "AI specimen"` → axe `color-contrast` on material option
+  captions (`opacity-50` on unselected options, e.g. "Stone georgette lining"), and `target-size` (serious, WCAG 2.2
+  2.5.8) on observation buttons that are 22 px tall.
+- **Fix:** show unselected options at full text contrast (mark the selection with a ring or tick, not by fading the
+  others), and give the observation buttons ≥ 24 px height (padding) or enough spacing.
+
+**QA-025, QA-026 verified 2026-12-13 07:40:** `/internal/design` and `/internal/ai` pass axe with no serious or critical
+violations. The keyboard check passes on every app page (`a11y.spec.ts` + `a11y-app.spec.ts`, 45/45 with `studio.spec.ts`).
+**Workflow step 2c verified:** `e2e/studio.spec.ts`: Studio → New project → Create → lands on the project page, owned by
+the designer, private by default, listed in the studio after refresh.
+
+### QA-027 · S2 · atelier-uipub (+ platform) · verified — the studio's attention list is not live
+- **Expected (product, workflow step 7a, demo scene 2):** when Nilufar requests sign-off, Akmal's Studio "Needs your
+  attention" lists it live, without a reload.
+- **Actual:** no studio code subscribes to anything. There is no `useProjectEvents`, no polling, and `router.refresh()`
+  runs only after the user's own actions (`src/features/studio/*`). The e2e step passed at 19 s only because `next dev` hot
+  reload re-rendered the page while other sessions edited files. On `next start` the request never appears without a reload.
+- **Fix options:** (a) a small client island on /studio that calls `router.refresh()` every ~10 s while the tab is
+  visible (cheap and honest); (b) a viewer-scoped SSE channel from platform (`/api/me/events`: review.requested,
+  note.created, invitation.created) with refresh-on-event. Either way, re-enable the test with `QA_STUDIO_LIVE=1`.
+
+### QA-028 · S2 · atelier-uiws (+ lead) · verified — hydration mismatch from relative times
+- **Repro:** `npx playwright test e2e/new-piece.spec.ts` → React "Hydration failed because the server rendered text didn't
+  match the client": server `" · Nilufar Rashidova · 1 second ago"`, client `"2 seconds ago"`. The tree is re-rendered on
+  the client (console error, a flash on slower machines).
+- **Where:** `src/features/project/components/Sections.tsx:62,176,259-267`, where `format.relativeTime(x, new Date())` runs during render.
+- **Fix:** one `now` for server and client. Use next-intl's `useNow()`, with `now` set once per request in
+  `src/i18n/request.ts` (lead) so the provider passes the same instant to the client. Or render relative times inside
+  `<time suppressHydrationWarning>` and refresh them after mount. Check the studio and review pages for the same pattern.
+
+### QA-029 · S3 · atelier-uiws (+ codex-assets) · verified — empty image src in the New piece dialog
+- **Repro:** the same spec → console "An empty string was passed to the src attribute" (the browser re-requests the page).
+- **Where:** `src/features/project/components/CreatePieceDialog.tsx:153` `<img src={g.thumbnail}>`; the dev fixture garment
+  has `thumbnail: ""`.
+- **Fix:** render a neutral placeholder tile when `thumbnail` is empty (component), and give library entries real
+  thumbnails (catalog).
+
+**QA-027 verified 2026-12-13 08:20 (dev server + code review; production run blocked by QA-030):**
+`src/features/studio/live-refresh.tsx` refreshes every 10 s while the tab is visible and at once on focus or visibility
+(de-duplicated within 1.5 s). `rehearsal.spec.ts` 7a: a request appeared after **8.5 s** of passive polling and
+**95 ms** after a focus event. A dev-server hot reload cannot produce a 95 ms response to a focus event. Re-run on
+`QA_SERVER=prod` once QA-030 is fixed.
+**QA-028, QA-029 verified 2026-12-13 08:20:** `e2e/new-piece.spec.ts` 2/2 with no console or hydration errors.
+Correction (uiws): the mismatch came from `LineBoard.tsx` (a client component), not `Sections.tsx` (server components). The
+fix is a shared `<RelativeTime>` (`<time suppressHydrationWarning>` + `useNow`) with "just now" under 45 s.
+
+### QA-030 · S1 for release · codex-engine (via lead) · open — production build fails
+- **Repro:** `QA_SERVER=prod npx playwright test …` (or `NEXT_DIST_DIR=.next-<you> npx next build`) → "Failed to type check":
+  `src/app/internal/3d-lab/fixture/route.ts(27,154): TS2345 Argument of type 'Uint32Array<ArrayBufferLike> |
+  Float32Array<ArrayBufferLike>' is not assignable to parameter of type 'TypedArray | null'`.
+- **Impact:** no production build (release checklist A9), so the realtime checks can't be verified on `next start`.
+- **Fix:** narrow the buffer type at the call (`new Float32Array(arr)` / `new Uint32Array(arr)` copies onto an
+  `ArrayBuffer`, or `arr as Float32Array<ArrayBuffer>`). It's a dev-only internal route, so even excluding it from the
+  build is acceptable.
+- **Build warnings (S3):** `src/app/credits/page.tsx:21` and `src/server/ai/codex/runner.ts:282` use dynamic filesystem
+  paths that make Turbopack trace the whole project into the server output. Scope the paths (`/*turbopackIgnore: true*/`
+  or a static sub-folder).
+
+**Baseline 13 Dec 08:50 (`npx playwright test`, dev seed, fresh QA server):** 117 passed, 10 skipped by design (rehearsal
+without `QA_SEED`, AI-unavailable mode, real-engine idle check), 2 failed. Those were the QA-032 focus failure and
+`submission.spec` assuming nothing was preselected (fixed in the spec: approved versions may be preselected). Static:
+tsc 1 error (QA-030), eslint 4 (QA-033), vitest 348/348, i18n 0, scan 4 (QA-031), contrast 0.
+
+### QA-033 · S2 · codex-engine (via lead) · open — React hooks errors in the 3D stage v2
+- `npm run lint`: `src/three/stage.tsx:29` react-hooks/immutability ("Cannot modify local variables after render
+  completes" / "This value cannot be modified") and `:67` react-hooks/refs ("Cannot access refs during render", twice).
+- **Risk:** a stage that reads refs or mutates captured locals during render can show stale lighting or camera state after
+  a re-render, which is exactly the kind of bug that makes "switch version" or "compare" show the wrong garment state.
+- **Fix:** move the mutation into an effect or `useFrame`, and read refs in effects or handlers, not during render.
+
+**QA-032 (13 Dec 09:05):** not reproducible by atelier-ai (the button already showed an outline ring plus the composer's
+focus-within ring). The likely cause was QA's 60 ms settle racing React Aria's focus-visible commit under full-suite load.
+The check now re-samples after 300 ms before failing. atelier-ai also added `nativeFocusRing` (CSS :focus-visible, no React
+commit needed). Verify on the next full run.
+
+### QA-034 · S2 · atelier-uiws · verified — timeline cards without a preview fail label-in-name
+- **Repro (product seed, real library):** `npx playwright test e2e/workspace.spec.ts -g accessibility` → axe
+  `label-content-name-mismatch` on a version card: `aria-label="V1 by Bekzod Hamidov, Nov 20, 2026, 11:00 AM"`, visible
+  text "No preview yet". It only shows on versions without renders, which is every product-seed version until the engine
+  captures previews.
+- **Fix:** don't put the fallback text inside the button. Show the version's colour strip from its design state (identity's
+  preferred fallback, honest and visual), or move "No preview yet" outside the button as a sibling overlay (as in QA-015).
+
+**Full run on the default seed (13 Dec 09:40; product content on the real library, 16 people, 362 events):** 121 passed,
+2 failed. The failures were QA-034 and the rehearsal's absolute "Emerging" precondition, now relative: evidence count +1,
+band never lower.
+
+### QA-035 · S1 for the demo (if it reproduces on the demo machine) · codex-engine (via lead) · open — engine can't create its renderer
+- **Repro:** render service (`http://127.0.0.1:3099/shot?url=…/internal/3d-lab&wait=selector:canvas`) → console
+  `ATELIER lab webgl_unavailable — WebGL2 renderer unavailable` (×5). In the same kind of browser,
+  `document.createElement("canvas").getContext("webgl2")` returns a context.
+- **Effect:** the landing's garment band mounts, fetches `v-ux-shirt-3`, receives the engine error and removes itself
+  silently, so the landing has no 3D in any automated browser. The atelier viewport, the idle-render test and preview
+  capture can't be verified by screenshot.
+- **Likely cause:** renderer creation options stricter than plain WebGL2 (e.g. `failIfMajorPerformanceCaveat: true`
+  rejects software or virtual GPUs).
+- **Asks:** log the underlying reason in `ViewportError.detail`; allow a degraded tier rather than refusing; the lead to
+  confirm 3D on the demo machine in a headed Chrome.
+
+**QA-034 verified 2026-12-13 10:05:** version cards hold no text inside the button (colour strip, or a hanger tile with a hover title). axe is clean on the workspace with product's real-library seed.
+
+### QA-036 · S1 for release · atelier-uiws (ViewportHost) + lead (engine sign-off) · open — the product workspace ships the dev stub
+- **Where:** `src/features/workspace/viewport/ViewportHost.tsx:21-24`. The workspace renders `DevViewportStub` unless the URL
+  has `?engine` ("TEMPORARY … Remove at the swap"). `src/features/shell/engine.ts` already declares `VIEWER_READY = true`,
+  so the landing treats the engine as ready while the atelier does not.
+- **Evidence:** every atelier capture (audit v1 and v2, `designer-atelier__1440.png`) shows the stub's flat part
+  rectangles; the e2e page snapshot reads "Dev viewport stub · engine pending". Its own header says it is "never shipped
+  as the product viewport".
+- **Why S1:** the brief's core promise is designing garments together in 3D. A judge opening the atelier sees coloured
+  rectangles and a dev label. This violates "no placeholder posing as the product".
+- **Fix:** the lead confirms the engine (QA-035 must be resolved or shown not to affect the demo machine), then uiws
+  makes `AtelierViewport` the default and removes the `?engine` switch. Until then the two flags must agree.
+
+**QA-036 status (13 Dec):** uiws re-tested with `?engine` on the real-library seed. `AtelierViewport` also fails
+(`webgl_unavailable` after its first render, with real WebGL2 present), and so does codex-engine's `/internal/3d-lab`. QA-036 is blocked
+on QA-035 (codex-engine via lead). uiws will make the engine the unconditional default and delete the `?engine` switch and
+the dev stub in one change once the lead confirms the engine.
+
+### QA-037 · S2 · atelier-uiws · verified — review page header breaks at phone width
+- **Repro:** `/projects/<id>/reviews/<reviewId>` at 390×844 (audit v3 `ad-review-open__390.png`). The breadcrumb items
+  truncate to one letter each ("C… / L… / L…"), and the status pill, "Demo" and "Open in the atelier →" share the row, so the
+  link wraps onto four lines and its first line ("Open") rises under the site header.
+- **Fix:** below `sm`, stack the row: breadcrumb on its own line (show only the parent, "← Look 01 — Overshirt"), then
+  status + Demo, then the link on one line; or move "Open in the atelier" into the page actions.
+
+### QA-038 · S3 · atelier-uipub · verified — horizontally scrolling rows give no scroll cue on phones
+- **Repro:** `/discover` and `/briefs` at 390 (audit v3). The tab group ("Everything · Briefs · Pieces · People · H…") and
+  the role filter row ("Any · Designer · … · Stylis…") end mid-word at the viewport edge. They do scroll, but nothing says so.
+- **Fix:** an edge fade (mask-image on the scroller) or let the last item be fully hidden past a visible gutter; or wrap
+  the role filters onto two lines on phones.
+
+**QA-037 verified 13 Dec:** at 390 the breadcrumb reads "Look 01 — Overshirt / Look 01 — Overshirt: sign-off". Status, Demo and
+"Open in the atelier →" sit on one line (link height 16 px, top 89 px, below the 57 px site header). One `main` landmark
+(uiws also removed a nested `<main>`). No horizontal overflow. Shot: `.sessions/shots/qa/review-390-head.png`.
+
+### QA-039 · S3 · atelier-components · verified — arbitrary radius in Kbd
+- `src/ui/kbd.tsx:55` `rounded-[0.45em]`. Identity's rule (design-system §5): radius values only from tokens. Use
+  `rounded-xs` (2px) or `rounded-sm` (4px). New scan rule `ui/raw-radius` (classes, inline `borderRadius`, CSS outside
+  `src/styles`; token fallbacks such as `var(--radius-control, 6px)` are allowed). Across `src` this is the only hit.
+
+**Radius sources per public page (1440, :3006, computed styles; `.sessions/qa/radius-probe.mjs`):** every value is a token.
+Landing 4 (button 14, pill, xs 2, control 12), Discover 5 (+ field 16), Briefs 3, brief detail 3, sign-in 5 (button, field,
+pill, xs, control), sign-up 4, Folio 4. What pushes pages over identity's 4: the shell's "Join" link uses `--radius-button`
+(14) while every other primary is a pill; `--radius-xs` (2) on the Demo marker and inline links; `--radius-control` (12) on
+initials avatars.
+
+**QA-038 verified 13 Dec:** at 390 the Discover tab row has a 24 px right-edge fade (`mask-image`) and `scroll-snap-type: x`.
+The last tab dissolves at the edge, so the row reads as scrollable. The /briefs role filters wrap onto two lines with every choice
+visible, with no horizontal scroller left. Page overflow is 0 on both. Shot: `.sessions/shots/qa/qa038-rows.png`.
+
+**Radius re-measure after uipub's pass (13 Dec, 1440, :3006):** landing 3, Discover 3, Briefs 2, brief detail 3, sign-in 3,
+sign-up 3, Folio 3. All tokens: pill (Join is a pill now, avatars are circles), field, control, and `xs` (2px), which
+comes only from components' Demo marker and Link focus radius. Identity's ruling: `xs`/`sm` are legacy and banned on v2
+surfaces, so the scan now warns on them. Current legacy uses: components 17 (incl. `ui/breadcrumbs.tsx` and the
+internal design kit), uiws 23 (project page: CreatePieceDialog, LineBoard, MentorVerification, PaletteStrip, Sections),
+ai 5 (cd-composer, cd-feedback). Arbitrary radii: 1 (QA-039, `ui/kbd.tsx`).
+
+**Radius sweep closed (13 Dec):** `scripts/qa-scan.ts` now reads the radius token names from `src/styles/globals.css`
+(17 tokens, including identity's new `--radius-mark: 6px` for elements under 28 px). `ui/raw-radius` reports 0 errors
+and 0 warnings across `src`. QA-039 is verified: `kbd.tsx` uses `rounded-mark`. Visible radii per public page (1440, :3006):
+landing 2, Discover 2, Briefs 1, brief detail 2, sign-in 2, sign-up 2, Folio 2, all from none/control/field/pill. Public
+regression run after uipub's pass (a11y, smoke, i18n, links): 40/40 passed.

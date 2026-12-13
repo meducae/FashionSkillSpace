@@ -13,14 +13,27 @@ import { historyProjects } from "./projects/history";
 import { SEED_CONTENT_SCHEMA, type SeedContent } from "./types";
 
 export { anchorFromHint } from "./anchors";
-export { LIBRARY_IDS_PROVISIONAL } from "./library-ids";
+export { LIBRARY_IDS_PROVISIONAL, LIBRARY_PROFILE } from "./library-ids";
 export type * from "./types";
 
 /** Keys the demo script and UI checks refer to. */
 export const DEMO = {
   project: "p-concrete-clay",
-  coat: "d-cc-coat",
-  coatOpenNote: "n-cc-coat-collar",
+  /** The piece the live demo edits (Look 01). Use these role names in specs, not literal keys. */
+  mainPiece: "d-cc-overshirt",
+  mainPieceLine: "a-cc-overshirt-line",
+  /** The version the AD asked to change; the live save becomes the next number on the Line. */
+  mainPieceReviewedVersion: "v-cc-overshirt-3",
+  mainPieceReview: "r-cc-overshirt-1",
+  mainPieceOpenNote: "n-cc-overshirt-collar",
+  /** The model's fit note resolved before the live approval (D-014 → fit assessment for the model). */
+  mainPieceFitNote: "n-cc-overshirt-fit",
+  model: "u-aziza",
+  approvedPiece: "d-cc-trousers",
+  /** @deprecated alias of mainPiece (kept for existing specs) */
+  coat: "d-cc-overshirt",
+  /** @deprecated alias of mainPieceOpenNote */
+  coatOpenNote: "n-cc-overshirt-collar",
   brief: "b-tashkent-modernism",
   talentBrief: "b-archive-tailoring",
   architectDraftBrief: "b-resort-2028",

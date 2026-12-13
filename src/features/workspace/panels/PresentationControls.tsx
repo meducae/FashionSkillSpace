@@ -61,7 +61,7 @@ export function PresentationControls({ compact = false }: { compact?: boolean })
           <button
             key={hex}
             type="button"
-            aria-label={`${t("inspector.background")} ${hex.toUpperCase()}`}
+            aria-label={hex.toUpperCase()}
             aria-pressed={p.background.toLowerCase() === hex}
             disabled={!editable}
             onClick={() => set({ background: hex })}
@@ -73,7 +73,7 @@ export function PresentationControls({ compact = false }: { compact?: boolean })
           />
         ))}
         <ColorSwatchButton
-          aria-label={t("inspector.background")}
+          aria-label={`${t("inspector.background")} ${p.background.toLowerCase()}`}
           value={p.background}
           isDisabled={!editable}
           size="sm"

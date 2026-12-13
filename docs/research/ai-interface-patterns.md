@@ -56,3 +56,15 @@ UI, stable ids, **"receipts" after a decision**, **no silent actions**.
 `CreativeDirectorPanel` (workspace, dark, ~320 px) · `ProjectArchitectPlan` (studio, light) · `TalentRecommendations`
 (studio, light) · `ChangeNoteSuggestion` (save dialog) · `AiRunIndicator` (top bar) · shared: `AiRunTimeline`,
 `AiContextChips`, `AiDroppedItems`, `AiUnavailable`, hooks `useAiRun` (per-run SSE with polling fallback), `useAiHealth`.
+
+## v2 — how the redesign brief §12 maps onto these patterns (13 Dec, D-ai-13)
+| §12 asks for | pattern borrowed (not the look) | ATELIER v2 |
+|---|---|---|
+| Soft expandable prompt composer | AI Elements `PromptInput` (auto-grow, attachments row, submit with status) | `CdComposer`: `rounded-composer` + `shadow-float`, auto-grows to 6 lines, ⌘/Ctrl+Enter, one send pill "Review V7". |
+| Contextual garment attachments | AI Elements `Attachments` / assistant-ui composer attachments | The chips ARE the request: renders (`withViews`), selected part (`focusPartId`), brief (`withBrief`). Removing one changes what is sent; removed chips stay addable. |
+| Material suggestions / visual alternatives | assistant-ui Tool UI: render a tool result as an interactive component, not text | `SuggestionCard`: library fabric thumbnails and swatches; alternatives on one part as a `RadioGroup` strip (keyboard arrows). Grouping is derived from the patches, never from model labels. |
+| Interactive colour palettes | Tool UI "human-in-the-loop" result components | Picking a swatch while comparing re-renders the 3D preview at once. |
+| Before / after previews | AI Elements `Artifact` / compare views | Compare in 3D with a Before / After toggle (live viewport render; "Before" = the version as saved). |
+| Apply / reject, reversible | Tool UI approve/deny with a receipt | Apply = attributed version (one click); Undo = restore version; receipts "Applied as V8 · Undo" / "undone in V9" / "Rejected". |
+| Real execution states | AI Elements `Task`/`Reasoning` status, assistant-ui running indicators | `LiveStatus`: ember dot only while queued/running, the real active step, elapsed (not announced every second), Cancel; full step list on demand. |
+| Structured, short feedback | Tool UI structured result over prose | One-line observations (tone dot + ≤60-char title) with part and view chips; detail and score rationale on demand. |

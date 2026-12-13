@@ -38,6 +38,7 @@ export function TalentAi({
 
   return (
     <TalentRecommendations
+      hideTitle
       briefId={briefId}
       candidateIds={candidateIds.slice(0, 12)}
       shortlistedIds={shortlisted}

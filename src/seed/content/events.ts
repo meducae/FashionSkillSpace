@@ -36,7 +36,7 @@ export const mentorVerifications: SeedMentorVerification[] = [
     learnerKey: P.nilufar,
     mentorKey: P.gulchehra,
     projectKey: "p-ustaxona-capstone",
-    versionKey: "v-ux-coat-3",
+    versionKey: "v-ux-shirt-3",
     role: "designer",
     skills: ["colour_direction", "silhouette_design"],
     statement:
@@ -90,7 +90,7 @@ export const invitations: SeedInvitation[] = [
     inviteeKey: P.sevara,
     invitedByKey: P.freja,
     roles: ["designer"],
-    message: "Sevara, your Second Life coat goes into production this season. Would you take on Archive Tailoring with us?",
+    message: "Sevara, your Second Life trousers go into production this season. Would you take on Archive Tailoring with us?",
     status: "accepted",
     at: "2026-12-06T10:00:00+05:00",
     respondedAt: "2026-12-07T09:00:00+05:00",

@@ -67,14 +67,10 @@ test.describe("AI Creative Director", () => {
     expect(keys.every((k) => (AI_STEP_KEYS as readonly string[]).includes(k)), `unknown step keys: ${keys}`).toBe(true);
     expect(keys.indexOf("output")).toBeGreaterThan(keys.indexOf("dispatch"));
 
-    // Preview in the scene, then accept.
-    const preview = panel.getByRole("button", { name: ai.cd.preview }).first();
-    await preview.click();
-    await expect(panel.getByRole("button", { name: ai.cd.stopPreview }).first()).toBeVisible();
-    await panel.getByRole("button", { name: ai.cd.accept }).first().click();
-    const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-    await confirm.getByRole("button", { name: ai.cd.acceptConfirm }).click();
-
+    // Compare in the scene (before/after), then apply. v2: one click applies, no confirm dialog.
+    await panel.getByRole("button", { name: "Compare in 3D" }).first().click();
+    await expect(panel.getByRole("button", { name: "Stop comparing" }).first()).toBeVisible();
+    await panel.getByRole("button", { name: "Apply" }).first().click();
     await expect.poll(async () => (await json<VersionSummary[]>(await api.get(`/api/designs/${fx.design.id}/versions`))).length, { timeout: 30_000 }).toBe(before.length + 1);
     const after = await json<VersionSummary[]>(await api.get(`/api/designs/${fx.design.id}/versions`));
     const created = after.find((v) => !before.some((b) => b.id === v.id))!;

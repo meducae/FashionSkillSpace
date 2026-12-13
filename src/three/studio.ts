@@ -8,7 +8,7 @@ import type { EnvironmentPreset } from "@/contracts/design-state";
 import { loadCatalog } from "./catalog";
 
 export const scenePresets = {
-  atelier:  { key: 1.45, fill: 0.50, env: 0.78, azimuth: -0.55, tint: 0xfffaf2, outdoor: false },
+  atelier:  { key: 1.45, fill: 0.50, env: 0.78, azimuth: -0.55, tint: 0xffffff, outdoor: false },
   studio:   { key: 1.35, fill: 0.60, env: 0.88, azimuth: 0.18, tint: 0xffffff, outdoor: false },
   daylight: { key: 1.75, fill: 0.48, env: 0.85, azimuth: -1.10, tint: 0xf6faff, outdoor: true },
   evening:  { key: 1.25, fill: 0.31, env: 0.53, azimuth: 0.96, tint: 0xffcd9e, outdoor: true },
@@ -27,6 +27,7 @@ export class Environments {
   }
   get fallback() { return this.room.texture; }
   async get(id: EnvironmentPreset): Promise<Texture> {
+    if (id === "atelier") return this.fallback;
     const catalog = await loadCatalog().catch(() => null);
     const list = catalog?.environments ?? [];
     const outdoor = scenePresets[id].outdoor;
@@ -58,7 +59,7 @@ export class Environments {
 
 export class LightRig {
   private key = new DirectionalLight(0xffffff);
-  private fill = new HemisphereLight(0xf9fbff, 0xd5c8bb);
+  private fill = new HemisphereLight(0xffffff, 0xd5d5d5);
   private edge = new DirectionalLight(0xffffff, 0.65);
   constructor(private scene: Scene) {
     scene.add(this.key, this.fill, this.edge); this.edge.position.set(2, 2, -3);

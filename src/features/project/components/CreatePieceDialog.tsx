@@ -149,8 +149,14 @@ export function CreatePieceDialog({
                     {available.map((g) => (
                       <GridListItem key={g.id} id={g.id} textValue={g.name[locale] || g.name.en}>
                         <div className="flex w-full flex-col gap-1">
-                          {/* eslint-disable-next-line @next/next/no-img-element -- library thumbnail */}
-                          <img src={g.thumbnail} alt="" className="aspect-square w-full rounded-xs bg-surface-2 object-cover" />
+                          {g.thumbnail ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- library thumbnail
+                            <img src={g.thumbnail} alt="" className="aspect-square w-full rounded-media bg-surface-2 object-cover" />
+                          ) : (
+                            <span aria-hidden className="flex aspect-square w-full items-center justify-center rounded-media bg-surface-2 text-ink-3">
+                              <Icon name="hanger" size={24} />
+                            </span>
+                          )}
                           <span className="truncate text-ui-sm text-ink">{g.name[locale] || g.name.en}</span>
                           <span className="truncate text-ui-xs text-ink-3">
                             {g.license.license} · {g.license.author}
@@ -168,7 +174,7 @@ export function CreatePieceDialog({
                     const item = e.items.find((i) => i.kind === "file");
                     if (item && item.kind === "file") pickFile(await item.getFile());
                   }}
-                  className="flex flex-col items-center gap-2 rounded-sm border border-dashed border-line-strong px-4 py-8 text-center data-[drop-target]:border-focus data-[drop-target]:bg-surface-2"
+                  className="flex flex-col items-center gap-2 rounded-field border border-dashed border-line-strong px-4 py-8 text-center data-[drop-target]:border-focus data-[drop-target]:bg-surface-2"
                 >
                   <Icon name="upload" size={24} />
                   <p className="text-ui-md text-ink">{file ? file.name : t("create.drop")}</p>
@@ -183,7 +189,7 @@ export function CreatePieceDialog({
               </TabPanel>
             </Tabs>
             {problem && (
-              <div role="alert" className="flex flex-col gap-1 rounded-xs border border-danger/40 px-3 py-2">
+              <div role="alert" className="flex flex-col gap-1 rounded-control border border-danger/40 px-3 py-2">
                 <p className="text-ui-md text-danger">{t(`create.errors.${problem.code}.title` as never)}</p>
                 <p className="text-ui-sm text-ink-2">{t(`create.errors.${problem.code}.help` as never)}</p>
                 {problem.messages.length > 0 && (

@@ -25,19 +25,19 @@ requirements) and §16 (final quality standard). Status: ☐ open · ☑ verifie
 | B1 | Every visible primary interaction works; no buttons that do nothing | rule scan (dead handlers, `href="#"`, always-disabled) + manual click-through of every control on the demo path | ☐ | |
 | B2 | No fabricated AI responses, contributions or achievements | AI panels show only stored `ai_run` output; with Codex unavailable they show "AI unavailable" (kill the binary path and check); evidence rows exist only for approvals, selections and mentor verification | ☐ | |
 | B3 | Seed data clearly labelled | every seeded record shown with "Demo data" (`common.demoData`): Folio, Discover, House, brief, project | ☐ | |
-| B4 | Loading, empty and error states | each data view tested with slow network, an empty account and a failing API (Playwright route interception) | ☐ | |
+| B4 | Loading, empty and error states | each data view tested with slow network, an empty account and a failing API (Playwright route interception) | ◐ | `e2e/states.spec.ts` (13 Dec): a failing draft save shows "Draft not saved" + Retry, which recovers; an empty project shows "No pieces yet" + New piece. Not yet covered: slow network, failing lists on Studio/Discover. |
 | B5 | Validation | zod on every API input; forms show translated field errors | ☐ | |
 | B6 | Keyboard navigation | every control reachable by Tab, visible focus; workspace shortcuts (V N P C, ⌘S, F, 1–6, [ ], Esc, ?) | ☐ | |
 | B7 | Responsive | public pages at 390×844 and 1440×900 with no overflow; the workspace shows its narrow-screen read-only mode | ☐ | |
-| B8 | Authentication and authorisation | sign up, sign in, sign out; demo personas labelled; rate limit on login; every API route rejects anonymous mutations | ☐ | |
-| B9 | Asset upload validation | wrong type, oversized and corrupt GLB rejected with a translated reason; valid GLB accepted and inspected | ☐ | |
+| B8 | Authentication and authorisation | sign up, sign in, sign out; demo personas labelled; rate limit on login; every API route rejects anonymous mutations | ☑ | `auth.spec.ts`, `privacy.spec.ts` (anonymous mutations 401, CSRF 403), `review.spec.ts` (capability-checked sign-off) |
+| B9 | Asset upload validation | wrong type, oversized and corrupt GLB rejected with a translated reason; valid GLB accepted and inspected | ☑ | `uploads.spec.ts` (API): non-glTF, corrupt, oversized (early 413), wrong kind → translated codes; valid GLB inspected |
 | B10 | Project permissions | the capability matrix is enforced server-side (unit test) and reflected in the UI (hidden or disabled with a reason) | ☐ | |
-| B11 | Version integrity | hash chain verified on read; tampering makes it `broken`; versions immutable (DB triggers); 409 on a stale parent; restore and adopt create new versions | ☐ | |
+| B11 | Version integrity | hash chain verified on read; tampering makes it `broken`; versions immutable (DB triggers); 409 on a stale parent; restore and adopt create new versions | ☑ | `versions.spec.ts` + `e2e/fixtures/history-immutability-probe.ts` (UPDATE/DELETE/REPLACE blocked on a seeded DB) |
 | B12 | Data persistence | edits survive reload (draft autosave); versions, notes and reviews survive a server restart | ☐ | |
-| B13 | Error recovery | WebGL context loss, asset load failure, AI failure, offline save: each shows a recoverable state | ☐ | |
-| B14 | Private collections stay private | outsider sees 404 on page, API, blob, SSE, search, discover and folio for a private project | ☐ | |
-| B15 | Creative ownership and attribution | every version shows its author and per-role credits; AI is credited as a tool, never as an author; the Folio links each claim to its evidence | ☐ | |
-| B16 | i18n | the full demo flow in uz, ru and en with no raw keys, no English fallbacks in primary flows, correct oʻ/gʻ | ☐ | |
+| B13 | Error recovery | WebGL context loss, asset load failure, AI failure, offline save: each shows a recoverable state | ◐ | Offline save ☑ ("Offline — your draft will sync…", syncs on reconnect); offline history browsing ☑; AI unavailable ☑ (`ai.spec.ts`, `QA_AI=missing`). WebGL context loss and asset load failure are blocked: the atelier runs the dev stub (QA-036) and the engine fails in automated browsers (QA-035). |
+| B14 | Private collections stay private | outsider sees 404 on page, API, blob, SSE, search, discover and folio for a private project | ☑ | `privacy.spec.ts`: page, API, blob, SSE, lists, Discover; identical to a ghost id (no oracle) |
+| B15 | Creative ownership and attribution | every version shows its author and per-role credits; AI is credited as a tool, never as an author; the Folio links each claim to its evidence | ☑ | `workspace.spec.ts`, `ai.spec.ts` (AI as tool, human author), `demo-flow.spec.ts` B4–B5b, `rehearsal.spec.ts` (per-role evidence) |
+| B16 | i18n | the full demo flow in uz, ru and en with no raw keys, no English fallbacks in primary flows, correct oʻ/gʻ | ◐ | `npm run qa:i18n` 0 errors; `i18n.spec.ts`; `auth.spec.ts` field errors in en/ru/uz. Full demo flow in ru/uz not yet run |
 | B17 | Reduced motion | with `prefers-reduced-motion: reduce`, no scroll-linked or decorative animation; essential transitions are instant | ☐ | |
 | B18 | Security headers and secrets | nosniff, frame options, referrer and permissions policy; no secrets in client bundles (`rg` over `.next-*/static`) | ☐ | |
 
@@ -53,7 +53,7 @@ requirements) and §16 (final quality standard). Status: ☐ open · ☑ verifie
 | C6 | Can a brand understand the value immediately? | brief → submissions → talent discovery with explained evidence, reachable in under 3 clicks from the brand's studio | ☐ | |
 | C7 | Are fonts, icons and visual assets intentionally selected? | fonts from `src/styles/fonts.ts` with Latin, Cyrillic, ʻ and ʼ; one icon system from `src/icons`; `/credits` lists every licence | ☐ | |
 | C8 | Have we avoided generic AI-generated design? | side-by-side review of every page against §06/§17 | ☐ | |
-| C9 | Is the primary workflow functional end to end? | `e2e/demo-flow.spec.ts` green, plus one manual run in each locale | ☐ | |
+| C9 | Is the primary workflow functional end to end? | `e2e/demo-flow.spec.ts` green, plus one manual run in each locale | ☑ | `demo-flow.spec.ts` 8/8 (dev seed) and `rehearsal.spec.ts` (product story) on studio v2 |
 | C10 | Would professional fashion designers want to use it? | the demo script walk-through (`docs/demo-script.md`) timed; no dead ends | ☐ | |
 | C11 | Can we demonstrate our differentiation convincingly? | version chain + visual diff + reviewer-verified evidence + AI grounded in the brief, all shown in the demo | ☐ | |
 

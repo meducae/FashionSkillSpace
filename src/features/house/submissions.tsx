@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { SubmissionDTO } from "@/contracts/domain";
-import { cx, DemoDataMark } from "@/features/shell/editorial";
+import { cx } from "@/features/shell/editorial";
 import { routes } from "@/features/shell/routes";
 import { SubmissionDecision } from "./submission-decision";
 
@@ -24,7 +24,7 @@ export async function BriefSubmissions({
   return (
     <section id="submissions" aria-labelledby="submissions-title" className="scroll-mt-28 py-14 lg:py-16">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
-        <h2 id="submissions-title" className="font-display text-display-md lg:col-span-7">
+        <h2 id="submissions-title" className="font-display text-display-md lg:col-span-7 font-bold">
           {ownOnly ? t("own") : t("title")}
         </h2>
         {canDecide ? <p className="max-w-[52ch] text-body-sm text-ink-2 lg:col-span-5 lg:text-right">{t("lede")}</p> : null}
@@ -39,19 +39,18 @@ export async function BriefSubmissions({
                 <p className="flex flex-wrap items-center gap-3">
                   <span
                     className={cx(
-                      "inline-flex border px-2 py-0.5 font-mono text-label uppercase",
+                      "inline-flex h-7 items-center rounded-control px-3 text-ui-md",
                       s.status === "selected"
-                        ? "border-ink bg-ink text-ink-inverse"
+                        ? "bg-surface-inverse text-ink-inverse"
                         : s.status === "shortlisted"
-                          ? "border-ink text-ink"
+                          ? "bg-surface-2 text-ink"
                           : s.status === "declined"
-                            ? "border-line text-ink-2 line-through"
-                            : "border-line-strong text-ink-2",
+                            ? "bg-surface text-ink-2 line-through"
+                            : "bg-surface text-ink-2",
                     )}
                   >
                     {t(`status.${s.status}`)}
                   </span>
-                  {s.project.isSeed ? <DemoDataMark /> : null}
                 </p>
                 <Link href={routes.project(s.project.id)} className="mt-3 block font-display text-display-sm hover:underline decoration-1 underline-offset-[5px]">
                   {s.project.title}
@@ -64,13 +63,13 @@ export async function BriefSubmissions({
               <div className="lg:col-span-5">
                 {s.statement ? (
                   <>
-                    <p className="font-mono text-label text-ink-2 uppercase">{t("statement")}</p>
+                    <p className="text-ui-md text-ink-2">{t("statement")}</p>
                     <p className="mt-1.5 line-clamp-6 text-body-sm text-ink">{s.statement}</p>
                   </>
                 ) : null}
                 {s.versions.length > 0 ? (
                   <>
-                    <p className="mt-4 font-mono text-label text-ink-2 uppercase">{t("versions")}</p>
+                    <p className="mt-4 text-ui-md text-ink-2">{t("versions")}</p>
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {s.versions.map((v) => {
                         const url = thumb(v);
@@ -82,7 +81,7 @@ export async function BriefSubmissions({
                                 <img src={url} alt="" className="h-full w-full object-contain" loading="lazy" />
                               ) : null}
                             </span>
-                            <span className="font-mono text-ui-xs text-ink-2">V{v.number}</span>
+                            <span className="text-ui-sm text-ink-2">{t("version", { number: v.number })}</span>
                           </li>
                         );
                       })}
@@ -91,7 +90,7 @@ export async function BriefSubmissions({
                 ) : null}
                 {s.brandFeedback ? (
                   <div className="mt-4 border-l border-line-strong pl-4">
-                    <p className="font-mono text-label text-ink-2 uppercase">{t("feedback")}</p>
+                    <p className="text-ui-md text-ink-2">{t("feedback")}</p>
                     <p className="mt-1 text-body-sm text-ink">{s.brandFeedback}</p>
                   </div>
                 ) : null}

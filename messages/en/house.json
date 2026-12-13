@@ -1,7 +1,6 @@
 {
   "house": {
     "metaDescription": "{name}: identity, briefs, selected work and team on ATELIER 3D.",
-    "eyebrow": "House",
     "about": "About",
     "website": "Website",
     "identity": {
@@ -18,7 +17,6 @@
     },
     "work": {
       "title": "Selected work",
-      "lede": "Pieces signed off or selected through this house’s briefs.",
       "empty": "No public work from this house’s briefs yet.",
       "error": "Work could not be loaded."
     },
@@ -31,7 +29,6 @@
   },
   "brief": {
     "metaDescription": "A brief from {house}: {title}",
-    "eyebrow": "Brief",
     "from": "A brief from",
     "timeline": {
       "title": "Timeline",
@@ -58,9 +55,8 @@
     },
     "roleCount": "{count, plural, one {# person} other {# people}}",
     "weight": "{weight}%",
-    "criteriaNote": "Every sign-off on this brief scores the version against these criteria. Weights add up to 100.",
+    "criteriaNote": "Every sign-off scores these criteria.",
     "plan": {
-      "eyebrow": "Structured project",
       "title": "How the work is organised",
       "attribution": "Drafted with the AI Project Architect, then edited and approved by {name}.",
       "attributionHuman": "Approved by {name}.",
@@ -120,19 +116,17 @@
         "saving": "Saving…",
         "failed": "The decision could not be saved. Please try again.",
         "evidence": "This creates verified evidence for each team member, attributed to you."
-      }
+      },
+      "version": "V{number}"
     },
     "start": {
       "metaTitle": "Start a project",
-      "eyebrow": "New project",
       "title": "Form a team for this brief.",
-      "lede": "Name the project, choose your own roles, then invite the people the brief needs.",
       "steps": {
         "project": "The project",
         "team": "The team"
       },
       "projectTitle": "Project title",
-      "projectTitleHint": "Teams usually name the collection or the concept.",
       "description": "What you intend to make",
       "myRoles": "Your roles on this project",
       "myRolesHint": "Choose up to four.",
@@ -164,7 +158,7 @@
     "retry": "Try again",
     "submit": {
       "title": "Submit your team’s work",
-      "lede": "Choose the versions that answer the brief and say why. The house sees exactly these versions.",
+      "lede": "The house sees exactly the versions you choose.",
       "project": "Project",
       "versions": "Versions to submit",
       "noVersions": "This project has no saved versions yet. Save a version in the atelier first.",

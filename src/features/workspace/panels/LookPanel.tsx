@@ -24,7 +24,7 @@ export function LookPanel() {
     <div className="flex flex-col">
       <PanelHeader
         title={t("look.title")}
-        meta={t("look.count", { count: accessories.length })}
+        meta={accessories.length > 0 ? t("look.count", { count: accessories.length }) : undefined}
         actions={
           canCompose ? (
             <Button variant="quiet" size="xs" icon={<WsIcon name="plus" />} onPress={() => actions.setLeftTab("library")}>

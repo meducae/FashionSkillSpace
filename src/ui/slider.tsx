@@ -1,6 +1,7 @@
 "use client";
 /**
- * Slider — single value, a hairline track with an ink fill and a needle thumb (precise, not a toy knob).
+ * Slider — single value (design-system v2 §10): a 6px surface-2 track, a surface-inverse fill, a 16px knob with the
+ * float shadow, and the value in mono on the right.
  * `valueField` adds an inline editable number (typed values go through the slider's own state, so min/max/step
  * are respected and onChange/onChangeEnd fire as for a drag).
  */
@@ -56,7 +57,7 @@ function SliderValueField({
       }}
       className="w-14 shrink-0"
     >
-      <Input className={cx(fieldShell("sm"), inputText, "px-1.5 text-right tabular-nums")} />
+      <Input className={cx(fieldShell("sm", "focused", "control"), inputText, "px-2 text-right font-mono")} />
     </RACNumberField>
   );
 }
@@ -66,18 +67,19 @@ function Track({ className }: { className?: string }) {
     <SliderTrack className={cx("relative h-(--ui-h-sm) min-w-16 cursor-default", className)}>
       {({ state }) => (
         <>
-          <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-pill bg-line-strong" />
+          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-pill bg-surface-2" />
           <div
-            className="absolute top-1/2 left-0 h-0.5 -translate-y-1/2 rounded-pill bg-ink"
+            className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-pill bg-surface-inverse"
             style={{ width: `${state.getThumbPercent(0) * 100}%` }}
           />
           <SliderThumb
             className={cx(
-              "top-1/2 h-3.5 w-1 -translate-y-1/2 rounded-xs bg-ink",
-              "before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-['']",
-              "transition-[height] duration-(--a-dur-1) ease-atelier-out data-hovered:h-4 data-dragging:h-4",
+              "top-1/2 size-4 -translate-y-1/2 rounded-pill bg-(color:--ui-knob)",
+              "shadow-[var(--ui-shadow-float)] ring-1 ring-[color:var(--ui-tone-3)]",
+              "before:absolute before:-inset-2 before:content-['']",
+              "transition-[scale] duration-(--a-dur-1) ease-atelier-out data-hovered:scale-110 data-dragging:scale-115",
               "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
-              "data-disabled:bg-ink-3",
+              "data-disabled:bg-(color:--ui-tone-4) data-disabled:shadow-none",
             )}
           />
         </>
@@ -98,7 +100,7 @@ export function Slider({
   const value = hideValue ? null : valueField ? (
     <SliderValueField label={label ?? props["aria-label"]} formatOptions={props.formatOptions} onChangeEnd={props.onChangeEnd} />
   ) : (
-    <SliderOutput className="shrink-0 text-(length:--ui-fs-sm) text-ink-2 tabular-nums" />
+    <SliderOutput className="shrink-0 font-mono text-(length:--ui-fs-sm) text-ink-2" />
   );
 
   return (

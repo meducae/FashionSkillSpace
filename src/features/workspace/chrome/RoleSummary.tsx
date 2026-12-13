@@ -35,7 +35,7 @@ export function RoleSummary() {
   return (
     <DialogTrigger>
       <Button variant="quiet" size="sm" icon={<WsIcon name="team" />} aria-label={t("roles.open", { roles: label })}>
-        <span className="max-w-40 truncate">{label}</span>
+        <span className="max-w-40 truncate max-xl:sr-only">{label}</span>
       </Button>
       <Popover placement="bottom end">
         <Dialog title={t("roles.title")} className="w-80">

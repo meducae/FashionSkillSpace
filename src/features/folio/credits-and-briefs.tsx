@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { FolioDTO } from "@/contracts/domain";
-import { cx, DemoDataMark, Eyebrow } from "@/features/shell/editorial";
+import { cx } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { routes } from "@/features/shell/routes";
 
@@ -10,8 +10,7 @@ export async function CreditsMasthead({ credits }: { credits: FolioDTO["credits"
   const [t, roles] = await Promise.all([getTranslations("folio.credits"), getRoleLabels()]);
   return (
     <section id="credits" aria-labelledby="credits-title" className="scroll-mt-28 py-14 lg:py-20">
-      <Eyebrow>{t("eyebrow")}</Eyebrow>
-      <h2 id="credits-title" className="mt-3 font-display text-display-md">
+      <h2 id="credits-title" className="mt-3 font-display text-display-md font-bold">
         {t("title")}
       </h2>
       {credits.length === 0 ? (
@@ -33,8 +32,7 @@ export async function CreditsMasthead({ credits }: { credits: FolioDTO["credits"
               <p className="text-ui-md text-ink-2 lg:col-span-3">
                 {project.brief ? project.brief.brand.name : null}
               </p>
-              <p className="flex items-center gap-2 font-mono text-ui-sm text-ink-2 sm:justify-end lg:col-span-1">
-                {project.isSeed ? <DemoDataMark /> : null}
+              <p className="flex items-center gap-2 text-ui-md text-ink-2 sm:justify-end lg:col-span-1">
                 <span>{t("versions", { count: versions })}</span>
               </p>
             </li>
@@ -49,8 +47,7 @@ export async function BriefOutcomes({ briefs }: { briefs: FolioDTO["briefs"] }) 
   const [t, format] = await Promise.all([getTranslations("folio.briefs"), getFormatter()]);
   return (
     <section id="briefs" aria-labelledby="briefs-title" className="scroll-mt-28 py-14 lg:py-20">
-      <Eyebrow>{t("eyebrow")}</Eyebrow>
-      <h2 id="briefs-title" className="mt-3 font-display text-display-md">
+      <h2 id="briefs-title" className="mt-3 font-display text-display-md font-bold">
         {t("title")}
       </h2>
       {briefs.length === 0 ? (
@@ -71,8 +68,8 @@ export async function BriefOutcomes({ briefs }: { briefs: FolioDTO["briefs"] }) 
               <p className="self-center lg:col-span-5 lg:text-right">
                 <span
                   className={cx(
-                    "inline-flex items-center border px-2 py-0.5 font-mono text-label uppercase",
-                    outcome === "selected" ? "border-ink bg-ink text-ink-inverse" : outcome === "shortlisted" ? "border-ink text-ink" : "border-line-strong text-ink-2",
+                    "inline-flex h-7 items-center rounded-control px-3 text-ui-md",
+                    outcome === "selected" ? "bg-surface-inverse text-ink-inverse" : outcome === "shortlisted" ? "bg-surface-2 text-ink" : "bg-surface text-ink-2",
                   )}
                 >
                   {t(`outcome.${outcome}`)}

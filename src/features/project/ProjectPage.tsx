@@ -3,7 +3,7 @@
  * the credits masthead, members, mentor verification and what happened recently.
  */
 import { getLocale, getTranslations } from "next-intl/server";
-import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { DemoDataMark, Frame } from "@/features/shell/editorial";
 import { Breadcrumbs, Breadcrumb } from "@/ui/breadcrumbs";
 import type { ProjectPageData } from "./data/types";
 import { CreatePieceDialog } from "./components/CreatePieceDialog";
@@ -27,7 +27,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
         </Breadcrumbs>
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex max-w-3xl flex-col gap-3">
-            <Eyebrow>
+            <p className="text-ui-md text-ink-3">
               {t(`visibility.${project.visibility}`)} · {t(`status.${project.status}`)}
               {project.brief ? ` · ${project.brief.brand.name}` : ""}
               {project.isSeed && (
@@ -36,7 +36,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
                   <DemoDataMark />
                 </>
               )}
-            </Eyebrow>
+            </p>
             <h1 className="font-display text-display-lg text-ink">{project.title}</h1>
             {project.description && <p className="text-body-lg text-ink-2">{project.description}</p>}
           </div>
@@ -54,7 +54,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
       )}
 
       <section aria-labelledby="line-h">
-        <SectionTitle id="line-h" issue={t("issue", { n: "01" })} meta={t("line.count", { count: pieces.length })}>
+        <SectionTitle id="line-h" meta={t("line.count", { count: pieces.length })}>
           {t("line.title")}
         </SectionTitle>
         <LineBoard projectId={project.id} pieces={pieces} capabilities={caps} headApproved={headApproved} />
@@ -66,7 +66,7 @@ export async function ProjectPage({ data }: { data: ProjectPageData }) {
             <PlanBoard plan={project.plan} />
           ) : (
             <section aria-labelledby="plan-h">
-              <SectionTitle id="plan-h" issue={t("issue", { n: "02" })}>
+              <SectionTitle id="plan-h">
                 {t("plan.title")}
               </SectionTitle>
               <p className="text-ui-md text-ink-3">{t("plan.empty")}</p>

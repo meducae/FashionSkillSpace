@@ -150,3 +150,6 @@ export async function getAttention(limit = 20): Promise<Result<AttentionDTO>> {
 export async function listProjectDesigns(projectId: string): Promise<Result<DesignSummary[]>> {
   return attempt("listProjectDesigns", async () => (await q.listProjectDesigns(projectId)) ?? []);
 }
+
+/** One version with its design state (memoised per request): public pieces' colour strips read their parts here. */
+export const getVersionDetail = cache(async (versionId: string) => attempt("getVersionDetail", () => q.getVersionDetail(versionId)));

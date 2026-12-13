@@ -1,7 +1,0 @@
-/* Printing (or any print-to-PDF capture) always shows final states: nothing waits for a scroll that never happens. */
-@media print {
-  .reveal [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}

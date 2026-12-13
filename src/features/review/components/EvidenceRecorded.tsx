@@ -21,7 +21,7 @@ function WeightLine({ f }: { f: NonNullable<EvidenceDTO["weightFactors"]> }) {
   if (f.repeat < 1) parts.push(`${t("evidence.weight.repeat")} ${n(f.repeat)}`);
   if (f.critique < 1) parts.push(`${t("evidence.weight.critique")} ${n(f.critique)}`);
   if (f.recency < 1) parts.push(`${t("evidence.weight.recency")} ${n(f.recency)}`);
-  return <p className="font-mono text-ui-xs text-ink-3">{parts.join(" · ")}</p>;
+  return <p className="text-ui-xs text-ink-3">{parts.join(" · ")}</p>;
 }
 
 export function EvidenceRecorded({ evidence }: { evidence: EvidenceDTO[] }) {
@@ -64,7 +64,7 @@ export function EvidenceRecorded({ evidence }: { evidence: EvidenceDTO[] }) {
                   <>
                     <ul className="flex flex-wrap gap-1.5" aria-label={t("evidence.skills")}>
                       {e.skills.map((s) => (
-                        <li key={s} className="rounded-xs border border-success/50 px-1.5 py-0.5 text-ui-xs text-ink">
+                        <li key={s} className="rounded-pill bg-surface-2 px-2.5 py-0.5 text-ui-xs text-ink">
                           {ts(`skills.${s}.name`)}
                         </li>
                       ))}

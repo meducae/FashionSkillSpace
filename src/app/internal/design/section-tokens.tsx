@@ -42,7 +42,7 @@ function Tokens() {
           {g.names.map((n) => (
             <div key={n} className="flex w-[92px] flex-col gap-1.5">
               <span
-                className="block h-10 w-full rounded-xs border border-line"
+                className="block h-10 w-full rounded-(--ui-r-control) ring-1 ring-inset ring-ink/12"
                 style={{ background: `var(--a-${n})` }}
               />
               <span className="font-mono text-[10px] leading-tight text-ink-2">{n}</span>
@@ -61,7 +61,7 @@ function Tokens() {
       <Row label="heights" className="items-end gap-2">
         {DENSITY.map(([v, label]) => (
           <div key={v} className="flex flex-col items-center gap-1.5">
-            <span className="block w-12 rounded-xs bg-surface-2" style={{ height: `var(${v})` }} />
+            <span className="block w-12 rounded-(--ui-r-control) bg-surface-2" style={{ height: `var(${v})` }} />
             <span className="font-mono text-[10px] text-ink-3">{label}</span>
           </div>
         ))}

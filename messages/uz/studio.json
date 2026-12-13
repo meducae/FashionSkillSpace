@@ -11,7 +11,6 @@
     "talent": "Mutaxassislar"
   },
   "header": {
-    "eyebrow": "Studiya",
     "house": "{house} vakili",
     "findBrief": "Brif topish",
     "reviewQueue": "Tasdiqlash soʻrovlarini koʻrib chiqish ({count})",
@@ -63,7 +62,7 @@
   },
   "publish": {
     "title": "Portfolioga eʼlon qilish",
-    "lede": "Mualliflar qatorida turgan tasdiqlangan versiyalaringiz. Eʼlon qilish — brifning intellektual mulk shartlari doirasida — sizning qaroringiz.",
+    "lede": "Siz koʻrsatilgan tasdiqlangan versiyalar. Eʼlon qilish brif shartlariga koʻra.",
     "empty": "Art-direktor yoki moda uyi siz ishtirok etgan versiyani tasdiqlaganda, u shu yerda paydo boʻladi.",
     "action": "Eʼlon qilish",
     "dialogTitle": "Portfolioga eʼlon qilish",
@@ -100,9 +99,8 @@
   "error": "Studiyaning bu qismini yuklab boʻlmadi.",
   "retry": "Qayta urinish",
   "new": {
-    "eyebrow": "Yangi brif",
     "title": "Brifni yozing, soʻng loyihani tuzing.",
-    "lede": "Vazifani oʻz soʻzlaringiz bilan tasvirlang. SI loyiha arxitektori uni rollar, bosqichlar va mezonlarga aylantiradi — biror narsa eʼlon qilinishidan oldin har bir qatorni siz tahrirlab tasdiqlaysiz.",
+    "lede": "Project Architect rejani tayyorlaydi. Har bir qatorni siz tasdiqlaysiz.",
     "steps": {
       "brief": "Brif",
       "plan": "Loyiha",
@@ -111,7 +109,6 @@
     "house": "Moda uyi",
     "fields": {
       "title": "Nomi",
-      "titleHint": "Ish nima ekanini bir necha soʻzda yozing.",
       "summary": "Qisqacha",
       "summaryHint": "Dizayner birinchi oʻqiydigan ikki-uch gap.",
       "creativeDirection": "Ijodiy yoʻnalish",
@@ -159,7 +156,6 @@
     "aiUnavailable": "SI loyiha arxitektori hozir mavjud emas. Brifni oʻzingiz belgilagan rollar va mezonlar bilan eʼlon qilishingiz mumkin.",
     "manual": {
       "title": "Rollar va mezonlar",
-      "lede": "Ularni oʻzingiz belgilang yoki arxitektorga taklif qilishni topshiring.",
       "role": "Rol",
       "count": "Kishi",
       "addRole": "Rol qoʻshish",
@@ -188,9 +184,8 @@
     "publishesAs": "{name} tanlangan moda uyi nomidan eʼlon qiladi."
   },
   "talent": {
-    "eyebrow": "Mutaxassislar",
     "title": "Odamlarni tasdiqlangan ishlari orqali toping.",
-    "lede": "Rol va tasdiqlangan koʻnikma boʻyicha qidiring. SI har bir tavsiyani dalillarga havola bilan izohlaydi; saralanganlar roʻyxati — sizning qaroringiz.",
+    "lede": "SI har bir tavsiyani dalil bilan tushuntiradi. Qarorni siz qabul qilasiz.",
     "brief": "Brif uchun",
     "chooseBrief": "Brifni tanlang",
     "filters": "Filtrlar",
@@ -202,7 +197,6 @@
     "candidates": "Nomzodlar",
     "candidatesLede": "{count, plural, =0 {Hech kim mos kelmadi} other {# kishi mos keldi}} — tasdiqlangan dalillar boʻyicha tartiblangan.",
     "recommendations": "SI tavsiyalari",
-    "recommendationsLede": "Quyidagi qidiruvingizdagi odamlarni shu brif konteksti asosida tartiblaydi. Har bir daʼvo ochib koʻrish mumkin boʻlgan dalilga tayanadi.",
     "shortlist": "Saralanganlarga qoʻshish",
     "shortlisted": "Saralanganlar qatorida",
     "shortlistEmpty": "Bu brif uchun hali hech kim saralanmagan.",
@@ -221,5 +215,17 @@
     "noBriefs": "Moda uyingizda hali mutaxassis izlash uchun ochiq brif yoʻq.",
     "writeBrief": "Brif yozish",
     "briefRoles": "Brifdagi rollar"
+  },
+  "newProject": {
+    "action": "Yangi loyiha",
+    "title": "Yangi loyiha",
+    "name": "Nomi",
+    "description": "Tavsif",
+    "roles": "Loyihadagi rolingiz",
+    "rolesHint": "Toʻrttagacha tanlang.",
+    "create": "Loyiha yaratish",
+    "creating": "Yaratilmoqda…",
+    "failed": "Loyihani yaratib boʻlmadi. Qayta urinib koʻring.",
+    "cancel": "Bekor qilish"
   }
 }

@@ -66,13 +66,12 @@ export function MentorVerification({
 
   return (
     <section aria-labelledby="mentor-h" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 border-t border-ink pt-2">
-        <span className="font-mono text-label text-ink-3 uppercase">{t("issue", { n: "07" })}</span>
+      <div className="flex flex-col gap-2 border-t border-ink pt-3">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="mentor-h" className="font-display text-display-xs text-ink">
             {t("mentor.title")}
           </h2>
-          <span className="text-ui-sm text-ink-3">{t("mentor.count", { count: evidence.length })}</span>
+          {evidence.length > 0 && <span className="text-ui-sm text-ink-3">{t("mentor.count", { count: evidence.length })}</span>}
         </div>
       </div>
       <p className="-mt-2 text-ui-sm text-ink-3">{t("mentor.help")}</p>
@@ -92,7 +91,7 @@ export function MentorVerification({
               <p className="text-ui-sm text-ink-2">“{e.statement}”</p>
               <p className="flex flex-wrap gap-1.5 text-ui-xs">
                 {e.skills.map((s) => (
-                  <span key={s} className="rounded-xs border border-line px-1.5 py-0.5 text-ink-2">
+                  <span key={s} className="rounded-control border border-line px-1.5 py-0.5 text-ink-2">
                     {ts(`skills.${s}.name`)}
                   </span>
                 ))}

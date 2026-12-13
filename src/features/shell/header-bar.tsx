@@ -73,7 +73,7 @@ export function HeaderBar({ viewer, showAccount = true }: { viewer: ShellViewer 
               </Link>
               <Link
                 href={routes.signup}
-                className={buttonStyles({ variant: "primary", size: "sm" })}
+                className={buttonStyles({ variant: "secondary", size: "sm" })}
               >
                 {t("account.join")}
               </Link>
@@ -122,7 +122,7 @@ function MobileMenu({
       <Button
         onPress={() => setOpen(true)}
         aria-expanded={open}
-        className="flex h-9 items-center gap-2 text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
+        className="flex h-9 items-center gap-2 text-ui-md text-ink outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
       >
         <span aria-hidden="true" className="flex w-4 flex-col gap-[5px]">
           <span className="h-px w-full bg-ink" />
@@ -140,7 +140,7 @@ function MobileMenu({
               </Heading>
               <Button
                 slot="close"
-                className="ml-auto flex h-9 items-center text-ui-sm tracking-caps text-ink uppercase outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
+                className="ml-auto flex h-9 items-center text-ui-md text-ink outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
               >
                 {t("menu.close")}
               </Button>
@@ -156,7 +156,7 @@ function MobileMenu({
                       className="group flex items-baseline gap-4 py-4 text-ink"
                     >
                       <span className="w-6 font-mono text-label text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="font-display text-display-md group-aria-[current=page]:italic">
+                      <span className="font-display text-display-md group-aria-[current=page]:italic font-bold">
                         {item.label}
                       </span>
                     </Link>
@@ -192,7 +192,7 @@ function MobileMenu({
                       </Link>
                       <Link
                         href={routes.signin}
-                        className="text-ui-md tracking-caps text-ink uppercase underline-offset-4 hover:underline"
+                        className="text-ui-md text-ink underline-offset-4 hover:underline"
                       >
                         {t("account.signIn")}
                       </Link>

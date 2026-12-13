@@ -24,6 +24,7 @@ import {
   assets,
   brandMembers,
   brands,
+  briefs,
   evidence,
   notes,
   projectMembers,
@@ -131,6 +132,16 @@ export function verifierStanding(db: Db, userId: string): boolean {
     .get();
 }
 
+/** Brand (house / school) memberships per user. */
+function membershipsOf(db: Db, userIds: string[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  const ids = [...new Set(userIds)];
+  if (!ids.length) return out;
+  for (const m of db.select({ userId: brandMembers.userId, brandId: brandMembers.brandId }).from(brandMembers).where(inArray(brandMembers.userId, ids)).all())
+    out.set(m.userId, new Set([...(out.get(m.userId) ?? []), m.brandId]));
+  return out;
+}
+
 function isHouseMember(db: Db, userId: string, brandId: string | null): boolean {
   if (!brandId) return false;
   return !!db
@@ -168,6 +179,8 @@ export interface ApprovalContext {
   reviewerRole: ProjectRole;
   criteria: Criterion[];
   scores: { criterionId: string; score: number }[];
+  /** The reviewer's own words (decision summary) — evidence statements quote the VERIFIER, never the contributor. */
+  summary: string;
 }
 
 /** Insert D-012 evidence for an approval inside the decision's transaction. Returns the new evidence ids. */
@@ -182,13 +195,11 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
     span.map((v) => [v.id, versionChanges(tx, v, v.parentId ? (parentStates.get(v.parentId) ?? null) : null)]),
   );
 
-  const pairs = new Map<string, { userId: string; role: ProjectRole; contributions: string[] }>();
+  const pairs = new Map<string, { userId: string; role: ProjectRole }>();
   for (const v of span)
     for (const c of v.credits as VersionCredit[]) {
       const key = `${c.userId}:${c.role}`;
-      const entry = pairs.get(key) ?? { userId: c.userId, role: c.role, contributions: [] };
-      if (c.contribution) entry.contributions.push(c.contribution);
-      pairs.set(key, entry);
+      if (!pairs.has(key)) pairs.set(key, { userId: c.userId, role: c.role });
     }
   const rolesCreditedInSpan = new Set([...pairs.values()].map((p) => p.role)).size;
 
@@ -240,7 +251,7 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       const role = roles.find((r) => ROLE_SKILLS[r].includes("fit_assessment"));
       if (!role) continue;
       const key = `${userId}:${role}`;
-      if (!pairs.has(key)) pairs.set(key, { userId, role, contributions: [] });
+      if (!pairs.has(key)) pairs.set(key, { userId, role });
     }
   }
   const criteriaNames = new Map(a.criteria.map((c) => [c.id, c.name]));
@@ -257,9 +268,21 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
   const outcome = approvalOutcome(a.scores.map((s) => s.score));
   const scope = a.briefId ? SCORING.scope.brief : SCORING.scope.team;
 
+  // A house approving its own staff's work on its own brief is not independent verification (product walkthrough).
+  const houseStaff = actingForHouse && a.briefBrandId
+    ? new Set(
+        tx
+          .select({ userId: brandMembers.userId })
+          .from(brandMembers)
+          .where(eq(brandMembers.brandId, a.briefBrandId))
+          .all()
+          .map((m) => m.userId),
+      )
+    : new Set<string>();
   const rows: EvidenceInsert[] = [];
   for (const pair of pairs.values()) {
     if (pair.userId === a.reviewerId) continue; // self-approval carries no weight — never recorded
+    if (houseStaff.has(pair.userId)) continue;
     const changes = span
       .filter((v) => v.authorId === pair.userId || (v.credits as VersionCredit[]).some((c) => c.userId === pair.userId))
       .flatMap((v) => changesByVersion.get(v.id) ?? []);
@@ -285,7 +308,8 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       decisionId: a.decisionId,
       verifierId: a.reviewerId,
       verifierRole: a.reviewerRole,
-      statement: [...new Set(pair.contributions)].join("; ").slice(0, 600),
+      // The verifier's words; the contributor's own notes stay in the version credits.
+      statement: a.summary.trim().slice(0, 1200),
       criteriaScores: scored,
       credibility,
       credibilityTier: tier,
@@ -317,7 +341,7 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
       decisionId: a.decisionId,
       verifierId: null,
       verifierRole: null,
-      statement: "",
+      statement: a.summary.trim().slice(0, 1200),
       criteriaScores: scored,
       credibility: SCORING.credibility.critique,
       credibilityTier: "critique",
@@ -344,10 +368,35 @@ export function recordApprovalEvidence(tx: Db, ctx: Ctx, a: ApprovalContext): st
 export function recordSelectionEvidence(
   tx: Db,
   ctx: Ctx,
-  s: { submissionId: string; projectId: string; briefId: string; status: "shortlisted" | "selected"; deciderId: string },
+  s: {
+    submissionId: string;
+    projectId: string;
+    briefId: string;
+    status: "shortlisted" | "selected";
+    deciderId: string;
+    /** The house's own words (decision feedback). */
+    feedback: string;
+  },
 ): string[] {
   const at = ctx.now().toISOString();
-  const members = tx.select().from(projectMembers).where(eq(projectMembers.projectId, s.projectId)).all();
+  const briefBrandId = tx.select({ brandId: briefs.brandId }).from(briefs).where(eq(briefs.id, s.briefId)).get()?.brandId ?? null;
+  // The house's own people are the house: its decision is not independent evidence for them.
+  const houseStaff = new Set(
+    briefBrandId
+      ? tx
+          .select({ userId: brandMembers.userId })
+          .from(brandMembers)
+          .where(eq(brandMembers.brandId, briefBrandId))
+          .all()
+          .map((m) => m.userId)
+      : [],
+  );
+  const members = tx
+    .select()
+    .from(projectMembers)
+    .where(eq(projectMembers.projectId, s.projectId))
+    .all()
+    .filter((m) => !houseStaff.has(m.userId));
   const versionIds = tx
     .select({ versionId: submissionVersions.versionId })
     .from(submissionVersions)
@@ -441,7 +490,7 @@ export function recordSelectionEvidence(
         submissionId: s.submissionId,
         verifierId: s.deciderId,
         verifierRole: "brand_rep",
-        statement: "",
+        statement: s.feedback.trim().slice(0, 1200),
         criteriaScores: [],
         credibility: SCORING.credibility.house,
         credibilityTier: "house",
@@ -524,15 +573,12 @@ function agreedCritiques(db: Db, rows: EvidenceRow[]): Set<string> {
   const critiques = rows.filter((r) => r.kind === "review_given" && r.versionId);
   if (!critiques.length) return new Set();
   const versionIds = [...new Set(critiques.map((r) => r.versionId!))];
-  const selected = new Set(
-    db
-      .select({ versionId: submissionVersions.versionId })
-      .from(submissionVersions)
-      .innerJoin(submissions, eq(submissions.id, submissionVersions.submissionId))
-      .where(and(inArray(submissionVersions.versionId, versionIds), inArray(submissions.status, ["shortlisted", "selected"])))
-      .all()
-      .map((r) => r.versionId),
-  );
+  const selections = db
+    .select({ versionId: submissionVersions.versionId, deciderId: submissions.decidedById })
+    .from(submissionVersions)
+    .innerJoin(submissions, eq(submissions.id, submissionVersions.submissionId))
+    .where(and(inArray(submissionVersions.versionId, versionIds), inArray(submissions.status, ["shortlisted", "selected"])))
+    .all();
   const houseApprovals = db
     .select({ versionId: evidence.versionId, verifierId: evidence.verifierId })
     .from(evidence)
@@ -544,10 +590,21 @@ function agreedCritiques(db: Db, rows: EvidenceRow[]): Set<string> {
       ),
     )
     .all();
+  // Agreement must come from outside the critic's own house(s): a house confirming its own staff is not independent.
+  const memberships = membershipsOf(db, [
+    ...critiques.map((r) => r.userId),
+    ...selections.map((s) => s.deciderId).filter((x): x is string => !!x),
+    ...houseApprovals.map((h) => h.verifierId).filter((x): x is string => !!x),
+  ]);
+  const independent = (critic: string, other: string | null) => {
+    if (!other || other === critic) return false;
+    const mine = memberships.get(critic) ?? new Set<string>();
+    return ![...(memberships.get(other) ?? [])].some((b) => mine.has(b));
+  };
   const out = new Set<string>();
   for (const r of critiques) {
-    if (selected.has(r.versionId!)) out.add(r.id);
-    else if (houseApprovals.some((h) => h.versionId === r.versionId && h.verifierId && h.verifierId !== r.userId)) out.add(r.id);
+    if (selections.some((s) => s.versionId === r.versionId && independent(r.userId, s.deciderId))) out.add(r.id);
+    else if (houseApprovals.some((h) => h.versionId === r.versionId && independent(r.userId, h.verifierId))) out.add(r.id);
   }
   return out;
 }

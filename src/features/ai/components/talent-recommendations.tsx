@@ -29,6 +29,8 @@ export interface TalentRecommendationsProps {
   onRunChange?: (run: AiRunDTO | null) => void;
   /** Show this run instead of the latest ranking for the brief. */
   initialRunId?: string | null;
+  /** The page already titles this section: drop the heading, keep the AI mark and the description. */
+  hideTitle?: boolean;
   className?: string;
 }
 
@@ -58,7 +60,7 @@ function EvidenceChip({ id, evidence, person, href }: { id: string; evidence: Ai
       <span className="truncate">{label}</span>
     </>
   );
-  const chip = "inline-flex max-w-full items-center gap-1 rounded-xs border border-line px-1.5 py-0.5 text-(length:--ui-fs-xs) text-ink-2";
+  const chip = "inline-flex max-w-full items-center gap-1 rounded-control bg-surface-2 px-2 py-0.5 text-(length:--ui-fs-xs) text-ink-2";
   if (!href || !person) return <span className={chip}>{body}</span>;
   return (
     <Link variant="quiet" href={href} aria-label={t("evidenceOpen", { label })} className={cx(chip, "hover:border-line-strong")}>
@@ -75,9 +77,13 @@ export function TalentRecommendations({
   evidenceHref = defaultHref,
   onRunChange,
   initialRunId,
+  hideTitle = false,
   className,
 }: TalentRecommendationsProps) {
   const t = useTranslations("ai.talent");
+  // Under the page's own heading the root is a plain div (no second region with the same name).
+  const Root = hideTitle ? "div" : "section";
+  const rootLabel = hideTitle ? {} : { "aria-label": t("title") };
   const ta = useTranslations("ai.actions");
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
@@ -168,13 +174,22 @@ export function TalentRecommendations({
   const unavailable = health.status === "unavailable" || health.status === "error";
 
   return (
-    <section aria-label={t("title")} className={cx("flex flex-col gap-4", className)}>
+    <Root {...rootLabel} className={cx("flex flex-col gap-4", className)}>
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <h2 className="m-0 text-(length:--ui-fs-lg) font-semibold text-ink">{t("title")}</h2>
-          <AiMark />
-        </div>
-        <p className="m-0 max-w-[68ch] text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+        {hideTitle ? (
+          <p className="m-0 flex max-w-[68ch] items-start gap-2 text-(length:--ui-fs-sm) text-ink-3">
+            <AiMark className="mt-0.5 shrink-0" />
+            <span>{t("subtitle")}</span>
+          </p>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <h2 className="m-0 text-(length:--ui-fs-lg) font-semibold text-ink">{t("title")}</h2>
+              <AiMark />
+            </div>
+            <p className="m-0 max-w-[68ch] text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+          </>
+        )}
       </header>
 
       {unavailable ? <AiUnavailable reason={health.reason} retryAt={health.retryAt} onCheck={() => void health.refresh()} checking={health.checking} /> : null}
@@ -266,7 +281,7 @@ export function TalentRecommendations({
                     </div>
                     <p className="m-0 max-w-[72ch] text-(length:--ui-fs-md) leading-relaxed text-ink">{rec.summary}</p>
                     <div className="flex flex-col gap-1.5">
-                      <p className="m-0 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{t("claims")}</p>
+                      <p className="m-0 text-(length:--ui-fs-xs) font-semibold text-ink-3">{t("claims")}</p>
                       <ul className="m-0 flex list-none flex-col gap-2 p-0">
                         {rec.reasons.map((reason, i) => (
                           <li key={i} className="flex flex-col gap-1">
@@ -288,7 +303,7 @@ export function TalentRecommendations({
                     </div>
                     {rec.gaps.length ? (
                       <div className="flex flex-col gap-1">
-                        <p className="m-0 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{t("gaps")}</p>
+                        <p className="m-0 text-(length:--ui-fs-xs) font-semibold text-ink-3">{t("gaps")}</p>
                         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
                           {rec.gaps.map((gap, i) => (
                             <li key={i} className="text-(length:--ui-fs-sm) text-ink-3">
@@ -351,6 +366,6 @@ export function TalentRecommendations({
           </p>
         </div>
       ) : null}
-    </section>
+    </Root>
   );
 }

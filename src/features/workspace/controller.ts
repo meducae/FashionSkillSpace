@@ -174,17 +174,18 @@ export function createController(deps: ControllerDeps) {
     },
 
     /* ---------------- panels ---------------- */
+    // Asking for a panel leaves focus mode: the panel would otherwise stay hidden.
     setLeftTab(tab: LeftTab) {
-      store.set({ leftTab: tab, leftOpen: true });
+      store.set({ leftTab: tab, leftOpen: true, focus: false });
     },
     setRightTab(tab: RightTab) {
-      store.set({ rightTab: tab, rightOpen: true });
+      store.set({ rightTab: tab, rightOpen: true, focus: false });
     },
     toggleLeft() {
-      store.set((s) => ({ leftOpen: !s.leftOpen }));
+      store.set((s) => (s.focus ? { focus: false, leftOpen: true } : { leftOpen: !s.leftOpen }));
     },
     toggleRight() {
-      store.set((s) => ({ rightOpen: !s.rightOpen }));
+      store.set((s) => (s.focus ? { focus: false, rightOpen: true } : { rightOpen: !s.rightOpen }));
     },
     toggleFocus() {
       store.set((s) => ({ focus: !s.focus }));

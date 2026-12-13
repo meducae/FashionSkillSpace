@@ -1,11 +1,12 @@
 /**
  * StatusTag & DemoDataBadge — server-compatible (no "use client").
- * StatusTag is a quiet tone icon + label (no coloured pills): built-in statuses for sign-off reviews and drafts;
- * use `tone` (+ optional `icon`) + children for anything else. The AI tone always shows the "ai" mark. DemoDataBadge marks seeded records (isSeed) — required wherever they show.
+ * StatusTag is a soft tonal pill: tone-coloured icon + ink-2 label: built-in statuses for sign-off reviews and drafts;
+ * use `tone` (+ optional `icon`) + children for anything else. The AI tone always shows the "ai" mark. DemoDataBadge (demo-data.tsx) is the one quiet sample-data marker (D-019).
  */
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { DemoDataBadge } from "./demo-data";
 import { Glyph, type GlyphName } from "./glyphs";
 
 export type StatusTone = "neutral" | "info" | "success" | "warning" | "danger" | "ai" | "muted";
@@ -46,7 +47,7 @@ export type StatusTagProps =
   | { status?: never; tone: StatusTone; icon?: GlyphName; children: ReactNode; className?: string };
 
 const tagBase =
-  "inline-flex h-5 shrink-0 items-center gap-1 rounded-xs border border-line pr-1.5 pl-1 font-text text-(length:--ui-label-fs) leading-none font-medium whitespace-nowrap";
+  "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-pill bg-(color:--ui-tone-1) pr-2.5 pl-2 font-text text-(length:--ui-label-fs) leading-none font-medium whitespace-nowrap";
 
 export function StatusTag(props: StatusTagProps) {
   const t = useTranslations("ui.status");
@@ -66,18 +67,5 @@ export function StatusTag(props: StatusTagProps) {
   );
 }
 
-/** "Demo data" — mandatory label for seeded records (`isSeed`). */
-export function DemoDataBadge({ className }: { className?: string }) {
-  const t = useTranslations("common");
-  return (
-    <span
-      className={cx(
-        "inline-flex h-5 shrink-0 items-center rounded-xs border border-dashed border-line-strong px-1.5",
-        "font-mono text-[10px] leading-none tracking-[0.06em] whitespace-nowrap text-ink-3 uppercase",
-        className,
-      )}
-    >
-      {t("demoData")}
-    </span>
-  );
-}
+/** The one sample-data marker lives in demo-data.tsx (interactive, client); re-exported here for existing imports. */
+export { DemoDataBadge } from "./demo-data";

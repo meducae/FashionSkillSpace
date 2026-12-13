@@ -7,7 +7,7 @@ import {
   Link,
   ToggleButton,
   ToggleButtonGroup,
-  Toolbar,
+  FloatingToolbar,
   ToolbarSeparator,
   Tooltip,
   TooltipTrigger,
@@ -18,7 +18,7 @@ import {
 import { Icon } from "@/icons";
 import { FOCUS_RING, Pair, Row, Section, forced } from "./kit";
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "danger", "danger-strong", "link"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "tertiary", "danger", "danger-strong", "contextual", "link"];
 const STATES = ["none", "hovered", "pressed", "focus", "disabled"] as const;
 
 function PendingDemo() {
@@ -51,7 +51,7 @@ function ActionsSpecimen() {
       </Row>
       {STATES.map((s) => (
         <Row key={s} label={s === "none" ? "rest" : s}>
-          {VARIANTS.slice(0, 5).map((v) =>
+          {VARIANTS.slice(0, 6).map((v) =>
             s === "disabled" ? (
               // Real disabled buttons, so assistive tech (and axe) know they are disabled.
               <Button key={v} variant={v} size="sm" isDisabled>
@@ -111,7 +111,7 @@ function ActionsSpecimen() {
         <ToggleButton defaultSelected icon={<Icon name="grid" />} label="Grid" />
       </Row>
       <Row label="tool rail">
-        <Toolbar aria-label="Tools" className="rounded-xs border border-line p-0.5">
+        <FloatingToolbar aria-label="Tools" glass={false}>
           <ToggleButtonGroup
             aria-label="Tool"
             variant="rail"
@@ -128,7 +128,7 @@ function ActionsSpecimen() {
           <IconButton label="Frame selection" icon={<Icon name="frame" />} shortcut="f" />
           <IconButton label="Undo" icon={<Icon name="undo" />} shortcut="mod+z" />
           <IconButton label="Redo" icon={<Icon name="redo" />} shortcut="mod+shift+z" />
-        </Toolbar>
+        </FloatingToolbar>
       </Row>
       <Row label="links">
         <p className="m-0 text-[14px] text-ink-2">

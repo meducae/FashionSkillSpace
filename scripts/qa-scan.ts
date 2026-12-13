@@ -8,6 +8,8 @@
  *                          literal words instead of next-intl messages
  *   ui/raw-colour          hex/rgb/hsl/oklch colours in UI code or CSS outside src/styles (tokens only)
  *   ui/default-palette     Tailwind default palette/radius/shadow/font classes (removed on purpose → no CSS)
+ *   ui/raw-radius          radius not from identity's token set: arbitrary rounded-[…], unknown rounded-<name>,
+ *                          inline borderRadius values, raw border-radius in CSS outside src/styles (design-system §5)
  *   ui/emoji               emoji in UI code or messages (no emoji as icons)
  *   ui/gradient, ui/glass, ui/purple   for design review (random gradients, glassmorphism, purple "AI")
  *   ui/icon-source         icon libraries imported outside src/icons; inline <svg> outside src/icons and src/three
@@ -122,6 +124,11 @@ function isEmptyFunction(expr: ts.Expression): boolean {
 }
 
 function scanTs(file: string, text: string): void {
+  if (isUi(file)) {
+    for (const m of text.matchAll(/\bborderRadius\s*:\s*(?!["'`]?var\(--radius-)(?:\d|["'`][^"'`\n]*\d)/g)) {
+      add(file, null, lineOf(text, m.index ?? 0), "ui/raw-radius", "error", "inline borderRadius value: use a radius token (var(--radius-*))");
+    }
+  }
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const ui = isUi(file);
   const internal = isInternalRoute(file);
@@ -313,6 +320,14 @@ function scanTs(file: string, text: string): void {
   visitCopy(sf);
 }
 
+/** identity's radius tokens, read from src/styles/globals.css (design-system §5); `rounded-<token>` is the only allowed radius class. */
+const RADIUS_TOKENS = new Set(
+  [...readFileSync(path.join(ROOT, "src/styles/globals.css"), "utf8").matchAll(/--radius-([a-z]+)\s*:/g)].map((m) => m[1]),
+);
+/** Already reported as ui/default-palette (removed Tailwind radii). */
+const REMOVED_RADIUS = new Set(["md", "lg", "xl", "2xl", "3xl", "4xl"]);
+const RADIUS_CLASS = /(?:^|[\s"'`:])(rounded(?:-[trbl]{1,2}|-[se][se]?)?)-(\[[^\]\s]+\]|[a-z0-9]+)(?=$|[\s"'`])/g;
+
 function checkClasses(file: string, sf: ts.SourceFile, node: ts.Node, cls: string): void {
   if (!isUi(file)) return;
   for (const m of cls.matchAll(DEFAULT_PALETTE_CLASS)) {
@@ -320,6 +335,20 @@ function checkClasses(file: string, sf: ts.SourceFile, node: ts.Node, cls: strin
   }
   for (const m of cls.matchAll(REMOVED_THEME_CLASS)) {
     add(file, sf, node, "ui/default-palette", "error", `"${m[1]}" is not in the ATELIER theme (removed on purpose): it generates no CSS`);
+  }
+  for (const m of cls.matchAll(RADIUS_CLASS)) {
+    const [, utility, value] = m;
+    if (value.startsWith("[")) {
+      if (!/^\[var\(--radius-[a-z]+\)\]$/.test(value)) {
+        add(file, sf, node, "ui/raw-radius", "error", `arbitrary radius "${utility}-${value}": use a radius token class (rounded-control, rounded-field, rounded-pill…)`);
+      }
+    } else if (value === "xs" || value === "sm") {
+      add(file, sf, node, "ui/raw-radius", "warning", `"${utility}-${value}" is a legacy radius, banned on v2 surfaces (design-system §5): inline focus rings use rounded-control`);
+    } else if (value === "full") {
+      add(file, sf, node, "ui/raw-radius", "info", `"${utility}-full": fine for circles (avatars, dots); anything else should be rounded-pill`);
+    } else if (!RADIUS_TOKENS.has(value) && !REMOVED_RADIUS.has(value)) {
+      add(file, sf, node, "ui/raw-radius", "error", `"${utility}-${value}" is not a radius token (design-system §5): it generates no CSS`);
+    }
   }
   // Tailwind 4.3: `outline-none` and `outline-hidden` both set --tw-outline-style:none, and `outline-2` reuses that
   // variable, so `outline-none … data-focus-visible:outline-2` never draws a focus ring. It needs `…:outline-solid`.
@@ -348,8 +377,28 @@ function checkClasses(file: string, sf: ts.SourceFile, node: ts.Node, cls: strin
 function scanCss(file: string, text: string): void {
   const noComments = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
   if (!isStyles(file)) {
+    const cssLines = noComments.split("\n");
     for (const m of noComments.matchAll(RAW_COLOUR_IN_CSS)) {
-      add(file, null, lineOf(noComments, m.index ?? 0), "ui/raw-colour", "error", `raw colour "${m[0]}" in CSS outside src/styles; use var(--a-*)`);
+      const line = lineOf(noComments, m.index ?? 0);
+      // Black/white alpha inside a shadow is elevation, not palette: worth moving into tokens, not a palette breach.
+      const here = cssLines[line - 1] ?? "";
+      const inShadow = /shadow/i.test(here) || (/^\s*[0-9.-]/.test(here) && /shadow/i.test(cssLines[line - 2] ?? ""));
+      const shadowAlpha = inShadow && /rgba?\(\s*(0 0 0|255 255 255|0,\s*0,\s*0)/.test(here.slice(here.indexOf(m[0])));
+      add(
+        file,
+        null,
+        line,
+        "ui/raw-colour",
+        shadowAlpha ? "warning" : "error",
+        shadowAlpha ? "shadow colour defined outside src/styles: move the elevation into identity's shadow tokens" : `raw colour "${m[0]}" in CSS outside src/styles; use var(--a-*)`,
+      );
+    }
+    for (const m of noComments.matchAll(/border(?:-[a-z]+)*-radius\s*:\s*([^;}]+)/g)) {
+      const value = m[1].trim();
+      const parts = value.replace(/var\(--radius-[a-z]+(?:\s*,[^)]*)?\)/g, "").replace(/\b(0|inherit|initial|unset)\b/g, "").trim();
+      if (!parts) continue;
+      const circle = /^50%$/.test(parts);
+      add(file, null, lineOf(noComments, m.index ?? 0), "ui/raw-radius", circle ? "info" : "error", circle ? "border-radius: 50% (circle): fine for avatars and dots" : `raw border-radius "${value}" outside src/styles: use var(--radius-*)`);
     }
     for (const m of noComments.matchAll(/font-family\s*:/g)) {
       add(file, null, lineOf(noComments, m.index ?? 0), "ui/font-source", "warning", "font-family outside src/styles");

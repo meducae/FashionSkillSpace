@@ -7,6 +7,8 @@
 import { Document, NodeIO } from "@gltf-transform/core";
 
 export const DEV_FIXTURE_ID = "dev-fixture-dress";
+/** The same fixture GLB registered as an accessory (rehearsal profile maps every accessory slot to it). */
+export const DEV_FIXTURE_ACCESSORY_ID = "dev-fixture-accessory";
 
 type Profile = [radius: number, height: number][];
 

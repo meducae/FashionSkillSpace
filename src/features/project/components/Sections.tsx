@@ -11,10 +11,9 @@ import { StatusTag } from "@/ui/status";
 import { cx } from "@/ui/cx";
 import type { MastheadRole } from "../logic/masthead";
 
-export async function SectionTitle({ id, children, meta, issue }: { id: string; children: React.ReactNode; meta?: React.ReactNode; issue?: string }) {
+export async function SectionTitle({ id, children, meta }: { id: string; children: React.ReactNode; meta?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-col gap-2 border-t border-ink pt-2">
-      {issue && <span className="font-mono text-label text-ink-3 uppercase">{issue}</span>}
+    <div className="mb-5 flex flex-col gap-2 border-t border-ink pt-3">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id={id} className="font-display text-display-xs text-ink">
           {children}
@@ -34,7 +33,7 @@ export async function BriefStrip({ brief, canSubmit }: { brief: BriefDTO; canSub
   return (
     <section aria-labelledby="brief-h" className="grid gap-6 border-y border-line py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
-        <p className="text-label text-ink-3 uppercase">
+        <p className="text-ui-sm font-medium text-ink-2">
           {t("brief.label", { brand: brief.brand.name })}
         </p>
         <h2 id="brief-h" className="font-display text-display-sm text-ink">
@@ -51,7 +50,7 @@ export async function BriefStrip({ brief, canSubmit }: { brief: BriefDTO; canSub
         {brief.identity.palette.length > 0 && (
           <div className="flex items-center gap-2" role="img" aria-label={t("brief.palette", { colours: brief.identity.palette.join(", ") })}>
             {brief.identity.palette.map((hex) => (
-              <span key={hex} className="size-5 rounded-xs border border-line" style={{ backgroundColor: hex }} title={hex} />
+              <span key={hex} className="size-5 rounded-mark border border-line" style={{ backgroundColor: hex }} title={hex} />
             ))}
           </div>
         )}
@@ -70,7 +69,7 @@ export async function BriefStrip({ brief, canSubmit }: { brief: BriefDTO; canSub
             {brief.evaluationCriteria.map((c) => (
               <li key={c.id} className="flex justify-between gap-3 text-ink">
                 <span>{c.name}</span>
-                <span className="font-mono text-ink-3">{c.weight}%</span>
+                <span className="tabular-nums text-ink-3">{c.weight}%</span>
               </li>
             ))}
           </ul>
@@ -95,7 +94,7 @@ export async function PlanBoard({ plan }: { plan: NonNullable<ProjectDetail["pla
 
   return (
     <section aria-labelledby="plan-h">
-      <SectionTitle id="plan-h" issue={t("issue", { n: "02" })} meta={t("plan.progress", { done, total: plan.tasks.length })}>
+      <SectionTitle id="plan-h" meta={t("plan.progress", { done, total: plan.tasks.length })}>
         {t("plan.title")}
       </SectionTitle>
       {plan.tasks.some((x) => x.sourceAiRunId) && <p className="-mt-2 mb-4 text-ui-sm text-ink-3">{t("plan.fromArchitect")}</p>}
@@ -155,7 +154,7 @@ export async function SignoffQueue({ projectId, reviews, viewerId }: { projectId
     .slice(0, 3);
   return (
     <section aria-labelledby="signoff-h">
-      <SectionTitle id="signoff-h" issue={t("issue", { n: "04" })} meta={t("signoff.openCount", { count: open.length })}>
+      <SectionTitle id="signoff-h" meta={t("signoff.openCount", { count: open.length })}>
         {t("signoff.title")}
       </SectionTitle>
       {open.length === 0 && decided.length === 0 ? (
@@ -196,13 +195,13 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
   const tr = await getTranslations("roles");
   return (
     <section aria-labelledby="masthead-h">
-      <SectionTitle id="masthead-h" issue={t("issue", { n: "05" })}>
+      <SectionTitle id="masthead-h">
         {t("masthead.title")}
       </SectionTitle>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
         {masthead.map((r) => (
           <div key={r.role} className="flex flex-col gap-1.5">
-            <dt className="text-label text-ink-3 uppercase">{tr(`roles.${r.role}.name`)}</dt>
+            <dt className="text-ui-sm font-medium text-ink-2">{tr(`roles.${r.role}.name`)}</dt>
             {r.people.map((p) => (
               <dd key={p.user.id} className="flex flex-col">
                 <Link href={`/u/${p.user.handle}`} variant="quiet" className="font-display text-body-lg text-ink">
@@ -228,7 +227,7 @@ export async function Members({ members, viewerId }: { members: ProjectDetail["m
   const tr = await getTranslations("roles");
   return (
     <section aria-labelledby="members-h">
-      <SectionTitle id="members-h" issue={t("issue", { n: "06" })} meta={t("members.count", { count: members.length })}>
+      <SectionTitle id="members-h" meta={t("members.count", { count: members.length })}>
         {t("members.title")}
       </SectionTitle>
       <ul className="flex flex-col">
@@ -252,30 +251,42 @@ export async function Members({ members, viewerId }: { members: ProjectDetail["m
 
 /* ------------------------------------------------------------------ */
 
+const ACTIVITY_SHOWN = 8;
+
 export async function ActivityFeed({ activity }: { activity: ActivityDTO[] }) {
   const t = await getTranslations("project");
   const format = await getFormatter();
+  const now = new Date();
+  const row = (a: ActivityDTO) => (
+    <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-line py-2 text-ui-md">
+      <span className="min-w-0 text-ink-2">
+        <span className="text-ink">{a.actor?.name ?? t("activity.system")}</span> {t(`activity.verb.${a.verb.replace(".", "_")}` as never)}{" "}
+        <span className="text-ink">{a.summary}</span>
+      </span>
+      <time dateTime={a.createdAt} className="text-ui-sm whitespace-nowrap text-ink-3">
+        {format.relativeTime(new Date(a.createdAt), now)}
+      </time>
+    </li>
+  );
   return (
     <section aria-labelledby="activity-h">
-      <SectionTitle id="activity-h" issue={t("issue", { n: "03" })}>
+      <SectionTitle id="activity-h">
         {t("activity.title")}
       </SectionTitle>
       {activity.length === 0 ? (
         <EmptyState size="compact" align="start" title={t("activity.empty")} />
       ) : (
-        <ol className="flex flex-col">
-          {activity.map((a) => (
-            <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-line py-2 text-ui-md">
-              <span className="min-w-0 text-ink-2">
-                <span className="text-ink">{a.actor?.name ?? t("activity.system")}</span> {t(`activity.verb.${a.verb.replace(".", "_")}` as never)}{" "}
-                <span className="text-ink">{a.summary}</span>
-              </span>
-              <time dateTime={a.createdAt} className="text-ui-sm whitespace-nowrap text-ink-3">
-                {format.relativeTime(new Date(a.createdAt), new Date())}
-              </time>
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className="flex flex-col">{activity.slice(0, ACTIVITY_SHOWN).map(row)}</ol>
+          {activity.length > ACTIVITY_SHOWN && (
+            <details className="group">
+              <summary className="mt-3 w-fit cursor-pointer list-none rounded-control px-1 text-ui-sm text-ink-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-focus group-open:hidden">
+                {t("activity.showAll", { count: activity.length })}
+              </summary>
+              <ol className="flex flex-col">{activity.slice(ACTIVITY_SHOWN).map(row)}</ol>
+            </details>
+          )}
+        </>
       )}
     </section>
   );

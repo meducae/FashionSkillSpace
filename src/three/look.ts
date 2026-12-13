@@ -52,7 +52,7 @@ export class Look {
     const wanted = new Map([["base", resolve(state.base.blobHash)]]);
     for (const a of state.accessories) if (a.visible) wanted.set("acc/" + a.id, resolve(a.blobHash));
     if (p.mannequin) {
-      const mannequin = (await loadCatalog()).mannequins[0];
+      const mannequin = (await loadCatalog().catch(() => null))?.mannequins[0];
       if (mannequin) wanted.set("form", mannequin.file);
     }
     if (!active()) return;
@@ -134,6 +134,9 @@ export class Look {
     }
     return moving;
   }
+  get progress() { return this.patternInput; }
+  studioLight() { this.rig.apply("atelier"); this.scene.environment = this.env.fallback; }
+  restoreLight(texture: Scene["environment"]) { this.rig.apply(this.state!.presentation.environment); this.scene.environment = texture; }
   dispose() {
     this.revision++; this.preset = undefined;
     for (const [key, slot] of this.slots) this.remove(key, slot);

@@ -131,7 +131,8 @@
       "note_created": "wrote a note:",
       "ai_run_completed": "ran an AI review on",
       "submission_created": "submitted"
-    }
+    },
+    "showAll": "Show all {count} updates"
   },
   "create": {
     "open": "New piece",
@@ -188,6 +189,5 @@
   "error": {
     "title": "The project could not open",
     "description": "Something failed while loading it. Your work is safe."
-  },
-  "issue": "Nº {n}"
+  }
 }

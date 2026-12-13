@@ -21,7 +21,7 @@ import { PaletteBlock } from "@/features/project/components/PaletteStrip";
 
 const LABEL_W = 136;
 const COL_W = 68;
-const ROW_H = 92;
+const ROW_H = 84;
 const THUMB = 48;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -80,7 +80,7 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
             else void actions.viewVersion(version.id);
           }}
           className={cx(
-            "relative block overflow-hidden rounded-xs border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
+            "relative block overflow-hidden rounded-control border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
             isViewing || compareSide ? "border-selection ring-1 ring-selection" : picked ? "border-focus" : "border-line hover:border-line-strong",
           )}
           style={{ width: THUMB, height: THUMB }}
@@ -94,11 +94,10 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
               <PaletteBlock palette={palette} className="h-full w-full" />
             </span>
           ) : (
-            <span
-              className="flex h-full w-full items-center justify-center px-1 text-center text-ui-xs leading-tight text-ink-3"
-              title={t("timeline.noPreviewHelp")}
-            >
-              {t("timeline.noPreview")}
+            // No preview and no readable colours (textured parts): a quiet tile. No text inside the button, so its
+            // accessible name ("V1 by …") stays the only label (WCAG 2.5.3); the reason is on hover.
+            <span className="flex h-full w-full items-center justify-center text-ink-3" title={t("timeline.noPreviewHelp")}>
+              <WsIcon name="look" />
             </span>
           )}
           {compareSide && (
@@ -154,6 +153,7 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
         </div>
       </div>
       <div className="flex max-w-full items-center gap-1 px-1 text-ui-xs leading-none">
+        <Avatar name={version.author.name} src={version.author.avatarUrl} userId={version.author.id} size="xs" />
         <span className={cx("font-mono", isBase ? "text-ink" : "text-ink-2")}>V{version.number}</span>
         {originLabel && (
           <span className={version.origin === "ai_proposal" ? "text-ai" : "text-ink-3"} title={originLabel}>
@@ -164,7 +164,6 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           </span>
         )}
       </div>
-      <Avatar name={version.author.name} src={version.author.avatarUrl} userId={version.author.id} size="xs" />
     </motion.div>
   );
 }
@@ -258,10 +257,9 @@ export function VersionTimeline() {
     .filter(Boolean) as { key: string; kind: string; d: string }[];
 
   return (
-    <section aria-label={t("timeline.label")} className="flex h-full min-h-0 flex-col">
+    <section aria-label={t("timeline.label")} className="flex min-h-0 flex-col">
       <PanelHeader
         title={t("timeline.title")}
-        meta={t("timeline.count", { count: boot.versions.length })}
         actions={
           <div className="flex items-center gap-2">
             <AnimatePresence>
@@ -277,7 +275,7 @@ export function VersionTimeline() {
                 </motion.div>
               )}
             </AnimatePresence>
-            {picks.length === 0 && <span className="text-ui-xs text-ink-3">{t("timeline.hint")}</span>}
+            {picks.length === 0 && <span className="hidden text-ui-xs text-ink-3 xl:inline">{t("timeline.hint")}</span>}
             <IconButton
               size="xs"
               variant="quiet"
@@ -289,12 +287,12 @@ export function VersionTimeline() {
           </div>
         }
       />
-      {boot.versions.length === 0 ? (
-        <div className="flex flex-1 items-center px-4 text-ui-sm text-ink-3">
+      {!timelineOpen ? null : boot.versions.length === 0 ? (
+        <div className="flex items-center px-4 pb-4 text-ui-sm text-ink-3">
           {caps.has("design.version") ? t("timeline.emptyEditor") : t("timeline.empty")}
         </div>
       ) : (
-        <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
+        <div ref={scroller} className="overflow-auto" style={{ maxHeight: 2 * ROW_H + 12 }}>
           <div className="relative" style={{ width, height: layout.lanes.length * ROW_H }}>
             <svg aria-hidden className="pointer-events-none absolute inset-0" width={width} height={layout.lanes.length * ROW_H}>
               {linkPaths.map((p) => (
@@ -326,7 +324,7 @@ export function VersionTimeline() {
                   >
                     <span
                       aria-hidden
-                      className={cx("rounded-xs border border-dashed border-line-strong", !viewingId && "bg-surface-2")}
+                      className={cx("rounded-control border border-dashed border-line-strong", !viewingId && "bg-surface-2")}
                       style={{ width: THUMB, height: THUMB }}
                     />
                     <span className="px-1 text-ui-xs leading-none text-ink-2">{t("timeline.workingShort")}</span>

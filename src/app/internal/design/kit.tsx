@@ -7,7 +7,7 @@ export function Section({ id, title, note, children }: { id: string; title: stri
   return (
     <section id={id} className="scroll-mt-14 border-b border-line">
       <div className="flex items-baseline gap-4 px-10 pt-10 pb-5">
-        <h2 className="m-0 font-display text-display-sm font-normal text-ink">{title}</h2>
+        <h2 className="m-0 font-display text-display-sm font-semibold text-ink">{title}</h2>
         {note ? <p className="m-0 max-w-[72ch] text-ui-md text-ink-3">{note}</p> : null}
       </div>
       {children}
@@ -20,11 +20,11 @@ export function Pair({ children, className }: { children: ReactNode; className?:
   return (
     <div className="grid grid-cols-1 border-t border-line xl:grid-cols-2">
       <Surface kind="editorial" className={cx("min-w-0 p-10", className)}>
-        <SurfaceLabel>Editorial · paper</SurfaceLabel>
+        <SurfaceLabel>Mist · editorial</SurfaceLabel>
         {children}
       </Surface>
       <Surface kind="atelier" className={cx("min-w-0 p-8", className)}>
-        <SurfaceLabel>Atelier · workspace</SurfaceLabel>
+        <SurfaceLabel>Carbon · studio</SurfaceLabel>
         {children}
       </Surface>
     </div>
@@ -32,7 +32,7 @@ export function Pair({ children, className }: { children: ReactNode; className?:
 }
 
 function SurfaceLabel({ children }: { children: ReactNode }) {
-  return <p className="m-0 mb-6 font-mono text-label text-ink-3 uppercase">{children}</p>;
+  return <p className="m-0 mb-6 text-ui-sm font-medium text-ink-3">{children}</p>;
 }
 
 /** A labelled row of specimens. */

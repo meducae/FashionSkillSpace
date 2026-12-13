@@ -3,7 +3,7 @@
  * Notes on the garment: pinned (numbered, on the 3D surface) and general; threads; resolve/reopen.
  * Fit notes come from models (note.fit) and stay visibly distinct until a designer resolves them.
  */
-import { useDates } from "../ui/dates";
+import { RelativeTime } from "../ui/RelativeTime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNow, useTranslations } from "next-intl";
 import type { NoteDTO, NoteKind } from "@/contracts/domain";
@@ -130,7 +130,6 @@ function Composer({
 function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
-  const dates = useDates();
   const now = useNow({ updateInterval: 60_000 });
   const { boot, lookups, actions, caps } = useWorkspace();
   const [open, setOpen] = useState(false);
@@ -205,7 +204,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
           {role && note.kind !== "ai" && <span className="truncate text-ui-xs text-ink-3">{tr(`roles.${role}.short`)}</span>}
         </h3>
         <time dateTime={note.createdAt} className="shrink-0 text-ui-xs text-ink-3">
-          {dates.relative(note.createdAt, now)}
+          <RelativeTime value={note.createdAt} now={now} />
         </time>
       </header>
 
@@ -221,7 +220,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
         {partName && (
           <button
             type="button"
-            className="inline-flex items-center gap-1 rounded-xs border border-line px-1.5 py-0.5 text-ink-2 hover:border-line-strong hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-control border border-line px-1.5 py-0.5 text-ink-2 hover:border-line-strong hover:text-ink"
             onClick={() => {
               actions.focusNote(note.id);
               if (note.anchor?.partId) actions.selectPart(note.anchor.partId);
@@ -234,7 +233,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
         {version && (
           <button
             type="button"
-            className="rounded-xs border border-line px-1.5 py-0.5 font-mono text-ink-2 hover:border-line-strong hover:text-ink"
+            className="rounded-control border border-line px-1.5 py-0.5 font-mono text-ink-2 hover:border-line-strong hover:text-ink"
             onClick={() => void actions.viewVersion(version.id)}
           >
             {t("notes.onVersion", { number: version.number })}
@@ -265,7 +264,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
                 <div className="flex items-baseline gap-1.5 text-ui-xs">
                   <span className="font-medium text-ink">{r.author?.name ?? t("someone")}</span>
                   <time dateTime={r.createdAt} className="text-ink-3">
-                    {dates.relative(r.createdAt, now)}
+                    <RelativeTime value={r.createdAt} now={now} />
                   </time>
                 </div>
                 <p className="text-ui-sm whitespace-pre-wrap text-ink">{r.body}</p>

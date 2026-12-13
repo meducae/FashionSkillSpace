@@ -11,7 +11,6 @@
     "talent": "Talent"
   },
   "header": {
-    "eyebrow": "Studio",
     "house": "Representing {house}",
     "findBrief": "Find a brief",
     "reviewQueue": "Review sign-off requests ({count})",
@@ -63,7 +62,7 @@
   },
   "publish": {
     "title": "Publish to your Folio",
-    "lede": "Approved versions you are credited on. Publishing is your decision, within the brief’s intellectual-property terms.",
+    "lede": "Approved versions you are credited on. Publishing follows the brief's IP terms.",
     "empty": "When an art director or a house approves a version you are credited on, it appears here.",
     "action": "Publish",
     "dialogTitle": "Publish to your Folio",
@@ -100,9 +99,8 @@
   "error": "This part of your studio could not load.",
   "retry": "Try again",
   "new": {
-    "eyebrow": "New brief",
     "title": "Write the brief, then structure the project.",
-    "lede": "Describe what you need in your own words. The AI Project Architect turns it into roles, milestones and criteria — you edit and approve every line before anything is published.",
+    "lede": "The Project Architect drafts the plan. You approve every line.",
     "steps": {
       "brief": "The brief",
       "plan": "The project",
@@ -111,7 +109,6 @@
     "house": "House",
     "fields": {
       "title": "Title",
-      "titleHint": "What the work is, in a few words.",
       "summary": "Summary",
       "summaryHint": "Two or three sentences a designer reads first.",
       "creativeDirection": "Creative direction",
@@ -159,7 +156,6 @@
     "aiUnavailable": "The AI Project Architect is unavailable right now. You can publish with the roles and criteria you set yourself.",
     "manual": {
       "title": "Roles and criteria",
-      "lede": "Set them yourself, or let the architect propose them.",
       "role": "Role",
       "count": "People",
       "addRole": "Add role",
@@ -188,9 +184,8 @@
     "publishesAs": "Published by {name} for the house you chose."
   },
   "talent": {
-    "eyebrow": "Talent",
     "title": "Find people through their verified work.",
-    "lede": "Search by role and verified skill. The AI explains each recommendation with the evidence behind it; the shortlist is your decision.",
+    "lede": "The AI explains each recommendation with evidence. You decide.",
     "brief": "For the brief",
     "chooseBrief": "Choose a brief",
     "filters": "Filters",
@@ -202,7 +197,6 @@
     "candidates": "Candidates",
     "candidatesLede": "{count, plural, =0 {No one matches} one {# person matches} other {# people match}} — ordered by verified evidence.",
     "recommendations": "AI recommendations",
-    "recommendationsLede": "Ranks the people in your search below, with this brief as context. Every claim cites evidence you can open.",
     "shortlist": "Shortlist",
     "shortlisted": "Shortlisted",
     "shortlistEmpty": "No one is shortlisted for this brief yet.",
@@ -221,5 +215,17 @@
     "noBriefs": "Your house has no open brief to recruit for yet.",
     "writeBrief": "Write a brief",
     "briefRoles": "Roles this brief needs"
+  },
+  "newProject": {
+    "action": "New project",
+    "title": "New project",
+    "name": "Title",
+    "description": "Description",
+    "roles": "Your role in it",
+    "rolesHint": "Choose up to four.",
+    "create": "Create project",
+    "creating": "Creating…",
+    "failed": "Could not create the project. Please try again.",
+    "cancel": "Cancel"
   }
 }

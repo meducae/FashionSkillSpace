@@ -308,6 +308,55 @@
       "sheenRoughness": "jilo yumshoqligi",
       "pattern": "naqsh",
       "visible": "koʻrinish"
+    },
+    "live": "V{number} koʻrib chiqilmoqda",
+    "liveQueued": "SI navbatida boʻsh joy kutilmoqda",
+    "composer": {
+      "label": "Kreativ direktordan soʻrash",
+      "placeholder": "Bu versiya haqida soʻrang yoki toʻliq koʻrib chiqishga yuboring",
+      "attachments": "Koʻrib chiqish bilan yuboriladi",
+      "views": "{count, plural, other {# ta render}} · V{number}",
+      "removeViews": "Renderlarni yubormaslik (faqat matn boʻyicha)",
+      "addViews": "Renderlar",
+      "removePart": "{name} ga eʼtibor qaratmaslik",
+      "removeBrief": "Brifsiz koʻrib chiqish",
+      "addBrief": "Brif",
+      "send": "V{number} ni koʻrib chiqish",
+      "noViews": "Hali renderlar yoʻq. Birinchi koʻrib chiqish ularni oladi; boʻlmasa, SI faqat dizayn maʼlumotlarini oʻqiydi."
+    },
+    "suggestions": {
+      "title": "Takliflar",
+      "options": "{part} · {count, plural, other {# ta variant}}",
+      "pick": "{part} uchun variantlar",
+      "status": {
+        "accepted": "qoʻllandi",
+        "rejected": "rad etildi",
+        "pending": "ochiq"
+      },
+      "now": "Hozir",
+      "suggested": "Taklif",
+      "original": "Asl material",
+      "compare": "3D da solishtirish",
+      "compareLabel": "Viewportda koʻrsatish",
+      "stopCompare": "Solishtirishni tugatish",
+      "before": "Oldin",
+      "after": "Keyin",
+      "apply": "Qoʻllash",
+      "reject": "Rad etish",
+      "applied": "V{number} sifatida qoʻllandi · {name}",
+      "appliedNoNumber": "Qoʻllandi · {name}",
+      "appliedToast": "SI taklifidan V{number} yaratildi",
+      "undo": "Bekor qilish",
+      "undoNote": "SI taklifi bekor qilindi: «{title}»",
+      "undone": "V{number} da bekor qilindi",
+      "undoneToast": "V{number} taklifdan oldingi versiyani qaytaradi",
+      "lineMoved": "V{number} dan keyin chiziq oldinga ketdi; versiyalar tarixidan tiklang",
+      "rejected": "Rad etildi · {name}"
+    },
+    "feedback": {
+      "title": "Izohlar",
+      "more": "Batafsil koʻrsatish",
+      "less": "Batafsilni yashirish"
     }
   },
   "plan": {

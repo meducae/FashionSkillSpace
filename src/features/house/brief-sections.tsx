@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import type { BriefDTO, ProjectSummary } from "@/contracts/domain";
-import { cx, DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { DemoDataMark, Frame, MetaLine, cx } from "@/features/shell/editorial";
 import { buttonStyles } from "@/ui/button-styles";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
@@ -36,34 +36,36 @@ export async function BriefMasthead({ brief, action }: { brief: BriefDTO; action
       <PaletteStrip palette={brief.identity.palette} size="band" />
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-12 lg:grid-cols-12 lg:pt-14">
         <div className="lg:col-span-8">
-          <p className="flex flex-wrap items-center gap-3">
-            <Eyebrow as="span">{t("eyebrow")}</Eyebrow>
-            <span className="font-mono text-label text-ink-2 uppercase">{td(`status.${brief.status}`)}</span>
-            {brief.isSeed ? <DemoDataMark /> : null}
-          </p>
-          <p className="mt-6 text-body-md text-ink-2">
-            {t("from")}{" "}
-            <Link href={routes.house(brief.brand.slug)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
-              {brief.brand.name}
-            </Link>
-            {brief.brand.city ? <span className="text-ink-2"> · {brief.brand.city}</span> : null}
-          </p>
-          <h1 className="mt-3 font-display text-display-xl text-balance">{brief.title}</h1>
+          <MetaLine
+            className="text-body-md"
+            items={[
+              <span key="from">
+                {t("from")}{" "}
+                <Link href={routes.house(brief.brand.slug)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                  {brief.brand.name}
+                </Link>
+              </span>,
+              brief.brand.city,
+              td(`status.${brief.status}`),
+              brief.isSeed ? <DemoDataMark key="demo" /> : null,
+            ]}
+          />
+          <h1 className="mt-3 font-display text-display-xl font-bold text-balance">{brief.title}</h1>
           {brief.summary ? <p className="mt-6 max-w-[62ch] text-body-lg text-ink-2">{brief.summary}</p> : null}
         </div>
 
         <aside className="flex flex-col gap-6 lg:col-span-4 lg:pt-12">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5">
             <div>
-              <dt className="font-mono text-label text-ink-2 uppercase">{t("timeline.deadline")}</dt>
+              <dt className="text-ui-md text-ink-2">{t("timeline.deadline")}</dt>
               <dd className="mt-1 text-body-sm text-ink">{date(brief.timeline.submissionDeadline)}</dd>
             </div>
             <div>
-              <dt className="font-mono text-label text-ink-2 uppercase">{t("facts.teams")}</dt>
+              <dt className="text-ui-md text-ink-2">{t("facts.teams")}</dt>
               <dd className="mt-1 text-body-sm text-ink">{td("teams", { count: brief.teamsCount })}</dd>
             </div>
             <div className="col-span-2">
-              <dt className="font-mono text-label text-ink-2 uppercase">{t("facts.offer")}</dt>
+              <dt className="text-ui-md text-ink-2">{t("facts.offer")}</dt>
               <dd className="mt-1 text-body-sm text-ink">{td(`compensation.${brief.compensation.kind}`)}</dd>
             </div>
           </dl>
@@ -114,7 +116,7 @@ async function BriefActionView({ action }: { action: BriefAction }) {
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={cx("grid grid-cols-1 gap-x-6 gap-y-3 border-t border-line py-8 lg:grid-cols-12", className)}>
-      <h2 className="font-mono text-label text-ink-2 uppercase lg:col-span-3">{label}</h2>
+      <h2 className="text-ui-md text-ink-2 lg:col-span-3">{label}</h2>
       <div className="lg:col-span-9">{children}</div>
     </div>
   );
@@ -162,13 +164,13 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           {identity.palette.length > 0 ? (
             <div className="md:col-span-2">
-              <p className="font-mono text-label text-ink-2 uppercase">{th("identity.palette")}</p>
+              <p className="text-ui-md text-ink-2">{th("identity.palette")}</p>
               <PaletteStrip palette={identity.palette} names={identity.paletteNames} className="mt-3" />
             </div>
           ) : null}
           {identity.values.length > 0 ? (
             <div>
-              <p className="font-mono text-label text-ink-2 uppercase">{th("identity.values")}</p>
+              <p className="text-ui-md text-ink-2">{th("identity.values")}</p>
               <ul className="mt-2 flex flex-col gap-1 font-display text-display-xs">
                 {identity.values.map((v) => (
                   <li key={v}>{v}</li>
@@ -178,13 +180,13 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
           ) : null}
           {identity.voice ? (
             <div>
-              <p className="font-mono text-label text-ink-2 uppercase">{th("identity.voice")}</p>
+              <p className="text-ui-md text-ink-2">{th("identity.voice")}</p>
               <p className="mt-2 text-body-md text-ink">{identity.voice}</p>
             </div>
           ) : null}
           {identity.references.length > 0 ? (
             <div className="md:col-span-2">
-              <p className="font-mono text-label text-ink-2 uppercase">{th("identity.references")}</p>
+              <p className="text-ui-md text-ink-2">{th("identity.references")}</p>
               <p className="mt-2 text-body-md text-ink-2">{identity.references.join(" · ")}</p>
             </div>
           ) : null}
@@ -196,7 +198,7 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
           <ol className="flex flex-col gap-3">
             {brief.requirements.map((r, i) => (
               <li key={i} className="grid grid-cols-[2.5rem_1fr] text-body-md">
-                <span className="font-mono text-ui-sm text-ink-2">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-ui-md text-ink-3 tabular-nums">{i + 1}</span>
                 <span>{r}</span>
               </li>
             ))}
@@ -223,8 +225,8 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
             { key: "deadline", at: brief.timeline.submissionDeadline },
             { key: "review", at: brief.timeline.reviewDate },
           ].map((step) => (
-            <li key={step.key} className="border-t-2 border-ink pt-3">
-              <p className="font-mono text-label text-ink-2 uppercase">{t(`timeline.${step.key}`)}</p>
+            <li key={step.key} className="border-t border-line-strong pt-3">
+              <p className="text-ui-md text-ink-2">{t(`timeline.${step.key}`)}</p>
               <p className="mt-1 font-display text-display-xs">{step.at ? date(step.at) : t("timeline.tbd")}</p>
             </li>
           ))}
@@ -237,7 +239,7 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
             {brief.requiredRoles.map((r) => (
               <li key={r.role} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-line py-3">
                 <span className="text-body-md text-ink">{roles.name(r.role)}</span>
-                <span className="font-mono text-ui-sm text-ink-2">{t("roleCount", { count: r.count })}</span>
+                <span className="text-ui-md text-ink-2">{t("roleCount", { count: r.count })}</span>
                 {roles.responsibility(r.role) ? (
                   <span className="col-span-2 mt-1 text-ui-md text-ink-2">{roles.responsibility(r.role)}</span>
                 ) : null}
@@ -263,7 +265,7 @@ export async function BriefBody({ brief }: { brief: BriefDTO }) {
             {brief.evaluationCriteria.map((c) => (
               <li key={c.id} className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-line py-3">
                 <span className="text-body-md text-ink">{c.name}</span>
-                <span className="font-mono text-body-sm text-ink">{t("weight", { weight: c.weight })}</span>
+                <span className="text-body-sm text-ink tabular-nums">{t("weight", { weight: c.weight })}</span>
                 {c.description ? <span className="col-span-2 mt-1 text-ui-md text-ink-2">{c.description}</span> : null}
               </li>
             ))}
@@ -294,8 +296,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
       <Frame className="py-14 lg:py-20">
         <div className="grid grid-cols-1 gap-x-6 gap-y-6 lg:grid-cols-12">
           <header className="lg:col-span-4">
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h2 id="plan-title" className="mt-3 font-display text-display-md">
+            <h2 id="plan-title" className="font-display text-display-md font-bold">
               {plan?.title || t("title")}
             </h2>
             {plan && brief.planApprovedBy ? (
@@ -315,13 +316,13 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
             ) : (
               <div className="flex flex-col gap-12">
                 <div>
-                  <h3 className="font-mono text-label text-ink-2 uppercase">{t("roles")}</h3>
+                  <h3 className="text-ui-md text-ink-2">{t("roles")}</h3>
                   <ul className="mt-3 grid grid-cols-1 gap-x-8 border-t border-line md:grid-cols-2">
                     {plan.roles.map((r) => (
                       <li key={r.role} className="border-b border-line py-3">
                         <p className="flex items-baseline justify-between gap-4">
                           <span className="text-body-md text-ink">{roles.name(r.role)}</span>
-                          <span className="font-mono text-ui-sm text-ink-2">×{r.count}</span>
+                          <span className="text-ui-md text-ink-2 tabular-nums">×{r.count}</span>
                         </p>
                         <p className="mt-1 text-ui-md text-ink-2">{r.responsibility}</p>
                       </li>
@@ -330,7 +331,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
                 </div>
 
                 <div>
-                  <h3 className="font-mono text-label text-ink-2 uppercase">{t("milestones")}</h3>
+                  <h3 className="text-ui-md text-ink-2">{t("milestones")}</h3>
                   <ol className="mt-3 border-t border-line">
                     {plan.milestones.map((m, mi) => {
                       const tasks = plan.tasks.filter((task) => task.milestoneKey === m.key);
@@ -338,8 +339,8 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
                       return (
                         <li key={m.key} className="grid grid-cols-1 gap-x-6 border-b border-line py-5 md:grid-cols-[9rem_1fr]">
                           <div>
-                            <p className="font-mono text-ui-sm text-ink">{String(mi + 1).padStart(2, "0")}</p>
-                            <p className="font-mono text-label text-ink-2 uppercase">{t("due", { days: m.dueInDays })}</p>
+                            <p className="text-ui-md text-ink-3 tabular-nums">{mi + 1}</p>
+                            <p className="text-ui-md text-ink-2">{t("due", { days: m.dueInDays })}</p>
                           </div>
                           <div>
                             <p className="font-display text-display-xs">{m.title}</p>
@@ -348,7 +349,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
                                 {tasks.map((task) => (
                                   <li key={task.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 text-ui-md">
                                     <span className="text-ink">{task.title}</span>
-                                    <span className="font-mono text-label text-ink-2 uppercase">{roles.short(task.role)}</span>
+                                    <span className="text-ui-md text-ink-2">{roles.short(task.role)}</span>
                                     {task.dependsOn.length > 0 ? (
                                       <span className="col-span-2 text-ui-sm text-ink-2">
                                         {t("dependsOn", {
@@ -371,7 +372,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
                   <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
                     {plan.risks.length > 0 ? (
                       <div>
-                        <h3 className="font-mono text-label text-ink-2 uppercase">{t("risks")}</h3>
+                        <h3 className="text-ui-md text-ink-2">{t("risks")}</h3>
                         <ul className="mt-3 flex flex-col gap-2 text-ui-md text-ink">
                           {plan.risks.map((r, i) => (
                             <li key={i} className="border-l border-line-strong pl-3">
@@ -383,7 +384,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
                     ) : null}
                     {plan.questionsForBrand.length > 0 ? (
                       <div>
-                        <h3 className="font-mono text-label text-ink-2 uppercase">{t("questions")}</h3>
+                        <h3 className="text-ui-md text-ink-2">{t("questions")}</h3>
                         <ul className="mt-3 flex flex-col gap-2 text-ui-md text-ink">
                           {plan.questionsForBrand.map((q, i) => (
                             <li key={i} className="border-l border-line-strong pl-3">
@@ -416,7 +417,7 @@ export async function BriefTeams({
   const [t, roles] = await Promise.all([getTranslations("house.brief.teams"), getRoleLabels()]);
   return (
     <section aria-labelledby="teams-title" className="py-14 lg:py-16">
-      <h2 id="teams-title" className="font-display text-display-md">
+      <h2 id="teams-title" className="font-display text-display-md font-bold">
         {t("title")}
       </h2>
       {teams.length === 0 && hiddenCount === 0 ? (
@@ -436,11 +437,10 @@ export async function BriefTeams({
                       <span className="font-display text-display-xs">{team.title}</span>
                     )}
                     {myProjectIds.has(team.id) ? (
-                      <span className="border border-ink px-1.5 py-px font-mono text-label text-ink uppercase">{t("yours")}</span>
+                      <span className="rounded-control bg-surface-2 px-2 py-0.5 text-ui-sm text-ink">{t("yours")}</span>
                     ) : null}
-                    {team.isSeed ? <DemoDataMark /> : null}
                   </p>
-                  <p className="mt-1 font-mono text-label text-ink-2 uppercase">{t(`status.${team.status}`)}</p>
+                  <p className="mt-1 text-ui-md text-ink-2">{t(`status.${team.status}`)}</p>
                 </div>
                 <ul className="flex flex-wrap gap-x-6 gap-y-3 lg:col-span-8">
                   {team.members.map((m) => (
@@ -450,7 +450,7 @@ export async function BriefTeams({
                         <Link href={routes.folio(m.user.handle)} className="text-ui-md text-ink hover:underline">
                           {m.user.name}
                         </Link>
-                        <span className="font-mono text-label text-ink-2 uppercase">
+                        <span className="text-ui-md text-ink-2">
                           {m.roles.map((r) => roles.short(r)).join(" · ")}
                         </span>
                       </span>

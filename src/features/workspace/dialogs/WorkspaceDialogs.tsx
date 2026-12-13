@@ -139,7 +139,7 @@ function SignoffDialog({ versionId }: { versionId: string }) {
               <h3 className="text-label text-ink-3 uppercase">{t("signoff.criteria")}</h3>
               <ul className="flex flex-wrap gap-1.5 text-ui-xs text-ink-2">
                 {criteria.map((c) => (
-                  <li key={c.id} className="rounded-xs border border-line px-1.5 py-0.5">
+                  <li key={c.id} className="rounded-control border border-line px-1.5 py-0.5">
                     {c.name} · {c.weight}%
                   </li>
                 ))}

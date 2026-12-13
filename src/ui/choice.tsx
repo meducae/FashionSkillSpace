@@ -39,7 +39,7 @@ export function Checkbox({ children, className, ...props }: CheckboxProps) {
         <>
           <span
             className={cx(
-              "flex size-(--ui-check) shrink-0 items-center justify-center rounded-xs border transition-colors duration-(--a-dur-1) ease-atelier-out",
+              "flex size-(--ui-check) shrink-0 items-center justify-center rounded-(--ui-r-check) border transition-colors duration-(--a-dur-1) ease-atelier-out",
               isSelected || isIndeterminate
                 ? "border-ink bg-ink text-ink-inverse"
                 : "border-line-strong bg-(color:--ui-field-bg) text-transparent group-data-hovered/choice:border-ink-3",
@@ -92,14 +92,14 @@ export function Switch({ children, labelFirst = false, className, ...props }: Sw
       <span
         className={cx(
           "relative inline-flex h-(--ui-check) w-[calc(var(--ui-check)*1.75)] shrink-0 items-center rounded-pill border transition-colors duration-(--a-dur-1) ease-atelier-out",
-          "border-line-strong bg-(color:--ui-field-bg) group-data-hovered/choice:border-ink-3",
+          "border-line-strong bg-(color:--ui-tone-2) group-data-hovered/choice:border-ink-3",
           "group-data-selected/choice:border-ink group-data-selected/choice:bg-ink",
           focusRing,
         )}
       >
         <span
           className={cx(
-            "absolute left-0.5 size-[calc(var(--ui-check)-6px)] rounded-pill bg-ink-3 transition-[translate,background-color] duration-(--a-dur-2) ease-atelier-out",
+            "absolute left-0.5 size-[calc(var(--ui-check)-6px)] rounded-pill bg-(color:--ui-knob) shadow-[var(--ui-shadow-raise)] transition-[translate,background-color] duration-(--a-dur-2) ease-atelier-out",
             "group-data-selected/choice:translate-x-[calc(var(--ui-check)*0.75)] group-data-selected/choice:bg-ink-inverse",
           )}
         />

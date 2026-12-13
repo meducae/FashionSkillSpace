@@ -31,6 +31,8 @@ export interface BriefChecklistProps {
   versionHref?: (versionId: string) => string;
   onRunChange?: (run: AiRunDTO | null) => void;
   initialRunId?: string | null;
+  /** The page already titles this section: drop the heading, keep the AI mark, description and advisory line. */
+  hideTitle?: boolean;
   className?: string;
 }
 
@@ -42,8 +44,11 @@ function sameSet(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((x) => b.includes(x));
 }
 
-export function BriefChecklist({ projectId, versionIds, statement, versionHref, onRunChange, initialRunId, className }: BriefChecklistProps) {
+export function BriefChecklist({ projectId, versionIds, statement, versionHref, onRunChange, initialRunId, hideTitle = false, className }: BriefChecklistProps) {
   const t = useTranslations("ai.check");
+  // Under the page's own heading the root is a plain div (no second region with the same name).
+  const Root = hideTitle ? "div" : "section";
+  const rootLabel = hideTitle ? {} : { "aria-label": t("title") };
   const ta = useTranslations("ai.actions");
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
@@ -123,13 +128,22 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
   if (checkContext) counts.unchecked = checkContext.checklist.filter((i) => !results.has(i.id)).length;
 
   return (
-    <section aria-label={t("title")} className={cx("flex flex-col gap-3", className)}>
+    <Root {...rootLabel} className={cx("flex flex-col gap-3", className)}>
       <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <h3 className="m-0 text-(length:--ui-fs-md) font-semibold text-ink">{t("title")}</h3>
-          <AiMark />
-        </div>
-        <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+        {hideTitle ? (
+          <p className="m-0 flex items-start gap-2 text-(length:--ui-fs-sm) text-ink-3">
+            <AiMark className="mt-0.5 shrink-0" />
+            <span>{t("subtitle")}</span>
+          </p>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+              <h3 className="m-0 text-(length:--ui-fs-md) font-semibold text-ink">{t("title")}</h3>
+              <AiMark />
+            </div>
+            <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("subtitle")}</p>
+          </>
+        )}
         <p className="m-0 flex items-start gap-1.5 text-(length:--ui-fs-xs) text-ink-2">
           <Icon name="info" size={12} className="mt-0.5 shrink-0 text-ink-3" />
           <span>{t("advisory")}</span>
@@ -194,7 +208,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
           <TestDoubleBanner model={run.model} />
           <RunMeta run={run} />
           <p className="m-0 text-(length:--ui-fs-md) leading-relaxed text-ink">{check.summary}</p>
-          <p className="m-0 font-mono text-(length:--ui-fs-xs) text-ink-3" role="status">
+          <p className="m-0 text-(length:--ui-fs-xs) text-ink-3" role="status">
             {t("counts", counts)}
           </p>
           {GROUPS.map((group) => {
@@ -202,7 +216,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
             if (!items.length) return null;
             return (
               <div key={group} className="flex flex-col gap-2">
-                <p className="m-0 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{t(`groups.${group}`)}</p>
+                <p className="m-0 text-(length:--ui-fs-xs) font-semibold text-ink-3">{t(`groups.${group}`)}</p>
                 <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                   {items.map((brief) => {
                     const result = results.get(brief.id);
@@ -218,9 +232,9 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
                           <span className="flex flex-wrap gap-1">
                             {result.versionIds.map((id) => {
                               const label = checkContext.versionLabels[id] ?? id;
-                              const chip = "inline-flex items-center gap-1 rounded-xs border border-line px-1.5 py-0.5 text-(length:--ui-fs-xs) text-ink-2";
+                              const chip = "inline-flex items-center gap-1 rounded-control bg-surface-2 px-2 py-0.5 text-(length:--ui-fs-xs) text-ink-2";
                               return versionHref ? (
-                                <Link key={id} variant="quiet" href={versionHref(id)} aria-label={t("versionOpen", { label })} className={cx(chip, "hover:border-line-strong")}>
+                                <Link key={id} variant="quiet" href={versionHref(id)} aria-label={t("versionOpen", { label })} className={cx(chip, "hover:bg-surface-inverse/10")}>
                                   <Icon name="version" size={12} className="text-ink-3" />
                                   {label}
                                 </Link>
@@ -242,7 +256,7 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
           })}
           {check.missing.length ? (
             <div className="flex flex-col gap-1.5">
-              <p className="m-0 text-(length:--ui-fs-xs) font-semibold tracking-[0.06em] text-ink-3 uppercase">{t("missing")}</p>
+              <p className="m-0 text-(length:--ui-fs-xs) font-semibold text-ink-3">{t("missing")}</p>
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 {check.missing.map((m, i) => (
                   <li key={i} className="flex items-start gap-2 text-(length:--ui-fs-sm) text-ink-2">
@@ -270,6 +284,6 @@ export function BriefChecklist({ projectId, versionIds, statement, versionHref, 
           <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{tm("requestedBy", { name: run.requestedBy.name })}</p>
         </div>
       ) : null}
-    </section>
+    </Root>
   );
 }

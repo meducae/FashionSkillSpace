@@ -14,7 +14,7 @@ import { garment, type GarmentBuilder, type PartKey } from "../state";
 import type { SeedDesign, SeedDesignState, SeedNote, SeedProject, SeedReview, SeedVersion } from "../types";
 
 const TINTS = ["#2d2f33", "#3b3f45", "#4a4f57", "#5b4a3f", "#6a5444", "#2f3b45", "#3e4a3a", "#55452f", "#262a2e"];
-const FABRICS = [FABRIC.nylonTechnical, FABRIC.denim, FABRIC.jersey, FABRIC.leatherSmooth, FABRIC.suede];
+const FABRICS = [FABRIC.stretchPolyester, FABRIC.denim, FABRIC.jersey, FABRIC.leatherSmooth, FABRIC.suede];
 const SHORT_NOTES = [
   "Shunisi yaxshiroqmi?",
   "Better?",
@@ -28,8 +28,6 @@ const SHORT_NOTES = [
 
 /** Main part per garment: the one Jasur keeps changing. */
 const MAIN_PART: Record<GarmentSlot, string> = {
-  coat: "shell",
-  jacket: "shell",
   dress: "body",
   shirt: "body",
   trousers: "body",
@@ -186,8 +184,6 @@ function soloProject(
   };
 }
 
-const coat = garment("coat");
-const jacket = garment("jacket");
 const dress = garment("dress");
 const shirt = garment("shirt");
 const trousers = garment("trousers");
@@ -201,8 +197,8 @@ const materialStudies = soloProject(
   "public",
   "2026-01-12T20:00:00+05:00",
   [
-    { key: "d-js-ms-coat", title: "Coat — finishes", category: "coat", builder: coat, count: 8, startsAt: "2026-01-12T00:00:00+05:00", seed: 1 },
-    { key: "d-js-ms-jacket", title: "Jacket — finishes", category: "jacket", builder: jacket, count: 7, startsAt: "2026-01-20T00:00:00+05:00", seed: 2 },
+    { key: "d-js-ms-overshirt", title: "Overshirt — finishes", category: "shirt", builder: shirt, count: 8, startsAt: "2026-01-12T00:00:00+05:00", seed: 1 },
+    { key: "d-js-ms-trousers", title: "Trousers — finishes", category: "trousers", builder: trousers, count: 7, startsAt: "2026-01-20T00:00:00+05:00", seed: 2 },
     { key: "d-js-ms-dress", title: "Dress — finishes", category: "dress", builder: dress, count: 7, startsAt: "2026-02-01T00:00:00+05:00", seed: 3 },
     { key: "d-js-ms-shirt", title: "Shirt — finishes", category: "shirt", builder: shirt, count: 6, startsAt: "2026-02-10T00:00:00+05:00", seed: 4 },
   ] as SeriesSpec<GarmentSlot>[],
@@ -210,13 +206,13 @@ const materialStudies = soloProject(
 
 /* The one approval by someone else: a peer art director, lukewarm. */
 const nightCoatsSpecs = [
-  { key: "d-js-nc-coat", title: "Night coat", category: "coat", builder: coat, count: 8, startsAt: "2026-03-02T00:00:00+05:00", seed: 5 },
-  { key: "d-js-nc-jacket", title: "Night jacket", category: "jacket", builder: jacket, count: 8, startsAt: "2026-03-10T00:00:00+05:00", seed: 6 },
+  { key: "d-js-nc-overshirt", title: "Night overshirt", category: "shirt", builder: shirt, count: 8, startsAt: "2026-03-02T00:00:00+05:00", seed: 5 },
+  { key: "d-js-nc-trousers", title: "Night trousers", category: "trousers", builder: trousers, count: 8, startsAt: "2026-03-10T00:00:00+05:00", seed: 6 },
 ] as SeriesSpec<GarmentSlot>[];
 const nightCoats = soloProject(
   "p-js-night-coats",
-  "Night city coats",
-  "Outerwear finishes for night city light.",
+  "Night city layers",
+  "Layered finishes for night city light.",
   "public",
   "2026-03-01T20:00:00+05:00",
   nightCoatsSpecs,
@@ -227,11 +223,11 @@ const nightCoats = soloProject(
     ],
     reviews: [
       {
-        key: "r-js-nc-coat-1",
-        designKey: "d-js-nc-coat",
-        versionKey: "v-js-nc-coat-8",
-        baseVersionKey: "v-js-nc-coat-1",
-        title: "Night coat: review",
+        key: "r-js-nc-overshirt-1",
+        designKey: "d-js-nc-overshirt",
+        versionKey: "v-js-nc-overshirt-8",
+        baseVersionKey: "v-js-nc-overshirt-1",
+        title: "Night overshirt: review",
         message: "Please check.",
         requestedByKey: P.jasur,
         reviewerKeys: [P.timur],
@@ -239,7 +235,7 @@ const nightCoats = soloProject(
         at: "2026-03-25T01:20:00+05:00",
         decisions: [
           {
-            key: "rd-js-nc-coat-1",
+            key: "rd-js-nc-overshirt-1",
             reviewerKey: P.timur,
             reviewerRole: "art_director",
             decision: "approve",
@@ -259,9 +255,9 @@ const nightCoats = soloProject(
   },
 );
 nightCoats.notes.push({
-  key: "n-js-nc-jacket-which",
-  designKey: "d-js-nc-jacket",
-  versionKey: "v-js-nc-jacket-5",
+  key: "n-js-nc-trousers-which",
+  designKey: "d-js-nc-trousers",
+  versionKey: "v-js-nc-trousers-5",
   kind: "note",
   authorKey: P.bekzod,
   body: "Which of these is the one to review? They all look the same to me.",
@@ -272,13 +268,13 @@ nightCoats.notes.push({
 const streetwear = soloProject(
   "p-js-streetwear",
   "Streetwear tests",
-  "Quick denim, nylon and jersey tests.",
+  "Quick denim, stretch and jersey tests.",
   "private",
   "2026-05-04T20:00:00+05:00",
   [
     { key: "d-js-sw-shirt", title: "Tee", category: "shirt", builder: shirt, count: 6, startsAt: "2026-05-04T00:00:00+05:00", seed: 7 },
     { key: "d-js-sw-trousers", title: "Cargo", category: "trousers", builder: trousers, count: 6, startsAt: "2026-05-12T00:00:00+05:00", seed: 8 },
-    { key: "d-js-sw-jacket", title: "Bomber", category: "jacket", builder: jacket, count: 6, startsAt: "2026-05-20T00:00:00+05:00", seed: 9 },
+    { key: "d-js-sw-dress", title: "Track dress", category: "dress", builder: dress, count: 6, startsAt: "2026-05-20T00:00:00+05:00", seed: 9 },
   ] as SeriesSpec<GarmentSlot>[],
 );
 
@@ -290,7 +286,7 @@ const speedBuilds = soloProject(
   "2026-08-03T20:00:00+05:00",
   [
     { key: "d-js-sb-dress", title: "Dress, night 1", category: "dress", builder: dress, count: 5, startsAt: "2026-08-03T00:00:00+05:00", seed: 10 },
-    { key: "d-js-sb-coat", title: "Coat, night 2", category: "coat", builder: coat, count: 5, startsAt: "2026-08-10T00:00:00+05:00", seed: 11 },
+    { key: "d-js-sb-shirt", title: "Shirt, night 2", category: "shirt", builder: shirt, count: 5, startsAt: "2026-08-10T00:00:00+05:00", seed: 11 },
     { key: "d-js-sb-trousers", title: "Trousers, night 3", category: "trousers", builder: trousers, count: 5, startsAt: "2026-08-17T00:00:00+05:00", seed: 12 },
   ] as SeriesSpec<GarmentSlot>[],
 );

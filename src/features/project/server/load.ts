@@ -22,6 +22,8 @@ import { devProjectPage } from "../dev/fixture";
 import { mastheadFromCredits } from "../logic/masthead";
 import { projectFor } from "./visibility";
 import { dominantPalette } from "../logic/palette";
+import { getMessages } from "next-intl/server";
+import { partNamesFrom } from "@/features/workspace/data/part-name";
 
 export async function loadProjectPage(args: { projectId: string; as?: string | null; newPiece?: string | null }): Promise<ProjectPageData | null> {
   if (process.env.NODE_ENV !== "production" && args.projectId === DEV_FIXTURE_ID) {
@@ -43,6 +45,7 @@ export async function loadProjectPage(args: { projectId: string; as?: string | n
 
   // Palette strips need each piece's parts (manifest) and the fabric colours of the library.
   const catalog = loadCatalog();
+  const partNames = partNamesFrom(await getMessages());
   const fabricColour = (id: string) => catalog?.materials.find((m) => m.id === id)?.defaults.color ?? null;
   const heads = new Map((lineHeads ?? []).map((v) => [v.designId, v]));
   const details = await Promise.all((designs ?? []).map((d) => getDesign(d.id)));
@@ -50,7 +53,7 @@ export async function loadProjectPage(args: { projectId: string; as?: string | n
   const pieces = (designs ?? []).map((design, i) => {
     const head = heads.get(design.id);
     const parts = details[i]?.baseAsset.manifest.parts ?? [];
-    return { design, palette: head ? dominantPalette(head.state, parts, fabricColour) : [] };
+    return { design, palette: head ? dominantPalette(head.state, parts, fabricColour, { partNames }) : [] };
   });
 
   // Mentor verifications recorded in this project (the Folio shows them too; here they are the project's record).
