@@ -1,0 +1,88 @@
+{
+  "skills": {
+    "method": "Koʻnikmalar faqat tasdiqlangan dalillar asosida hisoblanadi: tasdiqlashlar, briflar boʻyicha tanlangan ishlar va ustoz tasdiqlari. Har bir dalilning vazni uni kim tasdiqlagani, natija, ish koʻlami va qanchalik yangiligiga bogʻliq; tasdiqlangan moda uyi yoki maktabga aloqasi yoʻq odamlarning tasdiqlari va bir kishining takroriy tasdiqlari kamroq vaznga ega; bitta loyihadan faqat eng yaxshi uchta dalil toʻliq hisobga olinadi; oʻz ishingizni oʻzingiz tasdiqlay olmaysiz; saqlangan versiyalar va izohlar hech qachon hisobga olinmaydi.",
+    "silhouette_design": {
+      "name": "Siluet va shakl",
+      "description": "Brif vazifasiga mos buyum shakli va proporsiyalarini tanlash va qurish.",
+      "evidence": "Faqat rangini emas, buyum shaklini, yaʼni asosiy modelni yoki koʻrinadigan qismlarni oʻzgartirgan tasdiqlangan ishlaringiz."
+    },
+    "colour_direction": {
+      "name": "Rang yoʻnalishi",
+      "description": "Obraz yoki kolleksiyani bir butun qiladigan palitra va rang yechimlari.",
+      "evidence": "Ranglarni belgilagan yoki oʻzgartirgan tasdiqlangan ishlaringiz."
+    },
+    "textile_selection": {
+      "name": "Mato tanlash",
+      "description": "Tabiati va sirti modelga hamda brifga mos keladigan matolarni tanlash.",
+      "evidence": "Matolarni tanlagan yoki almashtirgan tasdiqlangan ishlaringiz."
+    },
+    "material_realism": {
+      "name": "Materiallar tabiiyligi",
+      "description": "Raqamli matolar haqiqiysidek koʻrinishi: naqsh masshtabi, yaltiroqlik va sirt.",
+      "evidence": "Mato masshtabi, yaltiroqligi yoki sirtini sozlagan tasdiqlangan ishlaringiz."
+    },
+    "digital_garment_build": {
+      "name": "Raqamli buyum tayyorlash",
+      "description": "Jamoa ishlay oladigan, toʻgʻri masshtabdagi toza 3D modellar tayyorlash.",
+      "evidence": "Siz yuklagan yoki tayyorlagan 3D modellar asosidagi tasdiqlangan ishlar."
+    },
+    "styling_composition": {
+      "name": "Stayling va obraz",
+      "description": "Buyum va aksessuarlarni aniq gʻoyaga ega obrazga jamlash.",
+      "evidence": "Aksessuarlarni tanlagan yoki joylashtirgan tasdiqlangan obrazlaringiz."
+    },
+    "art_direction": {
+      "name": "Badiiy rahbarlik",
+      "description": "Ijodiy yoʻnalishni belgilash va uni buyumlar, jamoa va taqdimotda saqlab turish.",
+      "evidence": "Siz rahbarlik qilgan va moda uyi brif boʻyicha tanlagan kolleksiyalar."
+    },
+    "brief_interpretation": {
+      "name": "Brifni talqin qilish",
+      "description": "Moda uyi brifini uning qiyofasi, auditoriyasi va mezonlariga javob beradigan ishga aylantirish.",
+      "evidence": "Tasdiqlangan yoki tanlangan ish brif mezonlari boʻyicha baholanganda qoʻshiladi; faqat siz koʻrsatgan koʻnikma bilan birga."
+    },
+    "collection_coherence": {
+      "name": "Kolleksiya yaxlitligi",
+      "description": "Bir nechta buyumning yagona kolleksiya boʻlib koʻrinishi.",
+      "evidence": "Loyihada ikki va undan ortiq buyum tasdiqlanganda qoʻshiladi; faqat siz koʻrsatgan koʻnikma bilan birga."
+    },
+    "presentation_lighting": {
+      "name": "Yorugʻlik va taqdimot",
+      "description": "Buyumni eng yaxshi tomondan koʻrsatadigan yorugʻlik, muhit va kamera.",
+      "evidence": "Yorugʻlik, muhit yoki rakurslarni sozlagan tasdiqlangan ishlaringiz."
+    },
+    "fit_assessment": {
+      "name": "Kiyim oʻtirishini baholash",
+      "description": "Kiyib koʻrishda buyum qomatga qanday oʻtirishini anglash va nimani oʻzgartirish kerakligini aniq aytish.",
+      "evidence": "Dizayner tasdiqlangan ishda inobatga olgan yoki ustoz tasdiqlagan kiyib koʻrish izohlari."
+    },
+    "critique": {
+      "name": "Kasbiy tahlil",
+      "description": "Ishni yaxshilaydigan, mezonlarga asoslangan aniq fikr-mulohaza.",
+      "evidence": "Mezonlar boʻyicha bergan tahlillaringiz; moda uyi keyinchalik siz tasdiqlagan ishni tanlamasa, deyarli hisobga olinmaydi."
+    },
+    "collaboration": {
+      "name": "Jamoaviy ish",
+      "description": "Bir nechta roldan iborat jamoada tasdiqlangan natijaga erishish.",
+      "evidence": "Tasdiqlangan ishda ikki va undan ortiq rol koʻrsatilganda qoʻshiladi; faqat siz koʻrsatgan koʻnikma bilan birga."
+    },
+    "bands": {
+      "emerging": {
+        "name": "Boshlangʻich",
+        "meaning": "Ilk dalillar: bitta loyihadagi tasdiqlangan ish yoki ustoz tasdigʻi."
+      },
+      "proficient": {
+        "name": "Malakali",
+        "meaning": "Bir nechta loyihada soha mutaxassislari tasdiqlagan ishlar."
+      },
+      "advanced": {
+        "name": "Yuqori",
+        "meaning": "Bir nechta loyiha va moda uylarida barqaror yuqori baholar."
+      },
+      "distinguished": {
+        "name": "Yetakchi",
+        "meaning": "Barqaror, yangi va yuqori baholangan dalillar, jumladan moda uylari briflar boʻyicha tanlagan ishlar."
+      }
+    }
+  }
+}

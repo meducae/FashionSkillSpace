@@ -1,0 +1,112 @@
+{
+  "roles": {
+    "designer": {
+      "name": "Fashion designer",
+      "short": "Designer",
+      "responsibility": "Sets silhouette, colour and material direction; develops pieces and alternatives and asks for sign-off.",
+      "contribution": "Versions you author or co-author: fabric, colour and styling decisions, with a design note that says why."
+    },
+    "art_director": {
+      "name": "Art director",
+      "short": "Art director",
+      "responsibility": "Holds the creative direction, scores work against the brief's criteria, signs off and adopts the strongest alternative.",
+      "contribution": "Sign-off decisions with criteria scores, and the alternatives you adopt into the line."
+    },
+    "textile_specialist": {
+      "name": "Textile specialist",
+      "short": "Textiles",
+      "responsibility": "Curates the project's fabrics, sets pattern scale and surface finish, and proposes fabrication alternatives.",
+      "contribution": "Fabric choices and finish settings in versions that credit you; fabrication alternatives."
+    },
+    "3d_artist": {
+      "name": "3D artist",
+      "short": "3D artist",
+      "responsibility": "Imports and prepares garment files, checks geometry and materials, and sets up light and cameras for presentation.",
+      "contribution": "Imported or replaced garment files, material realism and presentation set-ups in versions that credit you."
+    },
+    "stylist": {
+      "name": "Stylist",
+      "short": "Stylist",
+      "responsibility": "Composes the look, garment with accessories, and proposes styling alternatives.",
+      "contribution": "Accessory choices and look composition in versions that credit you; styling alternatives."
+    },
+    "photographer": {
+      "name": "Photographer",
+      "short": "Photographer",
+      "responsibility": "Lights and frames the piece: environment, exposure, camera views and the renders used for the lookbook.",
+      "contribution": "Light set-ups and camera views saved in versions that credit you."
+    },
+    "model": {
+      "name": "Model",
+      "short": "Model",
+      "responsibility": "Records feedback from fittings as fit notes pinned on the garment; the designer has to resolve them.",
+      "contribution": "Fit notes the designer resolved, and presentation credits."
+    },
+    "brand_rep": {
+      "name": "Brand representative",
+      "short": "Brand rep",
+      "responsibility": "Publishes the house's briefs, reviews submissions, shortlists and selects, and finds people through verified work.",
+      "contribution": "Brief selections and sign-offs given on behalf of the house."
+    },
+    "mentor": {
+      "name": "Mentor",
+      "short": "Mentor",
+      "responsibility": "Verifies a learner's skills from their work and gives educational feedback.",
+      "contribution": "Verifications you give appear with your name on the learner's Folio."
+    }
+  },
+  "capabilities": {
+    "project": {
+      "view": "See the project, its pieces and their history",
+      "manage": "Edit project details and visibility"
+    },
+    "member": {
+      "manage": "Invite people and change their roles"
+    },
+    "design": {
+      "create": "Start a new piece from the library or from an imported garment",
+      "edit": "Change fabrics, colours and finishes in the atelier",
+      "version": "Save a version with a design note",
+      "alternative": "Start an alternative from any version"
+    },
+    "asset": {
+      "import": "Upload or replace 3D garment files (GLB, glTF)"
+    },
+    "material": {
+      "manage": "Curate the project's fabric library"
+    },
+    "look": {
+      "compose": "Add and arrange accessories to build the look"
+    },
+    "scene": {
+      "present": "Set light, environment and camera views for presentation"
+    },
+    "note": {
+      "create": "Write notes, pinned on the garment or general",
+      "fit": "Write fit notes from fittings",
+      "resolve": "Mark notes as resolved"
+    },
+    "review": {
+      "request": "Ask for sign-off on a version",
+      "decide": "Approve or request changes, scoring the brief's criteria"
+    },
+    "alternative": {
+      "adopt": "Adopt an alternative into the line"
+    },
+    "ai": {
+      "use": "Run AI reviews and drafts; a person decides what is kept"
+    },
+    "brief": {
+      "manage": "Write, edit and publish the house's briefs"
+    },
+    "submission": {
+      "decide": "Shortlist and select submitted work"
+    },
+    "talent": {
+      "search": "Find people through their verified work"
+    },
+    "evidence": {
+      "verify": "Verify a learner's evidence as their mentor"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "{name} · portfolio",
+    "description": "{name}: ATELIER 3D platformasidagi ishlar va tasdiqlangan dalillar."
+  },
+  "nav": {
+    "label": "Portfolio boʻlimlari",
+    "work": "Ishlar",
+    "skills": "Koʻnikmalar",
+    "evidence": "Dalillar",
+    "credits": "Mualliflik",
+    "briefs": "Briflar"
+  },
+  "masthead": {
+    "standing": "{items, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}} · {projects} ta loyiha · {reviewers} kishi tasdiqlagan",
+    "notCounted": "{versions} ta versiya saqlangan · {notes} ta izoh yozilgan — qayd etilgan, lekin koʻnikmalarga hisoblanmaydi",
+    "disciplines": "Yoʻnalishlar",
+    "links": "Havolalar",
+    "own": "Bu sizning portfoliongiz.",
+    "manage": "Studiyada boshqarish",
+    "items": "{count, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}}",
+    "projects": "{count} ta loyiha",
+    "people": "{count} kishi tasdiqlagan",
+    "houses": "{count} ta moda uyi",
+    "schools": "{count} ta maktab",
+    "reviewsGiven": "{count} ta berilgan baho"
+  },
+  "work": {
+    "title": "Tanlangan ishlar",
+    "empty": "Bu portfolioda hali hech narsa eʼlon qilinmagan.",
+    "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni studiyadan eʼlon qilishingiz mumkin.",
+    "project": "Loyiha",
+    "version": "{number}-versiya",
+    "statement": "Tavsif",
+    "credits": "Bu versiya mualliflari",
+    "evidence": "Bu ish ortidagi dalillar",
+    "more": "Boshqa ishlar",
+    "show": "«{title}» ni koʻrsatish",
+    "interact": "Aylantirish uchun torting · kattalashtirish uchun gʻildirak yoki ikki barmoq",
+    "noPreview": "Koʻrinish yoʻq",
+    "approvedBy": "Tasdiqladi: {name}",
+    "selectedBy": "Tanladi: {org}",
+    "verifiedBy": "Tasdiqladi: {name}",
+    "atOrg": "{who}, {org}",
+    "privateItem": "Yopiq loyiha"
+  },
+  "skills": {
+    "title": "Tasdiqlangan koʻnikmalar",
+    "basedOn": "{projects} ta loyihadagi {items} ta tasdiqlangan dalil asosida",
+    "seeEvidence": "Dalillarni koʻrish",
+    "howMeasured": "Nima dalil hisoblanadi",
+    "relative": "0–100 shkaladagi nisbiy kuch",
+    "empty": "Hali tasdiqlangan koʻnikma yoʻq. Art-direktor, moda uyi yoki ustoz bu inson ishtirok etgan ishni tasdiqlaganda koʻnikmalar paydo boʻladi.",
+    "method": "Koʻnikmalar qanday hisoblanadi",
+    "basedOnReviews": "{projects} ta loyihadagi {items} ta berilgan baho asosida"
+  },
+  "ledger": {
+    "title": "Dalillar",
+    "filtered": "«{skill}» koʻnikmasi uchun dalillar",
+    "showAll": "Barcha dalillarni koʻrsatish",
+    "kind": {
+      "approved_version": "Tasdiqlangan versiya",
+      "brief_selection": "Brif tanlovi",
+      "mentor_verification": "Ustoz tasdigʻi",
+      "review_given": "Berilgan baho"
+    },
+    "privateProject": "Yopiq loyiha",
+    "privateNote": "Tafsilotlarni faqat loyiha jamoasi koʻradi.",
+    "as": "rol: {role}",
+    "verifiedBy": "Tasdiqladi",
+    "criteria": "Mezonlar",
+    "score": "5 dan {score}",
+    "skills": "Hisobga olinadi",
+    "brief": "Brif",
+    "version": "V{number}",
+    "empty": "Hozircha sizga koʻrinadigan dalil yoʻq.",
+    "emptyFiltered": "Bu koʻnikma uchun koʻrinadigan dalil yoʻq.",
+    "count": "{count} ta yozuv",
+    "weights": {
+      "total": "Vazni ×{value}",
+      "tier": {
+        "house": "Moda uyi",
+        "education_partner": "Taʼlim hamkori",
+        "mentor": "Ustoz",
+        "team_art_director": "Jamoa art-direktori",
+        "other": "Boshqa tekshiruvchi",
+        "unestablished": "Obroʻsi tasdiqlanmagan tekshiruvchi",
+        "critique": "Baho"
+      },
+      "outcome": "Natija",
+      "scopeHouse": "Moda uyi brifi",
+      "scopeTeam": "Jamoa loyihasi",
+      "scopeMentored": "Ustoz bilan amaliyot",
+      "scope": "Koʻlam",
+      "recency": "Yangiligi",
+      "repeat": "Takroriy tekshiruvchi",
+      "critique": "Natija bilan hali tasdiqlanmagan baho",
+      "label": "Bu yozuv nega shunday vaznga ega"
+    },
+    "publishAfter": "Buyumni {house} qaroridan keyin eʼlon qilish mumkin ({date})"
+  },
+  "credits": {
+    "title": "Mualliflik",
+    "versions": "{count} ta versiyada muallif",
+    "empty": "Hali mualliflik qilingan loyihalar yoʻq."
+  },
+  "briefs": {
+    "title": "Briflar",
+    "outcome": {
+      "submitted": "Topshirilgan",
+      "shortlisted": "Saralanganlar qatorida",
+      "selected": "Tanlangan"
+    },
+    "empty": "Hali briflarga topshirilgan ish yoʻq."
+  },
+  "error": "Portfolioni yuklab boʻlmadi.",
+  "retry": "Qayta urinish"
+}

@@ -1,9 +1,79 @@
 {
   "brand": "ATELIER 3D",
-  "tagline": "Create. Collaborate. Prove. Get hired.",
+  "tagline": "Make it. Prove it.",
   "meta": {
     "description": "The professional 3D atelier where fashion talent creates, collaborates, proves its skills and connects with the industry."
   },
-  "locale": { "label": "Language", "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
-  "demoData": "Demo data"
+  "locale": {
+    "label": "Language",
+    "uz": "Oʻzbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "demoData": "Demo data",
+  "images": {
+    "robeIkat": {
+      "alt": "A 19th-century silk ikat robe from Uzbekistan on a dress form, patterned with flame-like chevrons in magenta, green, yellow and violet.",
+      "caption": "Robe, present-day Uzbekistan, 19th century. Silk, cotton; ikat woven. The Met, CC0."
+    },
+    "ensembleIkat": {
+      "alt": "A 19th-century Uzbek silk ikat ensemble on a dress form against a dark grey backdrop.",
+      "caption": "Ensemble, Uzbekistan, 19th century. Silk, cotton; ikat woven. The Met, CC0."
+    },
+    "coatChoga": {
+      "alt": "A red wool coat (choga) laid flat with its sleeves outstretched, covered in small floral motifs and edged with a patterned border.",
+      "caption": "Coat (choga), present-day Turkmenistan, mid-19th century or earlier. The Met, CC0."
+    },
+    "suzaniHanging": {
+      "alt": "An embroidered suzani hanging with pink and red floral medallions on a pale cotton ground.",
+      "caption": "Hanging (suzani), present-day Uzbekistan, early 19th century. Silk embroidery on cotton. The Met, CC0."
+    },
+    "suzaniCover": {
+      "alt": "An embroidered suzani cover with rows of red and orange rosettes and leafy vines.",
+      "caption": "Cover (suzani), present-day Uzbekistan, early 19th century. Silk on linen; embroidered. The Met, CC0."
+    },
+    "robeFrancaise": {
+      "alt": "An 18th-century French silk gown, a robe à la française, with ruched trimming, on a mannequin.",
+      "caption": "Robe à la française, French, 1760–70. Silk. The Met, CC0."
+    },
+    "vestEmbroidered": {
+      "alt": "A short sleeveless vest densely embroidered with gold cord and set with rows of round buttons, on a dress form.",
+      "caption": "Vest, Albania, fourth quarter of the 19th century. Silk, metal, wool. The Met, CC0."
+    },
+    "sculptedPinstripe": {
+      "alt": "A model with a cropped blonde fringe in a sculpted pinstripe jacket over a leather bodice, hands on hips, against a dark wall."
+    },
+    "tailorMachine": {
+      "alt": "A tailor sews a garment at an industrial sewing machine in a dim workshop."
+    },
+    "patternBlack": {
+      "alt": "Hands trace a paper pattern laid on black fabric on a wooden worktable."
+    },
+    "blackSilhouette": {
+      "alt": "A model in a wide-sleeved black jacket poses in silhouette against a white background."
+    },
+    "coatShades": {
+      "alt": "A woman in dark sunglasses pulls a heavy coat around her shoulders, in black and white."
+    },
+    "handsOnCloth": {
+      "alt": "Hands smooth a piece of fabric on a cutting table beside pencils and paper."
+    },
+    "cuttingCloth": {
+      "alt": "A tailor cuts dark cloth with long shears along a wooden ruler."
+    },
+    "handsMachine": {
+      "alt": "Weathered hands guide dark cloth under the foot of a sewing machine."
+    },
+    "ruffledSleeves": {
+      "alt": "A masked figure in a jacket with voluminous ruffled sleeves stands in drifting smoke."
+    },
+    "redRaincoat": {
+      "alt": "A person in a red raincoat strides along a wet path through fog."
+    },
+    "designerForm": {
+      "alt": "A designer pins fabric on a dress form in front of a wall of patterns and sketches."
+    }
+  },
+  "demoShort": "Demo",
+  "demoExplain": "Fictional houses, people and work created to show how ATELIER 3D works."
 }

@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797104098081,
+      "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797104101264,
+      "tag": "0001_append_only_triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797104892027,
+      "tag": "0002_ai_tables_brand_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797105506279,
+      "tag": "0003_ai_run_heartbeat",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797105987871,
+      "tag": "0004_append_only_insert_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797106485058,
+      "tag": "0005_evidence_fk_no_action",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797106833594,
+      "tag": "0006_demo_step_brief_decided",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797107474289,
+      "tag": "0007_previews_append_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797107663922,
+      "tag": "0008_evidence_credibility_tier",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797147242565,
+      "tag": "0009_note_needs_repin",
+      "breakpoints": true
+    }
+  ]
+}

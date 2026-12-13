@@ -4,8 +4,8 @@
  * All timestamps are ISO strings. Ids are opaque strings. `isSeed` marks demo data (label it in the UI).
  * OWNER: lead.
  */
-import type { AssetLicense, AssetManifest, AssetKind } from "./asset";
-import type { AiRunKind, AiRunStatus, AiRunStep } from "./ai";
+import type { AssetLicense, AssetManifest, AssetKind, LocalizedText } from "./asset";
+import type { AiRunKind, AiRunStatus, AiRunStep, ProjectPlan } from "./ai";
 import type { AnnotationAnchor } from "./viewport";
 import type { DesignState, StandardView, StateChange } from "./design-state";
 import type { Capability, ProjectRole } from "./roles";
@@ -41,6 +41,8 @@ export interface BrandSummary {
 
 export interface BrandIdentity {
   palette: string[]; // hex
+  /** Optional colour names parallel to `palette` ("brick terracotta"), as fashion teams speak (CR-7). */
+  paletteNames?: string[];
   values: string[];
   voice: string;
   references: string[]; // free text (eras, artists, materials)
@@ -70,12 +72,84 @@ export interface BriefDTO {
   evaluationCriteria: Criterion[];
   compensation: { kind: "paid" | "internship" | "production" | "recognition"; detail: string };
   ipTerms: string;
+  /** Whether participants may publish brief work to their Folio, and when (drives the Publish control). */
+  portfolioPolicy: "allowed" | "after_decision" | "not_allowed";
+  /** The house's decision date for "after_decision" (ISO), null otherwise. */
+  decisionAt: string | null;
   status: BriefStatus;
   coverUrl: string | null;
   teamsCount: number;
   aiPlanRunId: string | null;
+  /** The human-edited plan approved at publish time (the AI draft lives in the AI run). */
+  plan: ProjectPlan | null;
+  planApprovedBy: UserSummary | null;
   createdAt: string;
   isSeed: boolean;
+}
+
+export interface BrandDetailDTO extends BrandSummary {
+  /** House or education partner (always filled by the platform; optional for older fixtures). */
+  kind?: "house" | "education";
+  /** The house's campaign image (local /images/… path), null when none (optional for older fixtures). */
+  coverUrl?: string | null;
+  about: string;
+  identity: BrandIdentity;
+  website: string | null;
+  members: { user: UserSummary; title: string }[];
+}
+
+/** Publicly visible approved work (Discover, landing live content, House "selected work"). */
+export interface PublicPieceDTO {
+  design: { id: string; title: string; category: string };
+  project: { id: string; title: string };
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  version: VersionSummary;
+  credits: { user: UserSummary; role: ProjectRole; contribution: string }[];
+  approval: { reviewer: UserSummary; reviewerRole: ProjectRole; decidedAt: string } | null;
+  isSeed: boolean;
+}
+
+export interface TalentCardDTO {
+  user: UserSummary;
+  skills: SkillScore[];
+  verifiedItems: number;
+  verifiedProjects: number;
+  latestEvidenceAt: string | null;
+}
+
+export interface InvitationDTO {
+  id: string;
+  kind: "project" | "brief";
+  project: { id: string; title: string } | null;
+  brief: { id: string; title: string; brand: BrandSummary } | null;
+  roles: ProjectRole[];
+  message: string;
+  invitedBy: UserSummary;
+  invitee: UserSummary;
+  status: "pending" | "accepted" | "declined" | "withdrawn";
+  createdAt: string;
+  respondedAt: string | null;
+  isSeed: boolean;
+}
+
+/** A brand's shortlist entry — the human decision taken after (optional) AI recommendations. */
+export interface ShortlistEntryDTO {
+  id: string;
+  brief: { id: string; title: string };
+  user: UserSummary;
+  addedBy: UserSummary;
+  note: string;
+  aiRunId: string | null;
+  createdAt: string;
+}
+
+/** Demo access cards on the sign-in page (clearly labelled as demo). */
+export interface DemoPersonaDTO {
+  user: UserSummary;
+  brand: BrandSummary | null;
+  story: string;
+  /** Position in the numbered demo path on /signin (1 designer → 2 art director → 3 talent lead), null if not on it. */
+  demoStep: number | null;
 }
 
 export type ProjectVisibility = "private" | "brief" | "public";
@@ -208,6 +282,14 @@ export interface DesignSummary {
   updatedAt: string;
 }
 
+/** GET /api/designs/:id — a piece with its base asset (incl. manifest), every referenced asset and the viewer's capabilities. */
+export interface DesignDetail extends Omit<DesignSummary, "baseAsset"> {
+  baseAsset: AssetDTO;
+  /** Every asset referenced by any version of this design (garments + accessories). */
+  assets: AssetDTO[];
+  viewerCapabilities: Capability[];
+}
+
 export type NoteKind = "note" | "fit" | "ai";
 
 export interface NoteDTO {
@@ -227,6 +309,8 @@ export interface NoteDTO {
   resolvedBy: UserSummary | null;
   createdAt: string;
   replies: NoteDTO[];
+  /** The anchored part no longer exists on this lane's garment (after a garment-file update); re-place the pin. */
+  needsRepin?: boolean;
 }
 
 export type ReviewStatus = "open" | "approved" | "changes_requested" | "withdrawn" | "superseded";
@@ -271,9 +355,37 @@ export interface EvidenceDTO {
   version: VersionSummary | null;
   verifier: UserSummary | null;
   verifierRole: ProjectRole | null;
+  /** The institution the verifier acted for — the credibility tier ("Mentor · Ustaxona School…"). */
+  verifierOrg: (BrandSummary & { kind: "house" | "education" }) | null;
   statement: string;
   criteriaScores: { criterionId: string; name: string; score: number }[];
   weight: number;
+  /**
+   * Why this item weighs what it does — the factors multiply into `weight` (D-011/D-012/D-016). Always filled by the
+   * platform from the same computation as the scores; optional only so fixtures written earlier keep compiling.
+   * UI copy examples: "Verifier without verified standing ×0.15", "Repeated verifier ×0.6",
+   * "Critique not yet confirmed by an outcome ×0.1".
+   */
+  weightFactors?: {
+    /** house/education partner 1.0 · mentor 0.7 · team art director 0.6 · other 0.4 · unestablished 0.15 · critique (see `critique`). */
+    tier: "house" | "education_partner" | "mentor" | "team_art_director" | "other" | "unestablished" | "critique";
+    credibility: number;
+    /** Sign-off scores / selection / shortlist / mentor verification. */
+    outcome: number;
+    /** House brief 1 · team project 0.7 · mentored practice 0.6. */
+    scope: number;
+    /** Two-year half-life, floor 0.35. */
+    recency: number;
+    /** 0.6^k when the same verifier already verified this person k times. */
+    repeat: number;
+    /** 0.1 for a critique no independent outcome has confirmed yet, else 1. */
+    critique: number;
+  };
+  /**
+   * True when the evidence comes from a project the viewer cannot see: project, brief, version, statement and
+   * verifier are nulled, but the item still counts in skill scores. UI shows "Private project" (not "no project").
+   */
+  redacted: boolean;
   createdAt: string;
   isSeed: boolean;
 }
@@ -297,6 +409,8 @@ export interface FolioDTO {
   portfolio: PortfolioItemDTO[];
   credits: { project: ProjectSummary; roles: ProjectRole[]; versions: number }[];
   briefs: { brief: BriefDTO; outcome: "submitted" | "shortlisted" | "selected" }[];
+  /** Recorded activity — shown explicitly as "saved, not counted toward skills" (anti-volume principle). */
+  activity: { versionsSaved: number; notesWritten: number };
 }
 
 export interface PortfolioItemDTO {
@@ -382,4 +496,57 @@ export interface ActivityDTO {
 /** Standard API error body for every non-2xx JSON response. */
 export interface ApiError {
   error: { code: string; message: string; details?: unknown };
+}
+
+/* ------------------------------------------------------------------ */
+/* Shapes used by UI through src/client (moved from server modules)    */
+/* ------------------------------------------------------------------ */
+
+/** GET /api/library — a curated (public) library asset; id = catalog id, blobHash is in the store. */
+export interface LibraryAssetDTO extends AssetDTO {
+  libraryId: string;
+  category: string; // "dress", "bag", …
+  names: LocalizedText | null;
+  thumbnailUrl: string | null;
+}
+
+/** GET /api/brands — houses and education partners. */
+export interface BrandListItem extends BrandSummary {
+  kind: "house" | "education";
+  openBriefs: number;
+}
+
+/** The viewer's private working state for one lane (debounced autosave). */
+export interface DraftDTO {
+  designId: string;
+  alternativeId: string;
+  state: DesignState;
+  baseVersionId: string | null;
+  updatedAt: string;
+}
+
+/** Studio "Needs your attention" (GET /api/me/attention). */
+export interface AttentionDTO {
+  changesRequested: ReviewDTO[];
+  signOffQueue: ReviewDTO[];
+  openNotes: NoteDTO[];
+  openFitNotes: NoteDTO[];
+  invitations: InvitationDTO[];
+}
+
+/** Project credits masthead (who did what, from version credits — never from activity counts). */
+export interface ProjectCreditDTO {
+  user: UserSummary;
+  role: ProjectRole;
+  contributions: { versionId: string; designId: string; number: number; contribution: string; approved: boolean }[];
+}
+
+/** POST /api/designs/:designId/garment — the result of updating a piece's garment file as its next version (D-020). */
+export interface GarmentUpdateDTO {
+  /** The new version, with its state and change list (the studio opens it directly). */
+  version: VersionDetail;
+  asset: AssetDTO;
+  /** Part ids: overrides carried over / overrides dropped / new in the file / gone from the file. */
+  parts: { carried: string[]; dropped: string[]; added: string[]; removed: string[] };
+  notesNeedingRepin: string[];
 }

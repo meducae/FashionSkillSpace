@@ -1,0 +1,101 @@
+"use client";
+/**
+ * Start a project without a brief (core workflow step 2, copy-v2 §5): a title, an optional description and the roles
+ * you take in it. The project starts private to its team (the platform default); it opens straight away.
+ */
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { PROJECT_ROLES, type ProjectRole } from "@/contracts/roles";
+import { requestJson } from "@/features/shell/api-client";
+import { useRoleLabels } from "@/features/shell/labels";
+import { routes } from "@/features/shell/routes";
+import { newProjectBody } from "./new-project-body";
+import { Button, Checkbox, CheckboxGroup, Dialog, DialogTrigger, InlineAlert, Modal, TextArea, TextField } from "@/ui";
+
+const ROLES = PROJECT_ROLES.filter((r) => r !== "brand_rep");
+const MAX_ROLES = 4;
+
+export function NewProject({
+  defaultRole,
+  variant = "secondary",
+  size = "lg",
+}: {
+  defaultRole: ProjectRole;
+  variant?: "primary" | "secondary";
+  size?: "md" | "lg";
+}) {
+  const t = useTranslations("studio.newProject");
+  const roles = useRoleLabels();
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [myRoles, setMyRoles] = useState<string[]>((ROLES as readonly ProjectRole[]).includes(defaultRole) ? [defaultRole] : []);
+  const [failed, setFailed] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const ready = title.trim().length > 0 && myRoles.length >= 1 && myRoles.length <= MAX_ROLES;
+
+  function create() {
+    if (!ready) return;
+    setFailed(false);
+    startTransition(async () => {
+      const res = await requestJson<{ id: string }>("/api/projects", {
+        method: "POST",
+        body: newProjectBody(title, description, myRoles),
+      });
+      if (!res.ok || !res.data?.id) {
+        setFailed(true);
+        return;
+      }
+      router.push(routes.project(res.data.id));
+    });
+  }
+
+  return (
+    <DialogTrigger>
+      <Button variant={variant} size={size}>
+        {t("action")}
+      </Button>
+      <Modal isDismissable={!pending}>
+        <Dialog title={t("title")}>
+          {({ close }) => (
+            <form
+              className="flex flex-col gap-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                create();
+              }}
+            >
+              <TextField label={t("name")} value={title} onChange={setTitle} isRequired maxLength={120} autoFocus />
+              <TextArea label={t("description")} value={description} onChange={setDescription} maxLength={2000} />
+              <CheckboxGroup
+                label={t("roles")}
+                description={t("rolesHint")}
+                value={myRoles}
+                onChange={(v) => setMyRoles(v.slice(0, MAX_ROLES))}
+                isRequired
+              >
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {ROLES.map((r) => (
+                    <Checkbox key={r} value={r} isDisabled={!myRoles.includes(r) && myRoles.length >= MAX_ROLES}>
+                      {roles.name(r)}
+                    </Checkbox>
+                  ))}
+                </div>
+              </CheckboxGroup>
+              {failed ? <InlineAlert tone="danger">{t("failed")}</InlineAlert> : null}
+              <div className="flex justify-end gap-2 border-t border-line pt-4">
+                <Button variant="quiet" onPress={close} isDisabled={pending}>
+                  {t("cancel")}
+                </Button>
+                <Button type="submit" variant="primary" isPending={pending} isDisabled={!ready}>
+                  {pending ? t("creating") : t("create")}
+                </Button>
+              </div>
+            </form>
+          )}
+        </Dialog>
+      </Modal>
+    </DialogTrigger>
+  );
+}

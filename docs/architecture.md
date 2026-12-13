@@ -93,7 +93,7 @@ Binary 3D assets are **not** versioned like source code. We separate three layer
    blobs by hash and records everything a designer changes: per-part fabric, colour, roughness, sheen, pattern scale,
    visibility, accessories, presentation (environment, exposure, camera). This is what versions capture.
 3. **Version** — an immutable record: `stateHash = sha256(canonical(state))`, and a chained
-   `hash = sha256(canonical({ stateHash, parentHash, designId, alternativeId, authorId, credits, note, origin, createdAt }))`.
+   `hash = sha256(canonical({ stateHash, parentHash, designId, alternativeId, authorId, credits, note, origin, provenance: { aiRunId, restoredFromVersionId, adoptedFromVersionId }, createdAt }))` — provenance links are tamper-evident too (D-platform-2).
    Any tampering breaks the chain (verifiable in the UI). Previews (front/back/three-quarter renders captured from the
    viewport at save time) are stored as blobs and attached to the version.
 
@@ -223,14 +223,17 @@ presence + live notes + live version feed is the collaboration model that fits f
 
 | Path | Owner session |
 |---|---|
-| `AGENTS.md`, `package.json`, lockfile, `next.config.ts`, `tsconfig.json`, `src/app/layout.tsx`, `src/app/providers.tsx`, `src/i18n/**`, `src/contracts/**`, `src/lib/**`, `docs/architecture.md`, `docs/brief/**` | **lead** |
-| `src/styles/**`, `src/ui/**`, `src/icons/**`, `public/fonts/**`, `public/images/**`, `messages/*/common.json`, `docs/research/design-*.md`, `docs/research/typography-icons.md`, `docs/design-system.md` | **design** |
-| `docs/research/product-*.md`, `src/seed/content/**`, `messages/*/{roles,skills}.json`, `docs/demo-script.md` | **product** |
-| `src/server/**` (except `src/server/ai/**`), `src/app/api/**` (except `api/ai`), `scripts/db-*.ts`, `drizzle/**`, `messages/*/errors.json` | **platform** |
-| `src/server/ai/**`, `src/app/api/ai/**`, `src/features/ai/**`, `messages/*/ai.json`, `docs/research/ai-*.md` | **ai** |
-| `src/three/**`, `public/library/**`, `public/decoders/**`, `src/app/internal/**`, `scripts/3d-*.ts`, `assets-lab/**` (gitignored inbox), `docs/research/3d-*.md` | **codex** sessions |
-| `src/features/workspace/**`, `src/app/projects/**`, `messages/*/{workspace,project,review}.json` | **ui-workspace** |
-| `src/features/{landing,discover,folio,house,studio,auth}/**`, `src/app/(public)/**`, `src/app/studio/**`, `src/app/{signin,signup,discover,briefs,houses,u}/**`, `messages/*/{landing,discover,folio,house,studio,auth}.json` | **ui-public** |
-| `e2e/**`, `docs/decisions.md` (append-only, every session may append) , `docs/reference-map.md` (append-only rows) | shared |
+| `AGENTS.md`, `package.json`, lockfile, `next.config.ts`, `tsconfig.json`, `src/app/layout.tsx`, `src/app/providers.tsx`, `src/i18n/**`, `src/contracts/**`, `src/lib/**`, `docs/architecture.md`, `docs/brief/**`, `docs/sessions/**`, `scripts/lead-*.mjs` | **lead** (`fashionskillspacehackathon-b0`) |
+| `src/styles/**` (token *names* in `tokens.css` are a lead contract; values are identity's), `src/icons/**`, `public/fonts/**`, `public/images/**`, `public/brand/**`, `src/app/icon*`/`favicon.ico`, `messages/*/common.json`, `docs/research/design-*.md`, `docs/research/typography-icons.md`, `docs/design-system.md` | **atelier-identity** |
+| `src/ui/**`, `src/app/internal/design/**`, `messages/*/ui.json` | **atelier-components** |
+| `docs/research/product-*.md`, `docs/product.md`, `src/seed/content/**`, `messages/*/{roles,skills}.json`, `docs/demo-script.md` | **atelier-product** |
+| `src/server/**` (except `src/server/ai/**`), `src/client/**` (typed fetch + SSE hooks for UI), `src/contracts/api.ts` (client-importable zod input schemas shared by forms and route handlers), `src/app/api/**` (except `api/ai`), `scripts/db-*.ts`, `drizzle/**`, `drizzle.config.ts`, `messages/*/errors.json` | **atelier-platform** |
+| `src/server/ai/**`, `src/app/api/ai/**`, `src/features/ai/**`, `src/app/internal/ai/**` (dev-only specimen), `messages/*/ai.json`, `docs/research/ai-*.md` | **atelier-ai** |
+| `src/three/server/**`, `public/library/**`, `src/app/internal/library/**`, `scripts/3d-build-catalog.ts`, `assets-lab/**` (gitignored), `docs/research/3d-assets.md` | **codex-assets** |
+| `src/three/**` (except `server/`), `public/decoders/**`, `src/app/internal/{render,3d-lab}/**`, `scripts/3d-render-previews.ts`, `docs/research/3d-engine.md` | **codex-engine** |
+| `src/features/workspace/**`, `src/features/review/**`, `src/features/project/**`, `src/app/projects/**`, `messages/*/{workspace,project,review}.json` | **atelier-uiws** |
+| `src/features/{landing,discover,folio,house,studio,auth,shell}/**`, `src/app/page.tsx`, `src/app/{signin,signup,discover,briefs,houses,u,studio}/**`, `src/app/not-found.tsx`, `src/app/error.tsx`, `messages/*/{landing,discover,folio,house,studio,auth,shell}.json` | **atelier-uipub** |
+| `e2e/**`, `playwright.config.ts`, `docs/qa/**` | **atelier-qa** |
+| `docs/decisions.md` (append-only), `docs/reference-map.md` (append rows) | shared |
 
 Never edit another session's files. Ask the owner (SendMessage) or the lead.

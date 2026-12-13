@@ -1,0 +1,175 @@
+{
+  "house": {
+    "metaDescription": "{name}: ATELIER 3D platformasidagi identitet, briflar, tanlangan ishlar va jamoa.",
+    "about": "Moda uyi haqida",
+    "website": "Veb-sayt",
+    "identity": {
+      "title": "Qiyofa",
+      "palette": "Palitra",
+      "values": "Qadriyatlar",
+      "voice": "Ohang",
+      "references": "Ilhom manbalari"
+    },
+    "briefs": {
+      "title": "Briflar",
+      "empty": "Bu moda uyi hali brif eʼlon qilmagan.",
+      "error": "Briflarni yuklab boʻlmadi."
+    },
+    "work": {
+      "title": "Tanlangan ishlar",
+      "empty": "Bu moda uyining briflari boʻyicha hali ochiq ishlar yoʻq.",
+      "error": "Ishlarni yuklab boʻlmadi."
+    },
+    "team": {
+      "title": "{house} nomidan kim tasdiqlaydi",
+      "empty": "Jamoa hali koʻrsatilmagan.",
+      "lede": "Bu insonlarning tasdiqlari moda uyi tasdiqlagan dalil sifatida hisobga olinadi."
+    },
+    "retry": "Qayta urinish"
+  },
+  "brief": {
+    "metaDescription": "{house} brifi: {title}",
+    "from": "Brif muallifi",
+    "timeline": {
+      "title": "Muddatlar",
+      "opens": "Ochilishi",
+      "deadline": "Ishlar qabuli tugaydi",
+      "review": "Qaror",
+      "tbd": "Keyinroq eʼlon qilinadi"
+    },
+    "facts": {
+      "status": "Holat",
+      "offer": "Imkoniyat",
+      "teams": "Jamoalar"
+    },
+    "sections": {
+      "direction": "Ijodiy yoʻnalish",
+      "audience": "Maqsadli auditoriya",
+      "identity": "Brend qiyofasi",
+      "requirements": "Talablar",
+      "deliverables": "Topshiriladigan ishlar",
+      "roles": "Kerakli rollar",
+      "criteria": "Baholash mezonlari",
+      "compensation": "Mukofot va imkoniyatlar",
+      "ip": "Intellektual mulk"
+    },
+    "roleCount": "{count} kishi",
+    "weight": "{weight}%",
+    "criteriaNote": "Har bir tasdiqlash shu mezonlar boʻyicha baholanadi.",
+    "plan": {
+      "title": "Ish qanday tashkil etilgan",
+      "attribution": "SI loyiha arxitektori bilan tuzilgan, soʻng {name} tomonidan tahrirlanib tasdiqlangan.",
+      "attributionHuman": "{name} tomonidan tasdiqlangan.",
+      "roles": "Rollar",
+      "milestones": "Bosqichlar",
+      "due": "{days}-kun",
+      "dependsOn": "Avval: {tasks}",
+      "risks": "Xatarlar",
+      "questions": "Moda uyiga ochiq savollar",
+      "none": "Moda uyi bu brif uchun loyiha tuzilmasini eʼlon qilmagan."
+    },
+    "actions": {
+      "start": "Shu brif boʻyicha loyiha boshlash",
+      "signIn": "Ishtirok etish uchun kiring",
+      "closed": "Ishlar qabuli yopilgan",
+      "manage": "Topshirilgan ishlarni koʻrib chiqish",
+      "yourProject": "Loyihangizni ochish",
+      "draft": "Bu brif qoralama. Uni faqat moda uyi koʻradi.",
+      "houseRep": "Siz shu moda uyi vakilisiz."
+    },
+    "teams": {
+      "title": "Ishtirokchi jamoalar",
+      "empty": "Hali jamoa yoʻq.",
+      "hidden": "{count, plural, other {yana # ta jamoa yopiq ishlamoqda}}",
+      "status": {
+        "active": "Jarayonda",
+        "submitted": "Topshirilgan",
+        "archived": "Arxivda"
+      },
+      "yours": "Sizning jamoangiz"
+    },
+    "submissions": {
+      "title": "Topshirilgan ishlar",
+      "lede": "Ishni saralanganlar qatoriga kiritish yoki tanlash jamoaning har bir aʼzosi uchun tasdiqlangan dalil yaratadi.",
+      "own": "Jamoangiz topshirgan ish",
+      "empty": "Hali topshirilgan ish yoʻq.",
+      "error": "Topshirilgan ishlarni yuklab boʻlmadi.",
+      "statement": "Tavsif",
+      "versions": "Topshirilgan versiyalar",
+      "submittedBy": "Topshirdi: {name}",
+      "feedback": "Moda uyining fikri",
+      "status": {
+        "submitted": "Topshirilgan",
+        "shortlisted": "Saralanganlar qatorida",
+        "selected": "Tanlangan",
+        "declined": "Rad etilgan"
+      },
+      "decide": {
+        "shortlist": "Saralanganlarga qoʻshish",
+        "select": "Tanlash",
+        "decline": "Rad etish",
+        "title": "{action}: {project}",
+        "feedback": "Jamoaga fikr",
+        "feedbackHint": "Jamoa bu matnni koʻradi. Aniq yozing: mezonlar boʻyicha nima yaxshi chiqdi, nima chiqmadi.",
+        "confirm": "Tasdiqlash",
+        "cancel": "Bekor qilish",
+        "saving": "Saqlanmoqda…",
+        "failed": "Qarorni saqlab boʻlmadi. Qayta urinib koʻring.",
+        "evidence": "Bu sizning nomingizdan jamoaning har bir aʼzosi uchun tasdiqlangan dalil yaratadi."
+      },
+      "version": "V{number}"
+    },
+    "start": {
+      "metaTitle": "Loyiha boshlash",
+      "title": "Shu brif uchun jamoa tuzing.",
+      "steps": {
+        "project": "Loyiha",
+        "team": "Jamoa"
+      },
+      "projectTitle": "Loyiha nomi",
+      "description": "Nima yaratmoqchisiz",
+      "myRoles": "Loyihadagi rollaringiz",
+      "myRolesHint": "Koʻpi bilan toʻrttasi.",
+      "visibility": "Loyihani jamoangiz va moda uyining baholovchilari koʻradi. Nimani eʼlon qilishni keyin oʻzingiz hal qilasiz.",
+      "create": "Loyiha yaratish",
+      "creating": "Yaratilmoqda…",
+      "createFailed": "Loyihani yaratib boʻlmadi. Qayta urinib koʻring.",
+      "created": "Loyiha yaratildi. Endi brifga kerakli odamlarni taklif qiling.",
+      "needed": "Brifga kerakli rollar",
+      "filled": "{count} tadan {filled} tasi band",
+      "yourself": "Siz",
+      "search": "{role} topish",
+      "searchHint": "Shu roldagi tasdiqlangan dalillar kuchi boʻyicha tartiblangan.",
+      "searchEmpty": "Bu rolda hech kim topilmadi.",
+      "searchFailed": "Qidirib boʻlmadi. Qayta urinib koʻring.",
+      "message": "Taklif qilinganlarga xabar (ixtiyoriy)",
+      "invite": "{name}ni taklif qilish",
+      "inviteShort": "Taklif qilish",
+      "inviting": "Yuborilmoqda…",
+      "invited": "Taklif yuborildi",
+      "inviteFailed": "Taklifni yuborib boʻlmadi.",
+      "goToProject": "Loyihaga oʻtish",
+      "signInFirst": "Loyiha boshlash uchun kiring.",
+      "notOpen": "Bu brif yangi loyihalarni qabul qilmayapti.",
+      "pending": "{count} ta taklif javob kutmoqda"
+    },
+    "notFound": "Bunday brif yoʻq yoki u sizga koʻrinmaydi.",
+    "error": "Brifni yuklab boʻlmadi.",
+    "retry": "Qayta urinish",
+    "submit": {
+      "title": "Jamoa ishini topshirish",
+      "lede": "Moda uyi aynan siz tanlagan versiyalarni koʻradi.",
+      "project": "Loyiha",
+      "versions": "Topshiriladigan versiyalar",
+      "noVersions": "Loyihada hali saqlangan versiya yoʻq. Avval atelyeda versiya saqlang.",
+      "approved": "Tasdiqlangan",
+      "statement": "Tavsif",
+      "statementHint": "Nima yaratdingiz, kim uchun va bu brif mezonlariga qanday javob beradi.",
+      "submit": "{house}ga topshirish",
+      "submitting": "Topshirilmoqda…",
+      "submitted": "Ish moda uyiga topshirildi.",
+      "failed": "Topshirib boʻlmadi. Qayta urinib koʻring.",
+      "pickOne": "Kamida bitta versiyani tanlang."
+    }
+  }
+}

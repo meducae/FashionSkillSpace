@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "ATELIER 3D — the collaborative 3D studio for fashion",
+    "description": "Design garments together in 3D. Approved work becomes proof of your skill."
+  },
+  "hero": {
+    "headline": "Make it. Prove it.",
+    "line": "Design garments together in 3D. Approved work is proof of your skill.",
+    "cta": "Enter Studio",
+    "ctaSignedIn": "Open Studio"
+  },
+  "garment": {
+    "title": "Change the cloth.",
+    "fabricLabel": "Fabric",
+    "colourLabel": "Colour",
+    "open": "Open in Studio",
+    "viewerLabel": "3D garment — drag to turn",
+    "unavailable": "3D preview unavailable on this device."
+  },
+  "now": {
+    "title": "In the studio now",
+    "briefs": "Open briefs",
+    "pieces": "Signed off",
+    "all": "See all"
+  },
+  "together": {
+    "title": "One piece. Many hands.",
+    "line": "Every change is a version with its authors. The art director signs it off against the brief."
+  },
+  "proof": {
+    "title": "Evidence, not activity.",
+    "line": "A skill counts only when an art director, a house or a mentor signs off.",
+    "houses": "For houses: publish a brief, see who did what, hire on verified work.",
+    "housesCta": "Write a brief"
+  },
+  "entry": {
+    "cta": "Enter Studio"
+  },
+  "live": {
+    "briefsEmpty": "No briefs are open right now.",
+    "piecesEmpty": "No approved public work yet.",
+    "error": "This part of the page could not load.",
+    "deadline": "Submissions close {date}",
+    "teams": "{count, plural, =0 {No teams yet} one {# team} other {# teams}}",
+    "approvedBy": "Approved by {name}"
+  },
+  "versions": {
+    "approvedMark": "Approved",
+    "origin": {
+      "manual": "Edited",
+      "ai_proposal": "AI proposal, accepted by a person",
+      "restore": "Restored",
+      "adopt": "Adopted into the Line",
+      "import": "Imported"
+    }
+  },
+  "evidence": {
+    "verifiedBy": "Verified by {name}, {role}"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "breadcrumb": "Project, piece and sign-off",
+  "loading": "Loading the sign-off",
+  "openAtelier": "Open in the atelier →",
+  "error": {
+    "title": "The sign-off could not open",
+    "description": "Something failed while loading this review. Decisions already recorded are safe."
+  },
+  "compare": {
+    "title": "V{base}<arrow>→</arrow>V{proposed}",
+    "first": "V{proposed} — first version",
+    "broken": "History check failed: this version's record does not match.",
+    "mode": "Comparison mode",
+    "split": "Split",
+    "toggle": "Toggle",
+    "showing": "Showing",
+    "before": "Before · V{number}",
+    "after": "After · V{number}",
+    "divider": "Comparison divider",
+    "previews": "Captured views, before and after",
+    "noPreview": "No preview",
+    "view": {
+      "front": "Front",
+      "three_quarter": "Three-quarter",
+      "back": "Back"
+    },
+    "chain": "History verified"
+  },
+  "why": {
+    "title": "Who changed it, and why",
+    "noNote": "No design note.",
+    "by": "{name} · {date}",
+    "request": "Request from {name}"
+  },
+  "origin": {
+    "ai_proposal": "AI proposal accepted by the author",
+    "restore": "Restored from an earlier version",
+    "adopt": "Adopted from an alternative",
+    "import": "Imported"
+  },
+  "changes": {
+    "title": "What changed · {count}",
+    "first": "The first version of the piece: nothing to compare against."
+  },
+  "notes": {
+    "title": "Notes on this version · {count}",
+    "empty": "No notes on this version.",
+    "ai": "AI Creative Director",
+    "fit": "Fit note",
+    "resolved": "resolved"
+  },
+  "decisions": {
+    "title": "Decisions",
+    "kind": {
+      "approve": "Approved",
+      "request_changes": "Changes requested",
+      "comment": "Comment"
+    }
+  },
+  "decision": {
+    "label": "Decision",
+    "title": "Your sign-off",
+    "asReviewer": "You were asked to review this version.",
+    "asDecider": "Your role can sign off on this project’s work.",
+    "criteria": "Score against the brief",
+    "scoreFor": "Score for {name}",
+    "scoreLabel": "{score} of {max}",
+    "scale": {
+      "low": "misses",
+      "mid": "meets",
+      "high": "exceeds"
+    },
+    "criterionNote": "Note on {name}",
+    "criterionNotePlaceholder": "Why this score? (optional)",
+    "weighted": "Weighted",
+    "summary": "Summary",
+    "summaryHelp": "What works, what must change. The team and the people credited read it.",
+    "summaryRequired": "Write a short summary first.",
+    "scoreAll": "{count, plural, one {Score the remaining criterion to approve.} other {Score the remaining # criteria to approve.}}",
+    "approve": "Approve",
+    "requestChanges": "Request changes",
+    "comment": "Comment only",
+    "evidenceNote": "Approving records evidence for each credited contributor — only for the skills their own changes show. Your decision is recorded as your critique.",
+    "approvedToast": "Approved — evidence recorded",
+    "changesToast": "Changes requested",
+    "commentToast": "Comment added",
+    "failed": "The decision was not recorded. Try again.",
+    "forbidden": "Your role cannot sign off here.",
+    "waiting": "Waiting for {names}.",
+    "waitingYou": "You requested this sign-off; it waits for the reviewers."
+  },
+  "evidence": {
+    "title": "Evidence recorded",
+    "none": "No evidence was recorded by this decision.",
+    "help": "This approval became proof of skill for the people credited on the version — only for what their own changes show.",
+    "kind": {
+      "approved_version": "approved work",
+      "brief_selection": "brief selection",
+      "mentor_verification": "mentor verification",
+      "review_given": "critique given"
+    },
+    "skills": "Skills",
+    "private": "Private project — details hidden.",
+    "verifiedBy": "Verified by {name}",
+    "selfCritique": "Recorded as critique given",
+    "demo": "Demo data",
+    "method": "Weighted by who verified it, the outcome, scope and recency. Self-approval and activity counts never add weight.",
+    "verifiedByFor": "Verified by {name} for {org}",
+    "weight": {
+      "tier": {
+        "house": "Acting for the house",
+        "education_partner": "Education partner",
+        "mentor": "Mentor",
+        "team_art_director": "Team art director",
+        "other": "Verifier",
+        "unestablished": "Verifier without verified standing",
+        "critique": "Critique given"
+      },
+      "outcome": "outcome",
+      "scope": "scope",
+      "repeat": "repeated verifier",
+      "critique": "critique not yet confirmed by an outcome",
+      "recency": "recency"
+    }
+  },
+  "pending": {
+    "title": "Awaiting sign-off",
+    "criteria": "Scored against"
+  }
+}

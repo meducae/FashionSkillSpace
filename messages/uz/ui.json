@@ -1,0 +1,90 @@
+{
+  "close": "Yopish",
+  "cancel": "Bekor qilish",
+  "confirm": "Tasdiqlash",
+  "loading": "Yuklanmoqda…",
+  "retry": "Qayta urinish",
+  "more": "Yana",
+  "moreActions": "Boshqa amallar",
+  "required": "Majburiy",
+  "optional": "Ixtiyoriy",
+  "error": {
+    "title": "Xatolik yuz berdi",
+    "description": "Sahifaning bu qismini yuklab boʻlmadi."
+  },
+  "search": {
+    "placeholder": "Qidirish",
+    "clear": "Qidiruvni tozalash"
+  },
+  "select": {
+    "placeholder": "Tanlang…",
+    "noResults": "Mos natija topilmadi",
+    "showOptions": "Variantlarni koʻrsatish"
+  },
+  "number": {
+    "increment": "Oshirish",
+    "decrement": "Kamaytirish",
+    "scrubHint": "Oʻzgartirish uchun torting · Shift ×10 · Alt ×0,1"
+  },
+  "color": {
+    "label": "Rang",
+    "area": "Toʻyinganlik va yorqinlik",
+    "hue": "Tus",
+    "hex": "HEX",
+    "palette": "Palitra",
+    "eyedropper": "Ekrandan rang olish",
+    "edit": "Rangni tahrirlash"
+  },
+  "toast": {
+    "region": "Bildirishnomalar",
+    "dismiss": "Bildirishnomani yopish"
+  },
+  "breadcrumbs": "Navigatsiya yoʻli",
+  "tree": {
+    "expand": "Yoyish",
+    "collapse": "Yigʻish"
+  },
+  "panel": {
+    "resize": "Panel oʻlchamini oʻzgartirish",
+    "expandSection": "Boʻlimni yoyish",
+    "collapseSection": "Boʻlimni yigʻish"
+  },
+  "avatar": {
+    "more": "yana {count} kishi",
+    "present": "{name} shu yerda"
+  },
+  "status": {
+    "draft": "Qoralama",
+    "open": "Ochiq",
+    "approved": "Tasdiqlangan",
+    "changes_requested": "Tuzatish soʻralgan",
+    "withdrawn": "Qaytarib olingan",
+    "superseded": "Almashtirilgan"
+  },
+  "keys": {
+    "meta": "Command",
+    "metaOther": "Windows",
+    "ctrl": "Control",
+    "alt": "Option",
+    "altOther": "Alt",
+    "shift": "Shift",
+    "enter": "Enter",
+    "escape": "Escape",
+    "backspace": "Backspace",
+    "delete": "Delete",
+    "tab": "Tab",
+    "space": "Boʻsh joy",
+    "arrowup": "Yuqoriga strelka",
+    "arrowdown": "Pastga strelka",
+    "arrowleft": "Chapga strelka",
+    "arrowright": "Oʻngga strelka",
+    "plus": "Plyus"
+  },
+  "progress": {
+    "percent": "{value, number, percent}"
+  },
+  "design": {
+    "title": "ATELIER komponentlar tizimi",
+    "lede": "Har bir komponent barcha holatlarda, ikkala sirtda. Ichki sahifa — mahsulotning qismi emas."
+  }
+}

@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { I18nProvider, RouterProvider } from "react-aria-components";
 import type { ReactNode } from "react";
+import { Toaster } from "@/ui/toast";
 
 declare module "react-aria-components" {
   interface RouterConfig {
@@ -23,7 +24,10 @@ export function Providers({ locale, children }: { locale: string; children: Reac
   return (
     <RouterProvider navigate={router.push}>
       <I18nProvider locale={ARIA_LOCALE[locale] ?? "en-GB"}>
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <MotionConfig reducedMotion="user">
+          {children}
+          <Toaster />
+        </MotionConfig>
       </I18nProvider>
     </RouterProvider>
   );

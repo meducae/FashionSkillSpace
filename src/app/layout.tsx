@@ -5,13 +5,23 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/styles/fonts";
 import { Providers } from "./providers";
 import "@/styles/globals.css";
+import "@/ui/ui.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
+  const description = t("meta.description");
   return {
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
     title: { default: "ATELIER 3D", template: "%s · ATELIER 3D" },
-    description: t("meta.description"),
+    description,
     applicationName: "ATELIER 3D",
+    // Social card by atelier-identity (public/brand/README.md): issue line, wordmark, lede, CC0 Met ikat robe.
+    openGraph: {
+      type: "website",
+      siteName: "ATELIER 3D",
+      images: [{ url: "/brand/og-default.jpg", width: 1200, height: 630, alt: description }],
+    },
+    twitter: { card: "summary_large_image", images: ["/brand/og-default.jpg"] },
   };
 }
 

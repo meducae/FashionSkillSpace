@@ -36,7 +36,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   Never run plain `npm install`/`npm ci`. Log every new dependency in `docs/decisions.md` (why + licence).
 - **Dev server:** your own build dir, port and data dir:
   `NEXT_DIST_DIR=.next-<you> PORT=<port> ATELIER_DATA_DIR=.data/<you> npm run dev`
-  Ports: lead 3000 · uiws 3001 · uipub 3002 · platform 3003 · ai 3004 · design 3005 · codex 3006 · landing 3007 · qa 3009.
+  Ports: lead 3000 · uiws 3001 · uipub 3002 · platform 3003 · ai 3004 · identity 3005 · codex (run by lead) 3006 · landing 3007 · components 3008 · qa 3009 · render service 3099.
   Never run `next build` without `NEXT_DIST_DIR=.next-<you>`.
 - Typecheck with `npx tsc --noEmit`; fix errors in your own paths only and tell owners about theirs.
 - Decisions: append to `docs/decisions.md` as `D-<session>-<n>` (decision, why, alternatives rejected).
@@ -45,8 +45,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Product rules (non-negotiable)
 - Every visible control works. No dead buttons and no "coming soon" in primary flows. If it is not built, do not show it.
-- Never fabricate AI output, contributions, achievements or metrics. Seeded records carry `isSeed` and are labelled
-  "Demo data" (`common.demoData`) wherever they are shown.
+- Never fabricate AI output, contributions, achievements or metrics. Seeded records carry `isSeed` and show ONE quiet
+  marker: the word "Demo" once per record in its metadata line (once per detail page in the header meta), with the
+  accessible name "Demo data" (`common.demoData`) and a popover explaining it (`common.demoExplain`). No dashed badges.
 - AI states reflect real system activity (architecture §6). No decorative or simulated progress.
 - Every data view has loading, empty and error states. Every control is keyboard-reachable with a visible focus state.
   Respect `prefers-reduced-motion`.
@@ -66,7 +67,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 3D: three 0.187, @react-three/fiber 9, drei 10 in `src/three` (client-only; consumers load it with
   `next/dynamic(..., { ssr: false })`). glTF processing: glTF-Transform 4 + gltf-validator (server).
 - Data: better-sqlite3 + drizzle-orm 0.45 in `src/server/db`; files under `$ATELIER_DATA_DIR` (default `./storage`).
-- Behaviour/a11y: `react-aria-components`. Panels: `react-resizable-panels`. Motion: `motion` (UI), GSAP (landing only).
+- Behaviour/a11y: `react-aria-components`. Panels: `react-resizable-panels`. Motion: `motion` for ALL animation incl. the landing scroll (no GSAP — licence, D-015).
 - i18n: `next-intl` (no locale routing). Server: `getTranslations("ns")`; client: `useTranslations("ns")`.
 - Tests: `npm test` (Vitest, `*.test.ts` next to the code), `npm run e2e` (Playwright, `e2e/`).
 - npm 11 blocks dependency install scripts; better-sqlite3, sharp and esbuild work from prebuilt binaries.

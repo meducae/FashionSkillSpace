@@ -1,0 +1,193 @@
+{
+  "crumbs": {
+    "studio": "Studio"
+  },
+  "aside": "Sign-off, credits and team",
+  "visibility": {
+    "private": "Private",
+    "brief": "Shared with the brand",
+    "public": "Public"
+  },
+  "status": {
+    "active": "In progress",
+    "submitted": "Submitted",
+    "archived": "Archived"
+  },
+  "category": {
+    "dress": "Dress",
+    "coat": "Coat",
+    "jacket": "Jacket",
+    "shirt": "Shirt",
+    "top": "Top",
+    "trousers": "Trousers",
+    "skirt": "Skirt",
+    "other": "Other"
+  },
+  "kind": {
+    "colourway": "Colourway",
+    "fabrication": "Fabrication",
+    "silhouette": "Silhouette",
+    "styling": "Styling"
+  },
+  "brief": {
+    "label": "Brief from {brand}",
+    "palette": "Brief palette: {colours}",
+    "deadline": "Submission",
+    "compensation": "Opportunity",
+    "criteria": "Judged on",
+    "submit": "Submit to the brief →"
+  },
+  "line": {
+    "title": "The line",
+    "count": "{count, plural, one {# piece} other {# pieces}}",
+    "emptyTitle": "No pieces yet",
+    "emptyBody": "Start a piece from the library or import a garment file.",
+    "open": "Open {title} in the atelier",
+    "openAtelier": "Open in the atelier →",
+    "noPreview": "No preview yet",
+    "noVersion": "No version yet",
+    "palette": "Dominant colours: {colours}",
+    "headApproved": "Line head approved",
+    "headNotApproved": "Line head not yet signed off",
+    "alternatives": "Alternatives of {title}",
+    "approvedParallel": "Approved",
+    "adopt": "Adopt",
+    "archive": "Close",
+    "adoptTitle": "Adopt “{name}” into the line?",
+    "adoptBody": "Its latest version becomes the line of {piece} as a new version, with credits carried over.",
+    "adoptConfirm": "Adopt into the line",
+    "archiveTitle": "Close “{name}”?",
+    "archiveBody": "The alternative is archived. Its versions stay in the history and can still be opened.",
+    "archiveConfirm": "Close alternative",
+    "adopted": "“{name}” adopted as V{number}",
+    "archived": "“{name}” closed",
+    "actionFailed": "That did not work. Try again."
+  },
+  "plan": {
+    "title": "Plan",
+    "progress": "{done} of {total} done",
+    "fromArchitect": "Drafted by the AI Project Architect from the brief, then edited and approved by the team.",
+    "unscheduled": "Unscheduled",
+    "due": "Due {date}",
+    "unassigned": "Unassigned",
+    "empty": "No plan yet. Plans come from the brief’s AI Project Architect draft once the brand approves it.",
+    "status": {
+      "todo": "To do",
+      "doing": "In progress",
+      "review": "In review",
+      "done": "Done"
+    }
+  },
+  "signoff": {
+    "title": "Sign-off",
+    "openCount": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+    "empty": "No sign-off requests yet",
+    "emptyHelp": "Designers request sign-off on a version from the atelier.",
+    "requested": "Requested by {name} {when}",
+    "reviewers": "for {names}",
+    "yourTurn": "Waiting for your decision →"
+  },
+  "masthead": {
+    "title": "Credits",
+    "noCredits": "No credited versions yet",
+    "approved": "{count, plural, one {# approved contribution} other {# approved contributions}}",
+    "credited": "Credited — not yet signed off"
+  },
+  "members": {
+    "title": "Team",
+    "count": "{count, plural, one {# member} other {# members}}",
+    "owner": "Owner",
+    "you": "you"
+  },
+  "mentor": {
+    "title": "Mentor verification",
+    "count": "{count, plural, =0 {None yet} one {# verified} other {# verified}}",
+    "help": "Each verification becomes evidence on the learner's Folio.",
+    "empty": "No mentor verifications in this project yet.",
+    "by": "Verified by {name} · {date}",
+    "formTitle": "Verify a contribution",
+    "learner": "Learner",
+    "choose": "Choose a team member",
+    "skills": "Skills this work demonstrated (up to {max})",
+    "statement": "What you observed",
+    "statementHelp": "Specific and factual — at least {min} characters. The learner and brands read it.",
+    "submit": "Record verification",
+    "recorded": "Verification recorded for {name}",
+    "failed": "The verification was not recorded."
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "Nothing has happened yet.",
+    "system": "ATELIER",
+    "verb": {
+      "project_created": "created the project",
+      "member_joined": "joined",
+      "design_created": "started",
+      "version_created": "saved",
+      "alternative_created": "started an alternative:",
+      "alternative_adopted": "adopted",
+      "review_requested": "requested sign-off on",
+      "review_decided": "decided on",
+      "note_created": "wrote a note:",
+      "ai_run_completed": "ran an AI review on",
+      "submission_created": "submitted"
+    },
+    "showAll": "Show all {count} updates"
+  },
+  "create": {
+    "open": "New piece",
+    "title": "Start a new piece",
+    "name": "Name",
+    "namePlaceholder": "e.g. Wrap coat",
+    "category": "Category",
+    "source": "Start from",
+    "fromLibrary": "From the library",
+    "upload": "Import a file",
+    "libraryEmpty": "The library has no garments installed yet. Import your own file instead.",
+    "drop": "Drop a GLB or glTF file here",
+    "formats": "GLB, or glTF with embedded textures · up to 60 MB · up to 2 million triangles",
+    "choose": "Choose a file",
+    "interop": "Exports from CLO 3D, Browzwear, Marvelous Designer, Style3D and Blender work when saved as GLB.",
+    "uploading": "Checking and optimising the file…",
+    "creating": "Creating the piece…",
+    "cancel": "Cancel",
+    "submit": "Create piece",
+    "failed": "The piece was not created. Try again.",
+    "offline": "You are offline.",
+    "errors": {
+      "not_gltf": {
+        "title": "This is not a glTF file",
+        "help": "Export the garment as GLB (binary glTF). OBJ and FBX need converting first, e.g. in Blender."
+      },
+      "too_large": {
+        "title": "The file is larger than 60 MB",
+        "help": "Reduce texture sizes to 2048 px or decimate hidden geometry, then export again."
+      },
+      "external_resources": {
+        "title": "Textures are stored outside the file",
+        "help": "Export as GLB, or as glTF with embedded textures, so the file is self-contained."
+      },
+      "invalid_gltf": {
+        "title": "The file failed glTF validation",
+        "help": "The exporter produced an invalid file. The validator’s first findings are listed below."
+      },
+      "too_many_triangles": {
+        "title": "The garment has more than 2 million triangles",
+        "help": "Decimate or remesh it (simulation meshes are often far denser than needed for review)."
+      },
+      "texture_too_large": {
+        "title": "A texture is larger than 4096 px",
+        "help": "Resize textures to 4096 px or less; 2048 px is plenty for review."
+      },
+      "unsupported_extension": {
+        "title": "The file uses a glTF extension we cannot read",
+        "help": "Export without vendor-specific extensions (Draco and meshopt compression are supported)."
+      }
+    }
+  },
+  "loading": "Loading the project",
+  "error": {
+    "title": "The project could not open",
+    "description": "Something failed while loading it. Your work is safe."
+  }
+}

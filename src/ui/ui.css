@@ -1,0 +1,356 @@
+/*
+ * ATELIER component tokens, v2 "Soft UI" — OWNER: atelier-components.
+ *
+ * A thin component layer on top of the design tokens in src/styles/tokens.css + globals.css (atelier-identity).
+ * Nothing here introduces a new colour: every colour is a var(--a-*) token or a color-mix() of one.
+ *
+ * 1. Density. One component code path, two densities:
+ *      editorial  — default (:root): public pages, auth, folio, house, studio home, forms
+ *      workspace  — compact, on [data-surface="atelier"] or any element with data-density="workspace"
+ *    An explicit data-density on an element wins over the surface default.
+ * 2. Soft radius system (redesign brief §06). Base values come from identity's --radius-* tokens (fallbacks are
+ *    the brief's starting values). The workspace scales them down in proportion to its smaller controls, so a
+ *    28 px field gets ~10 px, not a pill. Primary buttons and search fields are pills on both densities.
+ * 3. Tonal surfaces instead of outlines (see the surface block below; light-dark() per the surface's color-scheme).
+ * 4. .ui-glass: identity's --a-glass tint, for controls floating over the viewport or photography only.
+ * 5. Keyframes for overlays, toasts, spinners and skeletons (prefers-reduced-motion is handled globally).
+ *
+ * Plain CSS only (no Tailwind directives): it works whether imported by a component or from globals.css.
+ */
+
+/* ---------------------------------------------------------------- density: editorial (default) */
+:root {
+  --ui-h-xs: 28px;
+  --ui-h-sm: 34px;
+  --ui-h-md: 42px;
+  --ui-h-lg: 50px;
+  --ui-px-xs: 10px;
+  --ui-px-sm: 14px;
+  --ui-px-md: 18px;
+  --ui-px-lg: 24px;
+  --ui-fs-xs: var(--text-ui-sm, 12px);
+  --ui-fs-sm: var(--text-ui-md, 13px);
+  --ui-fs-md: var(--text-ui-lg, 14px);
+  --ui-fs-lg: var(--text-body-md, 16px);
+  --ui-gap: 8px;
+  --ui-row-h: 36px;
+  --ui-row-px: 12px;
+  --ui-row-fs: var(--text-ui-lg, 14px);
+  --ui-label-fs: var(--text-ui-sm, 12px);
+  --ui-help-fs: var(--text-ui-sm, 12px);
+  --ui-icon: 16px;
+  --ui-check: 18px;
+  --ui-panel-px: 20px;
+
+  /* soft radius system — editorial scale (brief §06 starting values) */
+  --ui-r-control: var(--radius-control, 12px);
+  --ui-r-field: var(--radius-field, 16px);
+  --ui-r-search: var(--radius-search, 9999px);
+  --ui-r-button: var(--radius-button, 14px);
+  --ui-r-menu: var(--radius-menu, 18px);
+  --ui-r-popover: var(--radius-popover, 20px);
+  --ui-r-dialog: var(--radius-dialog, 28px);
+  --ui-r-toolbar: var(--radius-toolbar, 22px);
+  --ui-r-composer: var(--radius-composer, 28px);
+  --ui-r-surface: var(--radius-surface, 24px);
+  --ui-r-media: var(--radius-media, 16px);
+  /* rows inside menus/listboxes: concentric with the menu (menu radius minus its 6px padding) */
+  --ui-r-row: calc(var(--ui-r-menu) - 6px);
+  --ui-r-check: 6px;
+}
+
+/* ---------------------------------------------------------------- density: workspace (compact) */
+[data-surface="atelier"] {
+  --ui-h-xs: 22px;
+  --ui-h-sm: 26px;
+  --ui-h-md: 30px;
+  --ui-h-lg: 34px;
+  --ui-px-xs: 8px;
+  --ui-px-sm: 10px;
+  --ui-px-md: 12px;
+  --ui-px-lg: 14px;
+  --ui-fs-xs: var(--text-ui-xs, 11px);
+  --ui-fs-sm: var(--text-ui-sm, 12px);
+  --ui-fs-md: var(--text-ui-md, 13px);
+  --ui-fs-lg: var(--text-ui-lg, 14px);
+  --ui-gap: 6px;
+  --ui-row-h: 28px;
+  --ui-row-px: 10px;
+  --ui-row-fs: var(--text-ui-md, 13px);
+  --ui-label-fs: var(--text-ui-xs, 11px);
+  --ui-help-fs: var(--text-ui-xs, 11px);
+  --ui-icon: 16px;
+  --ui-check: 15px;
+  --ui-panel-px: 14px;
+
+  /* proportional to the smaller controls */
+  --ui-r-control: calc(var(--radius-control, 12px) * 0.67);
+  --ui-r-field: calc(var(--radius-field, 16px) * 0.625);
+  --ui-r-search: var(--radius-search, 9999px);
+  --ui-r-button: calc(var(--radius-button, 14px) * 0.72);
+  --ui-r-menu: calc(var(--radius-menu, 18px) * 0.78);
+  --ui-r-popover: calc(var(--radius-popover, 20px) * 0.8);
+  --ui-r-dialog: calc(var(--radius-dialog, 28px) * 0.86);
+  --ui-r-toolbar: calc(var(--radius-toolbar, 22px) * 0.82);
+  --ui-r-composer: calc(var(--radius-composer, 28px) * 0.78);
+  --ui-r-surface: calc(var(--radius-surface, 24px) * 0.67);
+  --ui-r-media: calc(var(--radius-media, 16px) * 0.75);
+  --ui-r-row: calc(var(--ui-r-menu) - 5px);
+  --ui-r-check: 5px;
+}
+
+/* explicit density overrides (declared later so they win on the same element) */
+[data-density="editorial"] {
+  --ui-h-xs: 28px;
+  --ui-h-sm: 34px;
+  --ui-h-md: 42px;
+  --ui-h-lg: 50px;
+  --ui-px-xs: 10px;
+  --ui-px-sm: 14px;
+  --ui-px-md: 18px;
+  --ui-px-lg: 24px;
+  --ui-fs-xs: var(--text-ui-sm, 12px);
+  --ui-fs-sm: var(--text-ui-md, 13px);
+  --ui-fs-md: var(--text-ui-lg, 14px);
+  --ui-fs-lg: var(--text-body-md, 16px);
+  --ui-gap: 8px;
+  --ui-row-h: 36px;
+  --ui-row-px: 12px;
+  --ui-row-fs: var(--text-ui-lg, 14px);
+  --ui-label-fs: var(--text-ui-sm, 12px);
+  --ui-help-fs: var(--text-ui-sm, 12px);
+  --ui-icon: 16px;
+  --ui-check: 18px;
+  --ui-panel-px: 20px;
+  --ui-r-control: var(--radius-control, 12px);
+  --ui-r-field: var(--radius-field, 16px);
+  --ui-r-search: var(--radius-search, 9999px);
+  --ui-r-button: var(--radius-button, 14px);
+  --ui-r-menu: var(--radius-menu, 18px);
+  --ui-r-popover: var(--radius-popover, 20px);
+  --ui-r-dialog: var(--radius-dialog, 28px);
+  --ui-r-toolbar: var(--radius-toolbar, 22px);
+  --ui-r-composer: var(--radius-composer, 28px);
+  --ui-r-surface: var(--radius-surface, 24px);
+  --ui-r-media: var(--radius-media, 16px);
+  --ui-r-row: calc(var(--ui-r-menu) - 6px);
+  --ui-r-check: 6px;
+}
+[data-density="workspace"] {
+  --ui-h-xs: 22px;
+  --ui-h-sm: 26px;
+  --ui-h-md: 30px;
+  --ui-h-lg: 34px;
+  --ui-px-xs: 8px;
+  --ui-px-sm: 10px;
+  --ui-px-md: 12px;
+  --ui-px-lg: 14px;
+  --ui-fs-xs: var(--text-ui-xs, 11px);
+  --ui-fs-sm: var(--text-ui-sm, 12px);
+  --ui-fs-md: var(--text-ui-md, 13px);
+  --ui-fs-lg: var(--text-ui-lg, 14px);
+  --ui-gap: 6px;
+  --ui-row-h: 28px;
+  --ui-row-px: 10px;
+  --ui-row-fs: var(--text-ui-md, 13px);
+  --ui-label-fs: var(--text-ui-xs, 11px);
+  --ui-help-fs: var(--text-ui-xs, 11px);
+  --ui-icon: 16px;
+  --ui-check: 15px;
+  --ui-panel-px: 14px;
+  --ui-r-control: calc(var(--radius-control, 12px) * 0.67);
+  --ui-r-field: calc(var(--radius-field, 16px) * 0.625);
+  --ui-r-search: var(--radius-search, 9999px);
+  --ui-r-button: calc(var(--radius-button, 14px) * 0.72);
+  --ui-r-menu: calc(var(--radius-menu, 18px) * 0.78);
+  --ui-r-popover: calc(var(--radius-popover, 20px) * 0.8);
+  --ui-r-dialog: calc(var(--radius-dialog, 28px) * 0.86);
+  --ui-r-toolbar: calc(var(--radius-toolbar, 22px) * 0.82);
+  --ui-r-composer: calc(var(--radius-composer, 28px) * 0.78);
+  --ui-r-surface: calc(var(--radius-surface, 24px) * 0.67);
+  --ui-r-media: calc(var(--radius-media, 16px) * 0.75);
+  --ui-r-row: calc(var(--ui-r-menu) - 5px);
+  --ui-r-check: 5px;
+}
+
+/* ---------------------------------------------------------------- surface-dependent component colours
+ * v2 surfaces: :root = obsidian (dark), [data-surface="atelier"] = carbon studio (dark),
+ * [data-surface="editorial"] = mist (light). identity sets `color-scheme` per surface, so values that differ between
+ * light and dark planes use light-dark(); everything else is ink mixed into transparency and adapts by itself.
+ * Re-declared on every [data-surface] so references to --a-* resolve against that surface's tokens.
+ */
+:root,
+[data-surface] {
+  /* tonal fills: ink mixed into transparency, readable on bg, surface, surface-2 and the viewport alike */
+  --ui-tone-1: color-mix(in srgb, var(--a-ink) 5%, transparent);
+  --ui-tone-2: color-mix(in srgb, var(--a-ink) 8%, transparent);
+  --ui-tone-3: color-mix(in srgb, var(--a-ink) 13%, transparent);
+  --ui-tone-4: color-mix(in srgb, var(--a-ink) 18%, transparent);
+  /* hover / pressed washes for quiet controls and rows (aliases kept for compatibility) */
+  --ui-wash: var(--ui-tone-2);
+  --ui-wash-strong: var(--ui-tone-3);
+
+  /* soft filled fields sit on surface-2 with no border (design-system v2); a ring appears on hover, the glacier
+     focus ring on focus */
+  --ui-field-bg: var(--a-surface-2);
+  --ui-field-bg-hover: color-mix(in srgb, var(--a-surface-2), var(--a-ink) 5%);
+  --ui-field-bg-focus: var(--a-surface-2);
+  --ui-field-ring: transparent;
+  --ui-field-ring-hover: color-mix(in srgb, var(--a-ink) 14%, transparent);
+
+  /* secondary buttons: a surface-2 fill */
+  --ui-fill: var(--a-surface-2);
+  --ui-fill-hover: color-mix(in srgb, var(--a-surface-2), var(--a-ink) 7%);
+  --ui-fill-press: color-mix(in srgb, var(--a-surface-2), var(--a-ink) 12%);
+
+  /* overlays (popover, menu, select, dialog): a raised plane; the whisper ring separates dark planes */
+  --ui-overlay-bg: light-dark(var(--a-surface), var(--a-surface-2));
+  --ui-overlay-ring: color-mix(in srgb, var(--a-ink) 9%, transparent);
+  /* tooltip: an inverse chip on light planes, a raised chip on dark ones */
+  --ui-tooltip-bg: light-dark(var(--a-surface-inverse), var(--a-surface-2));
+  --ui-tooltip-ink: light-dark(var(--a-ink-inverse), var(--a-ink));
+  --ui-tooltip-border: light-dark(transparent, color-mix(in srgb, var(--a-ink) 10%, transparent));
+  /* segmented controls: a tonal track with a raised thumb */
+  --ui-seg-track: var(--ui-tone-2);
+  --ui-seg-thumb: light-dark(var(--a-surface), color-mix(in srgb, var(--a-ink) 16%, var(--a-surface-2)));
+  /* knobs (slider thumb, switch thumb): the light, raised disc on both kinds of plane */
+  --ui-knob: light-dark(var(--a-surface), var(--a-ink));
+  /* soft elevation: identity's --shadow-float for floating UI; a small raise for thumbs and knobs */
+  --ui-shadow-float: var(--shadow-float);
+  --ui-shadow-raise: var(--shadow-raise);
+  /* skeleton */
+  --ui-skeleton: color-mix(in srgb, var(--a-ink) 7%, transparent);
+  --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 3%, transparent);
+}
+
+/* ---------------------------------------------------------------- selective glass
+ * ONLY for controls that float over the 3D viewport or over photography (floating toolbar, contextual toolbar,
+ * viewport overlays, the docked AI composer). Never on panels, cards, menus on solid surfaces or dialogs.
+ */
+.ui-glass {
+  background-color: var(--a-glass);
+  box-shadow: inset 0 0 0 1px var(--a-glass-line), var(--ui-shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-glass {
+    background-color: var(--a-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ui-glass {
+    background-color: var(--a-surface);
+  }
+}
+
+/* ---------------------------------------------------------------- keyframes */
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+/* popovers / menus / tooltips: a short travel away from the trigger with a soft scale, set per placement */
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--ui-pop-x, 0px), var(--ui-pop-y, 0px)) scale(0.97);
+  }
+}
+@keyframes ui-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+/* dialogs: settle into place */
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes ui-dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+/* side sheets */
+@keyframes ui-sheet-in-end {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+@keyframes ui-sheet-out-end {
+  to {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+@keyframes ui-sheet-in-start {
+  from {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+@keyframes ui-sheet-out-start {
+  to {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+/* toasts */
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes ui-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+/* floating / contextual toolbars */
+@keyframes ui-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* skeleton: a slow, low-contrast breath (no travelling shimmer) */
+@keyframes ui-breathe {
+  50% {
+    background-color: var(--ui-skeleton-hi);
+  }
+}
+/* indeterminate progress (only when the total is genuinely unknown) */
+@keyframes ui-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* While a label is being scrubbed the cursor must stay ew-resize everywhere, and text must not select. */
+html[data-ui-scrubbing] {
+  cursor: ew-resize !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-ui-scrubbing] * {
+  cursor: ew-resize !important;
+}

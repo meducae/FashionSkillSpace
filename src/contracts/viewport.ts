@@ -31,6 +31,8 @@ export interface ViewportAnnotation {
   label: string;
   kind: ViewportAnnotationKind;
   status: "open" | "resolved";
+  /** Pin colour: the author's presence colour (CSS colour). Engine falls back to a neutral pin when absent. */
+  color?: string;
 }
 
 export interface PresenceMarker {
@@ -75,6 +77,11 @@ export interface CapturedView {
 }
 
 export interface ViewportApi {
+  /**
+   * True when the engine could fit the library dress form inside the current garment without intersections
+   * (QA-040). UIs show the "Dress form" control only when this is true.
+   */
+  readonly hasFittedMannequin: boolean;
   /** Render standard views offscreen (does not disturb the user's camera). Default views: front, back, three_quarter. */
   captureViews(opts?: {
     views?: StandardView[];
@@ -118,6 +125,22 @@ export interface AtelierViewportProps {
   className?: string;
 }
 
+/**
+ * The landing page's signature sequence: editorial image → halftone/dither → flat pattern pieces → sewn 3D
+ * garment → interactive. Built by a Codex session as `export default function LandingSequence` in `@/three/landing`.
+ * The landing page (atelier-uipub) owns the sticky, scroll-length section and drives `progress`.
+ */
+export interface LandingSequenceProps {
+  /** 0 = editorial image, 1 = interactive garment. Scroll-driven by the page. */
+  progress: number;
+  /** When true, render the final interactive state (or a still) with no scroll-linked animation. */
+  reducedMotion: boolean;
+  /** Library garment id (public/library/catalog.json `garments[].id`); the sequence picks a default if omitted. */
+  garmentId?: string;
+  onReady?: () => void;
+  className?: string;
+}
+
 export interface AtelierViewerProps {
   state: DesignState;
   resolveBlobUrl: (hash: string) => string;
@@ -126,6 +149,11 @@ export interface AtelierViewerProps {
   /** Allow orbit/zoom; false renders a still, lightweight scene. */
   interactive?: boolean;
   initialView?: StandardView;
+  /**
+   * Override the stage colour (hex) for display only, e.g. "#e3e0d9" on paper surfaces (design-system §11);
+   * defaults to state.presentation.background. Never changes the design state.
+   */
+  background?: string;
   onError?: (error: ViewportError) => void;
   className?: string;
 }

@@ -1,0 +1,56 @@
+/* Piece viewer overlay: full screen on phones, a framed sheet on desktop. Tokens only. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--a-surface-inverse) 72%, transparent);
+}
+
+.overlay[data-entering] {
+  animation: piece-fade var(--a-dur-3) var(--a-ease-out);
+}
+
+.overlay[data-exiting] {
+  animation: piece-fade var(--a-dur-2) var(--a-ease-in-out) reverse;
+}
+
+.modal {
+  width: 100%;
+  height: 100%;
+  background: var(--a-bg);
+  outline: none;
+}
+
+.modal[data-entering] {
+  animation: piece-rise var(--a-dur-4) var(--a-ease-out);
+}
+
+@media (min-width: 64rem) {
+  .modal {
+    width: min(92vw, 1480px);
+    height: min(88dvh, 920px);
+  }
+}
+
+@keyframes piece-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes piece-rise {
+  from {
+    transform: translateY(16px) scale(0.99);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

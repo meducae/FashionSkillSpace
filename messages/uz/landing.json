@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "ATELIER 3D — moda uchun hamkorlikdagi 3D studiya",
+    "description": "Kiyimni 3D da birga yarating. Tasdiqlangan ish mahoratingiz isbotiga aylanadi."
+  },
+  "hero": {
+    "headline": "Yarat. Isbotla.",
+    "line": "Kiyimni 3D da birga yarating. Tasdiqlangan ish — mahoratingiz isboti.",
+    "cta": "Studiyaga kirish",
+    "ctaSignedIn": "Studiyani ochish"
+  },
+  "garment": {
+    "title": "Matoni almashtir.",
+    "fabricLabel": "Mato",
+    "colourLabel": "Rang",
+    "open": "Studiyada ochish",
+    "viewerLabel": "3D buyum — aylantirish uchun torting",
+    "unavailable": "Bu qurilmada 3D koʻrinish mavjud emas."
+  },
+  "now": {
+    "title": "Hozir studiyada",
+    "briefs": "Ochiq briflar",
+    "pieces": "Tasdiqlangan",
+    "all": "Hammasi"
+  },
+  "together": {
+    "title": "Bitta buyum. Koʻp qoʻl.",
+    "line": "Har bir oʻzgarish — mualliflari bilan versiya. Art-direktor uni brif mezonlari boʻyicha tasdiqlaydi."
+  },
+  "proof": {
+    "title": "Faollik emas, dalil.",
+    "line": "Koʻnikma faqat art-direktor, moda uyi yoki ustoz tasdiqlaganda hisobga olinadi.",
+    "houses": "Moda uylari uchun: brif eʼlon qiling, kim nima qilganini koʻring va tasdiqlangan ish boʻyicha ishga oling.",
+    "housesCta": "Brif yozish"
+  },
+  "entry": {
+    "cta": "Studiyaga kirish"
+  },
+  "live": {
+    "briefsEmpty": "Hozircha ochiq brif yoʻq.",
+    "piecesEmpty": "Hali tasdiqlangan ochiq ishlar yoʻq.",
+    "error": "Sahifaning bu qismini yuklab boʻlmadi.",
+    "deadline": "Ishlar {date}gacha qabul qilinadi",
+    "teams": "{count, plural, =0 {Hali jamoa yoʻq} other {# ta jamoa}}",
+    "approvedBy": "Tasdiqladi: {name}"
+  },
+  "versions": {
+    "approvedMark": "Tasdiqlangan",
+    "origin": {
+      "manual": "Tahrirlangan",
+      "ai_proposal": "SI taklifi, inson tomonidan qabul qilingan",
+      "restore": "Tiklangan",
+      "adopt": "Liniyaga qabul qilingan",
+      "import": "Import qilingan"
+    }
+  },
+  "evidence": {
+    "verifiedBy": "Tasdiqladi: {name}, {role}"
+  }
+}

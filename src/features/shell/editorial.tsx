@@ -1,0 +1,71 @@
+/**
+ * Small composition helpers shared by the public experiences (landing, discover, folio, house, studio).
+ * Page-level layout only — interactive primitives come from src/ui. OWNER: atelier-uipub.
+ */
+import { DemoDataBadge } from "@/ui/demo-data";
+import { Fragment, type ComponentPropsWithoutRef, type ReactNode } from "react";
+
+export function cx(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(" ");
+}
+
+/** Page frame: one horizontal rhythm for every public page. */
+export const frameClass = "mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 2xl:px-14";
+
+export function Frame({ className, ...props }: ComponentPropsWithoutRef<"div">) {
+  return <div {...props} className={cx(frameClass, className)} />;
+}
+
+/** Small mono label above a heading or a data group ("BRIEF · OPEN", "EVIDENCE"). */
+export function Eyebrow({
+  children,
+  className,
+  as: As = "p",
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "p" | "span" | "div" | "h2" | "h3" | "dt";
+}) {
+  return (
+    <As className={cx("text-ui-md text-ink-2", className)}>
+      {children}
+    </As>
+  );
+}
+
+/** Marks seeded demonstration records (AGENTS.md: seeded records are labelled "Demo data" wherever shown). */
+/** The quiet "Demo" marker (D-019). Place it once per record, inside its metadata line. */
+export function DemoDataMark({ className }: { className?: string }) {
+  return <DemoDataBadge className={className} />;
+}
+
+/**
+ * A record's metadata in one quiet sentence-case line: "TOLA · Tashkent · Demo". Empty items are skipped; the
+ * separators are decoration (aria-hidden). Capitals are typography, not text (copy-v2 rule 10).
+ */
+export function MetaLine({
+  items,
+  className,
+  as: As = "p",
+}: {
+  items: ReactNode[];
+  className?: string;
+  as?: "p" | "div" | "span";
+}) {
+  const shown = items.filter((x) => x !== null && x !== undefined && x !== false && x !== "");
+  if (shown.length === 0) return null;
+  return (
+    <As className={cx("text-ui-md text-ink-2", className)}>
+      {shown.map((item, i) => (
+        <Fragment key={i}>
+          {i > 0 ? (
+            <span aria-hidden="true" className="px-1.5 text-ink-3">
+              ·
+            </span>
+          ) : null}
+          {item}
+        </Fragment>
+      ))}
+    </As>
+  );
+}

@@ -1,0 +1,186 @@
+/*
+ * ATELIER 3D semantic tokens — v2 "Cold Atelier" (redesign D-018; docs/design-system.md).
+ * Token NAMES are a cross-session contract (lead). VALUES are owned by `atelier-identity`.
+ * Use them through the Tailwind theme (globals.css) — never raw hex in components.
+ *
+ * Surfaces (v2: dark-first, cold, one warm signal):
+ *   :root                                  OBSIDIAN — default: campaign pages and the product OS
+ *   [data-surface="atelier"]               CARBON — the 3D studio: near-neutral greys around the viewport
+ *   [data-surface="editorial"]             MIST — the light, cool island (reading-heavy bands, light sections)
+ *   (islands nest: a mist band inside obsidian, a carbon studio inside anything)
+ *
+ * Contrast (WCAG 2.2, verified with scripts/qa-contrast.ts): text tokens ≥ 4.5:1 and focus/selection/
+ * line-strong/presence ≥ 3:1 on bg, surface and surface-2 of every surface. `line` is a quiet tonal rule only.
+ *
+ * Colour roles: photography, garments and 3D carry the colour. Chrome is obsidian/carbon/steel/mist.
+ * ONE warm signal — `accent` (ember) — for the Line, live/current state and at most one moment per screen.
+ * The primary action is the warm off-white pill (`surface-inverse` + `ink-inverse`), not ember.
+ */
+
+/* ---------- obsidian (default) ---------- */
+:root {
+  color-scheme: dark;
+  --a-bg: #0b0c0e;
+  --a-surface: #141619;
+  --a-surface-2: #1d2024;
+  --a-surface-inverse: #f2efe9; /* warm off-white: primary pill, inverse chips */
+  --a-ink: #eceef0;
+  --a-ink-2: #b4bac2;
+  --a-ink-3: #8a929c;
+  --a-ink-inverse: #0b0c0e;
+  --a-line: #24282d;
+  --a-line-strong: #69717c;
+  --a-accent: #ff6b35; /* ember — the one warm signal */
+  --a-accent-ink: #0b0c0e;
+  --a-focus: #8ab4ff; /* glacier — focus ring and selection */
+  --a-selection: #8ab4ff;
+  --a-success: #6fcf97;
+  --a-warning: #f0c05a;
+  --a-danger: #ff6b81;
+  --a-info: #8fbcea;
+  --a-ai: #78cdbf; /* verdigris, always with the "AI" mark */
+  --a-presence-1: #ff8a5c;
+  --a-presence-2: #3fc9b6;
+  --a-presence-3: #9aa8ff;
+  --a-presence-4: #e0bd4a;
+  --a-presence-5: #f28bbd;
+  --a-presence-6: #92d77e;
+
+  /* identity additions */
+  --a-viewport: #1e2227; /* the 3D stage: cool carbon, lit neutrally (design-system §3D stage) */
+  --a-viewport-lift: #2a3038; /* soft radial lift behind the garment (display-only atmosphere) */
+  --a-scrim: rgb(5 6 8 / 0.62);
+  --a-steel: #3a4856; /* atmospheric steel blue: photographic backdrops, campaign bands (not for text) */
+  --a-steel-2: #6e8295;
+  --a-glass: rgb(20 22 25 / 0.68); /* selective glass: floating studio controls only */
+  --a-glass-line: rgb(255 255 255 / 0.08);
+  --a-grain-opacity: 0.07;
+}
+
+:root {
+  /* motion — studio: responsive and short; campaign: expressive (landing only) */
+  --a-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --a-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --a-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --a-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1); /* tactile press/release on soft controls (≤ 180 ms) */
+  --a-dur-1: 120ms;
+  --a-dur-2: 180ms;
+  --a-dur-3: 280ms;
+  --a-dur-4: 480ms;
+  --a-dur-5: 720ms;
+  --a-dur-6: 1200ms;
+
+  /* layout */
+  --a-hairline: 1px;
+  --a-toolbar-h: 48px;
+  --a-panel-header-h: 40px;
+  --a-page-margin: clamp(1rem, 0.53rem + 1.9vw, 2.5rem);
+  --a-grid-gap: clamp(1rem, 0.71rem + 1.2vw, 2rem);
+  --a-measure: 66ch;
+}
+
+/* ---------- carbon: the studio ---------- */
+[data-surface="atelier"] {
+  color-scheme: dark;
+  --a-bg: #101215;
+  --a-surface: #171a1e;
+  --a-surface-2: #20242a;
+  --a-surface-inverse: #f2efe9;
+  --a-ink: #eceef0;
+  --a-ink-2: #b4bac2;
+  --a-ink-3: #8f97a1;
+  --a-ink-inverse: #0b0c0e;
+  --a-line: #272b31;
+  --a-line-strong: #6d7580;
+  --a-accent: #ff6b35;
+  --a-accent-ink: #0b0c0e;
+  --a-focus: #8ab4ff;
+  --a-selection: #8ab4ff;
+  --a-success: #6fcf97;
+  --a-warning: #f0c05a;
+  --a-danger: #ff6b81;
+  --a-info: #8fbcea;
+  --a-ai: #78cdbf;
+  --a-presence-1: #ff8a5c;
+  --a-presence-2: #3fc9b6;
+  --a-presence-3: #9aa8ff;
+  --a-presence-4: #e0bd4a;
+  --a-presence-5: #f28bbd;
+  --a-presence-6: #92d77e;
+  --a-viewport: #1e2227;
+  --a-viewport-lift: #2a3038;
+  --a-scrim: rgb(5 6 8 / 0.62);
+  --a-glass: rgb(23 26 30 / 0.7);
+  --a-glass-line: rgb(255 255 255 / 0.08);
+}
+
+/* ---------- mist: the light, cool island ---------- */
+[data-surface="editorial"] {
+  color-scheme: light;
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 0.5px rgb(0 0 0 / 0.06);
+  --a-bg: #e7eaee;
+  --a-surface: #f5f6f8;
+  --a-surface-2: #d8dde3;
+  --a-surface-inverse: #0b0c0e;
+  --a-ink: #0b0c0e;
+  --a-ink-2: #3a4048;
+  --a-ink-3: #58606a;
+  --a-ink-inverse: #eceef0;
+  --a-line: #c9d0d8;
+  --a-line-strong: #6c7480;
+  --a-accent: #a63a0c;
+  --a-accent-ink: #f5f6f8;
+  --a-focus: #2b55d6;
+  --a-selection: #2b55d6;
+  --a-success: #1f6b40;
+  --a-warning: #7a5500;
+  --a-danger: #b01f45;
+  --a-info: #255a8c;
+  --a-ai: #1f6a60;
+  --a-presence-1: #b5461c;
+  --a-presence-2: #0f766b;
+  --a-presence-3: #3e4fd0;
+  --a-presence-4: #7d5c00;
+  --a-presence-5: #a8336d;
+  --a-presence-6: #357026;
+  --a-viewport: #d3d9e0;
+  --a-viewport-lift: #e6eaef;
+  --a-scrim: rgb(11 12 14 / 0.42);
+  --a-glass: rgb(245 246 248 / 0.72);
+  --a-glass-line: rgb(11 12 14 / 0.08);
+}
+
+/* An obsidian or carbon island nested inside mist must win over the mist block above. */
+[data-surface="editorial"] [data-surface="atelier"] {
+  color-scheme: dark;
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.35);
+  --a-bg: #101215;
+  --a-surface: #171a1e;
+  --a-surface-2: #20242a;
+  --a-surface-inverse: #f2efe9;
+  --a-ink: #eceef0;
+  --a-ink-2: #b4bac2;
+  --a-ink-3: #8f97a1;
+  --a-ink-inverse: #0b0c0e;
+  --a-line: #272b31;
+  --a-line-strong: #6d7580;
+  --a-accent: #ff6b35;
+  --a-accent-ink: #0b0c0e;
+  --a-focus: #8ab4ff;
+  --a-selection: #8ab4ff;
+  --a-success: #6fcf97;
+  --a-warning: #f0c05a;
+  --a-danger: #ff6b81;
+  --a-info: #8fbcea;
+  --a-ai: #78cdbf;
+  --a-presence-1: #ff8a5c;
+  --a-presence-2: #3fc9b6;
+  --a-presence-3: #9aa8ff;
+  --a-presence-4: #e0bd4a;
+  --a-presence-5: #f28bbd;
+  --a-presence-6: #92d77e;
+  --a-viewport: #1e2227;
+  --a-viewport-lift: #2a3038;
+  --a-glass: rgb(23 26 30 / 0.7);
+  --a-glass-line: rgb(255 255 255 / 0.08);
+}

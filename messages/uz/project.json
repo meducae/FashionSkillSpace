@@ -1,0 +1,193 @@
+{
+  "crumbs": {
+    "studio": "Studiya"
+  },
+  "aside": "Tasdiqlash, mualliflar va jamoa",
+  "visibility": {
+    "private": "Yopiq",
+    "brief": "Brend uchun ochiq",
+    "public": "Ommaviy"
+  },
+  "status": {
+    "active": "Jarayonda",
+    "submitted": "Topshirilgan",
+    "archived": "Arxivda"
+  },
+  "category": {
+    "dress": "Koʻylak",
+    "coat": "Palto",
+    "jacket": "Jaket",
+    "shirt": "Rubashka",
+    "top": "Top",
+    "trousers": "Shim",
+    "skirt": "Yubka",
+    "other": "Boshqa"
+  },
+  "kind": {
+    "colourway": "Rang varianti",
+    "fabrication": "Mato varianti",
+    "silhouette": "Siluet",
+    "styling": "Stayling"
+  },
+  "brief": {
+    "label": "{brand} brifi",
+    "palette": "Brif palitrasi: {colours}",
+    "deadline": "Topshirish",
+    "compensation": "Imkoniyat",
+    "criteria": "Baholash mezonlari",
+    "submit": "Brifga topshirish →"
+  },
+  "line": {
+    "title": "Asosiy liniya",
+    "count": "{count, plural, one {# kiyim} other {# kiyim}}",
+    "emptyTitle": "Hali kiyimlar yoʻq",
+    "emptyBody": "Kutubxonadan kiyim boshlang yoki fayl import qiling.",
+    "open": "{title} ni atelyeda ochish",
+    "openAtelier": "Atelyeda ochish →",
+    "noPreview": "Prevyu yoʻq",
+    "noVersion": "Hali versiya yoʻq",
+    "palette": "Asosiy ranglar: {colours}",
+    "headApproved": "Liniya choʻqqisi tasdiqlangan",
+    "headNotApproved": "Liniya choʻqqisi hali tasdiqlanmagan",
+    "alternatives": "{title} muqobillari",
+    "approvedParallel": "Tasdiqlangan",
+    "adopt": "Qabul qilish",
+    "archive": "Yopish",
+    "adoptTitle": "«{name}» liniyaga qabul qilinsinmi?",
+    "adoptBody": "Uning oxirgi versiyasi mualliflari saqlangan holda «{piece}» liniyasiga yangi versiya sifatida aylanadi.",
+    "adoptConfirm": "Liniyaga qabul qilish",
+    "archiveTitle": "«{name}» yopilsinmi?",
+    "archiveBody": "Muqobil arxivga oʻtadi. Uning versiyalari tarixda qoladi va ochish mumkin.",
+    "archiveConfirm": "Muqobilni yopish",
+    "adopted": "«{name}» V{number} sifatida qabul qilindi",
+    "archived": "«{name}» yopildi",
+    "actionFailed": "Amalga oshmadi. Qayta urinib koʻring."
+  },
+  "plan": {
+    "title": "Reja",
+    "progress": "{total} tadan {done} tasi bajarildi",
+    "fromArchitect": "Brif asosida AI loyiha arxitektori tuzgan, keyin jamoa tahrirlab tasdiqlagan.",
+    "unscheduled": "Bosqichsiz",
+    "due": "Muddat {date}",
+    "unassigned": "Tayinlanmagan",
+    "empty": "Hali reja yoʻq. Reja brend AI arxitektor qoralamasini tasdiqlaganda paydo boʻladi.",
+    "status": {
+      "todo": "Bajarilishi kerak",
+      "doing": "Jarayonda",
+      "review": "Tekshiruvda",
+      "done": "Bajarildi"
+    }
+  },
+  "signoff": {
+    "title": "Tasdiqlash",
+    "openCount": "{count, plural, =0 {Kutayotgan yoʻq} one {# ta kutmoqda} other {# ta kutmoqda}}",
+    "empty": "Hali tasdiqlash soʻrovlari yoʻq",
+    "emptyHelp": "Dizaynerlar versiyani atelyedan tasdiqlashga yuboradi.",
+    "requested": "{name} soʻradi, {when}",
+    "reviewers": "kimga: {names}",
+    "yourTurn": "Sizning qaroringiz kutilmoqda →"
+  },
+  "masthead": {
+    "title": "Mualliflar",
+    "noCredits": "Hali mualliflikdagi versiyalar yoʻq",
+    "approved": "{count, plural, one {# tasdiqlangan hissa} other {# tasdiqlangan hissa}}",
+    "credited": "Mualliflar qatorida — hali tasdiqlanmagan"
+  },
+  "members": {
+    "title": "Jamoa",
+    "count": "{count, plural, one {# ishtirokchi} other {# ishtirokchi}}",
+    "owner": "Egasi",
+    "you": "siz"
+  },
+  "mentor": {
+    "title": "Murabbiy tasdigʻi",
+    "count": "{count, plural, =0 {Hali yoʻq} one {# tasdiq} other {# tasdiq}}",
+    "help": "Har bir tasdiq shogird portfoliosida dalil boʻladi.",
+    "empty": "Bu loyihada hali murabbiy tasdiqlari yoʻq.",
+    "by": "{name} tasdiqladi · {date}",
+    "formTitle": "Hissani tasdiqlash",
+    "learner": "Oʻquvchi",
+    "choose": "Jamoa aʼzosini tanlang",
+    "skills": "Bu ish koʻrsatgan koʻnikmalar ({max} tagacha)",
+    "statement": "Nimani kuzatdingiz",
+    "statementHelp": "Aniq va faktlarga asoslangan — kamida {min} belgi. Uni oʻquvchi va brendlar oʻqiydi.",
+    "submit": "Tasdiqni yozib qoʻyish",
+    "recorded": "{name} uchun tasdiq yozildi",
+    "failed": "Tasdiq yozilmadi."
+  },
+  "activity": {
+    "title": "Soʻnggi voqealar",
+    "empty": "Hali hech narsa boʻlmadi.",
+    "system": "ATELIER",
+    "verb": {
+      "project_created": "loyihani yaratdi",
+      "member_joined": "qoʻshildi",
+      "design_created": "boshladi",
+      "version_created": "saqladi",
+      "alternative_created": "muqobil boshladi:",
+      "alternative_adopted": "qabul qildi",
+      "review_requested": "tasdiqlashga yubordi",
+      "review_decided": "qaror qabul qildi",
+      "note_created": "izoh yozdi:",
+      "ai_run_completed": "AI taqrizini ishga tushirdi",
+      "submission_created": "topshirdi"
+    },
+    "showAll": "Barcha yangilanishlar ({count})"
+  },
+  "create": {
+    "open": "Yangi kiyim",
+    "title": "Yangi kiyim boshlash",
+    "name": "Nomi",
+    "namePlaceholder": "masalan, Oʻraladigan palto",
+    "category": "Toifa",
+    "source": "Asos",
+    "fromLibrary": "Kutubxonadan",
+    "upload": "Faylni import qilish",
+    "libraryEmpty": "Kutubxonada hali kiyimlar yoʻq. Oʻz faylingizni import qiling.",
+    "drop": "GLB yoki glTF faylni shu yerga tashlang",
+    "formats": "GLB yoki ichki teksturali glTF · 60 MB gacha · 2 million uchburchakkacha",
+    "choose": "Fayl tanlash",
+    "interop": "CLO 3D, Browzwear, Marvelous Designer, Style3D va Blender eksportlari GLB sifatida saqlansa ishlaydi.",
+    "uploading": "Fayl tekshirilmoqda va optimallashtirilmoqda…",
+    "creating": "Kiyim yaratilmoqda…",
+    "cancel": "Bekor qilish",
+    "submit": "Kiyim yaratish",
+    "failed": "Kiyim yaratilmadi. Qayta urinib koʻring.",
+    "offline": "Tarmoqqa ulanish yoʻq.",
+    "errors": {
+      "not_gltf": {
+        "title": "Bu glTF fayl emas",
+        "help": "Kiyimni GLB (ikkilik glTF) sifatida eksport qiling. OBJ va FBX ni avval, masalan, Blenderda konvertatsiya qilish kerak."
+      },
+      "too_large": {
+        "title": "Fayl 60 MB dan katta",
+        "help": "Teksturalarni 2048 px gacha kichraytiring yoki yashirin geometriyani soddalashtiring va qayta eksport qiling."
+      },
+      "external_resources": {
+        "title": "Teksturalar fayldan tashqarida saqlangan",
+        "help": "Fayl mustaqil boʻlishi uchun GLB yoki ichki teksturali glTF sifatida eksport qiling."
+      },
+      "invalid_gltf": {
+        "title": "Fayl glTF tekshiruvidan oʻtmadi",
+        "help": "Eksportchi notoʻgʻri fayl yaratdi. Validatorning birinchi topilmalari quyida."
+      },
+      "too_many_triangles": {
+        "title": "Kiyimda 2 milliondan ortiq uchburchak bor",
+        "help": "Toʻrni soddalashtiring yoki qayta quring (simulyatsiya toʻrlari koʻrib chiqish uchun keragidan ancha zich boʻladi)."
+      },
+      "texture_too_large": {
+        "title": "Tekstura 4096 px dan katta",
+        "help": "Teksturalarni 4096 px yoki undan kichik qiling; koʻrib chiqish uchun 2048 px yetarli."
+      },
+      "unsupported_extension": {
+        "title": "Fayl biz oʻqiy olmaydigan glTF kengaytmasidan foydalanadi",
+        "help": "Ishlab chiqaruvchiga xos kengaytmalarsiz eksport qiling (Draco va meshopt siqish qoʻllab-quvvatlanadi)."
+      }
+    }
+  },
+  "loading": "Loyiha yuklanmoqda",
+  "error": {
+    "title": "Loyiha ochilmadi",
+    "description": "Yuklashda xatolik yuz berdi. Ishingiz saqlangan."
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `notes` ADD `needs_repin` integer DEFAULT false NOT NULL;

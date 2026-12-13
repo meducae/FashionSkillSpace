@@ -1,0 +1,130 @@
+{
+  "breadcrumb": "Loyiha, kiyim va tasdiqlash",
+  "loading": "Tasdiqlash yuklanmoqda",
+  "openAtelier": "Atelyeda ochish →",
+  "error": {
+    "title": "Tasdiqlash ochilmadi",
+    "description": "Yuklashda xatolik yuz berdi. Yozib olingan qarorlar saqlangan."
+  },
+  "compare": {
+    "title": "V{base}<arrow>→</arrow>V{proposed}",
+    "first": "V{proposed} — birinchi versiya",
+    "broken": "Tarix tekshiruvi oʻtmadi: versiya yozuvi mos kelmaydi.",
+    "mode": "Solishtirish rejimi",
+    "split": "Boʻlish",
+    "toggle": "Almashtirish",
+    "showing": "Koʻrsatilmoqda",
+    "before": "Oldin · V{number}",
+    "after": "Keyin · V{number}",
+    "divider": "Solishtirish chegarasi",
+    "previews": "Oldin va keyin olingan koʻrinishlar",
+    "noPreview": "Prevyu yoʻq",
+    "view": {
+      "front": "Old tomondan",
+      "three_quarter": "Uchdan toʻrt",
+      "back": "Orqa tomondan"
+    },
+    "chain": "Tarix tekshirilgan"
+  },
+  "why": {
+    "title": "Kim oʻzgartirdi va nega",
+    "noNote": "Dizayn izohi yoʻq.",
+    "by": "{name} · {date}",
+    "request": "{name} soʻrovi"
+  },
+  "origin": {
+    "ai_proposal": "Muallif AI taklifini qabul qilgan",
+    "restore": "Oldingi versiyadan tiklangan",
+    "adopt": "Muqobildan qabul qilingan",
+    "import": "Import qilingan"
+  },
+  "changes": {
+    "title": "Nima oʻzgardi · {count}",
+    "first": "Kiyimning birinchi versiyasi: solishtirish uchun hech narsa yoʻq."
+  },
+  "notes": {
+    "title": "Bu versiyaga izohlar · {count}",
+    "empty": "Bu versiyaga izoh yoʻq.",
+    "ai": "AI kreativ direktor",
+    "fit": "Kiyim oʻtirishi haqida izoh",
+    "resolved": "yopilgan"
+  },
+  "decisions": {
+    "title": "Qarorlar",
+    "kind": {
+      "approve": "Tasdiqlandi",
+      "request_changes": "Oʻzgartirish soʻraldi",
+      "comment": "Izoh"
+    }
+  },
+  "decision": {
+    "label": "Qaror",
+    "title": "Sizning qaroringiz",
+    "asReviewer": "Sizdan bu versiyani baholash soʻraldi.",
+    "asDecider": "Rolingiz loyiha ishini tasdiqlay oladi.",
+    "criteria": "Brif boʻyicha baholash",
+    "scoreFor": "{name} uchun baho",
+    "scoreLabel": "{max} dan {score}",
+    "scale": {
+      "low": "mos emas",
+      "mid": "mos",
+      "high": "oshib ketadi"
+    },
+    "criterionNote": "{name} boʻyicha izoh",
+    "criterionNotePlaceholder": "Nega bu baho? (ixtiyoriy)",
+    "weighted": "Vaznli",
+    "summary": "Xulosa",
+    "summaryHelp": "Nima ishlaydi, nimani oʻzgartirish kerak. Uni jamoa va mualliflar oʻqiydi.",
+    "summaryRequired": "Avval qisqa xulosa yozing.",
+    "scoreAll": "{count, plural, one {Tasdiqlash uchun qolgan mezonni baholang.} other {Tasdiqlash uchun qolgan # mezonni baholang.}}",
+    "approve": "Tasdiqlash",
+    "requestChanges": "Oʻzgartirish soʻrash",
+    "comment": "Faqat izoh",
+    "evidenceNote": "Tasdiqlash versiyaning har bir muallifi uchun dalil yozadi — faqat ularning oʻz oʻzgarishlari koʻrsatgan koʻnikmalar boʻyicha. Qaroringiz sizning ekspert bahoyingiz sifatida yoziladi.",
+    "approvedToast": "Tasdiqlandi — dalillar yozildi",
+    "changesToast": "Oʻzgartirish soʻraldi",
+    "commentToast": "Izoh qoʻshildi",
+    "failed": "Qaror yozilmadi. Qayta urinib koʻring.",
+    "forbidden": "Rolingiz bu yerda tasdiqlay olmaydi.",
+    "waiting": "Kutilmoqda: {names}.",
+    "waitingYou": "Siz soʻrov yubordingiz; u taqrizchilarni kutmoqda."
+  },
+  "evidence": {
+    "title": "Yozilgan dalillar",
+    "none": "Bu qaror dalil yozmadi.",
+    "help": "Bu tasdiq versiya mualliflari uchun koʻnikma dalili boʻldi — faqat ularning oʻz oʻzgarishlari koʻrsatgan narsa boʻyicha.",
+    "kind": {
+      "approved_version": "tasdiqlangan ish",
+      "brief_selection": "brif tanlovi",
+      "mentor_verification": "murabbiy tasdigʻi",
+      "review_given": "ekspert bahosi"
+    },
+    "skills": "Koʻnikmalar",
+    "private": "Yopiq loyiha — tafsilotlar yashirilgan.",
+    "verifiedBy": "{name} tasdiqladi",
+    "selfCritique": "Ekspert bahosi sifatida yozildi",
+    "demo": "Demo maʼlumot",
+    "method": "Vazn kim tasdiqlagani, natija, koʻlam va yangiligiga bogʻliq. Oʻzini oʻzi tasdiqlash va faollik soni vazn qoʻshmaydi.",
+    "verifiedByFor": "{name} {org} nomidan tasdiqladi",
+    "weight": {
+      "tier": {
+        "house": "Brend nomidan",
+        "education_partner": "Taʼlim hamkori",
+        "mentor": "Murabbiy",
+        "team_art_director": "Jamoa art-direktori",
+        "other": "Tekshiruvchi",
+        "unestablished": "Maqomi tasdiqlanmagan tekshiruvchi",
+        "critique": "Ekspert bahosi"
+      },
+      "outcome": "natija",
+      "scope": "koʻlam",
+      "repeat": "takroriy tekshiruvchi",
+      "critique": "hali natija bilan tasdiqlanmagan",
+      "recency": "yangilik"
+    }
+  },
+  "pending": {
+    "title": "Tasdiqlash kutilmoqda",
+    "criteria": "Baholash mezonlari"
+  }
+}

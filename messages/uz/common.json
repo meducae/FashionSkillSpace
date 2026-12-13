@@ -1,9 +1,79 @@
 {
   "brand": "ATELIER 3D",
-  "tagline": "Yarating. Hamkorlik qiling. Isbotlang. Ishga kiring.",
+  "tagline": "Yarat. Isbotla.",
   "meta": {
     "description": "Moda isteʼdodlari yaratadigan, hamkorlik qiladigan, mahoratini isbotlaydigan va sanoat bilan bogʻlanadigan professional 3D atelye."
   },
-  "locale": { "label": "Til", "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
-  "demoData": "Namuna maʼlumot"
+  "locale": {
+    "label": "Til",
+    "uz": "Oʻzbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "demoData": "Demo maʼlumot",
+  "images": {
+    "robeIkat": {
+      "alt": "Maneken ustidagi XIX asrga oid oʻzbek abrli ipak toʻni: pushti, yashil, sariq va binafsharang alangasimon naqshlar.",
+      "caption": "Toʻn, hozirgi Oʻzbekiston, XIX asr. Ipak, paxta; abrli toʻquv. The Met, CC0."
+    },
+    "ensembleIkat": {
+      "alt": "Toʻq kulrang fonda maneken ustidagi XIX asrga oid oʻzbek abrli ipak kiyim toʻplami.",
+      "caption": "Kiyim toʻplami, Oʻzbekiston, XIX asr. Ipak, paxta; abrli toʻquv. The Met, CC0."
+    },
+    "coatChoga": {
+      "alt": "Yenglari yoyilgan holda tekis qoʻyilgan qizil jun chakmon (choga): mayda gulli naqshlar va naqshli hoshiya.",
+      "caption": "Chakmon (choga), hozirgi Turkmaniston, XIX asr oʻrtalari yoki undan oldin. The Met, CC0."
+    },
+    "suzaniHanging": {
+      "alt": "Och rangli paxta asosiga pushti va qizil gulli medalyonlar tikilgan soʻzana.",
+      "caption": "Devoriy soʻzana, hozirgi Oʻzbekiston, XIX asr boshi. Paxta ustiga ipak bilan kashta. The Met, CC0."
+    },
+    "suzaniCover": {
+      "alt": "Qizil va toʻq sariq gul-rozetkalar hamda bargli novdalar qator-qator tikilgan soʻzana yopinchiq.",
+      "caption": "Yopinchiq (soʻzana), hozirgi Oʻzbekiston, XIX asr boshi. Zigʻir ustiga ipak; kashta. The Met, CC0."
+    },
+    "robeFrancaise": {
+      "alt": "Maneken ustidagi burmali bezakli XVIII asr fransuz ipak koʻylagi (robe à la française).",
+      "caption": "Robe à la française, Fransiya, 1760–70. Ipak. The Met, CC0."
+    },
+    "vestEmbroidered": {
+      "alt": "Maneken ustidagi oltin ip bilan zich kashta qilingan, dumaloq tugmalar qatori bor qisqa yengsiz nimcha.",
+      "caption": "Nimcha, Albaniya, XIX asrning soʻnggi choragi. Ipak, metall, jun. The Met, CC0."
+    },
+    "sculptedPinstripe": {
+      "alt": "Qisqa sariq peshona sochli model teri korsaj ustidan kiyilgan haykaldek chiziqli jaketda, qoʻllari belida, qorongʻi devor fonida."
+    },
+    "tailorMachine": {
+      "alt": "Tikuvchi xira yoritilgan ustaxonada sanoat tikuv mashinasida kiyim tikmoqda."
+    },
+    "patternBlack": {
+      "alt": "Qoʻllar yogʻoch ish stolida qora mato ustiga qoʻyilgan qogʻoz andozani chizib chiqmoqda."
+    },
+    "blackSilhouette": {
+      "alt": "Keng yengli qora jaketdagi model oq fonda siluet boʻlib turibdi."
+    },
+    "coatShades": {
+      "alt": "Qora koʻzoynakli ayol ogʻir paltoni yelkasiga oʻramoqda; oq-qora surat."
+    },
+    "handsOnCloth": {
+      "alt": "Qoʻllar bichish stolida qalamlar va qogʻoz yonida bir boʻlak matoni tekislamoqda."
+    },
+    "cuttingCloth": {
+      "alt": "Tikuvchi yogʻoch chizgʻich boʻylab uzun qaychi bilan qora matoni bichmoqda."
+    },
+    "handsMachine": {
+      "alt": "Mehnatkash qoʻllar qora matoni tikuv mashinasining tepkisi ostiga yoʻnaltirmoqda."
+    },
+    "ruffledSleeves": {
+      "alt": "Niqobli, hajmdor burmali yengli jaketdagi qomat tutun ichida turibdi."
+    },
+    "redRaincoat": {
+      "alt": "Qizil yomgʻirpoʻshdagi odam tuman ichida hoʻl soʻqmoq boʻylab qadam tashlamoqda."
+    },
+    "designerForm": {
+      "alt": "Dizayner andozalar va eskizlar osilgan devor oldida manekenga matoni toʻgʻnagʻich bilan qadamoqda."
+    }
+  },
+  "demoShort": "Demo",
+  "demoExplain": "ATELIER 3D qanday ishlashini koʻrsatish uchun yaratilgan toʻqima moda uylari, odamlar va ishlar."
 }

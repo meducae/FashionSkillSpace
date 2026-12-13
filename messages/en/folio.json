@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "title": "{name} · Folio",
+    "description": "Work and verified evidence by {name} on ATELIER 3D."
+  },
+  "nav": {
+    "label": "Folio sections",
+    "work": "Work",
+    "skills": "Skills",
+    "evidence": "Evidence",
+    "credits": "Credits",
+    "briefs": "Briefs"
+  },
+  "masthead": {
+    "standing": "{items, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}} · {projects, plural, one {# project} other {# projects}} · {reviewers, plural, one {verified by # person} other {verified by # people}}",
+    "notCounted": "{versions, plural, one {# version saved} other {# versions saved}} · {notes, plural, one {# note written} other {# notes written}} — recorded, not counted toward skills",
+    "disciplines": "Disciplines",
+    "links": "Elsewhere",
+    "own": "This is your Folio.",
+    "manage": "Manage in Studio",
+    "items": "{count, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}}",
+    "projects": "{count, plural, one {# project} other {# projects}}",
+    "people": "{count, plural, one {verified by # person} other {verified by # people}}",
+    "houses": "{count, plural, one {# house} other {# houses}}",
+    "schools": "{count, plural, one {# school} other {# schools}}",
+    "reviewsGiven": "{count, plural, one {# review given} other {# reviews given}}"
+  },
+  "work": {
+    "title": "Selected work",
+    "empty": "Nothing has been published to this Folio yet.",
+    "emptyOwn": "Approved work you are credited on can be published from your Studio.",
+    "project": "Project",
+    "version": "Version {number}",
+    "statement": "Statement",
+    "credits": "Credits on this version",
+    "evidence": "Evidence behind this piece",
+    "more": "More work",
+    "show": "Show {title}",
+    "interact": "Drag to turn · scroll or pinch to zoom",
+    "noPreview": "No preview",
+    "approvedBy": "Approved by {name}",
+    "selectedBy": "Selected by {org}",
+    "verifiedBy": "Verified by {name}",
+    "atOrg": "{who}, {org}",
+    "privateItem": "Private project"
+  },
+  "skills": {
+    "title": "Verified skills",
+    "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
+    "seeEvidence": "See the evidence",
+    "howMeasured": "What counts as evidence",
+    "relative": "Relative strength on a 0–100 scale",
+    "empty": "No verified skills yet. Skills appear when an art director, a house or a mentor signs off on work this person contributed to.",
+    "method": "How skills are computed",
+    "basedOnReviews": "based on {items, plural, one {# review given} other {# reviews given}} from {projects, plural, one {# project} other {# projects}}"
+  },
+  "ledger": {
+    "title": "Evidence",
+    "filtered": "Evidence for {skill}",
+    "showAll": "Show all evidence",
+    "kind": {
+      "approved_version": "Approved version",
+      "brief_selection": "Brief selection",
+      "mentor_verification": "Mentor verification",
+      "review_given": "Review given"
+    },
+    "privateProject": "Private project",
+    "privateNote": "Details are visible to the project’s team only.",
+    "as": "as {role}",
+    "verifiedBy": "Verified by",
+    "criteria": "Criteria",
+    "score": "{score} of 5",
+    "skills": "Counts toward",
+    "brief": "Brief",
+    "version": "V{number}",
+    "empty": "No evidence is visible to you yet.",
+    "emptyFiltered": "No visible evidence for this skill.",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "weights": {
+      "total": "Weighs ×{value}",
+      "tier": {
+        "house": "House",
+        "education_partner": "Education partner",
+        "mentor": "Mentor",
+        "team_art_director": "Team art director",
+        "other": "Other verifier",
+        "unestablished": "Verifier without verified standing",
+        "critique": "Critique"
+      },
+      "outcome": "Outcome",
+      "scopeHouse": "House brief",
+      "scopeTeam": "Team project",
+      "scopeMentored": "Mentored practice",
+      "scope": "Scope",
+      "recency": "Recency",
+      "repeat": "Repeated verifier",
+      "critique": "Critique not yet confirmed by an outcome",
+      "label": "Why this item weighs what it does"
+    },
+    "publishAfter": "Piece publishable after {house}’s decision on {date}"
+  },
+  "credits": {
+    "title": "Credits",
+    "versions": "{count, plural, one {# version credited} other {# versions credited}}",
+    "empty": "No project credits yet."
+  },
+  "briefs": {
+    "title": "Briefs",
+    "outcome": {
+      "submitted": "Submitted",
+      "shortlisted": "Shortlisted",
+      "selected": "Selected"
+    },
+    "empty": "No brief submissions yet."
+  },
+  "error": "This Folio could not be loaded.",
+  "retry": "Try again"
+}

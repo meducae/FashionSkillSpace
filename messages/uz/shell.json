@@ -1,0 +1,73 @@
+{
+  "skipToContent": "Asosiy mazmunga oʻtish",
+  "nav": {
+    "label": "Asosiy navigatsiya",
+    "discover": "Kashf etish",
+    "briefs": "Briflar",
+    "houses": "Moda uylari",
+    "studio": "Studiya"
+  },
+  "menu": {
+    "open": "Menyu",
+    "close": "Yopish",
+    "title": "Navigatsiya"
+  },
+  "account": {
+    "label": "Hisob menyusi",
+    "signIn": "Kirish",
+    "join": "Roʻyxatdan oʻtish",
+    "studio": "Studiya",
+    "folio": "Mening portfoliom",
+    "signOut": "Chiqish",
+    "signingOut": "Chiqilmoqda…",
+    "signOutFailed": "Chiqib boʻlmadi. Qayta urinib koʻring.",
+    "signedInAs": "{name} sifatida kirgansiz"
+  },
+  "footer": {
+    "explore": "Kashf etish",
+    "credits": "Mualliflar va litsenziyalar",
+    "signIn": "Kirish",
+    "join": "Hisob yaratish",
+    "studio": "Studiya"
+  },
+  "notFound": {
+    "title": "Bu sahifa kolleksiyada yoʻq.",
+    "body": "Havolada xato boʻlishi yoki ish faqat jamoasiga koʻrinadigan boʻlishi mumkin.",
+    "home": "Bosh sahifa",
+    "discover": "Ishlarni koʻrish"
+  },
+  "error": {
+    "title": "Biz tomonda nimadir notoʻgʻri ketdi.",
+    "body": "Qayta urinib koʻring. Xato takrorlansa, quyidagi kodni bizga yuboring.",
+    "retry": "Qayta urinish",
+    "home": "Bosh sahifa",
+    "reference": "Kod {digest}"
+  },
+  "viewer": {
+    "pending": "3D koʻrinish mavjud emas",
+    "parts": "{count} ta qism",
+    "loading": "3D buyum yuklanmoqda…",
+    "error": "3D buyumni koʻrsatib boʻlmadi."
+  },
+  "credits": {
+    "metaTitle": "Mualliflar va litsenziyalar",
+    "title": "Mualliflar va litsenziyalar",
+    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D aktivlar va dasturlar hamda ularning litsenziyalari.",
+    "typefaces": "Shriftlar",
+    "icons": "Ikonkalar",
+    "images": "Fotosuratlar",
+    "library": "3D buyumlar, matolar va muhitlar",
+    "software": "Ochiq kodli dasturiy taʼminot",
+    "licence": "Litsenziya",
+    "source": "Manba",
+    "attribution": "Mualliflik koʻrsatmasi",
+    "modified": "Oʻzgarishlar",
+    "custom": "Mahsulot uchun shu tarmoqda chizilgan ATELIER glifflari.",
+    "libraryPending": "3D kutubxona hali eʼlon qilinmagan.",
+    "softwareLede": "Toʻgʻridan-toʻgʻri bogʻliqliklar va har bir paket eʼlon qilgan litsenziya.",
+    "unknown": "koʻrsatilmagan",
+    "missing": "Ushbu yigʻmada mavjud emas: manba fayllarini oʻqib boʻlmadi.",
+    "campaign": "Kampaniya fotosuratlari"
+  },
+  "loading": "Yuklanmoqda…"
+}
