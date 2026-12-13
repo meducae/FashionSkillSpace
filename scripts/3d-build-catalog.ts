@@ -99,6 +99,41 @@ async function fitSample(bytes: Uint8Array, recipe: Recipe) {
   return io.writeBinary(doc);
 }
 
+// Work on the encoded colour map so catalog rebuilds reproduce the original migration.
+async function neutralAlbedo(webp: Buffer) {
+  const target = 0.8;
+  const { data, info } = await sharp(webp).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
+  const pixels = info.width * info.height;
+  const lightness = new Float32Array(pixels);
+  const sums = [0, 0, 0];
+  const histogram = new Map<number, number>();
+  for (let i = 0; i < pixels; i++) {
+    const [r, g, b] = [data[3*i], data[3*i+1], data[3*i+2]];
+    sums[0] += r;
+    sums[1] += g;
+    sums[2] += b;
+    lightness[i] = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+    const level = Math.max(lightness[i], 1e-4);
+    histogram.set(level, (histogram.get(level) ?? 0) + 1);
+  }
+  let low = 0.02, high = 8;
+  for (let pass = 0; pass < 40; pass++) {
+    const mid = (low + high) / 2;
+    let sum = 0;
+    for (const [level, count] of histogram) sum += count * level ** mid;
+    if (sum / pixels > target) low = mid;
+    else high = mid;
+  }
+  const gamma = (low + high) / 2;
+  const grey = Buffer.alloc(pixels);
+  for (let i = 0; i < pixels; i++) grey[i] = Math.round(255 * Math.max(lightness[i], 1e-4) ** gamma);
+  const color = "#" + sums.map((sum) => Math.min(255, Math.round(sum / pixels / target))
+    .toString(16).padStart(2, "0")).join("");
+  const map = await sharp(grey, { raw: { width: info.width, height: info.height, channels: 1 } })
+    .webp({ quality: 89, effort: 4 }).toBuffer();
+  return { map, color };
+}
+
 async function prepare(download: boolean) {
   const entries = sources.parse(JSON.parse(await readFile(join(publicRoot, "sources.json"), "utf8")));
   if (new Set(entries.map((r) => r.id)).size !== entries.length) throw new Error("Duplicate asset id.");
@@ -114,6 +149,7 @@ async function prepare(download: boolean) {
       catalog.environments.push({ id, file, license });
     } else if (r.kind === "fabric") {
       const prefix = `/library/materials/${id}`;
+      const defaults = { ...r.defaults };
       const maps: FabricMaterial["maps"] = { baseColor: null, normal: null, roughness: null, ao: null };
       for (const slot of Object.keys(maps) as (keyof typeof maps)[]) {
         if (!r.files[slot]) continue;
@@ -127,15 +163,28 @@ async function prepare(download: boolean) {
             [tile, horizontal, vertical, both].map((input, i) => ({ input, left: (i%2)*512, top: Math.floor(i/2)*512 })));
         }
         maps[slot] = prefix + "/" + slot + ".webp";
-        await save("public"+maps[slot], await img.webp({ quality: slot === "normal" ? 95 : 89,
-          nearLossless: slot === "normal", effort: 4 }).toBuffer());
+        let encoded = await img.webp({ quality: slot === "normal" ? 95 : 89,
+          nearLossless: slot === "normal", effort: 4 }).toBuffer();
+        if (slot === "baseColor" && r.tintable) {
+          const neutral = await neutralAlbedo(encoded);
+          encoded = neutral.map;
+          defaults.color = neutral.color;
+        }
+        await save("public"+maps[slot], encoded);
       }
       catalog.materials.push({ id, license, maps, category: r.category, name: r.name, description: r.description,
-        defaults: r.defaults, tileSizeCm: r.tileSizeCm, tintable: r.tintable, thumbnail: prefix+"/thumbnail.webp" });
+        defaults, tileSizeCm: r.tileSizeCm, tintable: r.tintable, thumbnail: prefix+"/thumbnail.webp" });
     } else {
       const prefix = `/library/models/${id}`;
       const input = await fitSample(await read("model"), r.curate);
       const { manifest, optimized } = await processAsset(input, { filename: id+".glb", kind: r.kind });
+      if (id === "dress-midi") {
+        // Published ids are versioned references. Only correct the display labels.
+        for (const part of manifest.parts) {
+          if (part.id === "p0-body") part.name = "trim";
+          if (part.id === "p1-trim") part.name = "body";
+        }
+      }
       await save("public"+prefix+"/model.glb", optimized);
       const collection = r.kind === "garment" ? catalog.garments : r.kind === "accessory" ? catalog.accessories : catalog.mannequins;
       collection.push({ id, kind: r.kind, name: r.name, category: r.category, manifest, file: prefix+"/model.glb",

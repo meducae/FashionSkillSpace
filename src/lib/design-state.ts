@@ -17,8 +17,8 @@ import {
 export const DEFAULT_PRESENTATION: Presentation = {
   environment: "atelier",
   exposure: 1,
-  background: "#2a2a2a", // neutral studio stage (--a-viewport, design-system §11); new pieces only
-  mannequin: true,
+  background: "#1e2227", // v2 studio stage (--a-viewport, design-system v2 §3D stage); new pieces only
+  mannequin: false, // off until the engine fits the dress form to garment bounds (product finding)
 };
 
 export function createInitialState(base: { assetId: string; blobHash: string }): DesignState {

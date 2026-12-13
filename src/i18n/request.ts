@@ -50,6 +50,8 @@ export default getRequestConfig(async () => {
     // Shallow per-namespace fallback to English so a missing translation never crashes a page.
     messages: fallback ? { ...fallback, ...messages } : messages,
     timeZone: "Asia/Tashkent",
+    // One clock per request so server and client relative times agree (QA-028).
+    now: new Date(),
     onError(error) {
       if (process.env.NODE_ENV !== "production") console.warn(`[i18n] ${error.message}`);
     },

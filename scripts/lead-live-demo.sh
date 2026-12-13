@@ -43,6 +43,12 @@ case "${1:-update}" in
       echo "live-demo: installing dependencies"; npm ci --no-audit --no-fund >> "$LOG" 2>&1
     fi
     export ATELIER_DATA_DIR="$LIVE/storage" ATELIER_DEMO_LOGIN=1
+    # Stale build dirs carry generated route types for routes that no longer exist and fail the type check;
+    # keep only the build that is currently being served.
+    SERVING="$(cat "$CURFILE" 2>/dev/null || true)"
+    for d in .next .next-*; do
+      [ -d "$d" ] && [ "$d" != "$SERVING" ] && rm -rf "$d"
+    done
     NEW=".next-live-$(date +%s)"
     echo "live-demo: building snapshot ($SNAP) into $NEW"
     if ! NEXT_DIST_DIR="$NEW" npx next build >> "$LOG" 2>&1; then

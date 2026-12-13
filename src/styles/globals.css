@@ -10,7 +10,7 @@
  *            viewport (3D stage), scrim (overlay dimming), steel, steel-2 (atmosphere, not text), glass, glass-line}
  *   radius v2 rounded-control|field|search|button|menu|popover|dialog|toolbar|composer|surface|media|mark
  *            (legacy rounded-none|xs|sm|pill stay for images, chips and avatars)
- *   shadow   shadow-float (floating toolbars, popovers) · shadow-overlay (dialogs)
+ *   shadow   shadow-float (floating toolbars, popovers) · shadow-overlay (dialogs) · shadow-raise (knobs, thumbs)
  *   texture  .a-grain — the one film-grain overlay for photography (static, respects reduced transparency)
  *   fonts    font-display (Pliant: campaign/headlines) · font-text (Onest: UI & reading) · font-mono (technical only)
  *   radius   rounded-none · rounded-xs · rounded-sm · rounded-pill
@@ -165,6 +165,9 @@
   --radius-pill: 9999px;
 
   --shadow-overlay: 0 1px 0 rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.28);
+  /* small raised knobs and thumbs (switch, slider, segmented indicator); light-dark() follows each surface's color-scheme */
+  --shadow-raise: 0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5)),
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
 
   --ease-atelier-out: var(--a-ease-out);
   --ease-atelier-in-out: var(--a-ease-in-out);

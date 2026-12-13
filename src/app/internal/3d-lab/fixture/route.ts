@@ -24,7 +24,7 @@ function calibrationAsset(name:"swatch"|"benchmark"|"no-uv") {
     uv.push(u,v);
     if(x<cols && y<rings){const i=y*(cols+1)+x;index.push(i,i+1,i+cols+1,i+1,i+cols+2,i+cols+1);}
   }
-  const acc=(array: Float32Array|Uint32Array,type: "VEC2"|"VEC3"|"SCALAR")=>doc.createAccessor().setBuffer(buffer).setType(Accessor.Type[type]).setArray(array);
+  const acc=(array: Float32Array<ArrayBuffer>|Uint32Array<ArrayBuffer>,type: "VEC2"|"VEC3"|"SCALAR")=>doc.createAccessor().setBuffer(buffer).setType(Accessor.Type[type]).setArray(array);
   const primitive=doc.createPrimitive().setAttribute("POSITION",acc(new Float32Array(pos),"VEC3"))
     .setAttribute("NORMAL",acc(new Float32Array(normal),"VEC3")).setIndices(acc(new Uint32Array(index),"SCALAR")).setMaterial(material);
   if(name!=="no-uv") primitive.setAttribute("TEXCOORD_0",acc(new Float32Array(uv),"VEC2"));
