@@ -4,7 +4,7 @@
  * calico toile and graphite ink, no shading; strokes in screen px (non-scaling) with the flat tokens' weights; each
  * region's ink follows its cloth (inverse ink on dark fills); fabric fills are the albedo map at its real tile size,
  * multiplied by the part colour when the fabric takes dye. Draw order: fills → folds → seams → stitches → hardware →
- * boundaries and silhouette → hover → selected halo and outline → focus.
+ * boundaries and silhouette → hover → focus → selected (halo, graphite frame, glacier core).
  *
  * "canvas": the editor's map of the garment. Regions are one Tab stop (roving, in GARMENT_REGIONS order; arrows move,
  * Enter/Space selects), named by the anatomy glossary; hover only for fine pointers. Fills never tint for state.
@@ -19,6 +19,7 @@ import { GARMENT_REGIONS, type GarmentRegion } from "@/contracts/garment";
 /** drawFlat's output (src/garment, D-023). Units are cm. */
 export interface FlatDrawing {
   viewBox: string;
+  /** Closed paths, back to front (paint in order); paired parts are subpaths of one entry. */
   regions: { region: GarmentRegion; d: string; /** Fabric grain for this region (e.g. a sleeve's axis). */ transform?: string }[];
   details: { kind: string; d: string; /** The region the detail sits in (its ink follows that cloth). */ region?: GarmentRegion }[];
   /** The outer outline; without it each region's boundary is the outline. */
@@ -240,8 +241,9 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
         )}
       </g>
 
-      {/* Region boundaries (the targets) and the silhouette. */}
-      {ordered.map(({ region, d }) => (
+      {/* Region boundaries (the targets) in paint order, back to front, so an overlapping part (a collar over the body)
+          takes the pointer where it is on top. Keyboard order is GARMENT_REGIONS order (onKey), not paint order. */}
+      {drawing.regions.map(({ region, d }) => (
         <path
           key={`edge-${region}`}
           ref={(el) => {
@@ -293,8 +295,10 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
           drawing.regions
             .filter((r) => r.region === selected)
             .map(({ d }) => (
+              // Three strokes: halo, a graphite frame (glacier alone is 1.5:1 on toile), then the glacier core.
               <g key="selected">
                 <path d={d} fill="none" stroke="var(--a-flat-halo)" strokeLinejoin="round" style={{ ...NS, strokeWidth: "var(--a-flat-w-halo)" }} />
+                <path d={d} fill="none" stroke="var(--a-flat-line)" strokeLinejoin="round" style={{ ...NS, strokeWidth: "var(--a-flat-w-frame)" }} />
                 <path d={d} fill="none" stroke="var(--a-flat-selected)" strokeLinejoin="round" style={{ ...NS, strokeWidth: "var(--a-flat-w-selected)" }} />
               </g>
             ))}

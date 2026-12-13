@@ -458,13 +458,23 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     await ad.waitForURL(/\/reviews\//, { timeout: 30_000 });
     // wait for the sign-off form itself (the page streams in and hydrates after the navigation)
     await ad.waitForLoadState("networkidle");
-    await expect(ad.getByRole("button", { name: "Approve" })).toBeVisible({ timeout: 30_000 });
+    // phones: the decision sits behind a sticky "Approve or ask for changes" bar
+    const decide = await firstVisible([ad.getByRole("button", { name: /^Approve or ask for changes/ })], 4000);
+    if (decide && !(await ad.getByRole("button", { name: "Approve", exact: true }).isVisible().catch(() => false))) {
+      j.interactions++;
+      await decide.click();
+    }
+    await expect(ad.getByRole("button", { name: "Approve", exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(ad.getByRole("textbox", { name: "Summary" })).toBeEditable({ timeout: 30_000 });
     const scores = ad.getByRole("radiogroup", { name: /^Score for / });
     const count = await scores.count();
     for (let i = 0; i < count; i++) {
+      // focus + Space: works the same on desktop and inside the phone's decision sheet (the input itself is hidden)
       j.interactions++;
-      await scores.nth(i).getByRole("radio", { name: "4 of 5" }).check({ force: true });
+      const four = scores.nth(i).getByRole("radio", { name: "4 of 5" });
+      await four.focus();
+      await ad.keyboard.press("Space");
+      await expect(four).toBeChecked();
     }
     const summary = await firstVisible([ad.getByRole("textbox", { name: "Summary" })], 3000);
     if (summary) {
@@ -473,7 +483,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     }
     j.interactions++;
     const decision = ad.waitForResponse((r) => /\/api\/reviews\/[^/]+\/decisions$/.test(r.url()) && r.request().method() === "POST", { timeout: 15_000 }).catch(() => null);
-    await ad.getByRole("button", { name: "Approve" }).click();
+    await ad.getByRole("button", { name: "Approve", exact: true }).click();
     const posted = await decision;
     const api = await apiAs(AD);
     let status = "";

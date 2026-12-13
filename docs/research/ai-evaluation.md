@@ -121,3 +121,25 @@ streetwear jacket with a stand collar, long sleeves, dark denim and contrasting 
 | run id | effort | start→finish | reasoning | tokens in / out | schema adj. | dropped / repaired | outcome |
 |---|---|---|---|---|---|---|---|
 | `air_00mxm40xqqu8bw69q0r35y` | low | 15.0 s (wall 16.3 s) | 11.8 s | 13 485 / 383 | 0 | 0 / 0 | jacket · ease 32 (oversized) · stand collar · 62 cm sleeves, band cuffs · zip · welt hip pockets · side panels on; denim #192941 on body, sleeves, collar, cuffs, placket and pockets; floral jacquard #c69536 on the side panels. Two notes: the measurements, and "Adras is unavailable in the library…" naming the substitute. No fit or physics claims. |
+
+### Garment proposal from a sketch (one real multimodal run, 13 Dec 22:28, my :3004)
+Sketch: my own line drawing (SVG rasterised with sharp, no third-party image), a hoodie front with a hood, drawcords,
+long sleeves, rib cuffs, a kangaroo pocket and a rib hem band. It was uploaded through `POST /api/ai/references`
+(800×800, re-encoded). Text on purpose names none of those features: "A relaxed everyday top in earthy colours, like
+my sketch."
+| run id | effort | start→finish | reasoning | tokens in / out | pictures | schema adj. | dropped / repaired |
+|---|---|---|---|---|---|---|---|
+| `air_00mxm4aw7vjz918zys1c36` | low | 15.3 s (wall 16.9 s) | 12.1 s | 14 469 / 400 (the sketch adds ≈ 1k in) | 1 | 0 | 0 / 0 |
+- **From the image:** hoodie · hood · no fastening (pullover) · kangaroo pocket · rib cuffs · rib hem · 62 cm sleeves ·
+  dropped shoulder (8 cm). It also saw the drawcords and said so honestly: "The engine has no separate option for the
+  sketched hood drawcords."
+- **From the text:** relaxed fit (ease 20, which is also the hoodie preset), earthy colours (moss #727451, olive #595a3e
+  on cuffs, hem band and lining), everyday fabric (cotton jersey).
+- **Notes:** three short lines: what follows the sketch, the colour story, and the unsupported detail. No fit, drape or
+  physics claims.
+- **Incident (not a code defect):** the first attempt returned 500 ("task undefined") from my long-running dev server
+  after hot reloads. A clean restart of the same code ran fine, and the identical path passes in the service tests.
+  Production builds are not affected (no HMR).
+- **Library:** it now lists 18 fabrics, including adras (madder-saffron, indigo-night) and atlas (pomegranate,
+  khan-festive), so the text run's "Adras is unavailable" note (true at 22:20 with 14 fabrics) will now map to real
+  adras.

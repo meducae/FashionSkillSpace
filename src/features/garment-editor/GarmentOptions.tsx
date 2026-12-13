@@ -8,7 +8,7 @@
  * Controlled: `spec` in, `onChange` (a finished change) and `onPreview` (a drag in progress) out. Hosts usually wire
  * them to useSpecHistory's commit / preview.
  */
-import { useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MeasureSlider, OptionTiles, Switch, ToggleButton, ToggleButtonGroup } from "@/ui";
 import { cx } from "@/ui/cx";
@@ -28,6 +28,8 @@ import {
   type Zone,
 } from "./model";
 import { MEASURE_KEY, useSpecText } from "./text";
+import { FlatSvg, type FlatDrawing, type RegionLook } from "./FlatSvg";
+import { groupThumbs } from "./thumbs";
 
 export interface GarmentOptionsProps {
   spec: GarmentSpec;
@@ -41,8 +43,10 @@ export interface GarmentOptionsProps {
   onRegionChange?(region: GarmentRegion | null): void;
   /** "panel": sections as a segmented list above the options (desktop). "sheet": a sideways row (phones). */
   layout?: "panel" | "sheet";
-  /** Draws an option's thumbnail: the design with that option (e.g. a small flat). */
-  renderThumbnail?(spec: GarmentSpec): ReactNode;
+  /** drawFlat (front view): each option tile is drawn as the design WITH that option, one crop per group. */
+  draw?(spec: GarmentSpec): FlatDrawing;
+  /** Region average colours for the tiles' solid region (the piece's look). */
+  look?: Partial<Record<GarmentRegion, RegionLook>>;
   /** Read-only (a role that cannot change the design, or an earlier version on stage): shown, not changeable. */
   isDisabled?: boolean;
   className?: string;
@@ -74,7 +78,8 @@ export function GarmentOptions({
   region,
   onRegionChange,
   layout = "panel",
-  renderThumbnail,
+  draw,
+  look,
   isDisabled = false,
   className,
 }: GarmentOptionsProps) {
@@ -92,6 +97,13 @@ export function GarmentOptions({
   }
   const zone = picked && zonesFor(spec).includes(picked) ? picked : zoneFor(region, spec);
   const content = zoneContent(zone, spec);
+  // One crop per option group (flats.md §6): computed once per spec and section.
+  const thumbs = useMemo(() => {
+    if (!draw) return {};
+    return Object.fromEntries(
+      zoneContent(zone, spec).choices.map((c) => [c.path, groupThumbs(c.path, c.values.map((v) => withOption(spec, c.path, v)), draw)]),
+    ) as Partial<Record<ChoicePath, ReturnType<typeof groupThumbs>>>;
+  }, [draw, spec, zone]);
 
   const choiceLabel = (path: ChoicePath) => {
     const l = CHOICE_LABEL[path];
@@ -132,12 +144,14 @@ export function GarmentOptions({
         onSelectionChange={(id) => {
           if (id !== current && !choiceProblem(spec, path, id)) onChange(applyChoice(spec, path, id));
         }}
-        items={values.map((value) => {
+        items={values.map((value, i) => {
           const problem = choiceProblem(spec, path, value);
+          const group = thumbs[path];
+          const thumb = group?.thumbs[i];
           return {
             id: value,
             label: text.option(path, value),
-            thumbnail: renderThumbnail ? renderThumbnail(withOption(spec, path, value)) : null,
+            thumbnail: thumb ? <FlatSvg variant="mini" drawing={thumb.drawing} focus={thumb.focus} focusBox={group.crop} look={look} /> : null,
             isDisabled: !!problem,
             disabledReason: problem ? t(`issues.${problem}` as never) : undefined,
           };

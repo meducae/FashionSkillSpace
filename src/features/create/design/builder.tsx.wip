@@ -137,6 +137,20 @@ function useGeneratedBase(spec: GarmentSpec) {
   return { base, failed, resolve };
 }
 
+/** Below lg the options sit under the sticky canvas: sections scroll sideways ("sheet" layout), as in the phone studio. */
+const NARROW = "(max-width: 1023.98px)";
+function useNarrow() {
+  return useSyncExternalStore(
+    (notify) => {
+      const mq = window.matchMedia(NARROW);
+      mq.addEventListener("change", notify);
+      return () => mq.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+
 /** drawFlat is pure: cache drawings per spec + view so option thumbnails don't redraw on every render. */
 const flatCache = new Map<string, ReturnType<typeof drawFlat>>();
 function flatOf(spec: GarmentSpec, view: "front" | "back") {
@@ -173,6 +187,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
   const heading = useRef<HTMLHeadingElement>(null);
   const movedStage = useRef(false);
 
+  const narrow = useNarrow();
   const history = useSpecHistory(draft.spec, (spec) => setDraft((d) => withSpec(d, spec)));
   const shown = proposal ?? draft;
   const { base, failed, resolve } = useGeneratedBase(shown.spec);
@@ -224,6 +239,13 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
     }
     return out;
   }, [shown.look, data.fabrics]);
+
+  /** Region colours for the option tiles (average colour only, per uiws's mini flats). */
+  const optionLook = useMemo(() => {
+    const out: Partial<Record<GarmentRegion, { color?: string }>> = {};
+    for (const [r, hex] of Object.entries(flatLook) as [GarmentRegion, string][]) out[r] = { color: hex };
+    return out;
+  }, [flatLook]);
 
   function chooseType(type: GarmentType) {
     setProposal(null);
@@ -465,8 +487,9 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                   onPreview={history.preview}
                   region={region}
                   onRegionChange={setRegion}
-                  layout="panel"
-                  renderThumbnail={(s) => <FlatSvg drawing={flatOf(s, "front")} className="h-full w-full" />}
+                  layout={narrow ? "sheet" : "panel"}
+                  draw={(s) => flatOf(s, "front")}
+                  look={optionLook}
                 />
               ) : (
                 <div className="flex flex-col gap-7">

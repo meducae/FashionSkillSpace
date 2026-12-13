@@ -1,0 +1,88 @@
+/**
+ * Mini flats for option tiles (docs/design/flats.md §6): each tile draws the current design WITH that option. ONE crop
+ * per group (the union of every option's focus box, +35 % per side) and ONE solid/ghost choice per group, so a row
+ * reads as one kind of thing at one zoom: groups that change the body's own outline (necklines, fastenings, hems)
+ * draw the body solid in every tile with the option's parts on top; the others (pockets, cuffs, panels) ghost the
+ * context in every tile and draw only the option's parts solid.
+ */
+import type { GarmentRegion, GarmentSpec, PanelKey } from "@/contracts/garment";
+import { regionsFor } from "@/contracts/garment";
+import type { FlatDrawing } from "./FlatSvg";
+import { pathBox } from "./FlatSvg";
+import type { ChoicePath } from "./model";
+
+type Box = [number, number, number, number];
+
+/**
+ * What an option changes: its regions, else the part of the body that carries it (a crew neckline is the body's top).
+ * `outline`: the group can change the body's own outline, so its tiles draw the body solid.
+ */
+const FOCUS: Record<
+  ChoicePath | `panels.${PanelKey}`,
+  { regions: GarmentRegion[]; body: "top" | "middle" | "bottom" | "all"; outline: boolean }
+> = {
+  neckline: { regions: ["collar", "hood", "lapels"], body: "top", outline: true },
+  closure: { regions: ["placket", "hardware"], body: "middle", outline: true },
+  hem: { regions: ["hem-band"], body: "bottom", outline: true },
+  "sleeve.cuff": { regions: ["cuffs"], body: "all", outline: false },
+  "pockets.chest": { regions: ["pockets"], body: "middle", outline: false },
+  "pockets.hip": { regions: ["pockets"], body: "bottom", outline: false },
+  "panels.yoke": { regions: ["yoke"], body: "top", outline: false },
+  "panels.side": { regions: ["side-panels"], body: "middle", outline: false },
+  "panels.sleeveStripe": { regions: ["sleeve-stripes"], body: "all", outline: false },
+  "panels.edgeTrim": { regions: ["trim"], body: "all", outline: false },
+};
+
+function union(boxes: (Box | null)[]): Box | null {
+  const bs = boxes.filter((b): b is Box => !!b);
+  if (bs.length === 0) return null;
+  const x0 = Math.min(...bs.map((b) => b[0])), y0 = Math.min(...bs.map((b) => b[1]));
+  const x1 = Math.max(...bs.map((b) => b[0] + b[2])), y1 = Math.max(...bs.map((b) => b[1] + b[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+
+function bodySlice(box: Box, part: "top" | "middle" | "bottom" | "all"): Box {
+  const [x, y, w, h] = box;
+  if (part === "top") return [x, y, w, h * 0.38];
+  if (part === "bottom") return [x, y + h * 0.62, w, h * 0.38];
+  if (part === "middle") return [x, y + h * 0.3, w, h * 0.42];
+  return box;
+}
+
+export interface OptionThumb {
+  drawing: FlatDrawing;
+  /** Solid regions, in paint order (the body first when the group draws it solid). */
+  focus: GarmentRegion[];
+}
+
+/** The tiles of one option group with their shared crop (drawing units, before the +35 % margin). */
+export function groupThumbs(
+  path: ChoicePath | `panels.${PanelKey}`,
+  specs: GarmentSpec[],
+  draw: (spec: GarmentSpec) => FlatDrawing,
+): { crop: Box | null; thumbs: OptionThumb[] } {
+  const rule = FOCUS[path];
+  const drawn = specs.map((spec) => {
+    const drawing = draw(spec);
+    const present = new Set(regionsFor(spec));
+    return { drawing, own: rule.regions.filter((r) => present.has(r)) };
+  });
+  const boxOf = (drawing: FlatDrawing, r: GarmentRegion) => {
+    const entry = drawing.regions.find((x) => x.region === r);
+    return entry ? pathBox(entry.d) : null;
+  };
+  // One decision for the row: if any option is carried by the body's outline, every tile shows the body solid.
+  const bodySolid = rule.outline && drawn.some((d) => d.own.length === 0);
+  const boxes: (Box | null)[] = drawn.map(({ drawing, own }) => {
+    if (own.length > 0) return union(own.map((r) => boxOf(drawing, r)));
+    // Nothing separate to show (a crew neck, no pockets, no cuff): crop to the part that would change.
+    if (path === "sleeve.cuff" || path === "panels.sleeveStripe") return boxOf(drawing, "sleeves");
+    const body = boxOf(drawing, "body");
+    return body ? bodySlice(body, rule.body) : null;
+  });
+  const thumbs: OptionThumb[] = drawn.map(({ drawing, own }) => ({
+    drawing,
+    focus: bodySolid ? ["body", ...own] : own,
+  }));
+  return { crop: union(boxes), thumbs };
+}

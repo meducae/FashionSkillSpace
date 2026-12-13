@@ -15,6 +15,7 @@ import { DESIGN_STATE_SCHEMA, type DesignState } from "@/contracts/design-state"
 import { GARMENT_REGIONS, garmentIssues, regionsFor, type GarmentRegion, type GarmentSpec } from "@/contracts/garment";
 import type { CreatedGarmentDesign, GarmentAssetDTO, GarmentLook } from "@/contracts/garment-api";
 import { DEFAULT_PRESENTATION } from "@/lib/design-state";
+import { hitRateLimit, peekRateLimit } from "../auth/rate-limit";
 import { loadSubject, requireProject } from "../authz";
 import type { Actor, Ctx } from "../context";
 import { assets } from "../db/schema";
@@ -26,6 +27,14 @@ import { createDesign } from "./versions";
 
 /** src/garment's buildGarmentGlb (injected, so tests and scripts can supply a double). */
 export type GarmentGlbBuilder = (spec: GarmentSpec) => Uint8Array | Promise<Uint8Array>;
+
+/**
+ * New generated bases per person, shared by /garments and /garment-assets. Every new spec stores a GLB twice
+ * (optimised + original, MBs), so a scripted account must not be able to fill the disk. Reusing the same spec's base
+ * stores nothing and does not count. Same in-memory sliding window as the other limits (src/server/auth/rate-limit).
+ */
+export const GARMENT_BUILD_LIMIT = { builds: 30, windowMs: 10 * 60_000 } as const;
+export const garmentBuildKey = (userId: string) => `garment-build:${userId}`;
 
 /** The creator's V1 contribution; the route stores it in their language (messages create.creditDesign). */
 export const DESIGN_BUILDER_CONTRIBUTION = "Created in the design builder";
@@ -77,6 +86,12 @@ async function garmentBase(
     .where(and(eq(assets.projectId, projectId), eq(assets.kind, "garment"), eq(assets.originalBlobHash, originalHash)))
     .get();
   if (existing) return { asset: assetDTOs(ctx.db, [existing])[0], regions: regionsFromManifest(existing.manifest, spec) };
+  // Only a new base counts, and it is checked before the (heavier) pipeline runs.
+  const key = garmentBuildKey(actor.id);
+  const now = ctx.now().getTime();
+  const limit = peekRateLimit(key, GARMENT_BUILD_LIMIT.builds, GARMENT_BUILD_LIMIT.windowMs, now);
+  if (!limit.ok)
+    throw new AppError("rate_limited", "too many new garments in a short time", { retryAfterSeconds: limit.retryAfterSeconds });
   try {
     const { dto, manifest } = await storeProjectAsset(ctx, actor, projectId, {
       bytes,
@@ -85,6 +100,7 @@ async function garmentBase(
       name: opts.name,
       category: spec.type,
     });
+    hitRateLimit(key, GARMENT_BUILD_LIMIT.windowMs, now);
     return { asset: dto, regions: regionsFromManifest(manifest, spec) };
   } catch (err) {
     // The pipeline refusing generated output is a generator fault, not the designer's: say so in one code.

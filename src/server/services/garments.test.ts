@@ -11,7 +11,8 @@ import { alternatives, assets, designs, versions } from "../db/schema";
 import { AppError } from "../errors";
 import { fakeGarmentGlb } from "../test/garment-double";
 import { createWorld, type World } from "../test/world";
-import { DESIGN_BUILDER_CONTRIBUTION, buildGarmentAsset, createGarmentDesign } from "./garments";
+import { resetRateLimit } from "../auth/rate-limit";
+import { DESIGN_BUILDER_CONTRIBUTION, GARMENT_BUILD_LIMIT, buildGarmentAsset, createGarmentDesign, garmentBuildKey } from "./garments";
 import { createVersion, restoreVersion } from "./versions";
 
 vi.mock("../library", async (importOriginal) => ({
@@ -33,6 +34,7 @@ beforeEach(async () => {
   projectId = w.project("u-des");
   w.member(projectId, "u-tex", ["textile_specialist"]);
   w.member(projectId, "u-model", ["model"]);
+  for (const id of ["u-des", "u-tex", "u-model", "u-out"]) resetRateLimit(garmentBuildKey(id));
 });
 afterEach(() => w.cleanup());
 
@@ -181,5 +183,38 @@ describe("versions of a generated garment", () => {
     const v3 = await restoreVersion(w.ctx, { id: "u-des" }, made.versionId, { alternativeId: main.id, parentVersionId: v2.id });
     expect(v1State(v3.id).base).toEqual(v1.base);
     expect(v1State(v3.id).garment).toEqual(spec);
+  });
+});
+
+describe("generation limit (shared by /garments and /garment-assets)", () => {
+  const withLength = (length: number): GarmentSpec => ({ ...shirt(), body: { ...shirt().body, length } });
+
+  it("allows 30 new bases per 10 minutes per person; reuse is free; then 429 with a retry time", async () => {
+    expect(GARMENT_BUILD_LIMIT).toEqual({ builds: 30, windowMs: 600_000 });
+    for (let i = 0; i < 29; i++) await buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, withLength(56 + i), { build });
+    // The 30th new base comes through the other endpoint: one shared budget.
+    await createGarmentDesign(w.ctx, { id: "u-des" }, projectId, { title: "Thirty", spec: withLength(85), look: { parts: {} } }, { build });
+
+    const before = counts();
+    const over = await refused(buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, withLength(86), { build }));
+    expect(over.code).toBe("rate_limited");
+    const retry = (over.details as { retryAfterSeconds: number }).retryAfterSeconds;
+    expect(retry).toBeGreaterThan(0);
+    expect(retry).toBeLessThanOrEqual(600);
+    expect(counts()).toEqual(before);
+    expect((await refused(createGarmentDesign(w.ctx, { id: "u-des" }, projectId, { title: "X", spec: withLength(86), look: { parts: {} } }, { build }))).code).toBe(
+      "rate_limited",
+    );
+
+    // Same spec again stores nothing, so it is never limited, and a piece can still start from an existing base.
+    await expect(buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, withLength(56), { build })).resolves.toMatchObject({ regions: expect.any(Object) });
+    await expect(
+      createGarmentDesign(w.ctx, { id: "u-des" }, projectId, { title: "Again", spec: withLength(60), look: { parts: {} } }, { build }),
+    ).resolves.toMatchObject({ designId: expect.any(String) });
+
+    // Another person has their own budget; ten minutes later the designer has theirs back.
+    await expect(buildGarmentAsset(w.ctx, { id: "u-tex" }, projectId, withLength(86), { build })).resolves.toMatchObject({ regions: expect.any(Object) });
+    w.advance(10 * 60_000);
+    await expect(buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, withLength(87), { build })).resolves.toMatchObject({ regions: expect.any(Object) });
   });
 });

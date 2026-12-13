@@ -21,8 +21,8 @@ function Flat({ children }: { children?: ReactNode }) {
 }
 
 /**
- * A mini flat for an option tile (flats.md §6): the viewBox is the option region's bbox + 35 % per side; the garment is
- * ghost context (unfilled), the region is solid toile with a graphite outline.
+ * A mini flat for an option tile (flats.md §6): the viewBox is the GROUP's frame (the union of all its options' region
+ * boxes) + 35 % per side; the garment is ghost context (unfilled), the region is solid toile with a graphite outline.
  */
 function MiniFlat({ region, bbox }: { region: string; bbox: [number, number, number, number] }) {
   const [x, y, w, h] = bbox;
@@ -44,32 +44,39 @@ function SilhouetteFlat({ d }: { d: string }) {
   );
 }
 
-const NECKLINES: OptionTile[] = [
-  { id: "crew", label: "Crew", thumbnail: <MiniFlat region="M22 12 Q30 22 38 12 L35.5 12 Q30 18.5 24.5 12 Z" bbox={[22, 12, 16, 10]} /> },
-  { id: "v-neck", label: "V-neck", thumbnail: <MiniFlat region="M22 12 L30 29 L38 12 L35.5 12 L30 24 L24.5 12 Z" bbox={[22, 12, 16, 17]} /> },
-  {
-    id: "stand",
-    label: "Stand collar",
-    thumbnail: <MiniFlat region="M22 12 L22 6 Q30 11 38 6 L38 12 Q30 17 22 12 Z" bbox={[22, 6, 16, 11]} />,
-  },
+/** Neckline regions with their boxes [x, y, w, h] on the tee. */
+const NECK_REGIONS = [
+  { id: "crew", label: "Crew", d: "M22 12 Q30 22 38 12 L35.5 12 Q30 18.5 24.5 12 Z", box: [22, 12, 16, 10] },
+  { id: "v-neck", label: "V-neck", d: "M22 12 L30 29 L38 12 L35.5 12 L30 24 L24.5 12 Z", box: [22, 12, 16, 17] },
+  { id: "stand", label: "Stand collar", d: "M22 12 L22 6 Q30 11 38 6 L38 12 Q30 17 22 12 Z", box: [22, 6, 16, 11] },
   {
     id: "shirt-collar",
     label: "Shirt collar",
-    thumbnail: <MiniFlat region="M22 12 L26 22 L30 15 Z M38 12 L34 22 L30 15 Z M22 12 Q30 7 38 12 L30 15 Z" bbox={[22, 9.5, 16, 12.5]} />,
+    d: "M22 12 L26 22 L30 15 Z M38 12 L34 22 L30 15 Z M22 12 Q30 7 38 12 L30 15 Z",
+    box: [22, 9.5, 16, 12.5],
   },
-  {
-    id: "lapel",
-    label: "Notched lapel",
-    thumbnail: <MiniFlat region="M22 12 L30 36 L25 27 L17 24 Z M38 12 L30 36 L35 27 L43 24 Z" bbox={[17, 12, 26, 24]} />,
-  },
-  {
-    id: "hood",
-    label: "Hood",
-    thumbnail: <MiniFlat region="M22 12 Q18 -2 30 -2 Q42 -2 38 12 Q30 17 22 12 Z" bbox={[18, -2, 24, 16]} />,
-    isDisabled: true,
-    disabledReason: "Shirts have collars, not hoods",
-  },
-];
+  { id: "lapel", label: "Notched lapel", d: "M22 12 L30 36 L25 27 L17 24 Z M38 12 L30 36 L35 27 L43 24 Z", box: [17, 12, 26, 24] },
+  { id: "hood", label: "Hood", d: "M22 12 Q18 -2 30 -2 Q42 -2 38 12 Q30 17 22 12 Z", box: [18, -2, 24, 16] },
+] as const;
+
+/** flats.md §6: one crop per group: the union of the ENABLED options' region boxes, so all tiles share scale and framing. */
+function unionBox(boxes: readonly (readonly [number, number, number, number])[]): [number, number, number, number] {
+  const x0 = Math.min(...boxes.map((b) => b[0]));
+  const y0 = Math.min(...boxes.map((b) => b[1]));
+  const x1 = Math.max(...boxes.map((b) => b[0] + b[2]));
+  const y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+/** Unavailable for this garment (a shirt): framed like the rest but not counted in the frame, so it may clip. */
+const NECK_DISABLED: Record<string, string> = { hood: "Shirts have collars, not hoods" };
+const NECK_FRAME = unionBox(NECK_REGIONS.filter((r) => !(r.id in NECK_DISABLED)).map((r) => r.box));
+
+const NECKLINES: OptionTile[] = NECK_REGIONS.map((r) => ({
+  id: r.id,
+  label: r.label,
+  thumbnail: <MiniFlat region={r.d} bbox={NECK_FRAME} />,
+  ...(r.id in NECK_DISABLED ? { isDisabled: true, disabledReason: NECK_DISABLED[r.id] } : {}),
+}));
 
 const GARMENT_TYPES: OptionTile[] = [
   { id: "tshirt", label: "T-shirt", thumbnail: <SilhouetteFlat d={`${BODY} Q30 21 22 12 Z`} /> },

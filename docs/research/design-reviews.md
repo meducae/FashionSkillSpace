@@ -203,3 +203,7 @@ Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, 
   - `docs/design/flats.md` plus flat tokens: calico toile, graphite ink that turns inverse on dark cloth, 1×/2× weights, a glacier/cobalt halo and outline, mini-flat crop rule. Verified by a specimen at 1× and 2×.
   - Briefed garment, uiws and components.
 - **Correction:** builder caps legends conflict with design-system §3 (no tracked caps in product UI). Asked the lead for sentence-case legends like SwatchRail's label row.
+- **Flats selection contrast:** glacier alone on toile is 1.50:1. The selected state is now halo 6 px + a 4 px graphite frame (`--a-flat-w-frame`) + a 2 px core: 10.8:1 on toile, 6.8:1 on navy, 7.7:1 on the stage. Specimen `flat-selection-2x.png`. uiws informed.
+- **components' OptionTiles + ViewSwitch (kit #garment) approved on Mist and carbon.** Refined flats §6: one crop per OptionTiles group (the union of the options' region boxes + 35 %), because per-tile crops zoomed the notched lapel out next to the crew neck. Sent to components and uiws.
+- **Builder legends** verified sentence case (13 px at 1440, no text-transform).
+- **Mini-flat tiles (uiws, thumbs.ts):** one shared crop per group, plus one solid-or-ghost decision per row (flats §6). Rows whose options change the body's outline (necklines, fastenings, hems) draw the body solid in every tile; pockets, cuffs and panels ghost the context, and "none" is all ghost. Approved on spec; visual review waits for drawFlat.

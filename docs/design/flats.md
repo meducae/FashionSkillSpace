@@ -78,10 +78,15 @@ white ink have equal contrast.
 
 ## 6. Mini flats in option tiles
 
-- **Crop to the option's region.** The viewBox is the region's bounding box plus 35 % on each side, fitted to the tile
-  and centred. A collar option shows the neck and shoulders; whole-garment collar tiles are unreadable at 88 px
-  (specimen, row D).
+- **Crop to the options' region, one crop per group.** The viewBox is the union of every option's region box in that
+  OptionTiles group, plus 35 % on each side, fitted to the tile and centred. Every tile in the row then has the same
+  scale and framing, so a difference reads as a difference in the garment, not in the zoom. A collar row shows the
+  neck and shoulders. Whole-garment collar tiles are unreadable at 88 px (specimen, row D), and per-tile crops zoom
+  each option differently (notched lapel vs crew).
 - **Context:** `--a-flat-ghost` lines, unfilled, at seam-mini weight.
+- **One convention per group.** If any option in the group changes the body's own outline instead of a separate region
+  (crew, V-neck, collarless; hems), draw the body solid in every tile of that group, with collar, hood or lapels solid on
+  top. Otherwise, ghost the context in every tile. A row must not mix heavy solid-body tiles with light ghosted ones.
 - **The option's region:** solid, in toile (or the current fabric's average colour) with a 1.25 px graphite outline.
   The eye goes straight to what the option changes.
 - **Tile:** a `surface-2` ground with `rounded-media` corners. The label sits below in `text-ui-sm`, 2 lines, no
