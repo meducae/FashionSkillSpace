@@ -7,7 +7,7 @@
     "description": "Something failed while loading this review. Decisions already recorded are safe."
   },
   "compare": {
-    "title": "V{base} → V{proposed}",
+    "title": "V{base}<arrow>→</arrow>V{proposed}",
     "first": "V{proposed} — first version",
     "broken": "History check failed: this version's record does not match.",
     "mode": "Comparison mode",

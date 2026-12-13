@@ -68,7 +68,7 @@ export function Hero({
         // Light pool behind the subject (z0): the steel atmosphere, never a rectangular photo edge.
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(ellipse_75%_40%_at_50%_22%,var(--a-steel),transparent_70%)] lg:[background:radial-gradient(ellipse_45%_55%_at_70%_40%,var(--a-steel),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background:radial-gradient(ellipse_70%_36%_at_50%_18%,var(--a-steel),transparent_70%)] lg:[background:radial-gradient(ellipse_38%_50%_at_74%_30%,var(--a-steel),transparent_70%)]"
         />
       ) : null}
       <Frame
@@ -79,8 +79,8 @@ export function Hero({
       >
         {subject ? (
           <motion.div
-            className="relative z-10 mx-auto aspect-[1920/2570] w-[62%] max-w-[22rem] md:w-[40%] lg:absolute lg:top-10 lg:-right-10 lg:mx-0 lg:w-[min(54vw,780px)] lg:max-w-none"
-            style={{ y: subjectY }}
+            className="relative z-10 mx-auto w-[58%] max-w-[20rem] md:w-[38%] lg:absolute lg:top-[calc(min(50vw,720px)*-0.19)] lg:-right-10 lg:mx-0 lg:w-[min(50vw,720px)] lg:max-w-none"
+            style={{ y: subjectY, aspectRatio: `${subject.width} / ${subject.height}` }}
           >
             <Image
               src={subject.src}

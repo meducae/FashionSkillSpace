@@ -15,6 +15,8 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
    Then render version previews for the seeded history (`scripts/3d-render-previews.ts`, run by the lead outside
    sandboxes), so the timeline, Discover and Folio show garments instead of "No preview yet".
 2. **AI health**: open `/api/ai/health` → it must say the AI is available. If not, use the fallbacks in §6.
+   **3D**: use Chrome with hardware acceleration on; the atelier renders the garment in real 3D. After any library
+   update, hard-reload every window.
 3. **Three browser windows**, each its own profile or incognito session, signed in from `/signin` → *Demo access*:
    - **A: Nilufar Ergasheva** (Talent), opened on her Studio (*Needs your attention* shows Akmal's changes request).
    - **B: Akmal Yunusov** (Direction & sign-off), opened on Studio → *Overview* (sign-off queue).
@@ -38,7 +40,7 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 | Sign-off review page | `/projects/p-concrete-clay/reviews/<new review>` | built (01:50): compare, what changed, why, decisions, **Evidence recorded** per person | review panel inside the atelier |
 | Studio overview / sign-off queue | `/studio` | built: *Needs your attention* lists sign-off requests (reviewer) and changes requested (designer, via `getAttention`) | open the review link from the atelier |
 | Folio | `/u/nilufar`, `/u/sevara`, `/u/jasur` | page built | — |
-| 3D garment (atelier viewport, Folio piece, landing band) | real engine: atelier with `?engine`; public pages paused (`VIEWER_READY=false`) | **after the engine fix** (false "3D unavailable", lead); fabric colours need neutral maps (lead decides); seed shows looks without the dress form | atelier: parts list + inspector + change list; Folio: previews, colour strips, design notes (no empty 3D box) |
+| 3D garment (atelier viewport, Folio piece, landing band) | atelier: real engine by default; public pages: uipub re-enables after its re-check | atelier **built** (real library, fitted pins, no dress form); Folio piece and landing band pending uipub's re-check | atelier: parts list + inspector + change list; Folio: previews, colour strips, design notes |
 | Talent search + AI recommendations | `/studio/talent` | built: brief selector, roles default to the brief's, house members excluded, candidates by verified evidence, **AI recommendations live**, Shortlist, Invite | search + shortlist without AI; say the AI explains the same evidence |
 | Brief draft + Project Architect | `/studio/briefs/new?draft=b-resort-2028` (Studio → *Continue the draft*) → **Draft a plan with AI** → edit → Approve | *Publish with these roles and criteria* builds a hand-written plan; or show TOLA's approved plan and say it is human-approved |
 | Creative Director panel | atelier → AI tab | **in build** (ai) | skip §3.1 |
@@ -291,14 +293,15 @@ Baholar → **Tasdiqlash**.
 
 ## 6. Fallbacks
 
-- **AI quota (known risk, 13 Dec):** the product's AI and the Codex coding sessions share one ChatGPT plan; at 07:10 it
-  was exhausted until 11:12 (the talent page says so honestly). After every reset, run the three demo AI jobs once
+- **AI quota (known risk):** the product's AI and the Codex coding sessions share one ChatGPT plan; on 13 Dec it was
+  exhausted from 07:10 to 11:12 (the talent page said so honestly; available again at 12:10). After every reset, run the three demo AI jobs once
   for real (Architect on *Resort 2028*, Creative Director on the overshirt or dress, talent ranking for *Archive
   Tailoring*), so they exist as genuine history. On stage, if the AI is unavailable: open those runs ("this ran at
   11:15 today; here is what it produced") and show the unavailable state. Never present an old run as live, and never
   fake one.
-- **3D viewport still the development stub:** the parts list, inspector, timeline and change list tell the same story;
-  say the garment renders in 3D in the studio build, and do not show the stub as if it were the 3D view.
+- **3D view fails on the stage machine** (no GPU or WebGL): the atelier says *The 3D view stopped working* and offers
+  **Reload 3D**; notes, versions and sign-off keep working. Reload once. If it fails again, carry on with the parts
+  list, inspector and change list, and say the garment renders in 3D in a GPU browser. Never show a screenshot as live.
 - **AI unavailable or slow:** in the Save dialog, type the design note yourself. Skip §3.1/§3.2 and say: "AI runs are
   real jobs; today the provider is unavailable, and the product says so instead of faking an answer." Show the
   "AI unavailable" state; it is part of the design.

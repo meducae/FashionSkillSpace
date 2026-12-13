@@ -7,7 +7,7 @@
     "description": "Yuklashda xatolik yuz berdi. Yozib olingan qarorlar saqlangan."
   },
   "compare": {
-    "title": "V{base} → V{proposed}",
+    "title": "V{base}<arrow>→</arrow>V{proposed}",
     "first": "V{proposed} — birinchi versiya",
     "broken": "Tarix tekshiruvi oʻtmadi: versiya yozuvi mos kelmaydi.",
     "mode": "Solishtirish rejimi",

@@ -141,6 +141,8 @@ export interface SeedAnchorHint {
   /** 0..1 across the face (left→right as seen from that face) and 0..1 up the face (bottom→top). */
   u: number;
   v: number;
+  /** 0..1 into the bounding box from that face, so the pin sits on the cloth (fitted by tools/fit-anchors.ts). Default 0. */
+  inset?: number;
   view: StandardView;
 }
 

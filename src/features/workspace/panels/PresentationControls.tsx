@@ -8,7 +8,6 @@ import { ENVIRONMENT_PRESETS, type EnvironmentPreset } from "@/contracts/design-
 import { Button, ColorSwatchButton, Disclosure, Slider, Switch, ToggleButton, ToggleButtonGroup } from "@/ui";
 import { cx } from "@/ui/cx";
 import { canEditScope } from "../controller";
-import { DRESS_FORM_AVAILABLE } from "../viewport/display";
 import { setPresentation } from "../state/edits";
 import { useStore } from "../state/store";
 import { useWorkspace } from "../WorkspaceContext";
@@ -22,6 +21,7 @@ export function PresentationControls({ compact = false }: { compact?: boolean })
   const { actions, caps, store, viewportApiRef } = useWorkspace();
   const shown = useStore(store, (s) => s.viewing?.state ?? s.history.present);
   const viewing = useStore(store, (s) => !!s.viewing);
+  const mannequinFits = useStore(store, (s) => s.mannequinFits);
   const p = shown.presentation;
   const editable = canEditScope(caps, "presentation") && !viewing;
   const set = (patch: Parameters<typeof setPresentation>[1], key?: string) =>
@@ -82,7 +82,7 @@ export function PresentationControls({ compact = false }: { compact?: boolean })
           onChange={(hex: string) => set({ background: hex }, "presentation:background")}
         />
       </div>
-      {DRESS_FORM_AVAILABLE && (
+      {mannequinFits && (
         <Switch isSelected={p.mannequin} isDisabled={!editable} onChange={(on: boolean) => set({ mannequin: on })}>
           {t("inspector.dressForm")}
         </Switch>

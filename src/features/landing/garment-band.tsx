@@ -81,10 +81,15 @@ export function GarmentBand({
     setFailed(true);
   };
 
+  // The stage takes the page's own background (the surface token where the band sits), so the garment floats on the
+  // page with its contact shadow instead of sitting in a box. Display only.
+  const [pageBg, setPageBg] = useState<string | undefined>(undefined);
   useEffect(() => {
     // A browser capability, known only on the client: decide once on mount whether the band can exist at all.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time capability probe, not derived state
     setSupported(hasWebGL2());
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--a-bg").trim();
+    if (/^#[0-9a-f]{6}$/i.test(bg)) setPageBg(bg);
   }, []);
 
   useEffect(() => {
@@ -150,10 +155,11 @@ export function GarmentBand({
             ref={stageRef}
             role="region"
             aria-label={viewerLabel}
-            className="relative aspect-square w-full overflow-hidden rounded-none bg-surface lg:col-span-7"
+            className="relative aspect-square w-full overflow-hidden rounded-none lg:col-span-7"
           >
             <ViewerStage
               state={preview}
+              background={pageBg}
               className="absolute inset-0"
               onError={(e) => {
                 withdraw(e.code, e.detail ?? e.message);
@@ -174,14 +180,14 @@ export function GarmentBand({
                 className="flex flex-col gap-3"
               >
                 <Label className="text-ui-md text-ink-2">{fabricLabel}</Label>
-                <div className="flex flex-wrap gap-3">
+                <div className="grid grid-cols-3 gap-x-4 gap-y-5">
                   {fabrics.map((f) => (
                     <Radio
                       key={f.id}
                       value={f.id}
                       aria-label={f.name}
                       className={cx(
-                        "group flex w-16 flex-col items-center gap-1.5 rounded-control",
+                        "group flex w-full flex-col items-center gap-2 rounded-control",
                         swatchRing,
                       )}
                     >
@@ -189,16 +195,16 @@ export function GarmentBand({
                         <>
                           <span
                             className={cx(
-                              "block size-14 overflow-hidden rounded-control bg-surface-2 bg-cover bg-center transition-shadow",
+                              "block size-14 overflow-hidden rounded-control bg-surface-2 bg-[length:180%] bg-[position:50%_40%] bg-no-repeat transition-shadow",
                               isSelected
-                                ? "ring-2 ring-ink ring-offset-2 ring-offset-bg"
+                                ? "ring-2 ring-focus ring-offset-2 ring-offset-bg"
                                 : "ring-1 ring-line group-hover:ring-line-strong",
                             )}
                             style={{ backgroundImage: `url(${f.thumbnail})` }}
                           />
                           <span
                             className={cx(
-                              "text-center text-ui-sm leading-tight",
+                              "line-clamp-2 text-center text-ui-xs leading-tight",
                               isSelected ? "text-ink" : "text-ink-2",
                             )}
                           >

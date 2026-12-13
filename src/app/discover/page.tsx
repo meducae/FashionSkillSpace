@@ -56,17 +56,18 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
   const categories =
     allPieces?.ok ? [...new Set(allPieces.data.map((p) => p.design.category))].sort((a, b) => a.localeCompare(b)) : [];
   const retry = t("sections.retry");
-  const arcade = campaignPhoto("coatArcade");
+  const raincoat = campaignPhoto("redRaincoat");
 
   return (
     <>
-      <header className="relative isolate flex min-h-[38svh] items-end lg:min-h-[46svh]">
-        {arcade ? (
+      <header className="relative isolate flex min-h-[56svh] items-end sm:min-h-[44svh] lg:min-h-[46svh]">
+        {raincoat ? (
           <Backdrop
-            photo={arcade}
-            position="55% 22%"
-            positionLg="55% 18%"
-            shade="linear-gradient(0deg, rgb(11 12 14 / 0.96) 0%, rgb(11 12 14 / 0.6) 55%, rgb(11 12 14 / 0.45) 100%)"
+            photo={raincoat}
+            position="50% 50%"
+            positionLg="50% 34%"
+            frameClassName="lg:right-auto lg:w-[150%]"
+            shade="linear-gradient(90deg, rgb(11 12 14 / 0.88) 0%, rgb(11 12 14 / 0.4) 50%, rgb(11 12 14 / 0.12) 100%), linear-gradient(0deg, rgb(11 12 14 / 0.92) 0%, transparent 45%)"
           />
         ) : null}
         <Frame className="w-full pt-16 pb-10 lg:pb-14">

@@ -8,11 +8,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import type { AssetManifest } from "@/contracts/asset";
 import { designStateSchema, type DesignState } from "@/contracts/design-state";
 import { capabilitiesFor, type Capability, type ProjectRole } from "@/contracts/roles";
 import { diffStates } from "@/lib/design-state";
-import { DEMO, seedContent } from "./index";
+import { anchorFromHint, DEMO, seedContent } from "./index";
 import { ACCESSORY, FABRIC, GARMENT, LIBRARY_IDS_PROVISIONAL, LIBRARY_PROFILE, PART } from "./library-ids";
+import { distanceToSurface, loadSurface, type PartSurface } from "./surface";
 import type { SeedDesignState, SeedProject } from "./types";
 
 const C = seedContent;
@@ -360,4 +362,29 @@ describe("seed content: library references", () => {
       expect(problems).toEqual([]);
     }
   });
+
+  it.runIf(existsSync(catalogPath) && LIBRARY_PROFILE === "catalog")(
+    "places every seeded pin on the real cloth (within 1 cm; refit with tools/fit-anchors.ts)",
+    async () => {
+      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
+        garments: { id: string; file: string; manifest: AssetManifest }[];
+      };
+      const surfaces = new Map<string, PartSurface[]>();
+      const off: string[] = [];
+      for (const project of seedContent.projects) {
+        const garmentOf = new Map(project.designs.map((d) => [d.key, d.versions[0]?.state.base.assetId]));
+        for (const note of project.notes) {
+          if (!note.anchor) continue;
+          const garment = catalog.garments.find((g) => g.id === garmentOf.get(note.designKey))!;
+          if (!surfaces.has(garment.id)) surfaces.set(garment.id, await loadSurface(garment.file));
+          const meta = garment.manifest.parts.find((p) => p.id === note.anchor!.partId)!;
+          const part = surfaces.get(garment.id)!.find((s) => s.materialIndex === meta.materialIndex)!;
+          const d = distanceToSurface(part, anchorFromHint(note.anchor, garment.manifest).position);
+          if (d > 0.01) off.push(`${note.key}: ${(d * 100).toFixed(1)} cm off ${meta.name}`);
+        }
+      }
+      expect(off).toEqual([]);
+    },
+    30_000,
+  );
 });

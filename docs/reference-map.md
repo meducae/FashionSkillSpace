@@ -46,6 +46,7 @@ Append-only. One row per reference actually inspected. Do not list resources you
 | https://github.com/rive-app/rive-wasm | Rive runtime | — (later: empty-state illustrations) | No assets yet | npm | MIT (runtime); editor proprietary | WASM runtime ~80 KB | Not now | not used | atelier-identity |
 | https://github.com/splinetool/react-spline | Spline scenes | — | Second 3D runtime, undeclared runtime licence | npm | Wrapper MIT; `@splinetool/runtime` licence: none declared | Heavy runtime | Not used | not used | atelier-identity |
 | https://github.com/serafimcloud/21st | 21st.dev registry | — | Licences vary per component | Registry | Site MIT; components individual | — | Not used | not used | atelier-identity |
+| https://unsplash.com/license | Unsplash License (12 campaign photos, v2b) | Landing hero/band/close, Discover header (`public/images/campaign`) | High-res editorial photography; founder-approved browser downloads | — | Unsplash License (free use, no attribution required; no resale of unaltered copies, no competing service) | 2400–2560 px masters, WebP q80 + AVIF q52, 27–408 KB | Cold Atelier grade; two cut-outs | used | atelier-identity |
 
 ## Not accessible
 

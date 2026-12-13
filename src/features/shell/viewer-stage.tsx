@@ -46,6 +46,7 @@ export function ViewerStage({
   fallback,
   hint,
   onError,
+  background,
 }: {
   state: DesignState;
   initialView?: StandardView;
@@ -58,6 +59,8 @@ export function ViewerStage({
   hint?: string;
   /** Told when the scene cannot render (after the stage has switched to its fallback). */
   onError?: (error: ViewportError) => void;
+  /** Display-only stage colour (hex), e.g. the page background so the garment floats on the page. */
+  background?: string;
 }) {
   const [error, setError] = useState<ViewportError | null>(null);
   // Public viewing shows the garment itself: the engine places the dress form at its native size, so it covers the
@@ -73,6 +76,7 @@ export function ViewerStage({
       ) : (
         <AtelierViewer
           state={display}
+          background={background}
           resolveBlobUrl={blobUrl}
           initialView={initialView}
           interactive={interactive}

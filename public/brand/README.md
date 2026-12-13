@@ -35,5 +35,5 @@ with OFL fonts are permitted output; the fonts themselves are not embedded.
 ## Social preview
 
 `og-default.jpg` (1200×630, v2): obsidian, the wordmark, "MAKE IT. PROVE IT." in Pliant 880, the lede, and the
-graded campaign photograph `campaign/structured-olive-jacket` (StockSnap CC0, Kris Kemp). It is the default Open
+graded campaign photograph `campaign/sculpted-pinstripe` (David Banjo, Unsplash License; re-rendered 13 Dec, word-spacing 0.2em). It is the default Open
 Graph and Twitter image, wired in `src/app/layout.tsx`.

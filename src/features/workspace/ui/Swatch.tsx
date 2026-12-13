@@ -1,6 +1,6 @@
 /**
- * Fabric/colour swatch. A tintable fabric's rendered swatch is multiplied by the chosen colour, so the chip shows
- * "this fabric in this colour" the way the viewport will. Unknown values show a neutral hatch, never a fake colour.
+ * Fabric/colour swatch. With a chosen colour on a tintable fabric, the chip is that exact colour with the fabric's
+ * surface as a subtle grey texture over it. Unknown values show a neutral hatch, never a fake colour.
  */
 import { cx } from "@/ui/cx";
 
@@ -45,7 +45,9 @@ export function Swatch({
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ mixBlendMode: color && tint ? "multiply" : undefined }}
+          // Tinted: the chip is the exact chosen colour (the colour promise, matching the timeline and change list);
+          // the fabric shows only as a subtle, hue-free surface texture over it.
+          style={color && tint ? { mixBlendMode: "soft-light", filter: "grayscale(1)", opacity: 0.3 } : undefined}
         />
       )}
     </span>

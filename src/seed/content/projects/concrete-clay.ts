@@ -286,7 +286,7 @@ const notes: SeedNote[] = [
     kind: "note",
     authorKey: P.zarina,
     body: "Pattern scale 1.4 is deliberate: at 1.0 the herringbone turns into noise on screen and in the printed lookbook.",
-    anchor: { partId: trousers.part("body"), face: "front", u: 0.62, v: 0.6, view: "front" },
+    anchor: { partId: trousers.part("body"), face: "front", u: 0.6357, v: 0.6011, inset: 0.2243, view: "front" },
     at: "2026-11-25T12:10:00+05:00",
   },
   {
@@ -306,7 +306,7 @@ const notes: SeedNote[] = [
     kind: "fit",
     authorKey: P.aziza,
     body: "4-dekabrdagi kiyib koʻrishda maketning yelkasi 1 sm oldinga ketdi, yeng boshi tor. Bu andozada tuzatiladi: rang va matoga taʼsiri yoʻq.",
-    anchor: { partId: shirt.part("body"), face: "front", u: 0.2, v: 0.9, view: "front" },
+    anchor: { partId: shirt.part("body"), face: "front", u: 0.1986, v: 0.8921, inset: 0.5546, view: "front" },
     at: "2026-12-04T17:40:00+05:00",
     replies: [
       {
@@ -336,7 +336,7 @@ const notes: SeedNote[] = [
     kind: "note",
     authorKey: P.akmal,
     body: "The sand collar cuts the line at the neck: from across a room the overshirt reads as two pieces. Try it tonal with the body.",
-    anchor: { partId: shirt.part("collar"), face: "front", u: 0.5, v: 0.55, view: "front" },
+    anchor: { partId: shirt.part("collar"), face: "front", u: 0.4858, v: 0.5404, inset: 0.0349, view: "front" },
     at: "2026-12-09T11:05:00+05:00",
   },
   {
@@ -356,7 +356,7 @@ const notes: SeedNote[] = [
     kind: "fit",
     authorKey: P.aziza,
     body: "9-dekabrdagi kiyib koʻrishda maket etagi tizzadan 4 sm pastga tushdi: kapsuladagi boshqa buyumlardan uzunroq koʻrinadi. 18-dekabrdagi kiyib koʻrishda yana tekshiraman.",
-    anchor: { partId: dress.part("body"), face: "front", u: 0.5, v: 0.08, view: "front" },
+    anchor: { partId: dress.part("body"), face: "front", u: 0.3571, v: 0.1017, inset: 0.1432, view: "front" },
     at: "2026-12-09T17:20:00+05:00",
   },
 ];

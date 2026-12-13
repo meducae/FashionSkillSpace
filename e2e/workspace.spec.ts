@@ -5,6 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import type { AssetManifest } from "../src/contracts/asset";
 import type { VersionDetail, VersionSummary } from "../src/contracts/domain";
 
@@ -143,9 +144,8 @@ test.describe("workspace", () => {
   });
 
   /** The real viewport shows a role=status ("Loading garment…") until the garment is on screen (src/three/stage.tsx). */
-  async function openWithEngine(page: import("@playwright/test").Page) {
-    // `?engine` selects AtelierViewport while the dev stub is still the default (QA-036); ignored once the engine is.
-    await page.goto(`${url}?engine`);
+  async function openWithEngine(page: import("@playwright/test").Page, target = url) {
+    await page.goto(target);
     const viewport = page.getByRole("region", { name: ws.viewport.label });
     await expect(viewport.locator("canvas")).toBeVisible({ timeout: 60_000 });
     await expect(viewport.getByRole("status"), "the garment finished loading").toHaveCount(0, { timeout: 60_000 });
@@ -166,6 +166,103 @@ test.describe("workspace", () => {
     test.info().annotations.push({ type: "renderer", description: gpu });
     const box = (await viewport.locator("canvas").boundingBox())!;
     expect(box.width * box.height, "the canvas fills the viewport").toBeGreaterThan(200_000);
+  });
+
+  test("note pins sit on the garment, not on the background", async ({ page, context }) => {
+    needs("engine");
+    await signInContext(context, designer.user.handle);
+    const viewport = await openWithEngine(page);
+    await page.waitForTimeout(1500);
+    const pins = await page.locator("[data-pin^='note/']").evaluateAll((els) =>
+      els
+        .map((e) => ({ id: e.getAttribute("data-pin")!, r: e.getBoundingClientRect(), hidden: getComputedStyle(e).visibility === "hidden" }))
+        .filter((p) => !p.hidden && p.r.width > 0)
+        .map((p) => ({ id: p.id, x: p.r.x + p.r.width / 2, y: p.r.y + p.r.height / 2 })),
+    );
+    test.skip(pins.length === 0, "no note pins on this design's head");
+    await page.addStyleTag({ content: "[data-pin]{visibility:hidden !important}" });
+    const box = (await viewport.locator("canvas").boundingBox())!;
+    const { data, info } = await sharp(await page.screenshot({ clip: box })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const scale = info.width / box.width;
+    const at = (x: number, y: number) => {
+      const i = (Math.round((y - box.y) * scale) * info.width + Math.round((x - box.x) * scale)) * 3;
+      return [data[i], data[i + 1], data[i + 2]];
+    };
+    const bg = at(box.x + 8, box.y + 8);
+    const report = pins.map((p) => {
+      let cloth = 0;
+      for (let dx = -2; dx <= 2; dx++)
+        for (let dy = -2; dy <= 2; dy++) {
+          const c = at(p.x + dx, p.y + dy);
+          if (Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) > 40) cloth++;
+        }
+      return { id: p.id, cloth };
+    });
+    test.info().annotations.push({ type: "pins on cloth (of 25 samples)", description: report.map((r) => `${r.id}: ${r.cloth}`).join(", ") });
+    // A pin on the silhouette edge is still on the garment; one floating in the background is not.
+    for (const r of report) expect(r.cloth, `${r.id} is on the garment`).toBeGreaterThanOrEqual(13);
+  });
+
+  /** RGB pixels of the viewport canvas with note pins hidden. */
+  async function canvasPixels(page: import("@playwright/test").Page, viewport: import("@playwright/test").Locator) {
+    await page.addStyleTag({ content: "[data-pin]{visibility:hidden !important}" });
+    const box = (await viewport.locator("canvas").boundingBox())!;
+    const { data, info } = await sharp(await page.screenshot({ clip: box })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height };
+  }
+  const dist = (a: Buffer, b: Buffer, i: number) => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+
+  test("the dress form is offered when it fits and never cuts through the garment (QA-040)", async ({ page, context }) => {
+    needs("engine");
+    await signInContext(context, designer.user.handle);
+    const viewport = await openWithEngine(page);
+    const form = page.getByRole("switch", { name: "Dress form" }).first();
+    await page.waitForTimeout(1500); // the engine reports the fit after the garment is ready
+    test.skip(!(await form.isVisible()), "the engine reports no fitted form for this garment");
+    const toggle = async () => {
+      await form.focus();
+      await page.keyboard.press("Space");
+    };
+    if (await form.isChecked()) await toggle();
+    await page.waitForTimeout(1500);
+    const off = await canvasPixels(page, viewport);
+    await toggle();
+    await expect(form).toBeChecked();
+    await expect(viewport.getByRole("status")).toHaveCount(0, { timeout: 60_000 });
+    await page.waitForTimeout(2500);
+    const on = await canvasPixels(page, viewport);
+    await viewport.locator("canvas").screenshot({ path: test.info().outputPath("dress-form-on.png") });
+    // garment silhouette = pixels that differ from the background corner with the form off
+    let inside = 0, changedInside = 0, changedOutside = 0;
+    for (let i = 0; i < off.data.length; i += 3) {
+      const garment = dist(off.data, off.data.subarray(0, 3) as Buffer, i) > 40;
+      const changed = dist(off.data, on.data, i) > 60;
+      if (garment) { inside++; if (changed) changedInside++; } else if (changed) changedOutside++;
+    }
+    const through = changedInside / Math.max(1, inside);
+    const shown = changedOutside / (off.width * off.height);
+    test.info().annotations.push({ type: "dress form", description: `changed inside the garment: ${(through * 100).toFixed(1)}%; form pixels outside it: ${(shown * 100).toFixed(2)}% of the canvas` });
+    expect(shown, "the form is actually drawn (its stand shows below the hem)").toBeGreaterThan(0.0005);
+    expect(through, "the form does not show through the garment").toBeLessThan(0.05);
+    await toggle(); // back off; the draft stays on the QA server only
+  });
+
+  test("no dress form switch where the form does not fit (a dress)", async ({ page, context }) => {
+    needs("engine");
+    const anon = await newApi();
+    const owner = (await listPersonas(anon)).find((p) => p.user.handle === "jasur");
+    await anon.dispose();
+    test.skip(!owner, "the product seed's jasur persona is not present");
+    const api = await apiAs(owner!.user.handle);
+    const res = await api.get("/api/designs/d-js-sb-dress");
+    const dress = res.ok() ? ((await res.json()) as { project?: { id: string }; projectId?: string }) : null;
+    await api.dispose();
+    const projectId = dress?.project?.id ?? dress?.projectId;
+    test.skip(!projectId, "the seed has no d-js-sb-dress");
+    await signInContext(context, owner!.user.handle);
+    await openWithEngine(page, `/projects/${projectId}/atelier/d-js-sb-dress`);
+    await page.waitForTimeout(1500);
+    await expect(page.getByRole("switch", { name: "Dress form" })).toHaveCount(0);
   });
 
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {

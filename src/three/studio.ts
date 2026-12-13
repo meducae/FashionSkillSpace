@@ -8,9 +8,9 @@ import type { EnvironmentPreset } from "@/contracts/design-state";
 import { loadCatalog } from "./catalog";
 
 export const scenePresets = {
-  atelier:  { key: 1.45, fill: 0.50, env: 0.78, azimuth: -0.55, tint: 0xffffff, outdoor: false },
+  atelier:  { key: 0.98, fill: 0.34, env: 0.53, azimuth: -0.55, tint: 0xffffff, outdoor: false },
   studio:   { key: 1.35, fill: 0.60, env: 0.88, azimuth: 0.18, tint: 0xffffff, outdoor: false },
-  daylight: { key: 1.75, fill: 0.48, env: 0.85, azimuth: -1.10, tint: 0xf6faff, outdoor: true },
+  daylight: { key: 1.05, fill: 0.288, env: 0.51, azimuth: -1.10, tint: 0xf6faff, outdoor: true },
   evening:  { key: 1.25, fill: 0.31, env: 0.53, azimuth: 0.96, tint: 0xffcd9e, outdoor: true },
 } as const;
 
@@ -68,6 +68,7 @@ export class LightRig {
     const p = scenePresets[id];
     this.key.position.set(Math.sin(p.azimuth)*3, 3.5, 2.8);
     this.key.intensity = p.key; this.key.color.setHex(p.tint); this.fill.intensity = p.fill;
+    this.edge.intensity = id === "daylight" ? 0.39 : 0.65;
     this.scene.environmentIntensity = p.env; this.scene.environmentRotation.y = p.azimuth;
   }
 }

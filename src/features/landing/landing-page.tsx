@@ -22,7 +22,8 @@ import { GarmentBand } from "./garment-band";
 import { Hero } from "./hero";
 import { EvidenceMoment, VersionTrail } from "./moments";
 
-const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-auto sm:text-display-lg";
+// Display headings never hyphenate (identity, design-system §3): columns are sized so every locale's longest word fits.
+const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual sm:text-display-lg";
 const quietLink =
   "inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors hover:text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus";
 
@@ -47,6 +48,7 @@ function Band({
   children,
   surface,
   backdrop,
+  wideTitle = false,
 }: {
   id: string;
   title: string;
@@ -54,18 +56,20 @@ function Band({
   children: ReactNode;
   surface?: "editorial";
   backdrop?: ReactNode;
+  /** A 7-column title for headings with long words («Подтверждения,» at display size). */
+  wideTitle?: boolean;
 }) {
   return (
     <section aria-labelledby={id} data-surface={surface} className={surface ? "bg-bg text-ink" : "relative isolate"}>
       {backdrop}
       <Frame className="grid grid-cols-1 gap-x-[var(--a-grid-gap)] gap-y-12 py-20 lg:grid-cols-12 lg:py-32">
-        <div className="lg:col-span-5">
+        <div className={wideTitle ? "lg:col-span-7" : "lg:col-span-5"}>
           <h2 id={id} className={sectionTitle}>
             {title}
           </h2>
           <p className="mt-6 max-w-[38ch] text-body-lg text-ink-2">{line}</p>
         </div>
-        <div className="lg:col-span-6 lg:col-start-7">{children}</div>
+        <div className={wideTitle ? "lg:col-span-5 lg:col-start-8" : "lg:col-span-6 lg:col-start-7"}>{children}</div>
       </Frame>
     </section>
   );
@@ -90,8 +94,8 @@ export async function LandingPage() {
   const bandColours = (identity?.palette ?? []).map((hex, i) => ({ hex, name: identity?.paletteNames?.[i]?.trim() || null }));
   const studioHref = viewer ? routes.studio : `${routes.signin}?next=${encodeURIComponent(routes.studio)}`;
   const beats = t("hero.headline").split(/(?<=[.!?])\s+/).filter(Boolean);
-  const dancers = campaignPhoto("twoDancers");
-  const fog = campaignPhoto("figureFog");
+  const making = campaignPhoto("handsMachine");
+  const smoke = campaignPhoto("ruffledSleeves");
 
   return (
     <>
@@ -100,7 +104,7 @@ export async function LandingPage() {
         line={t("hero.line")}
         cta={viewer ? t("hero.ctaSignedIn") : t("hero.cta")}
         href={studioHref}
-        subject={campaignCutout("oliveJacket")}
+        subject={campaignCutout("sculptedPinstripe")}
       />
 
       {VIEWER_READY && featured ? (
@@ -162,10 +166,10 @@ export async function LandingPage() {
         title={t("together.title")}
         line={t("together.line")}
         backdrop={
-          dancers ? (
+          making ? (
             <Backdrop
-              photo={dancers}
-              position="50% 35%"
+              photo={making}
+              position="55% 55%"
               shade="linear-gradient(90deg, rgb(11 12 14 / 0.94) 0%, rgb(11 12 14 / 0.82) 42%, rgb(11 12 14 / 0.6) 100%)"
             />
           ) : null
@@ -174,7 +178,7 @@ export async function LandingPage() {
         <VersionTrail piece={featured} versions={versions?.ok ? versions.data : []} />
       </Band>
 
-      <Band id="proof-title" title={t("proof.title")} line={t("proof.line")} surface="editorial">
+      <Band id="proof-title" title={t("proof.title")} line={t("proof.line")} surface="editorial" wideTitle>
         {evidence.ok ? (
           <EvidenceMoment evidence={evidence.data} />
         ) : (
@@ -185,17 +189,17 @@ export async function LandingPage() {
       </Band>
 
       <section aria-label={t("entry.cta")} className="relative isolate flex min-h-[70svh] items-end">
-        {fog ? (
+        {smoke ? (
           <Backdrop
-            photo={fog}
-            position="60% 45%"
-            shade="linear-gradient(0deg, rgb(11 12 14 / 0.9) 0%, rgb(11 12 14 / 0.35) 55%, rgb(11 12 14 / 0.55) 100%)"
+            photo={smoke}
+            position="30% 50%"
+            shade="linear-gradient(270deg, rgb(11 12 14 / 0.88) 0%, rgb(11 12 14 / 0.45) 50%, rgb(11 12 14 / 0.2) 100%), linear-gradient(0deg, rgb(11 12 14 / 0.75) 0%, transparent 55%)"
           />
         ) : null}
         <Frame className="w-full py-16 lg:py-24">
           <Link
             href={studioHref}
-            className="group flex items-center justify-between gap-6 rounded-control font-display font-extrabold text-ink uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-solid focus-visible:outline-focus"
+            className="group ml-auto flex w-fit items-center gap-6 rounded-control text-right font-display font-extrabold text-ink uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-solid focus-visible:outline-focus"
             style={{ fontSize: "min(10vw, 9rem)", lineHeight: 0.9, letterSpacing: "-0.03em", fontStretch: "118%" }}
           >
             <span>{t("entry.cta")}</span>

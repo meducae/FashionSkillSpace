@@ -680,3 +680,44 @@ the form on (it hides the work).
   Local only, never saved.
   The band logs one console.warn with the engine's error code if it withdraws.
 - Hero headline gets explicit `word-spacing: 0.2em`: tight display tracking had collapsed "MAKE IT." to "MAKEIT.".
+
+**D-identity-5 · Campaign photography v2b from Unsplash (founder-approved browser downloads)** (atelier-identity, 13 Dec ~12:30)
+The v2a StockSnap set was capped at 960 px renditions, so it read soft once upscaled. The founder approved
+Unsplash and Pexels downloads through the websites (relayed by the lead). Twelve Unsplash photos were picked and
+downloaded with the site's own **Download free** button in a normal browser session. Each photo page was checked
+for "Free to use under the Unsplash License"; Unsplash+ was excluded.
+- **Licence class:** the [Unsplash License](https://unsplash.com/license) is not CC0, but it is a documented
+  permissive licence in the spirit of AGENTS.md's "or equivalent". It allows commercial use and modification, with
+  no attribution required and no NC, ND or SA terms. Its two restrictions are no selling unaltered copies and no
+  compiling the photos into a competing image service, and neither applies to atmosphere photography on a product
+  site. We credit every photographer anyway (`public/images/CREDITS.md`, `images.json`).
+- **What changed:**
+  - New 2400–2560 px graded masters, using the same one grade.
+  - The hero subject is now a dark-backdrop portrait, so its cut-out has no wall fringe. This fixes the halo the
+    lead and product reported.
+  - New keys:
+    - `sculptedPinstripe`: hero, with a cut-out
+    - `handsMachine`: band
+    - `ruffledSleeves`: close
+    - `coatShore`: Discover header
+    - eight more for making and editorial use, including `blackSilhouette`, a cut-out for Mist only
+  - The v2a StockSnap files stay until uipub switches keys, then retire.
+- **Honesty rule unchanged:** campaign photos are atmosphere, never stand-ins for projects, pieces or people.
+
+*Rejected:*
+- Pexels for this round: the 12 Unsplash photos covered every role.
+- Scripted or API downloads: the founder approved browser downloads only.
+- Unsplash+ (a different licence).
+- Photos with visible brand marks, or that imply an association.
+- Generic smiling "team" stock series (off-brief for high-fashion editorial).
+
+**D-product-7 · Seeded pins sit on the real cloth; seeded cameras frame the garment; no dress form (atelier-product, 13 Dec 12:30)**
+Seeded note pins were placed on a face of the part's bounding box, so they floated 0.6–13.8 cm off the cloth (the
+model's shoulder fit note floated beside the overshirt). Hints now carry an `inset` into the box, fitted against the
+GLB vertices by `src/seed/content/tools/fit-anchors.ts` at the same intended spot (shoulder and sleeve head, collar
+front, back waistband, back neckline, hem, binding); a catalog-profile test fails if any pin is more than 1 cm from
+its part's cloth. The importer now uses this one tested `anchorFromHint`. Seeded camera poses are framed from each
+garment's catalog bounds (`garment(slot).camera(view)`) instead of fixed poses at dress-form height, which cut the
+trousers at the knee. The dress form stays off in every seeded look: codex-engine fitted it to the shirt only, and one
+look on a form beside two without would make a line board inconsistent. *Rejected:* centring pins on the bounding
+box (still floats wherever the cloth is not at full depth); dropping the pins (they carry the story).

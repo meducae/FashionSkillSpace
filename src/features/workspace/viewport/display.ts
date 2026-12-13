@@ -1,18 +1,16 @@
 /**
  * Display-only adjustments between saved design states and the 3D engine. Saved states are never rewritten.
  *
- * QA-040: the engine places the library dress form at its native transform without fitting it to the garment, so it
- * cuts through the piece. Until codex-engine fits it, the form is not offered and never rendered. Flip to true then.
+ * QA-040: the library dress form is drawn only when the engine reports it fitted inside this garment
+ * (`ViewportApi.hasFittedMannequin`); otherwise `presentation.mannequin` is ignored for display.
  */
 import type { DesignState } from "@/contracts/design-state";
-
-export const DRESS_FORM_AVAILABLE = false;
 
 const cache = new WeakMap<DesignState, DesignState>();
 
 /** The state as the viewport should draw it. Stable identity per input, so the engine does not re-apply the look. */
-export function forDisplay(state: DesignState): DesignState {
-  if (DRESS_FORM_AVAILABLE || !state.presentation.mannequin) return state;
+export function forDisplay(state: DesignState, mannequinFits: boolean): DesignState {
+  if (mannequinFits || !state.presentation.mannequin) return state;
   let shown = cache.get(state);
   if (!shown) {
     shown = { ...state, presentation: { ...state.presentation, mannequin: false } };

@@ -138,7 +138,14 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
           <section aria-labelledby="compare-h" className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="compare-h" className="font-display text-display-xs text-ink">
-                {base ? t("compare.title", { base: base.number, proposed: proposed.number }) : t("compare.first", { proposed: proposed.number })}
+                {base
+                  ? t.rich("compare.title", {
+                      base: base.number,
+                      proposed: proposed.number,
+                      // The arrow in the text face with thin spaces: the display face draws it as a heavy filled glyph.
+                      arrow: (chunks) => <span className="px-1 font-text font-normal text-ink-3">{"\u2009"}{chunks}{"\u2009"}</span>,
+                    })
+                  : t("compare.first", { proposed: proposed.number })}
               </h2>
               <span className={`inline-flex items-center gap-1.5 text-ui-sm ${proposed.integrity === "verified" ? "text-ink-2" : "text-danger"}`}>
                 <Icon name={proposed.integrity === "verified" ? "verified" : "warning"} size={16} />

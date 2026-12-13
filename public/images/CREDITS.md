@@ -27,7 +27,10 @@ with sharp. Pixels were not otherwise altered (no filters on garments, for colou
 Planned use (art direction): see `role` in images.json. codex-assets may derive tileable fabric textures from the ikat images.
 Record any derivative here with its source key.
 
-## Campaign photography (redesign v2) — StockSnap, CC0 1.0
+## [RETIRED 13 Dec] Campaign photography (redesign v2) — StockSnap, CC0 1.0
+
+> Retired on 13 Dec. The v2b Unsplash set below replaces it, because these files were limited to 960 px
+> renditions. The files are no longer shipped in `public/images/campaign`. This record is kept for provenance.
 
 Licence: StockSnap publishes its photos under Creative Commons CC0 1.0 (https://stocksnap.io/license): free for commercial use, no attribution
 required. We credit anyway. Files were retrieved through the Openverse public API (api.openverse.org) at the 960 px rendition
@@ -55,3 +58,35 @@ Known limitation: the source renditions are 960 px wide. The hero should move to
 garment renders when available.
 
 Cut-outs (`campaign/cutouts/*.webp`) are derived from the same CC0 photographs (subject lifted on-device with macOS Vision).
+
+## Campaign photography v2b (13 Dec) — Unsplash License
+
+Founder-approved (via the lead): Unsplash photos downloaded with the website's own **Download free** button, in a
+normal browser session (no API). Before each download, the photo page was checked for "Free to use under the
+Unsplash License"; Unsplash+ images were excluded.
+
+- **Licence:** [Unsplash License](https://unsplash.com/license). It allows free commercial and non-commercial use and
+  modification, with no attribution required. It does not allow selling unaltered copies or compiling the photos into
+  a competing image service. We credit every photographer anyway.
+- **Treatment:** all 12 are resized from the originals (2680–7500 px) to 2560 px landscape or 2400 px portrait
+  masters, then graded with the one "Cold Atelier" treatment (`grade.py`). They are served as WebP (q80) plus AVIF
+  (q52).
+- **Cut-outs:** `cutouts/sculpted-pinstripe.webp` and `cutouts/black-silhouette.webp` (macOS Vision mask plus refined
+  matte; see `images.json` → `campaign.cutoutMethod`). The silhouette is for Mist (light) surfaces only.
+- **Honesty rule:** these are atmosphere. They never stand in for a project, piece, version or person on the
+  platform, and the people shown do not endorse ATELIER 3D.
+
+| File | Photographer | Unsplash photo | Master | Role |
+|---|---|---|---|---|
+| `sculpted-pinstripe` | [David Banjo](https://unsplash.com/@davidbvnjo) | [kTjHKC9Vte0](https://unsplash.com/photos/kTjHKC9Vte0) | 1601×2400 | hero — campaign subject (cut-out) |
+| `ruffled-sleeves` | [Sou Jest](https://unsplash.com/@soujest) | [6m28Enlqvpk](https://unsplash.com/photos/6m28Enlqvpk) | 2560×1707 | close — atmosphere |
+| `coat-at-shore` | [Wang Sheeran](https://unsplash.com/@wangsheeran) | [pUu6cYscqJY](https://unsplash.com/photos/pUu6cYscqJY) | 2560×1707 | Discover header — atmosphere |
+| `hands-at-machine` | [Sina Bahar](https://unsplash.com/@sinabahar76) | [0oO621TE2_g](https://unsplash.com/photos/0oO621TE2_g) | 2560×1707 | band — craft, many hands |
+| `tailor-at-machine` | [Fenghua](https://unsplash.com/@fenghua1975) | [XecNtbtw74w](https://unsplash.com/photos/XecNtbtw74w) | 2560×1707 | making |
+| `cutting-cloth` | [SIL Group](https://unsplash.com/@silgroup) | [oshVSMH6JZQ](https://unsplash.com/photos/oshVSMH6JZQ) | 2560×1709 | making — tailoring |
+| `pattern-on-black` | [Kelly Sikkema](https://unsplash.com/@kellysikkema) | [Yp3BjT74a54](https://unsplash.com/photos/Yp3BjT74a54) | 2560×1650 | making — pattern |
+| `hands-on-cloth` | [Nur demirbaş](https://unsplash.com/@nurdeniss) | [smh2IR4HUdA](https://unsplash.com/photos/smh2IR4HUdA) | 2560×1707 | making — cutting table |
+| `designer-at-form` | [Vitaly Gariev](https://unsplash.com/@silverkblack) | [_kLATTS2-oQ](https://unsplash.com/photos/_kLATTS2-oQ) | 2560×1440 | making — draping |
+| `coat-and-shades` | [mojtaba mosayebzadeh](https://unsplash.com/@mojiw) | [MsAXaqPPg1A](https://unsplash.com/photos/MsAXaqPPg1A) | 2560×2048 | editorial — outerwear |
+| `red-raincoat` | [Vidar Nordli-Mathisen](https://unsplash.com/@vidarnm) | [igKNVDVsBpA](https://unsplash.com/photos/igKNVDVsBpA) | 2560×1805 | motion — weather |
+| `black-silhouette` | [Malicki M Beser](https://unsplash.com/@themalicki) | [PKMvkg7vnUo](https://unsplash.com/photos/PKMvkg7vnUo) | 2560×1920 | editorial — silhouette (cut-out for Mist surfaces) |

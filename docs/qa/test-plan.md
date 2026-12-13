@@ -92,3 +92,15 @@ Read-only `git diff` / `git log` since the last lead commit, looking for:
 
 Findings go to the owner by SendMessage (file:line, repro, expected vs actual, fix, severity) and into
 `docs/qa/findings.md`. A summary goes to the lead after each pass.
+
+### 3D engine checks (13 Dec)
+The desktop and mobile Playwright projects launch Chrome with `--enable-gpu --ignore-gpu-blocklist --use-angle=metal` on
+macOS. Headless Chrome otherwise falls back to software WebGL, which the engine refuses (QA-035). Engine tests in
+`workspace.spec.ts` (gated on `LANDED_FLAGS.engine`, now on): the garment renders with the real engine (no stub, no viewport
+error, renderer recorded), note pins sit on the cloth, and there are 0 WebGL draw calls in 3 s idle while interaction still renders.
+
+### 3D colour calibration (13 Dec)
+`e2e/calibration.spec.ts` (dev server; the 3D lab is dev-only and 404s in production) renders the reference swatch
+#7A2E2A front-on in each lighting preset via `/internal/3d-lab?fixture=swatch&action=swatch&view=front&env=<preset>`. It
+reads the lab's `ATELIER calibration` console line and enforces identity's §11 budgets: atelier and studio ΔE00 ≤ 5,
+daylight and evening ≤ 10. Baseline 13 Dec on the Metal GPU: atelier 1.583, studio 3.933, daylight 3.45, evening 9.397.

@@ -155,7 +155,10 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
     setStarting(true);
     setStartError(null);
     try {
-      if (withViews && ensureVersionPreviews && !workingIsDirty && previewCd && (previewCd.availableViews ?? previewCd.views).length === 0) {
+      // Capture renders for a version that has none. Also when the context preview has not loaded yet (a quick
+      // click): the workspace's capture is a no-op for a version that already has previews.
+      const knownViews = previewCd ? (previewCd.availableViews ?? previewCd.views).length : null;
+      if (withViews && ensureVersionPreviews && !workingIsDirty && (knownViews === null || knownViews === 0)) {
         await ensureVersionPreviews(versionId).catch(() => undefined); // text-only review if capture fails
       }
       const started = await source.start({

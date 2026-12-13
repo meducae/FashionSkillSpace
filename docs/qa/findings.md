@@ -45,8 +45,8 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-028 | S2 | atelier-uiws (+ lead: i18n `now`) | verified | Hydration mismatch on the project page: relative times computed with `new Date()` during render |
 | QA-029 | S3 | atelier-uiws (+ codex-assets) | verified | New piece dialog renders `<img src="">` for library garments without a thumbnail |
 | QA-030 | S1 (release) | codex-engine (via lead) | verified | Production build fails type-check: `src/app/internal/3d-lab/fixture/route.ts:27` TS2345 |
-| QA-031 | S3 | atelier-uipub | open | `shadow-sm` produces no CSS in the v2 theme (briefs index, Discover filter bar) |
-| QA-032 | S2 | atelier-ai | fixed | Composer send button ("Review V{n}") shows no visible keyboard focus |
+| QA-031 | S3 | atelier-uipub | verified | `shadow-sm` produces no CSS in the v2 theme (briefs index, Discover filter bar) |
+| QA-032 | S2 | atelier-ai | verified | Composer send button ("Review V{n}") shows no visible keyboard focus |
 | QA-033 | S2 | codex-engine (via lead) | verified | 3D stage v2 `src/three/stage.tsx:29,67`: React hooks errors (mutating a local after render, reading refs during render) |
 | QA-034 | S2 | atelier-uiws | verified | Version timeline card: name "V1 by …" while the visible text is "No preview yet" (WCAG 2.5.3) |
 | QA-035 | S1 (demo) | codex-engine (via lead) | verified | Engine reports `webgl_unavailable` where WebGL2 works: no 3D in any automated browser; the landing band silently disappears |
@@ -54,7 +54,7 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-037 | S2 | atelier-uiws | verified | Review page header at 390: breadcrumb collapses to "C… / L… / L…" and "Open in the atelier →" wraps onto 4 lines under the site header |
 | QA-038 | S3 | atelier-uipub | verified | Phone: Discover tabs and Briefs role filters are clipped at the edge ("H…", "Stylis…") with no cue that the row scrolls |
 | QA-039 | S3 | atelier-components | verified | `src/ui/kbd.tsx:55` uses an arbitrary radius `rounded-[0.45em]`, the only raw radius in src (new scan rule ui/raw-radius) |
-| QA-040 | S2 (was S1; demo path mitigated) | codex-engine (via lead) | open | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
+| QA-040 | S2 (was S1) | codex-engine + uiws | verified | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
 
 ---
 
@@ -630,3 +630,19 @@ now accepts an earlier credit by the art director. Gate 2 (with the real engine)
 5 skipped**: the first fully green release gate. A targeted production run confirmed renderer "ANGLE Metal Renderer: Apple M3 Pro",
 0 idle draw calls, and rehearsal step 7a on a production build: poll 9,520 ms (≤ 10 s cycle) and window focus 89 ms (QA-027
 closed on production).
+
+**Note pins on the cloth (13 Dec, after platform's reseed with fitted anchors):** on the GPU, the overshirt's head shows both
+seeded pins on the garment. The collar note has 25/25 sampled pixels on cloth. The fit note has 18/25: it sits on the shoulder
+silhouette from the default three-quarter camera. Console clean. Shot: `.sessions/shots/qa/atelier-pins.png`. This is now a
+permanent engine test (`workspace.spec.ts` "note pins sit on the garment, not on the background": each visible pin needs at
+least 13 of 25 cloth pixels with the pin hidden). It passes alongside the real-engine and idle-render tests (3/3).
+
+**QA-040 verified 13 Dec:** the "Dress form" switch follows the engine's `hasFittedMannequin`. For the overshirt
+(`shirt-classic`) the switch is offered; turning it on (keyboard Space) changes 0.0% of the garment's pixels, so the
+form never shows through. The form is drawn: its stand shows below the hem, and the neck sits inside the collar. For a dress
+(`d-js-sb-dress`, `dress-midi`, as its owner) no switch is offered. Shot: `.sessions/shots/qa/dress-form-on.png`. Both are
+permanent engine tests in `workspace.spec.ts` (2/2).
+
+**13 Dec status sweep:** QA-031 verified (scan: no `shadow-*` utilities left in uipub's paths). QA-032 verified (the AI
+specimen focus check passed in the full dev run on the real-library seed; the sampling race was QA's, now hardened).
+Every finding QA-001 to QA-040 is now verified or fixed. None is open.

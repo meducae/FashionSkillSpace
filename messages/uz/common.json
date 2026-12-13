@@ -40,44 +40,41 @@
       "alt": "Maneken ustidagi oltin ip bilan zich kashta qilingan, dumaloq tugmalar qatori bor qisqa yengsiz nimcha.",
       "caption": "Nimcha, Albaniya, XIX asrning soʻnggi choragi. Ipak, metall, jun. The Met, CC0."
     },
-    "oliveJacket": {
-      "alt": "Baland yoqali, shakli aniq zaytun rang jaketdagi model sochini toʻgʻrilamoqda."
+    "sculptedPinstripe": {
+      "alt": "Qisqa sariq peshona sochli model teri korsaj ustidan kiyilgan haykaldek chiziqli jaketda, qoʻllari belida, qorongʻi devor fonida."
     },
-    "hoodOnWhite": {
-      "alt": "Oq fonda orqa tomondan koʻrinib turgan kapyushonli qora kurtka va toʻqilgan bosh kiyimdagi odam."
+    "tailorMachine": {
+      "alt": "Tikuvchi xira yoritilgan ustaxonada sanoat tikuv mashinasida kiyim tikmoqda."
     },
-    "coatArcade": {
-      "alt": "Uzun tosh ravoqda turgan och rangli paltodagi ayol."
+    "patternBlack": {
+      "alt": "Qoʻllar yogʻoch ish stolida qora mato ustiga qoʻyilgan qogʻoz andozani chizib chiqmoqda."
     },
-    "skateMotion": {
-      "alt": "Tosh ravoq ostida sakrab turgan skeytbordchi, taxta ostida aylanmoqda."
+    "blackSilhouette": {
+      "alt": "Keng yengli qora jaketdagi model oq fonda siluet boʻlib turibdi."
     },
-    "twoDancers": {
-      "alt": "Bir xil naqshli liboslardagi ikki kishi gʻisht maydon boʻylab yurmoqda."
+    "coatShades": {
+      "alt": "Qora koʻzoynakli ayol ogʻir paltoni yelkasiga oʻramoqda; oq-qora surat."
     },
-    "figureFog": {
-      "alt": "Quyuq tumanga kirib borayotgan qora kiyimdagi yolgʻiz odam."
+    "handsOnCloth": {
+      "alt": "Qoʻllar bichish stolida qalamlar va qogʻoz yonida bir boʻlak matoni tekislamoqda."
     },
-    "hoodMist": {
-      "alt": "Kapyushonli sviterdagi odam tumanli tepaliklarni suratga olmoqda."
+    "cuttingCloth": {
+      "alt": "Tikuvchi yogʻoch chizgʻich boʻylab uzun qaychi bilan qora matoni bichmoqda."
     },
-    "furParka": {
-      "alt": "Poʻlat koʻprikda moʻynali kapyushonli parkadagi ayol."
+    "handsMachine": {
+      "alt": "Mehnatkash qoʻllar qora matoni tikuv mashinasining tepkisi ostiga yoʻnaltirmoqda."
     },
-    "pufferCrouch": {
-      "alt": "Qavilgan puxovikdagi yuguruvchi qiz poyabzal ipini bogʻlash uchun choʻkkalagan."
+    "ruffledSleeves": {
+      "alt": "Niqobli, hajmdor burmali yengli jaketdagi qomat tutun ichida turibdi."
     },
-    "tailoredPortrait": {
-      "alt": "Qora moslashtirilgan pidjakdagi erkak boshini qoʻliga tiragan."
+    "redRaincoat": {
+      "alt": "Qizil yomgʻirpoʻshdagi odam tuman ichida hoʻl soʻqmoq boʻylab qadam tashlamoqda."
     },
-    "coatWall": {
-      "alt": "Beton devor oldida qora paltodagi jilmaygan ayol."
+    "designerForm": {
+      "alt": "Dizayner andozalar va eskizlar osilgan devor oldida manekenga matoni toʻgʻnagʻich bilan qadamoqda."
     },
-    "denimJacket": {
-      "alt": "Eshik oʻrnida suyanib turgan jinsi kurtka va qizil kepkadagi erkak."
-    },
-    "fernHood": {
-      "alt": "Dengiz boʻyida yuziga paporotnik bargini tutgan kapyushonli odam."
+    "coatShore": {
+      "alt": "Uzun tuyajun rangli paltodagi erkak kulrang, tumanli dengiz qirgʻogʻida turibdi."
     }
   },
   "demoShort": "Demo",

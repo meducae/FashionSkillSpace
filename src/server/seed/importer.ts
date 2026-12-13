@@ -8,8 +8,8 @@ import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import type { AssetManifest } from "@/contracts/asset";
 import { DESIGN_STATE_SCHEMA, type DesignState } from "@/contracts/design-state";
-import type { AnnotationAnchor } from "@/contracts/viewport";
-import type { SeedAnchorHint, SeedContent, SeedDesignState } from "@/seed/content/types";
+import { anchorFromHint } from "@/seed/content/anchors";
+import type { SeedContent, SeedDesignState } from "@/seed/content/types";
 import type { Ctx } from "../context";
 import { writeTx, type Db } from "../db";
 import {
@@ -176,43 +176,8 @@ async function importFixture(ctx: Ctx, out: Map<string, LibraryEntry>, log: Logg
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
-export function anchorFromHint(hint: SeedAnchorHint, manifest: AssetManifest): AnnotationAnchor {
-  const part = manifest.parts.find((p) => p.id === hint.partId);
-  const { min, max } = part?.bounds ?? manifest.bounds;
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.min(1, Math.max(0, t));
-  const y = lerp(min[1], max[1], hint.v);
-  let position: [number, number, number];
-  let normal: [number, number, number];
-  switch (hint.face) {
-    case "front":
-      position = [lerp(min[0], max[0], hint.u), y, max[2]];
-      normal = [0, 0, 1];
-      break;
-    case "back":
-      position = [lerp(max[0], min[0], hint.u), y, min[2]];
-      normal = [0, 0, -1];
-      break;
-    case "left":
-      position = [min[0], y, lerp(min[2], max[2], hint.u)];
-      normal = [-1, 0, 0];
-      break;
-    case "right":
-      position = [max[0], y, lerp(max[2], min[2], hint.u)];
-      normal = [1, 0, 0];
-      break;
-  }
-  const distance = 1.4;
-  return {
-    partId: part ? part.id : null,
-    position,
-    normal,
-    view: {
-      position: [position[0] + normal[0] * distance, position[1] + 0.1, position[2] + normal[2] * distance],
-      target: position,
-      fov: 35,
-    },
-  };
-}
+/** Anchors come from product's tested anchorFromHint (fits pins onto the cloth via `inset`; throws on unknown parts). */
+export { anchorFromHint };
 
 function fillState(s: SeedDesignState, library: Map<string, LibraryEntry>, where: string): DesignState {
   const base = library.get(s.base.assetId);

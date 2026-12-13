@@ -519,7 +519,7 @@ export function ViewportStage() {
   const onReady = useCallback<NonNullable<AtelierViewportProps["onReady"]>>(
     (api) => {
       viewportApiRef.current = api;
-      store.set({ viewport: { kind: "ready" } });
+      store.set({ viewport: { kind: "ready" }, mannequinFits: api.hasFittedMannequin });
       // Signal for screenshot/e2e tooling (render service `wait=ready`, QA idle-render probe).
       (window as Window & { __ATELIER_READY__?: boolean }).__ATELIER_READY__ = true;
     },

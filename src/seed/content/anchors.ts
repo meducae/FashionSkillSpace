@@ -1,7 +1,7 @@
 /**
  * Converts a seed pin placement (relative to a part's bounding box) into an AnnotationAnchor in base-asset local
- * space. glTF convention: +Y up, the garment faces +Z. The point lies on the face of the part's bounding box, so
- * it can sit slightly off the cloth surface — acceptable for seeded pins; live pins come from real ray hits.
+ * space. glTF convention: +Y up, the garment faces +Z. The point starts on the face of the part's bounding box and
+ * moves `inset` into the box, so a fitted hint (tools/fit-anchors.ts) sits on the real cloth; live pins come from ray hits.
  * Pure. OWNER: atelier-product. Called by the platform seed importer with the imported asset's manifest.
  */
 import type { AssetManifest } from "@/contracts/asset";
@@ -25,24 +25,25 @@ export function anchorFromHint(hint: SeedAnchorHint, manifest: AssetManifest): A
   const { min, max } = part.bounds;
   const u = clamp01(hint.u);
   const y = lerp(min[1], max[1], clamp01(hint.v));
+  const inset = clamp01(hint.inset ?? 0);
 
   let position: Vec3;
   let normal: Vec3;
   switch (hint.face) {
     case "front": // seen from +Z: left → right is −X → +X
-      position = [lerp(min[0], max[0], u), y, max[2]];
+      position = [lerp(min[0], max[0], u), y, lerp(max[2], min[2], inset)];
       normal = [0, 0, 1];
       break;
     case "back": // seen from −Z: left → right is +X → −X
-      position = [lerp(max[0], min[0], u), y, min[2]];
+      position = [lerp(max[0], min[0], u), y, lerp(min[2], max[2], inset)];
       normal = [0, 0, -1];
       break;
     case "left": // the −X side, seen from −X: left → right is −Z → +Z
-      position = [min[0], y, lerp(min[2], max[2], u)];
+      position = [lerp(min[0], max[0], inset), y, lerp(min[2], max[2], u)];
       normal = [-1, 0, 0];
       break;
     case "right": // the +X side, seen from +X: left → right is +Z → −Z
-      position = [max[0], y, lerp(max[2], min[2], u)];
+      position = [lerp(max[0], min[0], inset), y, lerp(max[2], min[2], u)];
       normal = [1, 0, 0];
       break;
   }

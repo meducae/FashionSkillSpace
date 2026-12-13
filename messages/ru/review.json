@@ -7,7 +7,7 @@
     "description": "При загрузке произошла ошибка. Уже записанные решения сохранены."
   },
   "compare": {
-    "title": "V{base} → V{proposed}",
+    "title": "V{base}<arrow>→</arrow>V{proposed}",
     "first": "V{proposed} — первая версия",
     "broken": "Проверка истории не прошла: запись версии не совпадает.",
     "mode": "Режим сравнения",

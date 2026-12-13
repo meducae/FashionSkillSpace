@@ -220,16 +220,19 @@ soft UI: Phosphor's round caps and joins already read soft, which a hard-cornere
     (output.ts `studioLight()`), so a failing default light also miscolours every version thumbnail.
   - `daylight` and `evening` are *look* presets. They may shift colour (evening is warm on purpose), but they must
     stay within ΔE00 10 and must never clip the garment.
-  - First GPU measurement (13 Dec, render service on ANGLE Metal):
+  - **Signed off 13 Dec** (identity re-measured independently on the GPU render service, ANGLE Metal). The light rig
+    was scaled per identity's fix, with exposure unchanged at 1.0: atelier key, fill and env 0.98 / 0.34 / 0.53;
+    daylight 1.05 / 0.288 / 0.51 with the edge light at 0.39.
 
-    | Preset | Rendered rgb | ΔE00 | Result |
+    | Preset | Before: rgb, ΔE00 | After: rgb, ΔE00 | Result |
     |---|---|---|---|
-    | atelier | 152 61 56 | 7.06 | fail: diffuse gain 1.6 |
-    | studio | 120 32 26 | 3.93 | pass |
-    | daylight | 167 84 85 | 13.9 | fail: over-exposed, cool cast |
-    | evening | 94 23 3 | 9.40 | within the look budget |
-  - Fix sent to the engine owner: scale the `atelier` rig (key, fill, env) by about 0.675, keeping the ratios. A
-    tone-mapping model fitted to the measurement predicts ΔE00 about 1.5.
+    | atelier (default; also used for captures) | 152 61 56, 7.06 | 125 42 37, **1.58** | pass |
+    | studio | 120 32 26, 3.93 | 120 32 26, **3.93** | pass |
+    | daylight | 167 84 85, 13.9 | 128 54 55, **3.45** | pass |
+    | evening (look preset) | 94 23 3, 9.40 | 94 23 3, **9.40** | within the look budget of 10 |
+
+    The lab's own check throws for anything above 5, so evening shows `pass:false` there. That is expected for a look
+    preset. The model fitted before the fix predicted 124 42 37 for atelier; the measurement was 125 42 37.
 - **Selection:** a 2 px screen-space outline in glacier #8AB4FF.
 - **Pins:** the author's presence colour, a mono number, and a 1 px bg ring; the label sits on a glass chip.
 - **Paper/editorial contexts** (Folio, discovery on mist): `<AtelierViewer background="#D3D9E0" />`, display-only.

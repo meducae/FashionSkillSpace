@@ -77,6 +77,11 @@ export interface CapturedView {
 }
 
 export interface ViewportApi {
+  /**
+   * True when the engine could fit the library dress form inside the current garment without intersections
+   * (QA-040). UIs show the "Dress form" control only when this is true.
+   */
+  readonly hasFittedMannequin: boolean;
   /** Render standard views offscreen (does not disturb the user's camera). Default views: front, back, three_quarter. */
   captureViews(opts?: {
     views?: StandardView[];

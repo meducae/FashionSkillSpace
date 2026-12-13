@@ -79,6 +79,8 @@ export interface WorkspaceState {
   /** Up to two versions picked in the filmstrip for compare. */
   picks: string[];
   viewport: ViewportStatus;
+  /** The engine fitted the library dress form inside this garment (QA-040); the "Dress form" control shows only then. */
+  mannequinFits: boolean;
   /** An AI run of this project in progress (from the project bus), for the top-bar indicator. */
   aiRunId: string | null;
 }
@@ -115,6 +117,7 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     dialog: null,
     picks: [],
     viewport: { kind: "loading", progress: 0 },
+    mannequinFits: false,
     aiRunId: null,
   };
 }
