@@ -74,7 +74,7 @@ case "${1:-update}" in
       --exclude '/.git' --exclude '/node_modules' --exclude '/.next*' --exclude '/storage' --exclude '/.data' \
       --exclude '/.sessions' --exclude '/assets-lab' --exclude '/test-results' --exclude '/playwright-report' \
       --exclude '/.locks' --exclude '/.live-demo.*' --exclude '/.claude' \
-      --exclude '/storage.golden' --exclude '/storage-public' --exclude '/.presentation.env' --exclude '/.public-demo.pid' \
+      --exclude '/storage.golden' --exclude '/storage-public' --exclude '/.presentation.env' --exclude '/.public-demo.*' \
       "$MAIN/" "$LIVE/"
     SNAP="$(date '+%F %T') · main $(git -C "$MAIN" rev-parse --short HEAD)$(git -C "$MAIN" diff --quiet HEAD -- 2>/dev/null || echo ' + uncommitted work')"
     cd "$LIVE"
@@ -102,6 +102,10 @@ case "${1:-update}" in
     stop
     start "$NEW"
     echo "$SNAP" > "$LIVE/.live-demo.snapshot"
+    # The public copy (scripts/lead-public-demo.sh) serves the same build: move it over before the old build goes.
+    if [ -f "$LIVE/.public-demo.pid" ] && kill -0 "$(cat "$LIVE/.public-demo.pid")" 2>/dev/null && [ -f "$LIVE/.public-demo.url" ]; then
+      PUBLIC_URL="$(cat "$LIVE/.public-demo.url")" "$MAIN/scripts/lead-public-demo.sh" start | tail -1
+    fi
     for d in .next-live-*; do [ "$d" != "$NEW" ] && [ -d "$d" ] && rm -rf "$d"; done
     echo "live-demo: serving $SNAP → http://localhost:$PORT (pid $(cat "$PIDFILE"))"
     ;;

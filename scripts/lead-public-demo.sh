@@ -47,6 +47,7 @@ start() {
     ATELIER_ALLOWED_ORIGINS="$PUBLIC_URL" SITE_URL="$PUBLIC_URL" PRESENTATION_URL="$PUBLIC_URL" \
     NEXT_DIST_DIR="$SERVING" nohup npx next start -H 127.0.0.1 -p "$PORT" >> "$LOG" 2>&1 &
   echo $! > "$PIDFILE"
+  echo "$PUBLIC_URL" > "$LIVE/.public-demo.url"
   echo "public-demo: serving $SERVING on 127.0.0.1:$PORT for $PUBLIC_URL (pid $(cat "$PIDFILE")); AI on, ${PUBLIC_AI_PER_HOUR:-20}/h total, ${PUBLIC_AI_PER_CLIENT:-4}/h per visitor; data $DATA"
 }
 
