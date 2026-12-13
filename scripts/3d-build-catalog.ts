@@ -99,6 +99,21 @@ async function fitSample(bytes: Uint8Array, recipe: Recipe) {
   return io.writeBinary(doc);
 }
 
+// Resize the embedded images before the standard asset processor encodes its final WebP.
+async function accessoryInput(source: Uint8Array) {
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.readBinary(source);
+  for (const texture of doc.getRoot().listTextures()) {
+    const image = texture.getImage();
+    if (!image) continue;
+    const [w,h] = texture.getSize() ?? [0,0];
+    if (Math.max(w,h) <= 1024) continue;
+    const resized = await sharp(image).resize({width:1024,height:1024,fit:"inside",withoutEnlargement:true}).png().toBuffer();
+    texture.setImage(resized).setMimeType("image/png").setURI("");
+  }
+  return io.writeBinary(doc);
+}
+
 // Work on the encoded colour map so catalog rebuilds reproduce the original migration.
 async function neutralAlbedo(webp: Buffer) {
   const target = 0.8;
@@ -134,13 +149,20 @@ async function neutralAlbedo(webp: Buffer) {
   return { map, color };
 }
 
-async function prepare(download: boolean) {
+async function prepare(download: boolean, only?: Set<string>) {
   const entries = sources.parse(JSON.parse(await readFile(join(publicRoot, "sources.json"), "utf8")));
   if (new Set(entries.map((r) => r.id)).size !== entries.length) throw new Error("Duplicate asset id.");
   const catalog: LibraryCatalog = { schema: "atelier/library-catalog@1", garments: [], accessories: [],
     mannequins: [], materials: [], environments: [] };
+  const merged = only ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(publicRoot,"catalog.json"),"utf8"))) : catalog;
+  if (only) {
+    const published = new Set([...merged.garments,...merged.accessories,...merged.mannequins,...merged.materials,...merged.environments].map(item=>item.id));
+    for (const id of only) if (!published.has(id) || !entries.some(item=>item.id===id))
+      throw new Error("Unknown published source: "+id);
+  }
   for (const r of entries) {
     const { id, license } = r;
+    if (only && !only.has(id)) continue;
     console.log("Preparing", id);
     const read = (slot: string) => sourceBytes(id, r.files[slot], download);
     if (r.kind === "environment") {
@@ -150,6 +172,8 @@ async function prepare(download: boolean) {
     } else if (r.kind === "fabric") {
       const prefix = `/library/materials/${id}`;
       const defaults = { ...r.defaults };
+      if (id === "crepe-satin") Object.assign(defaults, {roughness: 0.80, sheen: 0.45, sheenRoughness: 0.45});
+      if (["wool-boucle", "linen", "denim", "suede"].includes(id)) defaults.roughness = 1;
       const maps: FabricMaterial["maps"] = { baseColor: null, normal: null, roughness: null, ao: null };
       for (const slot of Object.keys(maps) as (keyof typeof maps)[]) {
         if (!r.files[slot]) continue;
@@ -176,8 +200,14 @@ async function prepare(download: boolean) {
         defaults, tileSizeCm: r.tileSizeCm, tintable: r.tintable, thumbnail: prefix+"/thumbnail.webp" });
     } else {
       const prefix = `/library/models/${id}`;
-      const input = await fitSample(await read("model"), r.curate);
+      const source = await fitSample(await read("model"), r.curate);
+      const input = r.kind === "accessory" ? await accessoryInput(source) : source;
       const { manifest, optimized } = await processAsset(input, { filename: id+".glb", kind: r.kind });
+      if (r.kind === "accessory") {
+        manifest.originalBytes = source.byteLength;
+        const jsonLength = new DataView(source.buffer,source.byteOffset).getUint32(12,true);
+        manifest.generator = JSON.parse(new TextDecoder().decode(source.subarray(20,20+jsonLength))).asset.generator ?? null;
+      }
       if (id === "dress-midi") {
         // Published ids are versioned references. Only correct the display labels.
         for (const part of manifest.parts) {
@@ -191,15 +221,29 @@ async function prepare(download: boolean) {
         thumbnail: prefix+"/thumbnail.webp", license });
     }
   }
-  await save(join(inbox, "preview-catalog.json"), json(libraryCatalogSchema.parse(catalog)));
-  return catalog;
+  // A targeted rebuild updates published records in place without publishing staged garments.
+  if (only) {
+    const refresh = <T extends {id:string}>(current:T[], updates:T[]) => {
+      for (const item of updates) {
+        const index=current.findIndex(entry=>entry.id===item.id);
+        if (index<0) throw new Error("Unknown published id: "+item.id);
+        current[index]=item;
+      }
+    };
+    refresh(merged.garments,catalog.garments); refresh(merged.accessories,catalog.accessories);
+    refresh(merged.mannequins,catalog.mannequins); refresh(merged.materials,catalog.materials);
+    refresh(merged.environments,catalog.environments);
+  }
+  await save(join(inbox, "preview-catalog.json"), json(libraryCatalogSchema.parse(merged)));
+  return merged;
 }
 
-async function publish(catalog: LibraryCatalog) {
+async function publish(catalog: LibraryCatalog, only?: Set<string>) {
   const items = [...catalog.garments, ...catalog.accessories, ...catalog.mannequins, ...catalog.materials];
   const previewSource = await readFile("src/app/internal/library/preview.tsx");
   const environmentHash = digest(await readFile("public"+catalog.environments[0].file));
   for (const entry of items) {
+    if (only && !only.has(entry.id)) continue;
     const resources = "file" in entry ? [entry.file] : Object.values(entry.maps).filter((v): v is string => !!v);
     const hash = createHash("sha256").update(previewSource).update(environmentHash).update(json(entry));
     for (const url of resources) hash.update(await readFile("public"+url));
@@ -231,10 +275,12 @@ async function publish(catalog: LibraryCatalog) {
 }
 
 async function main() {
+  const ids=process.argv.find(arg=>arg.startsWith("--only="))?.slice(7);
+  const only=ids ? new Set(ids.split(",")) : undefined;
   const catalog = process.argv.includes("--render-only")
     ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(inbox, "preview-catalog.json"), "utf8")))
-    : await prepare(process.argv.includes("--download"));
-  if (!process.argv.includes("--prepare-only")) await publish(catalog);
+    : await prepare(process.argv.includes("--download"),only);
+  if (!process.argv.includes("--prepare-only")) await publish(catalog,only);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

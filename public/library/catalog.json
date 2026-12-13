@@ -503,7 +503,7 @@
       "manifest": {
         "schema": "atelier/asset-manifest@1",
         "kind": "accessory",
-        "bytes": 4633564,
+        "bytes": 1611896,
         "originalBytes": 2198008,
         "generator": "Khronos glTF Blender I/O v5.2.40",
         "bounds": {
@@ -528,7 +528,7 @@
         "meshes": 4,
         "materials": 4,
         "textures": 6,
-        "maxTextureSize": 2048,
+        "maxTextureSize": 1024,
         "hasUVs": true,
         "parts": [
           {
@@ -707,7 +707,7 @@
       "manifest": {
         "schema": "atelier/asset-manifest@1",
         "kind": "accessory",
-        "bytes": 339440,
+        "bytes": 181524,
         "originalBytes": 1075184,
         "generator": "Khronos glTF Blender I/O v5.2.40",
         "bounds": {
@@ -732,7 +732,7 @@
         "meshes": 3,
         "materials": 3,
         "textures": 3,
-        "maxTextureSize": 2048,
+        "maxTextureSize": 1024,
         "hasUVs": true,
         "parts": [
           {
@@ -857,7 +857,7 @@
       "manifest": {
         "schema": "atelier/asset-manifest@1",
         "kind": "accessory",
-        "bytes": 11064272,
+        "bytes": 3452460,
         "originalBytes": 7833592,
         "generator": "THREE.GLTFExporter",
         "bounds": {
@@ -882,7 +882,7 @@
         "meshes": 1,
         "materials": 3,
         "textures": 5,
-        "maxTextureSize": 2048,
+        "maxTextureSize": 1024,
         "hasUVs": true,
         "parts": [
           {
@@ -1291,7 +1291,7 @@
       "tileSizeCm": 31.478,
       "defaults": {
         "color": "#938879",
-        "roughness": 0.95,
+        "roughness": 1,
         "metalness": 0,
         "sheen": 0.52,
         "sheenColor": "#ffffff",
@@ -1369,11 +1369,11 @@
       "tileSizeCm": 26.32,
       "defaults": {
         "color": "#ffd893",
-        "roughness": 0.52,
+        "roughness": 0.8,
         "metalness": 0,
-        "sheen": 0.67,
+        "sheen": 0.45,
         "sheenColor": "#ffffff",
-        "sheenRoughness": 0.34
+        "sheenRoughness": 0.45
       },
       "tintable": true,
       "thumbnail": "/library/materials/crepe-satin/thumbnail.webp",
@@ -1486,7 +1486,7 @@
       "tileSizeCm": 27.071,
       "defaults": {
         "color": "#b5d6ff",
-        "roughness": 0.92,
+        "roughness": 1,
         "metalness": 0,
         "sheen": 0.24,
         "sheenColor": "#ffffff",
@@ -1525,7 +1525,7 @@
       "tileSizeCm": 27.143,
       "defaults": {
         "color": "#486e95",
-        "roughness": 0.92,
+        "roughness": 1,
         "metalness": 0,
         "sheen": 0.18,
         "sheenColor": "#ffffff",
@@ -1603,7 +1603,7 @@
       "tileSizeCm": 28.522,
       "defaults": {
         "color": "#177786",
-        "roughness": 0.93,
+        "roughness": 1,
         "metalness": 0,
         "sheen": 0.53,
         "sheenColor": "#ffffff",

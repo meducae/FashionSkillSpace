@@ -10,7 +10,7 @@ const options = z.object({
   compare:z.enum(["split","before","after"]).optional(), preview:z.enum(["1"]).optional(), pins:z.enum(["1"]).optional(),
   selected:z.string().optional(), env:z.enum(["atelier","studio","daylight","evening"]).optional(),
   material:z.string().max(64).optional(), action:z.enum(["capture","export","swatch","bench","roundtrip","interaction","recovery"]).optional(),
-  mannequin:z.enum(["0","1"]).optional(), clean:z.enum(["1"]).optional(),
+  batch:z.literal("1").optional(), background:z.enum(["transparent","studio"]).optional(), mannequin:z.enum(["0","1"]).optional(), clean:z.enum(["1"]).optional(),
 });
 export type LabInput=Awaited<ReturnType<typeof labInput>>;
 export async function labInput(search:string) {

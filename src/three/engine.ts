@@ -51,6 +51,7 @@ export class Engine implements ViewportApi {
   triangles = 0;
   props!: StageProps;
   constructor(readonly gl: THREE.WebGLRenderer, readonly camera: THREE.PerspectiveCamera, private host: Host) {
+    gl.setClearColor(0, 0);
     gl.toneMapping = THREE.NeutralToneMapping; gl.outputColorSpace = THREE.SRGBColorSpace;
     this.controls = new CameraControls(camera, gl.domElement); this.controls.smoothTime = 0.22;
     this.controls.draggingSmoothTime = 0.08; this.controls.restThreshold = 0.001;

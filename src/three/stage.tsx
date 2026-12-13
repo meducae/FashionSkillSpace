@@ -56,7 +56,9 @@ export function Stage(props:StageProps) {
   const t=useEngineLabels();
   const fail=(error: ViewportError)=>{ setStatus(error.code); props.onError?.(error); };
   const split=props.compare?.mode==="split" && !props.preview ? clampUnit(props.compare.split ?? .5) : null;
-  return <div className={[css.host,props.className].filter(Boolean).join(" ")} style={{backgroundColor:props.state.presentation.background}}>
+  const background=(props.preview?.state ?? (props.compare?.mode==="toggle" && props.compare.showing==="before" ? props.compare.before : props.state)).presentation.background;
+  const carbon=background.toLowerCase()==="#1e2227" || (props.compare?.mode==="split" && props.compare.before.presentation.background.toLowerCase()==="#1e2227");
+  return <div data-surface={carbon ? "atelier" : undefined} className={[css.host,carbon && css.carbon,props.className].filter(Boolean).join(" ")} style={{backgroundColor:carbon ? "var(--a-viewport)" : background}}>
     <WebGLBoundary key={epoch} fail={fail}>
       <Canvas frameloop="demand" dpr={[1,1.75]} gl={{antialias:true,alpha:true,toneMapping:NeutralToneMapping,outputColorSpace:SRGBColorSpace}}
         camera={{fov:32,position:[0,0,3]}}>

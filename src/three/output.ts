@@ -29,7 +29,7 @@ export async function captureLook(gl: WebGLRenderer, look: Look, opts: Parameter
     look.scene.background = null; gl.setClearColor(0, 0); gl.setScissorTest(false);
     look.studioLight(); gl.toneMappingExposure = 1;
     rims.forEach(([u]) => { u.value = 0; });
-    look.shadow.mesh.visible = opts.background !== "transparent";
+    look.shadow.mesh.visible = true;
     for (const view of opts.views ?? lookbookViews) {
       const pose = frameView(look.bounds, view);
       camera.position.fromArray(pose.position); camera.lookAt(...pose.target); camera.updateMatrixWorld();
@@ -43,7 +43,7 @@ export async function captureLook(gl: WebGLRenderer, look: Look, opts: Parameter
       for (let y = 0; y < size; y++) img.data.set(data.subarray(y*size*4,(y+1)*size*4), (size-1-y)*size*4);
       ctx.putImageData(img, 0, 0);
       if (opts.background !== "transparent") {
-        ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "#e3e0d9"; ctx.fillRect(0,0,size,size);
+        ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "#1e2227"; ctx.fillRect(0,0,size,size);
       }
       results.push(new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve({ view, blob, width:size, height:size }) : reject(new Error("PNG encoding failed")), "image/png")));
     }
