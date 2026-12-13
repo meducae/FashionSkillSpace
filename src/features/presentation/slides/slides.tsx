@@ -459,7 +459,7 @@ export function CloseSlide({ data }: SlideProps) {
           {second}
         </Second>
       </h2>
-      <div className="absolute top-[6cqw] right-[4.2cqw] flex w-[22cqw] flex-col items-center text-center">
+      <div className="absolute top-[6cqw] right-[4.2cqw] flex w-[30cqw] flex-col items-center text-center">
         {data.qrSvg && data.url ? (
           <>
             <div
@@ -471,7 +471,7 @@ export function CloseSlide({ data }: SlideProps) {
             />
             <p className="mt-[1.2cqw] text-[1.15cqw] text-ink">{t("s7.scan")}</p>
             <Second className="text-[0.95cqw]">{r("s7.scan")}</Second>
-            <p className="mt-[0.6cqw] text-[1.3cqw] font-medium text-ink">{data.url.replace(/^https?:\/\//, "")}</p>
+            <p className="mt-[0.6cqw] text-[1.15cqw] font-medium whitespace-nowrap text-ink">{data.url.replace(/^https?:\/\//, "")}</p>
           </>
         ) : (
           <p className="text-[1.1cqw] text-ink-3">{t("s7.noUrl")}</p>

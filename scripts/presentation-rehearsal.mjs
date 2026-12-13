@@ -3,7 +3,7 @@
 // WRITES to the target (a version, a sign-off, an approval), so run it on the live demo and then restore the
 // starting state: scripts/lead-live-demo.sh reset.
 // Usage: node scripts/presentation-rehearsal.mjs <baseUrl> [outDir=deliverables]
-import { mkdirSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, renameSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 
@@ -13,6 +13,27 @@ if (!base) {
   process.exit(2);
 }
 mkdirSync(outDir, { recursive: true });
+
+// Every label comes from the product's own messages, so the rehearsal clicks exactly what the presenter sees.
+// The stage runs in Uzbek (/demo/step/start sets it); REHEARSAL_LOCALE=en|ru also works.
+const LOCALE = process.env.REHEARSAL_LOCALE ?? "uz";
+const MSG = Object.fromEntries(
+  readdirSync(`messages/${LOCALE}`)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => [f.slice(0, -5), JSON.parse(readFileSync(`messages/${LOCALE}/${f}`, "utf8"))]),
+);
+/** "ns:dotted.path" → the message, with {params} filled in (plain placeholders only). */
+function L(ref, params = {}) {
+  const [ns, path] = ref.split(":");
+  const text = path.split(".").reduce((o, k) => o?.[k], MSG[ns]);
+  if (typeof text !== "string") throw new Error(`missing message ${ref} (${LOCALE})`);
+  return text.replace(/\{(\w+)\}/g, (_, k) => (k in params ? String(params[k]) : `{${k}}`));
+}
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** A message as a regex; unfilled {params} match anything. */
+const RX = (ref, params = {}, anchor = true) =>
+  new RegExp((anchor ? "^" : "") + esc(L(ref, params)).replace(/\\\{\w+\\\}/g, ".*"));
+const step = (slug) => L(`presentation:demo.steps.${slug}.label`);
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
 const ctx = await browser.newContext({
   viewport: { width: 1920, height: 1080 },
@@ -34,9 +55,10 @@ const mark = (label) => {
   console.log(`${at().padStart(6)} s  ${label}`);
 };
 const pause = (ms) => page.waitForTimeout(ms);
-const rail = (name) => page.getByRole("navigation", { name: "Demo path" }).getByRole("link", { name });
+const rail = (name) => page.getByRole("navigation", { name: L("presentation:rail.label") }).getByRole("link", { name });
+const railNext = (slug) => rail(RX("presentation:rail.next", { step: step(slug) }));
 
-async function step(label, fn) {
+async function stage(label, fn) {
   try {
     await fn();
     mark(label);
@@ -49,130 +71,130 @@ async function step(label, fn) {
 }
 
 async function pickColour(part, swatch) {
-  await page.getByRole("grid", { name: "Parts" }).getByRole("row", { name: new RegExp(part) }).first().click();
+  await page.getByRole("grid", { name: L("workspace:parts.title") }).getByRole("row", { name: new RegExp(esc(L(`workspace:partNames.${part}`))) }).first().click();
   await pause(700);
-  await page.getByRole("button", { name: /^Colour #/ }).first().click();
-  await page.getByRole("listbox", { name: "Palette" }).getByRole("option", { name: swatch }).click();
+  await page.getByRole("button", { name: new RegExp(`^${esc(L("workspace:inspector.colour"))} #`) }).first().click();
+  await page.getByRole("listbox", { name: L("ui:color.palette") }).getByRole("option", { name: swatch }).click();
   await pause(500);
   await page.keyboard.press("Escape");
   await pause(700);
 }
 
 try {
-  await step("slide 1 (signed in as the designer)", async () => {
+  await stage("slide 1 (signed in as the designer)", async () => {
     await page.goto(`${base}/demo/step/start`, { waitUntil: "networkidle" });
     await pause(5000);
   });
   for (const n of [2, 3, 4]) {
-    await step(`slide ${n}`, async () => {
+    await stage(`slide ${n}`, async () => {
       await page.keyboard.press("ArrowRight");
       await pause(n === 4 ? 5000 : 3000);
     });
   }
   demoStart = Date.now();
-  await step("0 · open the brief", async () => {
-    await page.getByRole("link", { name: /Open the brief/ }).click();
+  await stage("0 · open the brief", async () => {
+    await page.getByRole("link", { name: RX("presentation:s4.enter", {}, false) }).click();
     await page.waitForURL(/\/briefs\//, { timeout: 30_000 });
     await pause(2500);
   });
-  await step("1 · inspect the brief", async () => {
+  await stage("1 · inspect the brief", async () => {
     for (let i = 0; i < 3; i++) {
       await page.mouse.wheel(0, 700);
       await pause(1600);
     }
   });
-  await step("2 · the team", async () => {
-    await rail(/^Next: The team/).click();
+  await stage("2 · the team", async () => {
+    await railNext("team").click();
     await page.waitForURL(/\/projects\/[^/]+$/, { timeout: 30_000 });
     await pause(3500);
   });
-  await step("3 · the 3D studio", async () => {
-    await rail(/^Next: The 3D studio/).click();
+  await stage("3 · the 3D studio", async () => {
+    await railNext("studio").click();
     await page.waitForURL(/\/atelier\//, { timeout: 30_000 });
-    await page.getByRole("button", { name: "Save version", exact: true }).waitFor({ timeout: 60_000 });
+    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
     await pause(5000);
   });
-  await step("4 · AI review of V3 started (real run, runs while we work)", async () => {
-    await page.getByRole("tab", { name: "AI" }).click();
-    await page.getByRole("tabpanel", { name: "AI" }).getByRole("button", { name: "Review V3" }).click({ timeout: 30_000 });
+  await stage("4 · AI review of V3 started (real run, runs while we work)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.composer.send", { number: 3 }) }).click({ timeout: 30_000 });
     await pause(1500);
   });
-  await step("5 · the collar note", async () => {
-    await page.getByRole("tab", { name: /^Notes/ }).click();
+  await stage("5 · the collar note", async () => {
+    await page.getByRole("tab", { name: RX("workspace:tabs.notes") }).click();
     await pause(2500);
-    await page.getByRole("tab", { name: "Inspector" }).click();
+    await page.getByRole("tab", { name: L("workspace:tabs.inspector") }).click();
     await pause(500);
   });
-  await step("6 · collar → Brick terracotta", () => pickColour("Collar", "Brick terracotta"));
-  await step("7 · buttons → Mosaic teal", () => pickColour("Buttons", "Mosaic teal"));
-  await step("8 · AI review result for V3 (read before saving)", async () => {
-    await page.getByRole("tab", { name: "AI" }).click();
+  await stage("6 · collar → Brick terracotta", () => pickColour("collar", "Brick terracotta"));
+  await stage("7 · buttons → Mosaic teal", () => pickColour("buttons", "Mosaic teal"));
+  await stage("8 · AI review result for V3 (read before saving)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
     // The review is done when its proposals are on screen (each can be compared in 3D); the disclaimer is static.
-    await page.getByRole("tabpanel", { name: "AI" }).getByRole("button", { name: "Compare in 3D" }).first().waitFor({ timeout: 240_000 });
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
     await pause(4000);
   });
   let savedNumber = 0;
-  await step("9 · save V6 with the AI-drafted note (real run)", async () => {
-    await page.getByRole("button", { name: "Save version", exact: true }).click();
+  await stage("9 · save V6 with the AI-drafted note (real run)", async () => {
+    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Draft the note with AI" }).click();
-    await dialog.getByRole("button", { name: "Use this draft" }).click({ timeout: 120_000 });
+    await dialog.getByRole("button", { name: L("ai:note.draft") }).click();
+    await dialog.getByRole("button", { name: L("ai:note.use") }).click({ timeout: 120_000 });
     await pause(1200);
-    const save = dialog.getByRole("button", { name: /^Save V\d+$/ });
-    savedNumber = Number((await save.innerText()).replace(/\D/g, ""));
+    const save = dialog.getByRole("button", { name: RX("workspace:save.submit") });
+    savedNumber = Number((await save.innerText()).match(/\d+/)?.[0] ?? 0);
     await save.click();
     await dialog.waitFor({ state: "hidden", timeout: 90_000 });
     await pause(1500);
   });
-  await step(`10 · compare V3 → V${savedNumber}`, async () => {
+  await stage(`10 · compare V3 → V${savedNumber}`, async () => {
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: /^V3 by / }).click({ modifiers: ["Shift"] });
-    await page.getByRole("button", { name: new RegExp(`^V${savedNumber} by `) }).click({ modifiers: ["Shift"] });
+    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 3 }) }).click({ modifiers: ["Shift"] });
+    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click({ modifiers: ["Shift"] });
     await pause(5000);
   });
-  await step("11 · request sign-off", async () => {
+  await stage("11 · request sign-off", async () => {
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Request sign-off", exact: true }).first().click();
+    await page.getByRole("button", { name: L("workspace:actions.requestSignoff"), exact: true }).first().click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Request sign-off", exact: true }).click();
+    await dialog.getByRole("button", { name: L("workspace:signoff.submit"), exact: true }).click();
     await dialog.waitFor({ state: "hidden", timeout: 30_000 });
     await pause(1500);
   });
-  await step("12 · the art director's sign-off", async () => {
-    await rail(/^Next: The sign-off/).click();
+  await stage("12 · the art director's sign-off", async () => {
+    await railNext("signoff").click();
     await page.waitForURL(/\/reviews\//, { timeout: 30_000 });
     await pause(3000);
-    const scores = page.getByRole("radiogroup", { name: /^Score for / });
+    const scores = page.getByRole("radiogroup", { name: RX("review:decision.scoreFor") });
     const count = await scores.count();
     for (let i = 0; i < count; i++) {
-      await scores.nth(i).getByRole("radio", { name: i === 1 ? "5 of 5" : "4 of 5" }).check({ force: true });
+      await scores.nth(i).getByRole("radio", { name: L("review:decision.scoreLabel", { score: i === 1 ? 5 : 4, max: 5 }) }).check({ force: true });
       await pause(400);
     }
-    await page.getByRole("textbox", { name: "Summary" }).fill("Tonal collar fixes the neck. Approved.");
+    await page.getByRole("textbox", { name: L("review:decision.summary") }).fill(LOCALE === "uz" ? "Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi." : "Tonal collar fixes the neck. Approved.");
     await pause(800);
-    await page.getByRole("button", { name: "Approve" }).click();
-    await page.getByText(/Evidence recorded/i).first().waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: L("review:decision.approve") }).click();
+    await page.getByText(L("review:evidence.title")).first().waitFor({ timeout: 30_000 });
     await pause(3500);
   });
-  await step("13 · the designer's Folio", async () => {
-    await rail(/^Next: The Folio/).click();
+  await stage("13 · the designer's Folio", async () => {
+    await railNext("folio").click();
     await page.waitForURL(/\/u\//, { timeout: 30_000 });
     await pause(2500);
     await page.mouse.wheel(0, 900);
     await pause(3000);
   });
-  await step("14 · the house's talent discovery", async () => {
-    await rail(/^Next: Talent discovery/).click();
+  await stage("14 · the house's talent discovery", async () => {
+    await railNext("talent").click();
     await page.waitForURL(/\/studio\/talent/, { timeout: 30_000 });
     await pause(4500);
   });
-  await step("15 · back to the presentation (slide 5)", async () => {
-    await rail(/^Presentation/).click();
+  await stage("15 · back to the presentation (slide 5)", async () => {
+    await rail(RX("presentation:rail.back")).click();
     await page.waitForURL(/\/presentation/, { timeout: 30_000 });
     await pause(7000);
   });
   const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
-  console.log("slide 5:", /Recorded live in this demo/.test(text) ? "LIVE record shown" : "seed fallback shown", "·", text.slice(0, 220));
+  console.log("slide 5:", text.includes(L("presentation:s5.live", { time: "" }).trim().split(" ·")[0]) ? "LIVE record shown" : "seed fallback shown", "·", text.slice(0, 220));
 } finally {
   const video = page.video();
   await ctx.close();
