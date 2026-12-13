@@ -4,13 +4,13 @@ import "server-only";
  * sees only what they may see. The demo steps sign the presenter in as a team member of the flagship project, so the
  * flagship piece and its newest sign-off are visible on stage. Anyone else gets public seeded work, labelled as such.
  */
-import { renderSVG } from "uqr";
 import type { StateChange } from "@/contracts/design-state";
 import type { EvidenceDTO, ReviewDTO, VersionSummary } from "@/contracts/domain";
 import type { SkillId } from "@/contracts/skills";
 import { compareVersions, getDesign, getProjectDetail, getReview, getVersionDetail, listDesignReviews } from "@/server/queries";
 import type { PresentationData, PresentationGarment, PresentationProof, ProofChange, ProofSide } from "../types";
 import { FLAGSHIP } from "../flagship";
+import { designedQrSvg } from "./qr";
 
 /** Seeded ids are readable slugs (r-…); reviews made in the running product get generated ids (rev_…, src/lib/ids). */
 const isSeedId = (id: string) => /^[a-z]+-/.test(id);
@@ -133,7 +133,6 @@ function presentationUrl(): string | null {
 export async function loadPresentation(): Promise<PresentationData> {
   const [garment, proof] = await Promise.all([loadGarment(), loadProof()]);
   const url = presentationUrl();
-  const qrSvg = url ? renderSVG(url, { ecc: "M", border: 2, whiteColor: "#f2efe9", blackColor: "#0b0c0e" }) : null;
-  const team = process.env.PRESENTATION_TEAM?.trim() || null;
-  return { garment, proof, url, qrSvg, team };
+  const qrSvg = url ? designedQrSvg(url) : null;
+  return { garment, proof, url, qrSvg };
 }

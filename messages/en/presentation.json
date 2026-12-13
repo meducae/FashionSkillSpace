@@ -161,5 +161,10 @@
     "next": "Next: {step}",
     "all": "All steps",
     "back": "Presentation"
+  },
+  "team": {
+    "label": "Team",
+    "it": "IT",
+    "fashion": "Fashion"
   }
 }

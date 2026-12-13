@@ -5,10 +5,10 @@
  * each slide (presentation/slides); the shell only swaps them quickly so no time is spent between slides.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { createTranslator, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { cx } from "@/features/shell/editorial";
-import { SLIDES } from "../slides/slides";
+import { SecondaryContext, SLIDES, type Secondary } from "../slides/slides";
 import type { PresentationData } from "../types";
 import styles from "../presentation.module.css";
 import { CHANNEL, indexFromHash, keyAction, parseMessage, SLIDE_COUNT, type DeckMessage } from "./channel";
@@ -36,9 +36,20 @@ function editable(target: EventTarget | null): boolean {
   return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 }
 
-export function Deck({ data }: { data: PresentationData }) {
+/** The deck's second language (D-021: Uzbek leads, Russian follows). Messages hold the "presentation" namespace. */
+export interface SecondLanguage {
+  locale: string;
+  messages: Record<string, unknown>;
+}
+
+export function Deck({ data, secondary }: { data: PresentationData; secondary?: SecondLanguage | null }) {
   const t = useTranslations("presentation.deck");
   const index = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const second = useMemo<Secondary>(() => {
+    if (!secondary) return null;
+    const tr = createTranslator({ locale: secondary.locale, messages: secondary.messages, namespace: "presentation" });
+    return (key, values) => tr(key as never, values as never);
+  }, [secondary]);
 
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -87,6 +98,7 @@ export function Deck({ data }: { data: PresentationData }) {
 
   const Slide = SLIDES[index];
   return (
+    <SecondaryContext.Provider value={second}>
     <main className={styles.viewport} aria-label={t("label")}>
       <div className={cx(styles.stage, "a-grain")}>
         <AnimatePresence initial={false}>
@@ -111,5 +123,6 @@ export function Deck({ data }: { data: PresentationData }) {
         <p className="sr-only">{t("keys")}</p>
       </div>
     </main>
+    </SecondaryContext.Provider>
   );
 }

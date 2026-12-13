@@ -54,6 +54,11 @@
   transform-origin: 50% 50%;
 }
 
+.loopReverse {
+  animation-direction: reverse;
+  animation-duration: 110s;
+}
+
 @keyframes loop-turn {
   to {
     transform: rotate(360deg);
@@ -88,6 +93,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .loop,
+  .loopReverse,
   .live {
     animation: none;
   }

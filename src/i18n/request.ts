@@ -13,7 +13,8 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, negotiateLocale, type AppLocal
 type Messages = Record<string, unknown>;
 const cache = new Map<AppLocale, Messages>();
 
-async function loadMessages(locale: AppLocale): Promise<Messages> {
+/** Also used by pages that render a fixed locale (the bilingual uz + ru presentation, D-021). */
+export async function loadMessages(locale: AppLocale): Promise<Messages> {
   if (process.env.NODE_ENV === "production" && cache.has(locale)) return cache.get(locale)!;
   const dir = path.join(process.cwd(), "messages", locale);
   const messages: Messages = {};

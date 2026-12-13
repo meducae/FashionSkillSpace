@@ -12,6 +12,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO_PATH_COOKIE, DEMO_STEPS, FLAGSHIP, isDemoStep, type DemoStepSlug } from "@/features/presentation/flagship";
+import { LOCALE_COOKIE } from "@/i18n/config";
 import { clientAddress } from "@/server/auth/rate-limit";
 import { setSessionCookie } from "@/server/auth/viewer";
 import { getContext, type Ctx } from "@/server/context";
@@ -72,7 +73,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ step: st
   if (failed) redirect(`/demo?error=${encodeURIComponent(failed)}`);
 
   const onPath = step !== "start" && step !== "back";
-  (await cookies()).set(DEMO_PATH_COOKIE, onPath ? "1" : "", {
+  const jar = await cookies();
+  // The presentation is given in Uzbek (founder's decision), so the product on stage opens in Uzbek too.
+  if (step === "start") jar.set(LOCALE_COOKIE, "uz", { path: "/", sameSite: "lax", maxAge: 365 * 24 * 60 * 60 });
+  jar.set(DEMO_PATH_COOKIE, onPath ? "1" : "", {
     path: "/",
     sameSite: "lax",
     httpOnly: false,

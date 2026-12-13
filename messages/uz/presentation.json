@@ -161,5 +161,10 @@
     "next": "Keyingi: {step}",
     "all": "Barcha qadamlar",
     "back": "Taqdimot"
+  },
+  "team": {
+    "label": "Jamoa",
+    "it": "IT yoʻnalishi",
+    "fashion": "Moda yoʻnalishi"
   }
 }

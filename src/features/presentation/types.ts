@@ -55,7 +55,6 @@ export interface PresentationData {
   proof: PresentationProof | null;
   /** The public address on the closing slide and in its QR code (PRESENTATION_URL, else SITE_URL). */
   url: string | null;
+  /** The designed QR code for `url` (server/qr.ts), or null when no public address is configured. */
   qrSvg: string | null;
-  /** Team line on the closing slide (PRESENTATION_TEAM); omitted when not configured. */
-  team: string | null;
 }
