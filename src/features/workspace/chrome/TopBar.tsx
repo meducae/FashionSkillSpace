@@ -159,14 +159,16 @@ function AiRun() {
   return <AiRunIndicator runId={runId} onOpen={() => actions.setRightTab("ai")} />;
 }
 
-/** Copy a link to this piece (current lane); export the look as GLB for CLO 3D / Blender / Browzwear. */
-function ShareMenu() {
+/** The rare things, in one menu: copy a link to this piece (current lane), export for CLO 3D / Blender / Browzwear,
+ * keyboard shortcuts. */
+function MoreMenu() {
   const t = useTranslations("workspace");
   const { store, actions } = useWorkspace();
   return (
     <MenuTrigger>
-      <IconButton label={t("actions.share")} icon={<WsIcon name="externalLink" />} variant="quiet" tooltipPlacement="bottom" />
+      <IconButton label={t("tools.more")} icon={<WsIcon name="more" />} variant="quiet" tooltipPlacement="bottom" />
       <Menu
+        placement="bottom end"
         onAction={async (key) => {
           if (key === "link") {
             const url = new URL(window.location.href);
@@ -180,6 +182,7 @@ function ShareMenu() {
               toast({ title: t("share.copyFailed"), description: url.toString(), tone: "danger" });
             }
           } else if (key === "glb") void actions.exportGlb();
+          else if (key === "shortcuts") actions.openDialog({ kind: "shortcuts" });
         }}
       >
         <MenuItem id="link" icon={<WsIcon name="externalLink" />}>
@@ -187,6 +190,10 @@ function ShareMenu() {
         </MenuItem>
         <MenuItem id="glb" icon={<WsIcon name="export" />}>
           {t("actions.exportGlb")}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem id="shortcuts" icon={<WsIcon name="keyboard" />} shortcut={SHORTCUT_SPEC.help}>
+          {t("actions.shortcuts")}
         </MenuItem>
       </Menu>
     </MenuTrigger>
@@ -223,13 +230,10 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
       <div className="flex-1" />
 
       <Presence users={presence} />
+      <RoleSummary />
+      <AiRun />
       <MoreMenu />
       <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-      <AiRun />
-      {AI_AVAILABLE && (
-        <IconButton label={t("tabs.ai")} icon={<WsIcon name="ai" />} variant="quiet" tooltipPlacement="bottom" onPress={() => actions.setRightTab("ai")} />
-      )}
-      <ShareMenu />
       {caps.has("review.request") &&
         (pendingReview ? (
           <Link
@@ -265,25 +269,6 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
         </span>
       )}
     </header>
-  );
-}
-
-/** Less frequent things: your role in the project, keyboard shortcuts. */
-function MoreMenu() {
-  const t = useTranslations("workspace");
-  const { actions } = useWorkspace();
-  return (
-    <>
-      <RoleSummary />
-      <IconButton
-        label={t("actions.shortcuts")}
-        icon={<WsIcon name="keyboard" />}
-        shortcut={SHORTCUT_SPEC.help}
-        size="sm"
-        variant="quiet"
-        onPress={() => actions.openDialog({ kind: "shortcuts" })}
-      />
-    </>
   );
 }
 

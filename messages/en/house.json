@@ -21,7 +21,7 @@
       "error": "Work could not be loaded."
     },
     "team": {
-      "title": "Who signs off for {house}",
+      "title": "Who approves for {house}",
       "empty": "The team is not listed yet.",
       "lede": "Approvals by these people count as house-verified evidence."
     },
@@ -75,7 +75,8 @@
       "manage": "Review submissions",
       "yourProject": "Open your project",
       "draft": "This brief is a draft. Only its house can see it.",
-      "houseRep": "You represent this house."
+      "houseRep": "You represent this house.",
+      "createGarment": "Create a garment for this brief"
     },
     "teams": {
       "title": "Participating teams",

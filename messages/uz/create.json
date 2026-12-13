@@ -12,11 +12,13 @@
     "title": "Kiyimni tanlang",
     "parts": "{count, plural, one {Bezatiladigan # qism} other {Bezatiladigan # qism}}",
     "own": "Oʻz 3D kiyim faylingiz bormi? CLO 3D, Marvelous Designer yoki Blender dasturidan .glb faylni loyihaga yuklang.",
-    "empty": "Kiyimlar kutubxonasi hozir bu serverda mavjud emas."
+    "empty": "Kiyimlar kutubxonasi hozir bu serverda mavjud emas.",
+    "ownLink": "Loyihaga yuklash",
+    "ownLinkProject": "«{project}» loyihasiga yuklash"
   },
   "style": {
-    "title": "Bezang",
-    "hint": "Kiyimdagi qismni bosing yoki shu yerdan tanlang.",
+    "title": "Mato va ranglarni tanlang",
+    "hint": "Kiyimdagi qismni yoki shu yerdan tanlang.",
     "parts": "Qism",
     "whole": "Butun kiyim",
     "fabric": "Mato",
@@ -27,7 +29,8 @@
     "accessories": "Aksessuarlar",
     "add": "{name} qoʻshish",
     "remove": "{name} olib tashlash",
-    "startOver": "Boshidan boshlash"
+    "startOver": "Boshidan boshlash",
+    "plain": "Rang koʻrinishi uchun silliq poplin."
   },
   "save": {
     "title": "Saqlang",
@@ -38,7 +41,8 @@
     "honesty": "ATELIER 3D bazaviy modeli asosida: matolaringiz va ranglaringiz qoʻllangan. Studiya aynan shu kiyim bilan, uning birinchi versiyasi sifatida ochiladi.",
     "create": "3D kiyimni yaratish",
     "signin": "Saqlash uchun kiring",
-    "signinHint": "Siz kirguningizcha kiyimingiz shu yerda turadi."
+    "signinHint": "Siz kirguningizcha kiyimingiz shu yerda turadi.",
+    "namePlaceholder": "Kiyimga nom bering"
   },
   "next": "Keyingi: {step}",
   "back": "Orqaga",
@@ -54,7 +58,7 @@
     "unknown": "Nimadir xato ketdi. Kiyimingiz joyida — qayta urinib koʻring."
   },
   "viewer": {
-    "hint": "Aylantirish uchun torting · Bezash uchun qismni bosing",
+    "hint": "Aylantirish uchun torting · Qismni tanlang va bezang",
     "loading": "3D model yuklanmoqda…",
     "unavailable": "Bu brauzerda 3D mavjud emas. Mato va ranglarni baribir tanlashingiz mumkin."
   },
@@ -73,5 +77,10 @@
   "defaults": {
     "project": "Mening birinchi kolleksiyam"
   },
-  "credit": "Kiyim konstruktorida boshlangan"
+  "credit": "Kiyim konstruktorida boshlangan",
+  "types": {
+    "shirt": "Rubashka",
+    "trousers": "Shim",
+    "dress": "Koʻylak"
+  }
 }

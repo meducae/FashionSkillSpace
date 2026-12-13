@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { IconButton } from "@/ui";
+import { BottomSheet, IconButton } from "@/ui";
 import { canEditScope } from "../controller";
 import { shallowEqual, useStore } from "../state/store";
 import type { MobileSheet } from "../state/workspace";
@@ -19,7 +19,6 @@ import { WorkspaceDialogs } from "../dialogs/WorkspaceDialogs";
 import { NotesPanel } from "../panels/NotesPanel";
 import { AiPanel } from "../panels/RightPanel";
 import { AI_AVAILABLE } from "../integrations/ai";
-import { BottomSheet } from "./Sheet";
 import { MobileTopBar } from "./MobileTopBar";
 import { MobileEdit } from "./MobileEdit";
 import { MobileVersions } from "./MobileVersions";
@@ -87,7 +86,8 @@ function BottomBar() {
               <button
                 type="button"
                 aria-expanded={active}
-                onClick={() => actions.setSheet(active ? null : tool.id)}
+                // The Creative Director needs room for its card and composer; the others start at peek, garment in view.
+                onClick={() => actions.setSheet(active ? null : tool.id, tool.id === "ai" ? MODAL_FROM : 0)}
                 className={
                   "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-ui-xs leading-none outline-none " +
                   "transition-colors duration-(--a-dur-1) focus-visible:ring-2 focus-visible:ring-focus " +
@@ -114,7 +114,6 @@ function BottomBar() {
 }
 
 export function MobileStudio() {
-  const t = useTranslations("workspace");
   const { store, actions } = useWorkspace();
   const { sheet, sheetSnap, mode, pendingPin, anchorRequest, selectedPartId, activeNoteId, rightTab } = useStore(
     store,
@@ -181,6 +180,8 @@ export function MobileStudio() {
           <StageControls />
         </div>
         <BottomSheet
+          portal={false}
+          safeArea={false}
           isOpen={sheet !== null}
           onOpenChange={(open) => {
             if (!open) actions.setSheet(null);
@@ -190,13 +191,16 @@ export function MobileStudio() {
           onSnapChange={(i) => store.set({ sheetSnap: i })}
           modalFromSnap={MODAL_FROM}
           title={sheet ? <SheetTitle sheet={sheet} /> : undefined}
-          aria-label={t("mobile.tools")}
           onHeightChange={onHeightChange}
         >
           {sheet === "edit" && <MobileEdit />}
-          {sheet === "notes" && <NotesPanel />}
+          {sheet === "notes" && (
+            <div className="-mx-3 flex flex-col">
+              <NotesPanel />
+            </div>
+          )}
           {sheet === "versions" && <MobileVersions />}
-          {sheet === "ai" && AI_AVAILABLE && <AiPanel />}
+          {sheet === "ai" && AI_AVAILABLE && <AiPanel embedded />}
         </BottomSheet>
       </div>
       <BottomBar />

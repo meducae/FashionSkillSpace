@@ -87,7 +87,8 @@
     "failed": "The decision was not recorded. Try again.",
     "forbidden": "Your role cannot approve work here.",
     "waiting": "Waiting for {names}.",
-    "waitingYou": "You requested this review; it waits for the reviewers."
+    "waitingYou": "You requested this review; it waits for the reviewers.",
+    "jump": "Approve or ask for changes"
   },
   "evidence": {
     "title": "Evidence recorded",

@@ -6,12 +6,10 @@ import { useDates } from "../ui/dates";
 import type { Selection } from "react-aria-components";
 import { Button, GridList, GridListItem, IconButton, PanelSection, PropertyList, PropertyRow } from "@/ui";
 import { modifiedPartIds, resolvePart } from "../data/parts";
-import { setPartVisible } from "../state/edits";
 import { shallowEqual, useStore } from "../state/store";
 import { cx } from "@/ui/cx";
 import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
-import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
 import { useGarmentReportText } from "../dialogs/GarmentDialog";
 
@@ -34,7 +32,6 @@ export function PartsPanel() {
   const modified = useMemo(() => (viewing ? new Set<string>() : modifiedPartIds(shown, base)), [shown, base, viewing]);
   const parts = lookups.parts;
   const manifest = boot.baseAsset.manifest;
-  const canEdit = canEditScope(caps, "part") && !viewing;
 
   const canUpdateGarment = caps.has("design.version") && caps.has("asset.import") && !boot.isFixture;
 
@@ -87,15 +84,6 @@ export function PartsPanel() {
                   </span>
                   {modified.has(part.id) && (
                     <span className="size-1.5 shrink-0 rounded-pill bg-ink-2" role="img" aria-label={t("parts.modified")} title={t("parts.modified")} />
-                  )}
-                  {canEdit && (
-                    <IconButton
-                      size="xs"
-                      variant="quiet"
-                      label={r.visible ? t("parts.hide", { name: part.name }) : t("parts.show", { name: part.name })}
-                      icon={<WsIcon name={r.visible ? "eye" : "eyeOff"} />}
-                      onPress={() => actions.edit((s) => setPartVisible(s, part.id, !r.visible), undefined, "part")}
-                    />
                   )}
                 </div>
               </GridListItem>

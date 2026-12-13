@@ -329,7 +329,8 @@ test.describe("workspace", () => {
       await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
     }).toPass({ timeout: 30_000 });
     const panel = page.getByRole("tabpanel", { name: "AI" });
-    await panel.getByRole("button", { name: /^Review V\d+$/ }).click({ timeout: 60_000 });
+    const aiRun = (JSON.parse(readFileSync(path.join(ROOT, "messages/en/ai.json"), "utf8")) as { cd: { run: string } }).cd.run;
+    await panel.getByRole("button", { name: new RegExp(`^${aiRun.replace("{number}", "\\d+")}$`) }).click({ timeout: 60_000 });
     // the run is now active (the double answers after FAKE_CODEX_DELAY_MS)
     await page.waitForTimeout(800);
     const box = (await viewport.locator("canvas").boundingBox())!;

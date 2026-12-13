@@ -477,3 +477,89 @@ export function checkDetail(): AiRunDetail {
     people: [],
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Colour story (garment builder)                                      */
+/* ------------------------------------------------------------------ */
+
+export const storyGarment = {
+  id: "shirt-classic",
+  parts: [
+    { id: "p0-body", name: "body", baseColor: null },
+    { id: "p1-collar", name: "collar", baseColor: null },
+    { id: "p2-buttons", name: "buttons", baseColor: "#c08a2e" },
+  ],
+};
+
+export const storyState: DesignState = {
+  ...baseState,
+  base: { assetId: "specimen-shirt", blobHash: HASH },
+  parts: { "p0-body": { material: "linen", color: "#c9bba4" } },
+};
+
+export function storyDetail(): AiRunDetail {
+  const fabric = (id: string, name: string) => [id, { name, thumbnail: `/library/materials/${id}/thumbnail.webp`, color: "#ffffff", tintable: true }] as const;
+  const context: AiContextSummary = {
+    kind: "colour_story",
+    garment: { id: "shirt-classic", name: "Checked button-down shirt" },
+    brief: { id: "specimen-brief", title: "Resort 2028", house: "Maison Aral" },
+    parts: 3,
+    fabrics: 3,
+    colours: 4,
+    partNames: { "p0-body": "Body", "p1-collar": "Collar", "p2-buttons": "Buttons" },
+    fabricInfo: Object.fromEntries([fabric("linen", "Blue linen"), fabric("cotton-poplin", "Stretch poplin"), fabric("wool-herringbone", "Wool herringbone")]),
+    colourInfo: {
+      "brief-1": { hex: "#c9bba4", source: "brief", name: "Concrete sand" },
+      "brief-2": { hex: "#a5533b", source: "brief", name: "Brick terracotta" },
+      "brief-3": { hex: "#4f8f8b", source: "brief", name: "Mosaic teal" },
+      "brief-4": { hex: "#253455", source: "brief", name: "Indigo night" },
+    },
+  };
+  const output = {
+    options: [
+      {
+        id: "o1",
+        name: "Brick beneath sand",
+        reason: "Sand herringbone with a brick poplin collar: warm, quiet, and on the brief's palette.",
+        parts: [
+          { partId: "p0-body", fabricId: "wool-herringbone", colourId: "brief-1" },
+          { partId: "p1-collar", fabricId: "cotton-poplin", colourId: "brief-2" },
+          { partId: "p2-buttons", fabricId: null, colourId: "brief-2" },
+        ],
+      },
+      {
+        id: "o2",
+        name: "Sun-faded mosaic",
+        reason: "Mosaic teal linen, a sand collar to frame it and indigo buttons down the front.",
+        parts: [
+          { partId: "p0-body", fabricId: "linen", colourId: "brief-3" },
+          { partId: "p1-collar", fabricId: "cotton-poplin", colourId: "brief-1" },
+          { partId: "p2-buttons", fabricId: null, colourId: "brief-4" },
+        ],
+      },
+    ],
+  };
+  return {
+    run: runBase({
+      id: "specimen-story-run",
+      kind: "colour_story",
+      projectId: null,
+      designId: null,
+      versionId: null,
+      briefId: "specimen-brief",
+      steps: steps(8)
+        .filter((x) => x.key !== "views")
+        .map((x) =>
+          x.key === "context" ? { ...x, detail: '{"parts":3,"fabrics":14,"colours":16}' } : x.key === "dispatch" ? { ...x, detail: '{"effort":"low"}' } : x,
+        ),
+      output,
+      finishedAt: at(15),
+    }),
+    queuePosition: null,
+    context,
+    proposals: [],
+    pinned: [],
+    retryAt: null,
+    people: [],
+  };
+}

@@ -9,7 +9,8 @@
  * - Default reachability: the steps before the current one (go back, never skip ahead). Pass `isStepReachable`
  *   to allow more.
  * - Container-aware, not viewport-aware: wide, it shows every label; narrow (< 28rem), numbers with only the current
- *   label, still ≥ 44 px targets.
+ *   label, still ≥ 44 px targets. Being a size container (its own width can't come from its content), the nav fills
+ *   its parent's width (`w-full`); `align` places the steps inside it (default centre).
  * - Completed steps show a check; the order is announced ("Step 2 of 3").
  */
 import { useTranslations } from "next-intl";
@@ -32,6 +33,8 @@ export interface StepperProps {
   isStepReachable?: (id: string, index: number) => boolean;
   /** Freeze navigation (e.g. while creating). */
   isDisabled?: boolean;
+  /** Where the steps sit inside the full-width nav. Default "center". */
+  align?: "start" | "center";
   className?: string;
 }
 
@@ -42,6 +45,7 @@ export function Stepper({
   onStepChange,
   isStepReachable,
   isDisabled = false,
+  align = "center",
   className,
 }: StepperProps) {
   const t = useTranslations("ui.stepper");
@@ -50,8 +54,8 @@ export function Stepper({
     steps.findIndex((s) => s.id === current),
   );
   return (
-    <nav aria-label={label} className={cx("@container min-w-0", className)}>
-      <ol className="m-0 flex list-none items-center gap-1 p-0">
+    <nav aria-label={label} className={cx("@container w-full min-w-0", className)}>
+      <ol className={cx("m-0 flex list-none items-center gap-1 p-0", align === "center" ? "justify-center" : "justify-start")}>
         {steps.map((step, i) => {
           const isCurrent = i === currentIndex;
           const isDone = i < currentIndex;

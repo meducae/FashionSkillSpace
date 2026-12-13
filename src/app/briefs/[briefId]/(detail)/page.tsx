@@ -82,7 +82,11 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
       : isBrandRep
         ? { kind: "manage", href: "#submissions" }
         : mine[0]
-          ? { kind: "yourProject", href: routes.project(mine[0].id) }
+          ? {
+              kind: "yourProject",
+              href: routes.project(mine[0].id),
+              createHref: routes.createFrom({ brief: brief.id, project: mine[0].id }),
+            }
           : brief.status !== "open"
             ? { kind: "closed" }
             : !viewer

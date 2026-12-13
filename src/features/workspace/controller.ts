@@ -108,6 +108,8 @@ export function createController(deps: ControllerDeps) {
 
   /** D-020: the version created by a garment update, waiting for the engine to load the new garment to get previews. */
   let garmentPreviewFor: string | null = null;
+  /** Versions whose missing previews this session already tried to capture (once each, success or not). */
+  const previewTried = new Set<string>();
   /** True while the user is still on this version, unchanged, with nothing else on stage. */
   const showingUnchanged = (versionId: string) => {
     const s = store.get();
@@ -553,9 +555,17 @@ export function createController(deps: ControllerDeps) {
      * again before attaching so a capture of something else is never attached.
      */
     async viewportReady() {
-      const versionId = garmentPreviewFor;
-      if (!versionId) return;
+      // The version a garment update just created (D-020); otherwise the version on stage when it has no pictures yet,
+      // e.g. a V1 made in the garment builder (UX v3). Captured once, silently, only while it is shown unchanged.
+      let versionId = garmentPreviewFor;
       garmentPreviewFor = null;
+      if (!versionId) {
+        const baseId = store.get().base?.id ?? null;
+        const summary = baseId ? deps.getBoot().versions.find((v) => v.id === baseId) : null;
+        if (summary && summary.previews.length === 0) versionId = summary.id;
+      }
+      if (!versionId || previewTried.has(versionId)) return;
+      previewTried.add(versionId);
       if (!showingUnchanged(versionId) || (!can("design.version") && !can("scene.present"))) return;
       try {
         const previews = await actions.captureAndUpload();

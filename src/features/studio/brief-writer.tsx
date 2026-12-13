@@ -391,7 +391,7 @@ export function BriefWriter({
         </RadioGroup>
       </Section>
 
-      <section aria-labelledby="publish-title" className="sticky bottom-0 z-20 border-t border-line bg-bg py-4">
+      <section aria-labelledby="publish-title" className="sticky bottom-(--ui-action-bar-offset) z-20 border-t border-line bg-bg py-4">
         <h2 id="publish-title" className="sr-only">
           {t("steps.publish")}
         </h2>

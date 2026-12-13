@@ -1,12 +1,6 @@
 {
   "meta": {
-    "title": "Studiya",
-    "newBrief": "Brif yozish",
-    "talent": "Mutaxassislar"
-  },
-  "nav": {
-    "label": "Studiya",
-    "overview": "Umumiy koʻrinish",
+    "title": "Loyihalar",
     "newBrief": "Brif yozish",
     "talent": "Mutaxassislar"
   },
@@ -226,11 +220,13 @@
     "title": "Yangi loyiha",
     "name": "Nomi",
     "description": "Tavsif",
-    "roles": "Loyihadagi rolingiz",
-    "rolesHint": "Toʻrttagacha tanlang.",
+    "roles": "Rolingiz",
+    "rolesHint": "Rollarni keyinroq «Jamoa» boʻlimida oʻzgartirish mumkin.",
     "create": "Loyiha yaratish",
     "creating": "Yaratilmoqda…",
     "failed": "Loyihani yaratib boʻlmadi. Qayta urinib koʻring.",
-    "cancel": "Bekor qilish"
+    "cancel": "Bekor qilish",
+    "rolesMore": "Yana rol qoʻshish",
+    "rolesLimit": "Toʻrttagacha tanlang. Rollarni keyinroq «Jamoa» boʻlimida oʻzgartirish mumkin."
   }
 }

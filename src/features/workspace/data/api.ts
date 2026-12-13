@@ -5,6 +5,7 @@
  */
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { AnnotationAnchor } from "@/contracts/viewport";
+import type { ReviewerOptionDTO } from "@/contracts/api";
 import type {
   AlternativeKind,
   AlternativeSummary,
@@ -126,6 +127,8 @@ export const api = {
   reopenNote: (noteId: string) => request<NoteDTO>("POST", `/api/notes/${enc(noteId)}/reopen`),
 
   /* sign-off */
+  /** Who may decide a review of this project's work: members with review.decide and, for brief projects, the house. */
+  reviewers: (projectId: string) => request<ReviewerOptionDTO[]>("GET", `/api/projects/${enc(projectId)}/reviewers`),
   requestReview: (
     designId: string,
     input: {

@@ -6,11 +6,16 @@
  *      designer through talent search.
  * Writes data: QA server only. AI runs use the labelled test double.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { EvidenceDTO, ReviewDTO, VersionSummary } from "../src/contracts/domain";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
 import { requiresMutations } from "./support/env";
 import { apiAs, findProject, json, listPersonas, newApi, signInContext, type Persona, type ProjectFixture } from "./support/api";
+
+/** The AI Creative Director's run button, from the messages (renamed by product: follow it, don't hard-code it). */
+const AI_RUN = (JSON.parse(readFileSync(path.join(__dirname, "../messages/en/ai.json"), "utf8")) as { cd: { run: string } }).cd.run;
 
 test.describe.configure({ mode: "serial" });
 
@@ -113,7 +118,7 @@ test("B3 · the AI Creative Director reviews the version against the brief", asy
     await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
   }).toPass({ timeout: 30_000 });
   const panel = page.getByRole("tabpanel", { name: "AI" });
-  await panel.getByRole("button", { name: `Review V${saved.number}` }).click({ timeout: 60_000 });
+  await panel.getByRole("button", { name: AI_RUN.replace("{number}", String(saved.number)) }).click({ timeout: 60_000 });
   await expect(panel.getByText(/Test double — not a real AI answer/)).toBeVisible({ timeout: 120_000 });
   await expect(panel.getByText("Visual review — not a manufacturing or fit validation.")).toBeVisible();
 });

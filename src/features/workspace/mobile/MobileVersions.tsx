@@ -7,7 +7,7 @@
 import { useNow, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { VersionSummary } from "@/contracts/domain";
-import { Avatar, EmptyState, IconButton, Menu, MenuItem, MenuTrigger, StatusTag } from "@/ui";
+import { Avatar, EmptyState, IconButton, Menu, MenuItem, MenuTrigger, StatusTag, ToggleButton, ToggleButtonGroup } from "@/ui";
 import { cx } from "@/ui/cx";
 import { PreviewImage } from "@/features/project/components/PreviewImage";
 import { shallowEqual, useStore } from "../state/store";
@@ -22,6 +22,7 @@ function previewUrl(v: VersionSummary): string | null {
   return p?.url ?? null;
 }
 
+/** Main design and alternatives: the same segmented control as the notes filter; scrolls sideways when they grow. */
 function Alternatives() {
   const t = useTranslations("workspace");
   const { boot, store, actions } = useWorkspace();
@@ -29,24 +30,24 @@ function Alternatives() {
   const alts = boot.design.alternatives.filter((a) => a.kind === "main" || a.status === "open");
   if (alts.length < 2) return null;
   return (
-    <div role="group" aria-label={t("alternatives.switch")} className="flex shrink-0 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none]">
-      {alts.map((alt) => {
-        const active = alt.id === current;
-        return (
-          <button
-            key={alt.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => !active && void actions.switchAlternative(alt.id)}
-            className={cx(
-              "inline-flex h-11 shrink-0 items-center rounded-pill border px-4 text-ui-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-focus",
-              active ? "border-selection bg-selection/10 text-ink" : "border-line text-ink-2 active:bg-surface-2",
-            )}
-          >
+    <div className="-mx-5 shrink-0 overflow-x-auto overscroll-x-contain px-5 pb-3 [scrollbar-width:none]">
+      <ToggleButtonGroup
+        aria-label={t("alternatives.switch")}
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[current]}
+        onSelectionChange={(keys) => {
+          const id = [...keys][0];
+          if (id && id !== current) void actions.switchAlternative(String(id));
+        }}
+        className="w-max"
+      >
+        {alts.map((alt) => (
+          <ToggleButton key={alt.id} id={alt.id} size="md">
             {alt.kind === "main" ? t("alternatives.line") : alt.name}
-          </button>
-        );
-      })}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
     </div>
   );
 }
@@ -73,7 +74,7 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
   );
 
   return (
-    <li className={cx("flex items-center gap-3 px-4 py-2", isViewing && "bg-selection/10")}>
+    <li className={cx("-mx-5 flex items-center gap-3 px-5 py-2", isViewing && "bg-selection/10")}>
       <button
         type="button"
         aria-current={current || isViewing ? "true" : undefined}

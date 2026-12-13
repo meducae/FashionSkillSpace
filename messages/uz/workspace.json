@@ -14,9 +14,9 @@
   },
   "tabs": {
     "parts": "Qismlar",
-    "look": "Obraz",
+    "look": "Aksessuarlar",
     "library": "Kutubxona",
-    "inspector": "Inspektor",
+    "inspector": "Tahrirlash",
     "notes": "Izohlar",
     "ai": "AI"
   },
@@ -92,7 +92,7 @@
   "tools": {
     "label": "Asboblar",
     "modes": "Koʻrinish rejimi",
-    "navigate": "Navigatsiya",
+    "navigate": "Aylantirish va tanlash",
     "annotate": "Izoh qadash",
     "pattern": "Andozalar",
     "compare": "Versiyalarni solishtirish",
@@ -102,7 +102,8 @@
     "materials": "{part} uchun materiallar",
     "lighting": "Yorugʻlik va sahna",
     "focus": "Faqat kiyim",
-    "focusExit": "Panellarni koʻrsatish"
+    "focusExit": "Panellarni koʻrsatish",
+    "more": "Yana"
   },
   "views": {
     "front": "Old tomondan",
@@ -215,7 +216,8 @@
     "unknown": "Aksessuar",
     "hide": "{name} ni yashirish",
     "show": "{name} ni koʻrsatish",
-    "remove": "{name} ni obrazdan olib tashlash"
+    "remove": "{name} ni obrazdan olib tashlash",
+    "doneAdding": "Tayyor"
   },
   "library": {
     "kind": "Kutubxona boʻlimi",
@@ -318,7 +320,9 @@
     "allFabrics": "Barcha matolar ({count})",
     "fewerFabrics": "Kamroq",
     "finishGlossy": "Yaltiroq",
-    "finishMatte": "Xira"
+    "finishMatte": "Xira",
+    "pickPart": "Kiyimning qismiga bosing yoki shu yerda tanlang.",
+    "scene": "Sahna"
   },
   "notes": {
     "filter": "Izohlarni koʻrsatish",
@@ -399,7 +403,9 @@
     "approvedParallelHelp": "Parallel variant sifatida tasdiqlangan. Uni asosiy qilsangiz, joriy asosiy variant almashadi.",
     "noPreviewHelp": "Prevyular versiya studiyada saqlanganda olinadi.",
     "collapse": "Versiyalar shkalasini yigʻish",
-    "expand": "Versiyalar shkalasini yoyish"
+    "expand": "Versiyalar shkalasini yoyish",
+    "allAlternatives": "{count, plural, other {# ta variantni koʻrsatish}}",
+    "currentLaneOnly": "Faqat shuni koʻrsatish"
   },
   "changes": {
     "none": "Oʻzgarishlar yoʻq.",
@@ -445,8 +451,8 @@
     "whatChanged": "Nima oʻzgardi",
     "changeCount": "{count, plural, one {# oʻzgarish} other {# oʻzgarish}} · {parts, plural, one {# hudud} other {# hudud}}",
     "firstVersion": "Kiyimning birinchi versiyasi: uning toʻliq holati yoziladi.",
-    "note": "Dizayn izohi",
-    "noteHelp": "Bu oʻzgarish nega kerak? Taqrizchilar uni «oldin/keyin» yonida oʻqiydi.",
+    "note": "Dizayn izohi (ixtiyoriy)",
+    "noteHelp": "Oʻzgarishlar asosida toʻldirildi. Agar taqrizchiga foydali boʻlsa, sababini qoʻshing.",
     "credits": "Mualliflar",
     "creditsHelp": "Oʻzgarishlar asosida taklif qilingan.",
     "creditRole": "Rol",
@@ -467,7 +473,9 @@
     "failed": "Versiya saqlanmadi.",
     "answers": "Bu versiya javob beradi",
     "answersFailed": "{count, plural, one {# izohni yopib boʻlmadi — uni «Izohlar»da yoping.} other {# izohni yopib boʻlmadi — ularni «Izohlar»da yoping.}}",
-    "noteNeeded": "Saqlash uchun dizayn izohini yozing"
+    "summaryItem": "{part}: {from} → {to}",
+    "summaryItemField": "{part}, {field}: {from} → {to}",
+    "summaryMore": "{count, plural, other {va yana # ta oʻzgarish}}"
   },
   "conflict": {
     "title": "Siz ishlayotganingizda yangi versiya saqlandi",
@@ -577,7 +585,9 @@
     "sent": "V{number} tasdiqlashga yuborildi",
     "open": "Ochish",
     "failed": "Soʻrov yuborilmadi.",
-    "exists": "Bu versiya boʻyicha tasdiqlash allaqachon ochiq."
+    "exists": "Bu versiya boʻyicha tasdiqlash allaqachon ochiq.",
+    "reviewersLoading": "Kim tasdiqlay olishi aniqlanmoqda…",
+    "reviewersFailed": "Taqrizchilar roʻyxati yuklanmadi. Yoping va qayta urinib koʻring."
   },
   "pageError": {
     "title": "Studiya ochilmadi",
@@ -680,9 +690,6 @@
     "annotateHint": "Izoh kerak boʻlgan joyda kiyimga bosing",
     "back": "Orqaga: {project}",
     "more": "Yana",
-    "discard": "Oʻzgarishlarni bekor qilish",
-    "sheetExpand": "Kengaytirish",
-    "sheetCollapse": "Yigʻish",
-    "sheetClose": "Yopish"
+    "discard": "Oʻzgarishlarni bekor qilish"
   }
 }

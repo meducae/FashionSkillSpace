@@ -59,9 +59,13 @@ export function MetaLine({
       {shown.map((item, i) => (
         <Fragment key={i}>
           {i > 0 ? (
-            <span aria-hidden="true" className="px-1.5 text-ink-3">
-              ·
-            </span>
+            <>
+              <span aria-hidden="true" className="px-1.5 text-ink-3">
+                ·
+              </span>
+              {/* A line may break after a separator: items carry no spaces between them (narrow phones, QA 320). */}
+              <wbr />
+            </>
           ) : null}
           {item}
         </Fragment>

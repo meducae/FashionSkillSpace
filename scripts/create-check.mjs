@@ -1,6 +1,7 @@
 // End-to-end check of the garment builder (D-022) through the real UI, as a brand-new account (never a story persona):
 // sign up → /create → choose the shirt → style the collar and body → save into a new project → the studio opens on
 // that piece → its V1 holds exactly the styled state. Usage: node scripts/create-check.mjs <baseUrl> <outDir> [phone]
+// BRIEF=<briefId> starts from /create?brief=<id> and checks the new project joined that brief.
 import { chromium, devices } from "@playwright/test";
 const [base, out, phone] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
@@ -18,7 +19,8 @@ const signup = await page.request.post(`${base}/api/auth/signup`, {
 });
 log("signup", signup.status());
 
-await page.goto(`${base}/create`, { waitUntil: "domcontentloaded" });
+const brief = process.env.BRIEF ?? "";
+await page.goto(`${base}/create${brief ? `?brief=${encodeURIComponent(brief)}` : ""}`, { waitUntil: "domcontentloaded" });
 const click = async (role, name) => {
   for (let i = 0; i < 20; i++) {
     try {
@@ -34,12 +36,16 @@ const click = async (role, name) => {
   throw new Error(`cannot click ${role} "${name}"`);
 };
 await click("button", /Checked button-down shirt/);
-await click("button", "Next: Style");
+// Before hydration a click on the server-rendered button does nothing: retry until stage 2 is current.
+for (let i = 0; i < 20; i++) {
+  await click("button", "Next: Style");
+  if (await page.getByRole("button", { name: "Collar", exact: true }).first().isVisible({ timeout: 1500 }).catch(() => false)) break;
+}
 await click("button", "Collar");
-await click("button", "Wool bouclé");
-await click("button", "Teal");
+await click("option", "Wool bouclé");
+await click("option", "Teal");
 await click("button", "Body");
-await click("button", "Terracotta");
+await click("option", "Terracotta");
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${out}/create-styled${phone ? "-phone" : ""}.png` });
 log("styled");
@@ -62,7 +68,22 @@ console.log("V1 parts:", JSON.stringify(parts));
 console.log("V1 credits:", JSON.stringify(detail.credits));
 const collar = Object.entries(parts).find(([id]) => id.includes("collar"))?.[1];
 const body = Object.entries(parts).find(([id]) => id.includes("body"))?.[1];
-const ok = collar?.material === "wool-boucle" && collar?.color === "#4f8f8b" && body?.color === "#a5533b";
+const front = Object.entries(parts).find(([id]) => id.includes("front-panel"))?.[1];
+const placket = Object.entries(parts).find(([id]) => id.includes("button-detail"))?.[1];
+const linked = front?.color === "#a5533b" && placket?.color === "#a5533b";
+const plain = body?.material === "cotton-poplin" && front?.material === "cotton-poplin";
+console.log(`linked parts follow the body: ${linked} · plain poplin under the colour: ${plain}`);
+let joined = true;
+if (brief) {
+  const projectId = page.url().split("/projects/")[1].split("/")[0];
+  const res = await page.request.get(`${base}/api/projects/${projectId}`);
+  const project = await res.json().catch(() => ({}));
+  const pj = project.project ?? project;
+  const joinedBrief = pj.brief?.id ?? pj.briefId;
+  joined = joinedBrief === brief && pj.visibility === "brief";
+  console.log(`project ${res.status()} brief=${joinedBrief} visibility=${pj.visibility} title=${JSON.stringify(pj.title)}`);
+}
+const ok = collar?.material === "wool-boucle" && collar?.color === "#4f8f8b" && body?.color === "#a5533b" && linked && plain && joined;
 console.log(ok ? "PASS: V1 is exactly the styled garment" : "FAIL: V1 differs from what was styled");
 await browser.close();
 process.exit(ok ? 0 : 1);

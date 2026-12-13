@@ -8,17 +8,25 @@
  *   ]} />
  *
  * - appearance "header" (default): a primary "+ Create" pill opening a menu popover.
- * - appearance "bottom-nav": the bar's centre pill opening an action sheet (BottomSheet) with 56 px rows.
+ * - appearance "bottom-nav": a BottomNav slot (a filled plus pill over the label) opening an action sheet
+ *   (BottomSheet) with 64 px rows.
  * - `href` items navigate (RAC RouterProvider → Next router). `onAction` items (and the menu's `onAction(id)`) run
  *   only after the menu or sheet has closed and focus is back on the Create button, so they can open a dialog whose
  *   focus later returns to Create.
  */
 import { useTranslations } from "next-intl";
-import { Menu as RACMenu, MenuItem as RACMenuItem, MenuTrigger as RACMenuTrigger, type Key } from "react-aria-components";
+import {
+  Button as RACButton,
+  Menu as RACMenu,
+  MenuItem as RACMenuItem,
+  MenuTrigger as RACMenuTrigger,
+  type Key,
+} from "react-aria-components";
 import { useRef, useState, type ReactNode } from "react";
 import { BottomSheet } from "./bottom-sheet";
 import { Button } from "./button";
 import { cx } from "./cx";
+import { focusRing } from "./focus";
 import { Glyph } from "./glyphs";
 import { listRow } from "./list-box";
 import { Popover } from "./popover";
@@ -62,7 +70,7 @@ function Row({ item, large }: { item: CreateMenuItem; large: boolean }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-medium text-ink">{item.label}</span>
         {item.description ? (
-          <span className={cx("text-ink-3", large ? "text-(length:--ui-fs-sm)" : "truncate text-(length:--ui-label-fs)")}>
+          <span className={cx("text-ink-3", large ? "text-(length:--ui-fs-sm)" : "line-clamp-2 text-(length:--ui-label-fs) leading-snug")}>
             {item.description}
           </span>
         ) : null}
@@ -101,17 +109,30 @@ export function CreateMenu({ items, appearance = "header", label, onAction, clas
   if (appearance === "bottom-nav") {
     return (
       <>
-        <Button
+        {/* Same footprint as a BottomNavItem (icon over label); the filled pill makes it the prominent one. */}
+        <RACButton
           ref={triggerRef}
-          variant="primary"
-          icon={<Glyph name="plus" />}
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
           onPress={() => setSheetOpen(true)}
-          className={className}
+          className={cx(
+            "group/create flex h-14 w-full min-w-11 cursor-default flex-col items-center justify-center gap-1 rounded-pill px-0.5",
+            "font-text text-ink transition-[scale] duration-(--a-dur-1) ease-atelier-out data-pressed:scale-95",
+            focusRing,
+            className,
+          )}
         >
-          {text}
-        </Button>
+          <span
+            aria-hidden
+            className={cx(
+              "flex h-8 w-12 items-center justify-center rounded-pill bg-surface-inverse text-ink-inverse",
+              "transition-colors duration-(--a-dur-1) ease-atelier-out group-data-hovered/create:bg-surface-inverse/88",
+            )}
+          >
+            <Glyph name="plus" className="size-5" />
+          </span>
+          <span className="max-w-full truncate text-ui-xs leading-none font-medium tracking-[-0.01em]">{text}</span>
+        </RACButton>
         <BottomSheet
           isOpen={sheetOpen}
           onOpenChange={(open) => {
@@ -156,7 +177,7 @@ export function CreateMenu({ items, appearance = "header", label, onAction, clas
       <Button ref={triggerRef} variant="primary" size="sm" icon={<Glyph name="plus" />} className={className}>
         {text}
       </Button>
-      <Popover placement="bottom end" shape="menu" className="w-[min(340px,calc(100vw-24px))]">
+      <Popover placement="bottom end" shape="menu" className="w-[min(24rem,calc(100vw-24px))]">
         <RACMenu
           aria-label={text}
           items={items}

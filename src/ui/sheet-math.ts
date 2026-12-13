@@ -70,3 +70,47 @@ export function releaseVelocity(samples: readonly { t: number; y: number }[]): n
   const dt = last.t - first.t;
   return dt > 0 ? (first.y - last.y) / dt : 0;
 }
+
+export interface SheetGeometryInput {
+  /** true: fixed over the layout viewport; false: absolute inside `container`. */
+  portal: boolean;
+  /** window.innerHeight (the layout viewport). */
+  layoutHeight: number;
+  /** window.visualViewport, or null where unsupported. */
+  visual: { offsetTop: number; height: number; scale: number } | null;
+  /** The positioned host's client rect (inline sheets). */
+  container?: { top: number; bottom: number; height: number };
+  /** env(safe-area-inset-top) in px. */
+  safeTop: number;
+  /** Space kept above the sheet at its tallest, and the floating gap under it. */
+  topGap: number;
+  gap: number;
+}
+
+export interface SheetGeometry {
+  /** Height snap fractions refer to. */
+  container: number;
+  /** How far the sheet must rise above the container's bottom edge to clear the on-screen keyboard. */
+  inset: number;
+  /** The tallest the sheet may be. */
+  available: number;
+}
+
+/**
+ * Where a bottom sheet may sit. Only the on-screen keyboard (more than 80 px of the layout viewport hidden at the
+ * bottom while not pinch-zoomed) lifts it; an inline container that merely extends below the fold does not.
+ */
+export function sheetGeometry(input: SheetGeometryInput): SheetGeometry {
+  const { portal, layoutHeight, visual, container, safeTop, topGap, gap } = input;
+  const zoomed = !visual || visual.scale > 1.01;
+  const hidden = zoomed ? 0 : layoutHeight - (visual.offsetTop + visual.height);
+  const keyboard = hidden > 80 ? hidden : 0;
+  if (portal || !container) {
+    const inset = keyboard;
+    const room = layoutHeight - inset - Math.max(safeTop, zoomed ? 0 : visual.offsetTop);
+    return { container: Math.round(layoutHeight), inset: Math.round(inset), available: Math.max(0, Math.round(room - topGap - gap)) };
+  }
+  const inset = keyboard ? Math.max(0, Math.min(container.bottom, layoutHeight) - (layoutHeight - keyboard)) : 0;
+  const room = container.height - inset;
+  return { container: Math.round(container.height), inset: Math.round(inset), available: Math.max(0, Math.round(room - topGap - gap)) };
+}

@@ -878,3 +878,107 @@ Code, routes and API names keep their engineering terms. `docs/product/ux-v3-cop
   lists.
 - Keeping "sign-off" in en: it is fashion-native, but "review" is clearer to a student, and ru/uz already use
   approval words.
+
+**D-product-10 · Glossary applied to ai.json and common.json on behalf of absent owners (atelier-product, 13 Dec ~21:00)**
+atelier-ai and atelier-identity are not running in UX v3. At the lead's request, product applied their rows from
+`docs/product/ux-v3-copy.md`:
+- `messages/*/ai.json`: 15 en, 18 ru and 16 uz strings. This covers review instead of sign-off; "a newer version was
+  saved" instead of "the line moved"; Matte, Metallic, Light and Sheen (ru Сияние, uz Tovlanish); the Workroom and
+  Photo studio scene names; "the original look"; and portfolio instead of Folio/Фолио.
+- `messages/*/common.json`: `meta.description`, "3D studio" instead of "3D atelier".
+Keys, ICU arguments and plurals are unchanged; key parity across en/ru/uz was checked, and the uz ʻ/ʼ scan is clean.
+*Rejected:* waiting for the owners, which would leave the AI panel saying "line" and "roughness" next to a studio
+that says "main design" and "Matte".
+
+**D-uipub-10 · UX v3 global navigation and the one Create** (uipub, 13 Dec 2026)
+- **Header (≥ 1024 px):** Discover · Projects · Profile + Create. Houses get Discover · Briefs · Talent · Profile. Signed
+  out: Discover, then Sign in and Create. The locale and the account stay on the right.
+- **Phones and tablets (< 1024 px):** components' BottomNav.
+  - Makers: Discover · Projects · Create · Profile. Houses: Discover · Briefs · Create · Talent · Profile. Signed out:
+    Discover · Create · Sign in.
+  - Hidden on /presentation and /demo.
+  - Pages keep their end clear with --ui-bottom-nav-h; sticky-bottom UI uses --ui-action-bar-offset.
+- **Create:** Garment → /create (everyone), Project → the New project dialog (makers), Brief → /studio/briefs/new (houses).
+  - It runs on components' CreateMenu. With one option (signed out) it is a direct link.
+  - The New project dialog shows only your primary role; the others sit behind "Add more roles".
+- **Studio home (/studio):** it reads as the place the nav names (Projects; houses: Briefs).
+  - The person's name moves to one quiet line under the title.
+  - The Studio sub-nav is gone: Talent and Write a brief are in the nav and in Create.
+  - The account menu keeps only who you are and Sign out.
+- **Entry points to the builder:**
+  - the landing hero and closing band;
+  - the landing's 3D cloth preview hands over garment, fabric and colour;
+  - a brief you have a project on: /create?brief=&project=;
+  - Discover's pieces section;
+  - the Projects page's first action and empty state.
+- **Why:** one entry point per job, places that are always visible on phones, and Briefs/Houses only once (as Discover
+  tabs).
+- **Rejected:**
+  - the full-screen Menu sheet (it hid every place behind a tap);
+  - one nav item per feature (Briefs, Houses, Studio, Folio);
+  - an icon-only Create (first-time users need the word).
+
+**D-components-11 · UX v3 phone primitives and touch sizing** (atelier-components, for D-022)
+- **Decision:**
+  - `BottomSheet` is our own component on RAC `Dialog`, not RAC `Modal`. One sheet can be non-modal at a low snap (the
+    3D canvas above stays usable) and modal from a higher snap (scrim, Tab containment, aria-modal), switching without
+    remounting. It renders inside a positioned container (`portal={false}`) as the mobile studio needs.
+  - Snap, fling, rubber-band and keyboard/safe-area geometry are pure functions with unit tests (`sheet-math.ts`).
+  - Drag only on the handle and header; the body scrolls with `overscroll-behavior: contain`.
+  - `BottomNav` (equal slots, next/link, slides away while the keyboard is open), `CreateMenu` (header popover or
+    bottom-nav action sheet; actions run after close with focus back on Create), `SwatchRail` (RAC ListBox,
+    horizontal, selection follows the arrows), `Stepper`, `ActionBar`.
+  - On `pointer: coarse`, md controls and list rows are 44 px on both densities, choice rows are 44 px, and text
+    inputs are at least 16 px (no iOS focus zoom). Constant `--ui-bottom-nav-h` and `--ui-action-bar-offset` keep
+    pages, sticky bars and toasts clear of the nav without measuring.
+- **Why:**
+  - The brief (§13–§14) asks for an intentional phone experience: sheets, a bottom bar with Create, 44 px targets,
+    no keyboard obstruction and no gesture fights.
+  - RAC Modal is always modal and always portalled.
+- **Alternatives rejected:**
+  - vaul or another sheet library (a new dependency and still modal-only);
+  - dragging from the scrolling body (it fights scrolling);
+  - an invisible hit-slop around small controls (adjacent slops overlap and steal taps);
+  - measuring the nav in JS (layout shift on first paint).
+
+**D-ai-16 · Colour story: AI inside the garment builder, references by id, nothing saved until Create** (atelier-ai, 13 Dec; D-022 · UX brief §11)
+A new small capability, `colour_story` (contract kind + `colourStorySchema`, agreed with the lead), runs at LOW effort
+(90 s timeout). It needs no project or version: the request carries the library garment and its current, unsaved look
+(+ the brief when the builder was started from one). The model gets the parts, the 14 library fabrics and the allowed
+colours (the builder's `BUILDER_COLOURS` + the brief palette as `brief-1…`) and answers with 2–3 options of
+{partId, fabricId|null, colourId|null}, each with a name and ONE line of reasoning. Ids, not hex values, so a model
+can't invent a colour. The validator drops unknown parts, fabrics and colours, duplicates, empty entries and options
+that change nothing or repeat another. It removes a colour from a printed fabric (the engine ignores it). Everything
+removed is listed. The run is private to the requester (an unsaved look in someone's builder), and a second click
+returns the running story. UI (`ColourStorySuggestions`, mounted by the lead above the Fabric rail): swatch cards →
+Preview (the builder renders the look on the live garment and re-applies it on top of further edits) / Keep (applies
+it with the builder's own edit functions; Undo puts the previous look back). Signed out: one line, "Sign in to get AI
+suggestions", keeping the query. Swatches show a tintable fabric as greyscale texture × colour, like the engine
+(library thumbnails are coloured demo renders).
+*Rejected:* a chat box ("ask the AI anything": long generic text, the opposite of §11); hex colours from the model
+(off-palette near-misses); saving a version per suggestion (the piece does not exist yet).
+
+**D-product-11 · Seeded titles follow the glossary (atelier-product, 13 Dec ~21:45)**
+- The six seeded review requests are titled by the look only ("Look 01 — Overshirt", "Evening dress"), not
+  "…: sign-off". Lists then read "Changes requested: Look 01 — Overshirt", next to UI labels that say "review".
+- Brief milestones say "Approval" instead of "Sign-off".
+- The V1 notes drop "as authored" and "on the dress form". Seeded presentations have had no dress form since
+  D-product-7.
+These changes apply to fresh seeds only (QA runs and the lead's final re-sync); `.data/shared` is not touched.
+*Rejected:* keeping "sign-off" in persona-written titles as natural speech: in lists those titles sit beside UI
+labels and read as the old word.
+
+**D-ai-17 · Studio AI panel, compact: one actionable card first, the decision within a phone's peek** (atelier-ai, 13 Dec; UX brief §11, with uiws)
+`CreativeDirectorPanel layout="compact"`, which uiws uses for the phone bottom sheet and the narrow desktop tab. After a
+review, the panel leads with ONE card: the top suggestion (else the top observation). The card is dense: options strip,
+title, then Compare in 3D and Apply / Reject (or "Applied as V{n} · Undo"), then the one-line reason and the before/after
+swatches. Apply sits 237 px below the panel top at 390 px, inside uiws's ~280 px peek. Next come the verdict, the
+model/effort line, the scope line, and "More from this review (N)" for the other suggestions, feedback, scores,
+needs-a-sample and transparency. `onRequestViewport?()` is called before any 3D compare or camera move, so the phone
+sheet drops to peek and the garment is visible. It is not called on decisions. The full layout stays the default.
+*Rejected:* a separate mobile AI component (two UIs to keep honest); hiding the verdict entirely (it is the
+one-sentence why); putting the decision under the reasoning (off-screen at peek).
+*D-ai-17 addendum (13 Dec, identity × uiws):* `embedded` (phones only): inside the sheet that already carries the
+"Creative Director" title, the panel drops its own heading row and sets `--ui-panel-px` to 0, so the content is flush
+on the sheet's padding. The scope line ("A creative review of the look — not a manufacturing or fit check.") stays
+visible, so the limit of what the AI judges is never hidden.

@@ -105,3 +105,12 @@ the note; the real workspace and talent pages, in a headless Chrome of mine, for
 Takeaways: medium-effort tasks finish in 40–73 s with strict-schema acceptance on the first attempt (0 adjusted, 0
 dropped in all five); images add about 3.9k input tokens for three 1024-px views; low-effort change notes take ~12 s.
 No retries were needed and no usage limit was hit.
+
+## Colour story in the garment builder (UX v3, 13 Dec 21:27–21:30, MY server :3004 + .data/atelier-ai, not story data)
+Two real runs of the three allowed, as `nilufar`, clicked in the real `/create` builder in my headless Chrome.
+| run id | target | effort | start→finish | reasoning | tokens in / out | schema adj. | dropped | click → cards (browser) | outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| `air_00mxm255s8sfzd9k20ije2` | shirt-classic, no brief | low | 13.8 s | 10.5 s | 10 782 / 344 | 0 | 0 | 19.9 s (dev server, first compile of the run route) | 2 stories ("Indigo and chalk", "Sand and fired clay") from library fabrics (denim, poplin, linen) and builder colours. Preview on the live 3D garment, Keep, Undo all worked. |
+| `air_00mxm27k4lvuu5ywox85y2` | shirt-classic + brief `b-tashkent-modernism` (TOLA) | low | 14.8 s | 11.4 s | 11 352 / 371 | 0 | 0 | 15.1 s | Both stories built only from the brief's palette ("Concrete sand", "Brick terracotta", "Mosaic teal", "Indigo night") on library fabrics (herringbone, poplin, linen). |
+Takeaway: about 14–15 s at low effort. Most of the input is the CLI's own instructions; our context is ~1.5k tokens. The
+answer is tiny (~350 tokens), so the time is mostly reasoning. Both runs: first-time strict-schema acceptance, nothing dropped.

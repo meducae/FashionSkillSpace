@@ -190,8 +190,39 @@ function autoBriefCheck(context) {
   };
 }
 
+function autoColourStory(context) {
+  const parts = context?.parts ?? [];
+  const look = new Map((context?.currentLook ?? []).map((l) => [l.part, (l.colour ?? "").toLowerCase()]));
+  const colours = context?.colours ?? [];
+  const tintable = (context?.fabrics ?? []).filter((f) => f.tintable);
+  // A colour that differs from the part's current one, so every option really changes the look.
+  const pick = (partId, offset) => {
+    const options = colours.filter((c) => c.hex.toLowerCase() !== look.get(partId));
+    return options.length ? options[offset % options.length].id : null;
+  };
+  const first = parts[0]?.id;
+  const second = parts[1]?.id ?? first;
+  return {
+    options: [
+      {
+        id: "o1",
+        name: `${TD} Story one`,
+        reason: `${TD} Fixed option for automated tests.`,
+        parts: first ? [{ partId: first, fabricId: tintable[0]?.id ?? null, colourId: pick(first, 0) }] : [],
+      },
+      {
+        id: "o2",
+        name: `${TD} Story two`,
+        reason: `${TD} Fixed option for automated tests.`,
+        parts: second ? [{ partId: second, fabricId: null, colourId: pick(second, 3) }] : [],
+      },
+    ],
+  };
+}
+
 function autoAnswer(text, schema) {
   const keys = Object.keys(schema?.properties ?? {});
+  if (keys.length === 1 && keys[0] === "options") return autoColourStory(jsonSection(text, "CONTEXT"));
   if (keys.includes("missing") && keys.includes("items")) return autoBriefCheck(jsonSection(text, "CONTEXT"));
   if (keys.includes("observations")) return autoReview(jsonSection(text, "CONTEXT"));
   if (keys.includes("milestones")) return autoPlan(jsonSection(text, "BRIEF"));

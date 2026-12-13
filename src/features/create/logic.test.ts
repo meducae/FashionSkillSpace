@@ -50,3 +50,57 @@ describe("garment builder logic", () => {
     expect(toggleAccessory(on, shirt, bag, [bag]).accessories).toHaveLength(0);
   });
 });
+
+describe("linked parts and plain fabric", () => {
+  const shirt3 = {
+    ...shirt,
+    manifest: { ...shirt.manifest, parts: [part("p0-body", "body"), part("p3-front-panel", "front-panel"), part("p4-button-detail", "button-detail")] },
+  } as unknown as BuilderGarment;
+
+  it("the body carries its linked parts unless they were styled on their own", async () => {
+    const { withLinked } = await import("./logic");
+    expect(withLinked(shirt3, ["p0-body"], new Set())).toEqual(["p0-body", "p3-front-panel", "p4-button-detail"]);
+    expect(withLinked(shirt3, ["p0-body"], new Set(["p3-front-panel"]))).toEqual(["p0-body", "p4-button-detail"]);
+    expect(withLinked(shirt3, ["p3-front-panel"], new Set())).toEqual(["p3-front-panel"]);
+  });
+
+  it("finds printed original parts that need a plain fabric before a colour", async () => {
+    const { printedOriginals } = await import("./logic");
+    const textured = {
+      ...shirt3,
+      manifest: { ...shirt3.manifest, parts: shirt3.manifest.parts.map((p) => ({ ...p, textures: ["baseColor"] })) },
+    } as unknown as BuilderGarment;
+    const s = withFabric(initialStateFor(textured), ["p3-front-panel"], fabric("linen", true));
+    expect(printedOriginals(textured, s, ["p0-body", "p3-front-panel"])).toEqual(["p0-body"]);
+  });
+});
+
+describe("framing the look", () => {
+  it("frames garment and accessories together, and drops the pose with the last accessory", async () => {
+    const { framingFor } = await import("./logic");
+    const s0 = initialStateFor(shirt);
+    expect(framingFor(shirt, s0, [bag])).toBeUndefined();
+    const s1 = toggleAccessory(s0, shirt, bag, [bag]);
+    const pose = s1.presentation.camera;
+    expect(pose).toBeDefined();
+    // The bag sits to the right of the garment, so the look's centre moves right of the garment's centre.
+    expect(pose!.target[0]).toBeGreaterThan(0);
+    // Every corner of the bag lies inside the 32° frustum seen from the pose.
+    const placed = s1.accessories[0];
+    const [px, py, pz] = pose!.position;
+    const [tx, ty, tz] = pose!.target;
+    const f = [tx - px, ty - py, tz - pz];
+    const fl = Math.hypot(f[0], f[1], f[2]);
+    const slope = Math.tan((32 * Math.PI) / 360);
+    for (const x of [bounds.min[0], bounds.max[0]]) for (const y of [bounds.min[1], bounds.max[1]]) {
+      const c = [placed.transform.position[0] + x, placed.transform.position[1] + y, placed.transform.position[2]];
+      const v = [c[0] - px, c[1] - py, c[2] - pz];
+      const along = (v[0] * f[0] + v[1] * f[1] + v[2] * f[2]) / fl;
+      const off = Math.sqrt(Math.max(0, v[0] ** 2 + v[1] ** 2 + v[2] ** 2 - along ** 2));
+      expect(off / along).toBeLessThan(slope * Math.SQRT2);
+    }
+    const s2 = toggleAccessory(s1, shirt, bag, [bag]);
+    expect(s2.accessories).toHaveLength(0);
+    expect(s2.presentation.camera).toBeUndefined();
+  });
+});

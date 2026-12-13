@@ -1,12 +1,6 @@
 {
   "meta": {
-    "title": "Studio",
-    "newBrief": "Write a brief",
-    "talent": "Talent"
-  },
-  "nav": {
-    "label": "Studio",
-    "overview": "Overview",
+    "title": "Projects",
     "newBrief": "Write a brief",
     "talent": "Talent"
   },
@@ -226,11 +220,13 @@
     "title": "New project",
     "name": "Title",
     "description": "Description",
-    "roles": "Your role in it",
-    "rolesHint": "Choose up to four.",
+    "roles": "Your role",
+    "rolesHint": "You can change roles later in Team.",
     "create": "Create project",
     "creating": "Creating…",
     "failed": "Could not create the project. Please try again.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "rolesMore": "Add more roles",
+    "rolesLimit": "Choose up to four. You can change roles later in Team."
   }
 }

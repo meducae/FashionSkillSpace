@@ -3,9 +3,9 @@
   "nav": {
     "label": "Asosiy navigatsiya",
     "discover": "Kashf etish",
+    "discoverShort": "Kashf",
     "briefs": "Briflar",
     "houses": "Moda uylari",
-    "studio": "Studiya",
     "projects": "Loyihalar",
     "profile": "Profil",
     "talent": "Isteʼdodlar"
@@ -20,16 +20,10 @@
     "brief": "Brif",
     "briefHint": "Dizaynerlarni moda uyingiz brifiga javob berishga chorlang"
   },
-  "menu": {
-    "open": "Menyu",
-    "close": "Yopish",
-    "title": "Navigatsiya"
-  },
   "account": {
     "label": "Hisob menyusi",
     "signIn": "Kirish",
     "join": "Roʻyxatdan oʻtish",
-    "studio": "Studiya",
     "folio": "Mening portfoliom",
     "signOut": "Chiqish",
     "signingOut": "Chiqilmoqda…",
@@ -40,8 +34,7 @@
     "explore": "Kashf etish",
     "credits": "Mualliflar va litsenziyalar",
     "signIn": "Kirish",
-    "join": "Hisob yaratish",
-    "studio": "Studiya"
+    "join": "Hisob yaratish"
   },
   "notFound": {
     "title": "Bu sahifa kolleksiyada yoʻq.",

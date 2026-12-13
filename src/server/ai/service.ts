@@ -27,6 +27,7 @@ import { binaryPresent, clearUsageLimit, codexVersion, loginState, noteUsageLimi
 import { StepLog } from "./steps";
 import { parseStructuredOutput, strictSchemaFor } from "./structured";
 import { briefCheckTask } from "./tasks/brief-check";
+import { colourStoryTask } from "./tasks/colour-story";
 import { changeNoteTask } from "./tasks/change-note";
 import { creativeReviewTask } from "./tasks/creative-review";
 import { projectPlanTask } from "./tasks/project-plan";
@@ -40,6 +41,7 @@ const TASKS: Record<AiRunKind, TaskDefinition<any, any>> = {
   talent_match: talentMatchTask,
   change_note: changeNoteTask,
   brief_check: briefCheckTask,
+  colour_story: colourStoryTask,
 };
 
 const HEARTBEAT_MS = 10_000;
@@ -170,7 +172,8 @@ export function canReadRun(ctx: Ctx, subject: Subject | null, row: AiRunRow): bo
   if (row.requestedById === subject.id) return true;
   switch (row.kind) {
     case "change_note":
-      return false; // narrates a private working draft
+    case "colour_story":
+      return false; // a private working draft (change note) or an unsaved look in the builder (colour story)
     case "creative_review":
     case "brief_check":
       try {
@@ -227,6 +230,8 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
       ? eq(aiRuns.versionId, scope.versionId)
       : request.kind === "brief_check" && scope.projectId
         ? eq(aiRuns.projectId, scope.projectId)
+        : request.kind === "colour_story"
+          ? eq(aiRuns.kind, "colour_story") // one story at a time per person: a second click returns the running one
         : scope.briefId
           ? eq(aiRuns.briefId, scope.briefId)
           : scope.designId

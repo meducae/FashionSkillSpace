@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DesignState } from "@/contracts/design-state";
 import { applyPatch, createInitialState, diffStates } from "@/lib/design-state";
-import { countItems, describeChanges, summarizeChanges, type DescribeContext, type SummaryFormat } from "./describe";
+import { countItems, describeChanges, noteFromChanges, summarizeChanges, type DescribeContext, type NoteFormat, type SummaryFormat } from "./describe";
 
 const HASH = "e".repeat(64);
 const PARTS: Record<string, [string, number]> = {
@@ -95,5 +95,40 @@ describe("describeChanges", () => {
     expect(g!.items).toEqual([
       expect.objectContaining({ field: "color", qualifier: "Strap", to: { type: "colour", hex: "#3a2a1a", name: null } }),
     ]);
+  });
+});
+
+describe("noteFromChanges (the default design note)", () => {
+  const fmt: NoteFormat = {
+    subject: (g) => g.subjectName ?? g.scope,
+    field: (f) => ({ roughness: "Matte", visible: "Visible", environment: "Scene", exposure: "Light" })[f as string] ?? String(f),
+    value: (v) =>
+      v.type === "colour" ? (v.name ?? v.hex.toUpperCase()) : v.type === "fabric" ? v.name : v.type === "percent" ? `${Math.round(v.value * 100)}%` : v.type === "unset" ? "Original" : v.type === "boolean" ? (v.value ? "on" : "off") : "…",
+    item: (part, from, to) => `${part}: ${from} → ${to}`,
+    itemField: (part, field, from, to) => `${part}, ${field}: ${from} → ${to}`,
+    more: (n) => `and ${n} more ${n === 1 ? "change" : "changes"}`,
+  };
+
+  it("names fabric and colour by value, other fields by field, and caps the list at three", () => {
+    const after = applyPatch(before(), [
+      { op: "set_part", partId: "p0-shell", set: { material: "silk-satin", roughness: 0.8 } },
+      { op: "set_part", partId: "p2-collar", set: { color: "#f4efe6" } },
+    ]);
+    const groups = describeChanges(diffStates(before(), after), ctx);
+    expect(noteFromChanges(groups, fmt)).toBe("Shell: Wool gabardine → Silk satin; Shell, Matte: Original → 80%; Collar: Original → #F4EFE6");
+  });
+
+  it("adds the rest as a count", () => {
+    const after = applyPatch(before(), [
+      { op: "set_part", partId: "p0-shell", set: { material: "silk-satin", color: "#6b1e2e" } },
+      { op: "set_part", partId: "p2-collar", set: { color: "#f4efe6", visible: false } },
+    ]);
+    const note = noteFromChanges(describeChanges(diffStates(before(), after), ctx), fmt);
+    expect(note.split("; ")).toHaveLength(4);
+    expect(note.endsWith("and 1 more change")).toBe(true);
+  });
+
+  it("is empty when nothing changed", () => {
+    expect(noteFromChanges([], fmt)).toBe("");
   });
 });

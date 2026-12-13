@@ -1,9 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { AlternativeKind, VersionDetail, VersionSummary } from "@/contracts/domain";
-import { capabilitiesFor } from "@/contracts/roles";
+import type { ReviewerOptionDTO } from "@/contracts/api";
 import { diffStates } from "@/lib/design-state";
 import {
   AlertDialog,
@@ -31,6 +31,7 @@ import { isDirty } from "../state/workspace";
 import { useWorkspace } from "../WorkspaceContext";
 import { SaveVersionDialog } from "./SaveVersionDialog";
 import { GarmentDialog } from "./GarmentDialog";
+import { DIALOG_FIT } from "./layout";
 
 const ALT_KINDS: Exclude<AlternativeKind, "main">[] = ["colourway", "fabrication", "silhouette", "styling"];
 
@@ -40,9 +41,25 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   const router = useRouter();
   const { boot, lookups, actions } = useWorkspace();
   const version = lookups.version(versionId);
-  const reviewers = boot.project.members.filter(
-    (m) => m.user.id !== boot.viewer.id && capabilitiesFor(m.roles, m.isOwner).has("review.decide"),
-  );
+  // Who may decide, from the server's own rule (members with review.decide and, for a brief, the house's people).
+  const [reviewers, setReviewers] = useState<ReviewerOptionDTO[] | null>(null);
+  const [reviewersFailed, setReviewersFailed] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    api.reviewers(boot.project.id).then(
+      (list) => {
+        if (!live) return;
+        const others = list.filter((r) => r.user.id !== boot.viewer.id);
+        setReviewers(others);
+        setSelected(others.map((r) => r.user.id));
+      },
+      () => live && setReviewersFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+  }, [boot.project.id, boot.viewer.id]);
   // Default comparison — "what changed since the reviewer last looked": the newest earlier version on this lane that
   // a sign-off already decided on (approved or changes requested), else the newest approved one, else the parent.
   const candidates = boot.versions.filter((v) => v.id !== versionId && version && v.number < version.number);
@@ -55,7 +72,6 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   const [baseId, setBaseId] = useState<string | null>(defaultBase);
   const [title, setTitle] = useState(version ? t("signoff.defaultTitle", { number: version.number, piece: boot.design.title }) : "");
   const [message, setMessage] = useState("");
-  const [selected, setSelected] = useState<string[]>(reviewers.map((r) => r.user.id));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!version) return null;
@@ -88,7 +104,7 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   }
 
   return (
-    <Modal isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
+    <Modal className={DIALOG_FIT} isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("signoff.title", { number: version.number })}
         footer={
@@ -121,7 +137,13 @@ function SignoffDialog({ versionId }: { versionId: string }) {
           </Select>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-label text-ink-3 uppercase">{t("signoff.reviewers")}</legend>
-            {reviewers.length === 0 ? (
+            {reviewersFailed ? (
+              <p className="text-ui-sm text-danger">{t("signoff.reviewersFailed")}</p>
+            ) : reviewers === null ? (
+              <p className="text-ui-sm text-ink-3" aria-busy>
+                {t("signoff.reviewersLoading")}
+              </p>
+            ) : reviewers.length === 0 ? (
               <p className="text-ui-sm text-warning">{t("signoff.noReviewers")}</p>
             ) : (
               reviewers.map((m) => (
@@ -130,7 +152,8 @@ function SignoffDialog({ versionId }: { versionId: string }) {
                   isSelected={selected.includes(m.user.id)}
                   onChange={(on: boolean) => setSelected((s) => (on ? [...s, m.user.id] : s.filter((id) => id !== m.user.id)))}
                 >
-                  {m.user.name} · {m.roles.map((r) => tr(`roles.${r}.short`)).join(", ")}
+                  {m.user.name} ·{" "}
+                  {m.via === "house" && m.house ? m.house.name : m.roles.map((r) => tr(`roles.${r}.short`)).join(", ")}
                 </Checkbox>
               ))
             )}
@@ -195,7 +218,7 @@ function ConflictDialog({
   }
 
   return (
-    <Modal size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
+    <Modal className={DIALOG_FIT} size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("conflict.title")}
         footer={
@@ -275,7 +298,7 @@ function AlternativeDialog({ fromVersionId }: { fromVersionId: string }) {
   const [kind, setKind] = useState<Exclude<AlternativeKind, "main">>("colourway");
   const [pending, setPending] = useState(false);
   return (
-    <Modal isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
+    <Modal className={DIALOG_FIT} isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog
         title={t("alternative.title", { number: from?.number ?? 0 })}
         footer={
@@ -323,7 +346,7 @@ function ShortcutsDialog() {
   const t = useTranslations("workspace");
   const { actions } = useWorkspace();
   return (
-    <Modal size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
+    <Modal className={DIALOG_FIT} size="lg" isOpen isDismissable onOpenChange={(o) => !o && actions.closeDialog()}>
       <Dialog title={t("shortcuts.title")}>
         <div className="grid grid-cols-2 gap-x-8 gap-y-5">
           {SHORTCUT_GROUPS.map((g) => (

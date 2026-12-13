@@ -9,7 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AccountMenu } from "./account-menu";
-import { CreateMenu } from "./create-menu";
+import { ShellCreate } from "./create-menu";
 import { cx, frameClass } from "./editorial";
 import { LocaleSwitch } from "./locale-switch";
 import { navItems } from "./nav-model";
@@ -54,7 +54,7 @@ export function HeaderBar({ viewer, showAccount = true }: { viewer: ShellViewer 
               </Link>
             ) : null}
             <span className="hidden lg:contents">
-              <CreateMenu viewer={viewer} appearance="header" />
+              <ShellCreate viewer={viewer} appearance="header" />
             </span>
             {viewer ? <AccountMenu viewer={viewer} /> : null}
           </>

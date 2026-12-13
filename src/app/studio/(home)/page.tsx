@@ -166,7 +166,7 @@ export default async function StudioPage() {
                 ) : (
                   <ul>
                     {houseBriefs.data.map((b) => (
-                      <li key={b.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-b border-line py-4">
+                      <li key={b.id} className="grid grid-cols-1 gap-x-4 gap-y-3 border-b border-line py-4 sm:grid-cols-[1fr_auto]">
                         <div className="min-w-0">
                           <p className="flex flex-wrap items-center gap-2">
                             <StatusTag tone={b.status === "open" ? "info" : b.status === "draft" ? "neutral" : "muted"}>
@@ -185,7 +185,7 @@ export default async function StudioPage() {
                             {td("closes", { date: date(b.timeline.submissionDeadline) })} · {td("teams", { count: b.teamsCount })}
                           </p>
                         </div>
-                        <div className="flex flex-col items-end gap-2">
+                        <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                           {b.status === "draft" ? (
                             STUDIO_TOOLS.newBrief ? (
                               <Link href={`${routes.studioNewBrief}?draft=${encodeURIComponent(b.id)}`} className={buttonStyles({ size: "sm" })}>

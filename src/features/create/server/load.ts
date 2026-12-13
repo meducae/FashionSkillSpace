@@ -56,6 +56,7 @@ export async function loadBuilder(params: Record<string, string | string[] | und
           id: brief.id,
           title: brief.title,
           house: brief.brand.name,
+          open: brief.status === "open",
           palette: brief.identity.palette.map((color, i) => ({ color, name: brief.identity.paletteNames?.[i] ?? null })),
         }
       : null,

@@ -47,6 +47,8 @@ engineering names (`design`, `alternative`, `review_request`, `evidence`, `/stud
 | `note` | **note** | заметка | izoh | Pinned on the garment or on a version. Never "issue" or "comment thread". |
 | `task` | **task** | задача | vazifa | |
 | `review_request` | **review** | утверждение | tasdiqlash | The request and its decision. Replaces en "sign-off" (43 strings). ru/uz already use these words. |
+| AI Creative Director output | **creative review** · **suggestions** | разбор · предложения | tahlil · takliflar | Never a bare "review" in en: "review" is the human approval flow. |
+| AI colour proposal in the builder | **colour story** | цветовое решение | rang yechimi | Preview («Примерить», «Sinab koʻrish») → Keep → Applied. |
 | credit | **credits** (who did what) | авторы | mualliflar | |
 | contribution | **contribution** | вклад | hissa | What one person did on a version. |
 | `evidence` | **verified work** (section) · **verified item** (count) | подтверждения | tasdiqlangan dalillar | Section label "Verified work" instead of "Evidence". Counts stay "3 verified items". |
@@ -123,6 +125,7 @@ Under **More** (ru «Ещё», uz «Yana»):
 | evidence (as a section title) | verified work |
 | asset, mesh, manifest, viewport | garment, 3D view |
 | as authored, «как в файле», «fayldagidek» | Original, «Оригинал», «Asl holi» |
+| renders, «рендеры», «renderlar» (of a version) | pictures (front, back, three-quarter), «виды», «koʻrinishlar» |
 
 ## 7. Applying it
 

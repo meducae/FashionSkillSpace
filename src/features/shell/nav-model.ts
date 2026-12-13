@@ -54,7 +54,7 @@ export function placeOf(viewer: Viewer | null, pathname: string): NavKey | null 
 
 export function navItems(viewer: Viewer | null, pathname: string): NavItem[] {
   const place = placeOf(viewer, pathname);
-  const items: Omit<NavItem, "current">[] = [{ key: "discover", href: routes.discover, icon: "navigate" }];
+  const items: Omit<NavItem, "current">[] = [{ key: "discover", href: routes.discover, icon: "grid" }];
   if (viewer) {
     if (viewer.isBrandRep) {
       items.push(

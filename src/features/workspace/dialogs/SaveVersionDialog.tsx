@@ -10,7 +10,7 @@ import type { VersionCredit } from "@/contracts/domain";
 import { ROLE_CAPABILITIES, type ProjectRole } from "@/contracts/roles";
 import { diffStates } from "@/lib/design-state";
 import { Button, Checkbox, ComboBox, ComboBoxItem, Dialog, Disclosure, IconButton, Modal, Select, SelectItem, TextArea, TextField, toast } from "@/ui";
-import { ChangeList, useChangeSummary } from "../changes/ChangeList";
+import { ChangeList, useChangeSummary, useNoteSummary } from "../changes/ChangeList";
 import { api } from "../data/api";
 import { countItems, describeChanges } from "../changes/describe";
 import { suggestCreditRole } from "../state/credits";
@@ -18,6 +18,7 @@ import type { PendingSave } from "../controller";
 import { shallowEqual, useStore } from "../state/store";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
+import { DIALOG_FIT } from "./layout";
 
 type Phase = "idle" | "capture" | "upload" | "save";
 
@@ -26,6 +27,7 @@ interface CreditRow extends VersionCredit {
 }
 
 const NOTE_MAX = 1000;
+
 
 export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | null }) {
   const t = useTranslations("workspace");
@@ -37,6 +39,7 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
     shallowEqual,
   );
   const summarize = useChangeSummary();
+  const noteSummary = useNoteSummary();
 
   const changes = useMemo(() => (base ? diffStates(base.state, working) : []), [base, working]);
   const groups = useMemo(() => describeChanges(changes, lookups.describeContext(working)), [changes, lookups, working]);
@@ -44,7 +47,8 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
   const myRoles = me?.roles ?? [];
   const suggestedRole = suggestCreditRole(myRoles, changes) ?? myRoles[0] ?? boot.viewer.primaryRole;
 
-  const [note, setNote] = useState(prefill?.note ?? "");
+  // UX v3: the note is optional and starts from what changed (deterministic); people add why if it helps.
+  const [note, setNote] = useState(() => prefill?.note ?? noteSummary(groups).slice(0, NOTE_MAX));
   const [credits, setCredits] = useState<CreditRow[]>(() =>
     prefill?.credits.length
       ? prefill.credits.map((c, i) => ({ ...c, key: i === 0 ? "me" : c.userId }))
@@ -66,7 +70,7 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
   const candidates = boot.project.members.filter((m) => !credits.some((c) => c.userId === m.user.id));
 
   async function submit() {
-    if (!note.trim() || busy) return;
+    if (busy) return;
     setError(null);
     setWarning(null);
     let previews: Awaited<ReturnType<typeof actions.captureAndUpload>> = [];
@@ -106,7 +110,8 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
           : null;
 
   return (
-    <Modal size="lg" isOpen isDismissable={!busy} onOpenChange={(open) => !open && !busy && actions.closeDialog()}>
+    // Bounded by the screen so the footer (Save) stays in view; the form scrolls inside (phones, small windows).
+    <Modal size="lg" isOpen isDismissable={!busy} onOpenChange={(open) => !open && !busy && actions.closeDialog()} className={DIALOG_FIT}>
       <Dialog
         title={
           alt && alt.kind !== "main"
@@ -116,12 +121,12 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
         footer={
           <div className="flex w-full items-center gap-3">
             <span className="min-w-0 flex-1 truncate text-ui-xs text-ink-3" role="status" aria-live="polite">
-              {phaseLabel ?? (!note.trim() ? t("save.noteNeeded") : base ? t("save.parent", { number: base.number }) : t("save.first"))}
+              {phaseLabel ?? (base ? t("save.parent", { number: base.number }) : t("save.first"))}
             </span>
             <Button variant="quiet" size="sm" isDisabled={busy} onPress={() => actions.closeDialog()}>
               {t("common.cancel")}
             </Button>
-            <Button variant="primary" size="sm" isPending={busy} isDisabled={!note.trim()} onPress={() => void submit()}>
+            <Button variant="primary" size="sm" isPending={busy} onPress={() => void submit()}>
               {t("save.submit", { number: nextNumber })}
             </Button>
           </div>
@@ -159,8 +164,6 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
               onChange={setNote}
               maxLength={NOTE_MAX}
               rows={3}
-              isRequired
-              autoFocus
             />
             <ChangeNoteSuggestion
               designId={boot.design.id}

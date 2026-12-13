@@ -10,6 +10,9 @@ import type { PortfolioItemDTO, UserSummary } from "@/contracts/domain";
 import { cx } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { VIEWER_READY, ViewerStage } from "@/features/shell/viewer-stage";
+import { routes } from "@/features/shell/routes";
+import { buttonStyles } from "@/ui/button-styles";
+import { Icon } from "@/icons";
 
 function previewUrl(item: PortfolioItemDTO): string | null {
   const p = item.version.previews;
@@ -36,7 +39,7 @@ export function SelectedWork({
   const current = ordered.find((i) => i.id === selectedId) ?? ordered[0] ?? null;
 
   return (
-    <section id="work" aria-labelledby="work-title" className="scroll-mt-28 py-14 lg:py-20">
+    <section id="work" aria-labelledby="work-title" className="scroll-mt-28 pt-8 pb-14 lg:py-20">
       <h2 id="work-title" className="sr-only">
         {t("title")}
       </h2>
@@ -44,7 +47,16 @@ export function SelectedWork({
       {!current ? (
         <div className="mt-6 border-t border-line py-10">
           <p className="text-body-md text-ink-2">{t("empty")}</p>
-          {isOwner ? <p className="mt-2 text-body-sm text-ink-2">{t("emptyOwn")}</p> : null}
+          {isOwner ? (
+            <>
+              <p className="mt-2 text-body-sm text-ink-2">{t("emptyOwn")}</p>
+              {/* Your own empty portfolio starts where all work starts (UX v3: one Create). */}
+              <Link href={routes.create} className={cx(buttonStyles({ variant: "secondary", size: "md" }), "mt-6")}>
+                <Icon name="plus" size={16} />
+                {t("create")}
+              </Link>
+            </>
+          ) : null}
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-12">

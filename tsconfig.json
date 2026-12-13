@@ -60,7 +60,9 @@
     ".next-uiws-dev/types/**/*.ts",
     ".next-uiws-dev/dev/types/**/*.ts",
     ".next-atelier-product/types/**/*.ts",
-    ".next-atelier-product/dev/types/**/*.ts"
+    ".next-atelier-product/dev/types/**/*.ts",
+    ".next-atelier-ai/types/**/*.ts",
+    ".next-atelier-ai/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

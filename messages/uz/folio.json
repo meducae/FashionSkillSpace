@@ -17,7 +17,7 @@
     "disciplines": "Yoʻnalishlar",
     "links": "Havolalar",
     "own": "Bu sizning portfoliongiz.",
-    "manage": "Studiyada boshqarish",
+    "manage": "Loyihalardan ish qoʻshish",
     "items": "{count, plural, =0 {Hali tasdiqlangan dalil yoʻq} other {# ta tasdiqlangan dalil}}",
     "projects": "{count} ta loyiha",
     "people": "{count} kishi tasdiqlagan",
@@ -28,7 +28,7 @@
   "work": {
     "title": "Tanlangan ishlar",
     "empty": "Bu portfolioga hali hech narsa qoʻshilmagan.",
-    "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni studiyadan eʼlon qilishingiz mumkin.",
+    "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni «Loyihalar» boʻlimidan qoʻshishingiz mumkin.",
     "project": "Loyiha",
     "version": "{number}-versiya",
     "statement": "Tavsif",
@@ -42,7 +42,8 @@
     "selectedBy": "Tanladi: {org}",
     "verifiedBy": "Tasdiqladi: {name}",
     "atOrg": "{who}, {org}",
-    "privateItem": "Yopiq loyiha"
+    "privateItem": "Yopiq loyiha",
+    "create": "Kiyim yaratish"
   },
   "skills": {
     "title": "Tasdiqlangan koʻnikmalar",

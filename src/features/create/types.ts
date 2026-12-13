@@ -36,6 +36,8 @@ export interface BuilderBrief {
   title: string;
   house: string;
   palette: { color: string; name: string | null }[];
+  /** Open to teams: a new project started here joins the brief (a closed brief only lends its palette). */
+  open: boolean;
 }
 
 export interface BuilderData {

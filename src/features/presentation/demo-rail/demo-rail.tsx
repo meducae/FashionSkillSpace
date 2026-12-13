@@ -55,7 +55,7 @@ export function DemoRail() {
   return (
     <nav
       aria-label={t("rail.label")}
-      className="fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-2 text-ui-md"
+      className="fixed right-4 bottom-4 z-[60] hidden flex-col items-end gap-2 text-ui-md lg:flex"
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}

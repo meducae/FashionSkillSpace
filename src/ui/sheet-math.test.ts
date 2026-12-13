@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dragHeight, pickSnap, releaseVelocity, resolveSnaps } from "./sheet-math";
+import { dragHeight, pickSnap, releaseVelocity, resolveSnaps, sheetGeometry } from "./sheet-math";
 
 describe("resolveSnaps", () => {
   it("maps fractions, pixels and content, keeping the given order", () => {
@@ -74,5 +74,71 @@ describe("releaseVelocity", () => {
 
   it("is zero without movement samples", () => {
     expect(releaseVelocity([{ t: 0, y: 10 }])).toBe(0);
+  });
+});
+
+describe("sheetGeometry", () => {
+  const base = { safeTop: 0, topGap: 12, gap: 8, layoutHeight: 844 };
+
+  it("portal, no keyboard: the whole viewport", () => {
+    expect(sheetGeometry({ ...base, portal: true, visual: { offsetTop: 0, height: 844, scale: 1 } })).toEqual({
+      container: 844,
+      inset: 0,
+      available: 824,
+    });
+  });
+
+  it("portal, keyboard open: rises above it and shrinks", () => {
+    const g = sheetGeometry({ ...base, portal: true, visual: { offsetTop: 0, height: 500, scale: 1 } });
+    expect(g.inset).toBe(344);
+    expect(g.available).toBe(480);
+  });
+
+  it("portal, keyboard open and the visual viewport scrolled: keeps clear of the hidden top", () => {
+    const g = sheetGeometry({ ...base, portal: true, visual: { offsetTop: 100, height: 400, scale: 1 } });
+    expect(g.inset).toBe(344);
+    expect(g.available).toBe(844 - 344 - 100 - 20);
+  });
+
+  it("ignores pinch-zoom and small browser-UI changes", () => {
+    expect(sheetGeometry({ ...base, portal: true, visual: { offsetTop: 0, height: 400, scale: 2 } }).inset).toBe(0);
+    expect(sheetGeometry({ ...base, portal: true, visual: { offsetTop: 0, height: 790, scale: 1 } }).inset).toBe(0);
+  });
+
+  it("portal: respects the top safe area", () => {
+    expect(sheetGeometry({ ...base, safeTop: 47, portal: true, visual: { offsetTop: 0, height: 844, scale: 1 } }).available).toBe(
+      844 - 47 - 20,
+    );
+  });
+
+  it("inline: heights refer to the container, which may extend below the fold without lifting the sheet", () => {
+    const g = sheetGeometry({
+      ...base,
+      portal: false,
+      visual: { offsetTop: 0, height: 844, scale: 1 },
+      container: { top: 600, bottom: 1320, height: 720 },
+    });
+    expect(g).toEqual({ container: 720, inset: 0, available: 700 });
+  });
+
+  it("inline: a full-screen container lifts the sheet above the keyboard", () => {
+    const g = sheetGeometry({
+      ...base,
+      portal: false,
+      visual: { offsetTop: 0, height: 500, scale: 1 },
+      container: { top: 0, bottom: 844, height: 844 },
+    });
+    expect(g.inset).toBe(344);
+    expect(g.available).toBe(844 - 344 - 20);
+  });
+
+  it("inline: a container that ends above the keyboard is not lifted", () => {
+    const g = sheetGeometry({
+      ...base,
+      portal: false,
+      visual: { offsetTop: 0, height: 500, scale: 1 },
+      container: { top: 0, bottom: 420, height: 420 },
+    });
+    expect(g.inset).toBe(0);
   });
 });

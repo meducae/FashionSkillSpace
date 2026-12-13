@@ -14,9 +14,9 @@
   },
   "tabs": {
     "parts": "Parts",
-    "look": "Look",
+    "look": "Accessories",
     "library": "Library",
-    "inspector": "Inspector",
+    "inspector": "Edit",
     "notes": "Notes",
     "ai": "AI"
   },
@@ -92,7 +92,7 @@
   "tools": {
     "label": "Tools",
     "modes": "Viewport mode",
-    "navigate": "Navigate",
+    "navigate": "Rotate and select",
     "annotate": "Pin a note",
     "pattern": "Pattern pieces",
     "compare": "Compare versions",
@@ -102,7 +102,8 @@
     "materials": "Materials for {part}",
     "lighting": "Light and stage",
     "focus": "Focus on the garment",
-    "focusExit": "Show panels"
+    "focusExit": "Show panels",
+    "more": "More"
   },
   "views": {
     "front": "Front",
@@ -215,7 +216,8 @@
     "unknown": "Accessory",
     "hide": "Hide {name}",
     "show": "Show {name}",
-    "remove": "Remove {name} from the look"
+    "remove": "Remove {name} from the look",
+    "doneAdding": "Done"
   },
   "library": {
     "kind": "Library section",
@@ -318,7 +320,9 @@
     "allFabrics": "All fabrics ({count})",
     "fewerFabrics": "Fewer fabrics",
     "finishGlossy": "Glossy",
-    "finishMatte": "Matte"
+    "finishMatte": "Matte",
+    "pickPart": "Click a part of the garment, or choose one here.",
+    "scene": "Scene"
   },
   "notes": {
     "filter": "Show notes",
@@ -399,7 +403,9 @@
     "approvedParallelHelp": "Approved as a parallel option. Using it as the main design replaces the current one.",
     "noPreviewHelp": "Previews are captured when a version is saved in Studio.",
     "collapse": "Collapse the timeline",
-    "expand": "Expand the timeline"
+    "expand": "Expand the timeline",
+    "allAlternatives": "{count, plural, one {Show # alternative} other {Show # alternatives}}",
+    "currentLaneOnly": "Show this one only"
   },
   "changes": {
     "none": "No changes.",
@@ -445,8 +451,8 @@
     "whatChanged": "What changed",
     "changeCount": "{count, plural, one {# change} other {# changes}} in {parts, plural, one {# area} other {# areas}}",
     "firstVersion": "The first version of this piece: its full state is recorded.",
-    "note": "Design note",
-    "noteHelp": "Why this change? Reviewers read it next to the before/after.",
+    "note": "Design note (optional)",
+    "noteHelp": "Prefilled from what changed. Add why, if it helps the reviewer.",
     "credits": "Credits",
     "creditsHelp": "Suggested from what changed.",
     "creditRole": "Role",
@@ -467,7 +473,9 @@
     "failed": "The version was not saved.",
     "answers": "This version answers",
     "answersFailed": "{count, plural, one {# note could not be resolved — resolve it in Notes.} other {# notes could not be resolved — resolve them in Notes.}}",
-    "noteNeeded": "Add a design note to save"
+    "summaryItem": "{part}: {from} → {to}",
+    "summaryItemField": "{part}, {field}: {from} → {to}",
+    "summaryMore": "{count, plural, one {and # more change} other {and # more changes}}"
   },
   "conflict": {
     "title": "Someone saved while you worked",
@@ -577,7 +585,9 @@
     "sent": "Review requested for V{number}",
     "open": "Open review",
     "failed": "The request was not sent.",
-    "exists": "A review is already open for this version."
+    "exists": "A review is already open for this version.",
+    "reviewersLoading": "Finding who can approve…",
+    "reviewersFailed": "The list of reviewers could not load. Close and try again."
   },
   "pageError": {
     "title": "Studio could not open",
@@ -680,9 +690,6 @@
     "annotateHint": "Tap the garment where the note belongs",
     "back": "Back to {project}",
     "more": "More",
-    "discard": "Discard changes",
-    "sheetExpand": "Expand",
-    "sheetCollapse": "Collapse",
-    "sheetClose": "Close"
+    "discard": "Discard changes"
   }
 }

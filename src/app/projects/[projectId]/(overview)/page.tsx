@@ -1,6 +1,6 @@
 /** Project page. OWNER: atelier-uiws. */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PublicShell } from "@/features/shell/public-shell";
 import { ProjectPage } from "@/features/project/ProjectPage";
 import { loadProjectPage } from "@/features/project/server/load";
@@ -14,7 +14,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" && v.le
 
 async function load(props: Props) {
   const [{ projectId }, sp] = await Promise.all([props.params, props.searchParams]);
-  return loadProjectPage({ projectId, as: one(sp.as), newPiece: one(sp.newPiece) });
+  return loadProjectPage({ projectId, as: one(sp.as) });
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -23,11 +23,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function Page(props: Props) {
+  const [{ projectId }, sp] = await Promise.all([props.params, props.searchParams]);
+  // Old "start a new piece from this garment" links now open the garment builder (UX v3, D-022).
+  const newPiece = one(sp.newPiece);
+  if (newPiece) redirect(`/create?garment=${encodeURIComponent(newPiece)}&project=${encodeURIComponent(projectId)}`);
   const data = await load(props);
   if (!data) notFound();
   return (
     <PublicShell>
-      <ProjectPage data={data} />
+      <ProjectPage data={data} openUpload={one(sp.upload) === "1"} />
     </PublicShell>
   );
 }

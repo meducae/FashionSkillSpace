@@ -228,6 +228,20 @@ export function ContextChips({ context, className }: { context: AiContextSummary
           <Chip icon="approve">{t("stats.items", { n: context.items })}</Chip>
         </ul>
       );
+    case "colour_story":
+      return (
+        <ul className={cx("m-0 flex list-none flex-wrap gap-1 p-0", className)}>
+          <Chip icon="garment">{context.garment.name}</Chip>
+          {context.brief ? (
+            <Chip icon="brief" title={context.brief.house}>
+              {t("context.brief", { title: context.brief.title })}
+            </Chip>
+          ) : null}
+          <Chip icon="parts">{t("stats.parts", { n: context.parts })}</Chip>
+          <Chip icon="fabric">{t("stats.fabrics", { n: context.fabrics })}</Chip>
+          <Chip icon="color">{t("stats.colours", { n: context.colours })}</Chip>
+        </ul>
+      );
   }
 }
 
@@ -374,4 +388,32 @@ export function QueueNote({ position, className }: { position: number | null; cl
   const t = useTranslations("ai");
   if (position === null || position < 1) return null;
   return <p className={cx("m-0 text-(length:--ui-fs-xs) text-ink-3", className)}>{t("queue", { ahead: position - 1 })}</p>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Live run line (queued / running)                                    */
+/* ------------------------------------------------------------------ */
+
+/** One line while a run is really queued or running: the ember dot, the real active step, elapsed time, Cancel. */
+export function LiveRunStatus({ run, label, onCancel, cancelling }: { run: AiRunDTO; label: string; onCancel: () => void; cancelling: boolean }) {
+  const t = useTranslations("ai");
+  const elapsed = useElapsed(run.startedAt, true);
+  const active = run.steps.find((s) => s.status === "active");
+  return (
+    <div className="flex items-center gap-2 rounded-control bg-surface-2 px-3 py-2">
+      {/* Ember = live state: shown only while the run is really queued or running. */}
+      <span aria-hidden className="size-2 shrink-0 rounded-pill bg-accent motion-safe:animate-pulse" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-(length:--ui-fs-sm) font-medium text-ink">{label}</span>
+        <span className="truncate text-(length:--ui-fs-xs) text-ink-3">
+          {/* Only the step is announced; the ticking seconds would make a screen reader talk every second. */}
+          <span role="status">{active ? t(`steps.${active.key}.active`) : run.status === "queued" ? t("cd.liveQueued") : ""}</span>
+          {elapsed !== null ? <span aria-hidden>{` · ${t("timeline.elapsed", { seconds: elapsed })}`}</span> : null}
+        </span>
+      </div>
+      <Button size="xs" variant="quiet" onPress={onCancel} isPending={cancelling}>
+        {cancelling ? t("actions.cancelling") : t("actions.cancel")}
+      </Button>
+    </div>
+  );
 }

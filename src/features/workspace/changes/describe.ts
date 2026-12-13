@@ -313,3 +313,39 @@ export function summarizeChanges(groups: readonly ChangeGroup[], fmt: SummaryFor
   const text = lines.join(fmt.separator);
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
+
+export interface NoteFormat {
+  /** The group's display name (part, accessory or scope label). */
+  subject(group: ChangeGroup): string;
+  /** A field's label as shown in the change list ("Matte"). */
+  field(field: ChangeField): string;
+  value(view: ValueView): string;
+  /** "{part}: {from} → {to}" — fabric and colour, where the value names the field. */
+  item(part: string, from: string, to: string): string;
+  /** "{part}, {field}: {from} → {to}" — every other field. */
+  itemField(part: string, field: string, from: string, to: string): string;
+  /** "and # more changes". */
+  more(count: number): string;
+}
+
+/** Fields whose values already say what they are ("Concrete sand", "Wool bouclé"). */
+const SELF_NAMED = new Set<ChangeField>(["material", "color"]);
+/** Events without a from/to value. */
+const EVENTS = new Set<ChangeField>(["added", "removed", "placement", "camera"]);
+
+/**
+ * The default design note when a version is saved (UX v3: the note is optional and starts from what changed).
+ * Deterministic: built from the diff, never from the AI. At most `max` items, then "and N more changes".
+ */
+export function noteFromChanges(groups: readonly ChangeGroup[], fmt: NoteFormat, max = 3): string {
+  const items = groups.flatMap((g) => g.items.map((item) => ({ g, item })));
+  const shown = items.slice(0, max).map(({ g, item }) => {
+    const subject = item.qualifier ? `${fmt.subject(g)} ${item.qualifier}` : fmt.subject(g);
+    if (EVENTS.has(item.field)) return `${subject}: ${fmt.field(item.field).toLocaleLowerCase()}`;
+    const from = fmt.value(item.from);
+    const to = fmt.value(item.to);
+    return SELF_NAMED.has(item.field) ? fmt.item(subject, from, to) : fmt.itemField(subject, fmt.field(item.field), from, to);
+  });
+  const rest = items.length - shown.length;
+  return rest > 0 ? `${shown.join("; ")}; ${fmt.more(rest)}` : shown.join("; ");
+}

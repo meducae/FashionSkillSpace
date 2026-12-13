@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AssetManifest } from "@/contracts/asset";
 import type { DesignState } from "@/contracts/design-state";
 import type { AtelierViewportProps, ViewportError } from "@/contracts/viewport";
@@ -18,19 +18,24 @@ import { requestJson } from "@/features/shell/api-client";
 import { newProjectBody } from "@/features/studio/new-project-body";
 import { displayPartName } from "@/features/workspace/data/part-name";
 import { usePartNames } from "@/features/workspace/data/usePartNames";
-import { Button, ColorSwatchButton, Select, SelectItem, TextField, cx } from "@/ui";
+import { ActionBar, Button, buttonStyles, ColorSwatchButton, cx, Select, SelectItem, Stepper, SwatchRail, TextField } from "@/ui";
 import {
   canTint,
   currentColour,
   currentFabric,
   hasAccessory,
   initialStateFor,
+  PLAIN_FABRIC_ID,
+  printedOriginals,
   targetParts,
+  withLinked,
   toggleAccessory,
   withColour,
   withFabric,
   type PartTarget,
 } from "./logic";
+import { ColourStorySuggestions } from "@/features/ai/components/colour-story";
+import { BUILDER_COLOURS } from "./colours";
 import type { BuilderData, BuilderGarment } from "./types";
 
 const Viewport = dynamic<AtelierViewportProps>(() => import("@/three/viewport").then((m) => m.AtelierViewport), {
@@ -39,19 +44,6 @@ const Viewport = dynamic<AtelierViewportProps>(() => import("@/three/viewport").
 });
 
 const STORE = "atelier.create.v1";
-const ATELIER_COLOURS = [
-  ["chalk", "#ece6da"],
-  ["sand", "#c9bba4"],
-  ["ochre", "#c08a2e"],
-  ["terracotta", "#a5533b"],
-  ["burgundy", "#6e1f2b"],
-  ["olive", "#5b6b3a"],
-  ["teal", "#4f8f8b"],
-  ["indigo", "#253455"],
-  ["charcoal", "#2b2d31"],
-  ["black", "#111214"],
-] as const;
-
 type Stage = 1 | 2 | 3;
 interface Saved {
   garmentId: string;
@@ -114,15 +106,33 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
   const [state, setState] = useState<DesignState | null>(() => restored?.state ?? (first ? handedOff(first, data) : null));
   const [stage, setStage] = useState<Stage>(restored?.stage ?? (data.garmentId ? 2 : 1));
   const [target, setTarget] = useState<PartTarget>("all");
+  /** Parts styled on their own: a linked part (the shirt's front panel) stops following its lead part. */
+  const [own, setOwn] = useState<ReadonlySet<string>>(() => new Set());
+  /** A colour just put a plain fabric on a printed original part: say so, once. */
+  const [plainNote, setPlainNote] = useState(false);
   const [title, setTitle] = useState(restored?.title ?? "");
   const [projectId, setProjectId] = useState<string>(data.projectId ?? data.projects[0]?.id ?? "new");
-  const [projectTitle, setProjectTitle] = useState(t("defaults.project"));
+  // Started from a brief: a new project is that brief's project and carries its name by default.
+  const [projectTitle, setProjectTitle] = useState(data.brief?.open ? data.brief.title : t("defaults.project"));
   const [phase, setPhase] = useState<"idle" | "project" | "piece" | "open">("idle");
   const [error, setError] = useState<string | null>(null);
   const [viewerError, setViewerError] = useState<ViewportError | null>(null);
+  /** A look being previewed on the live garment (AI colour story): shown, never saved until it is kept. */
+  const [preview, setPreview] = useState<DesignState | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const movedStage = useRef(false);
 
   const garment = data.garments.find((g) => g.id === garmentId) ?? null;
   const name = (g: BuilderGarment) => g.name[locale] ?? g.name.en;
+
+  // A new stage takes keyboard and screen-reader focus to its heading (not on first render).
+  useEffect(() => {
+    if (movedStage.current) {
+      window.scrollTo({ top: 0 });
+      heading.current?.focus({ preventScroll: true });
+    }
+    movedStage.current = true;
+  }, [stage]);
 
   // Keep the work across a refresh or a sign-in round trip (cleared once the piece exists).
   useEffect(() => {
@@ -139,22 +149,49 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
     );
   }
 
-  const parts = targetParts(garment, target);
+  const parts = target === "all" ? targetParts(garment, "all") : withLinked(garment, [target], own);
+  const markOwn = () => {
+    if (target !== "all" && !own.has(target)) setOwn(new Set([...own, target]));
+  };
+  const plain = data.fabrics.find((f) => f.id === PLAIN_FABRIC_ID) ?? null;
+  /** A colour on a printed original part would tint its print: put the plain fabric on first, and say so. */
+  const applyColour = (hex: string) => {
+    markOwn();
+    const printed = plain ? printedOriginals(garment, state, parts) : [];
+    setPlainNote(printed.length > 0);
+    setState((s) => {
+      if (!s) return s;
+      const withPlain = printed.length > 0 && plain ? withFabric(s, printed, plain) : s;
+      return withColour(withPlain, parts, hex);
+    });
+  };
+  const colourName = (hex: string | null) => {
+    if (!hex) return null;
+    const known = BUILDER_COLOURS.find(([, h]) => h === hex);
+    if (known) return t(`colours.${known[0]}`);
+    return data.brief?.palette.find((p) => p.color.toLowerCase() === hex)?.name ?? hex.toUpperCase();
+  };
   const fabricId = currentFabric(state, parts);
   const colour = currentColour(state, parts);
   const tintable = canTint(state, parts, data.fabrics);
+  const fabricNow = fabricId ? data.fabrics.find((f) => f.id === fabricId) : null;
+  const fabricLabel = fabricNow ? (fabricNow.name[locale] ?? fabricNow.name.en) : null;
   const partLabel = (id: string) => {
     const p = garment.manifest.parts.find((x) => x.id === id);
     return displayPartName(p?.name, id, partNames);
   };
-  const pieceTitle = title.trim() || name(garment);
+  const typeName = t.has(`types.${garment.category}`) ? t(`types.${garment.category}`) : name(garment);
+  const pieceTitle = title.trim() || typeName;
   const busy = phase !== "idle";
 
   function chooseGarment(g: BuilderGarment) {
     if (g.id === garmentId) return;
     setGarmentId(g.id);
     setState(initialStateFor(g));
+    setPreview(null);
     setTarget("all");
+    setOwn(new Set());
+    setPlainNote(false);
   }
 
   async function create() {
@@ -165,7 +202,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
       setPhase("project");
       const r = await requestJson<{ id: string }>("/api/projects", {
         method: "POST",
-        body: newProjectBody(projectTitle.trim() || t("defaults.project"), "", ["designer"]),
+        body: { ...newProjectBody(projectTitle.trim() || t("defaults.project"), "", ["designer"]), ...(data.brief?.open ? { briefId: data.brief.id, visibility: "brief" as const } : {}) },
       });
       if (!r.ok || !r.data?.id) return fail(r.ok ? "unknown" : r.code);
       pid = r.data.id;
@@ -213,7 +250,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
         {t("save.create")}
       </Button>
     ) : (
-      <Link href={signinHref} className="inline-flex flex-1 items-center justify-center rounded-pill bg-surface-inverse px-6 py-3 text-ui-lg font-medium text-ink-inverse lg:flex-none">
+      <Link href={signinHref} className={buttonStyles({ variant: "primary", size: "lg", className: "flex-1 lg:flex-none" })}>
         {t("save.signin")}
       </Link>
     );
@@ -222,36 +259,24 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
     <main className="flex min-h-dvh flex-col bg-bg text-ink">
       {/* Top bar: where you are, the three stages, a way out. */}
       <header className="sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-line bg-bg/95 px-(--a-page-margin) backdrop-blur-sm">
-        <Link href="/" className="shrink-0 text-ink" aria-label="ATELIER 3D">
+        <Link href="/" className="hidden shrink-0 text-ink sm:inline-flex" aria-label="ATELIER 3D">
           <WordmarkMark height={14} decorative />
         </Link>
-        <h1 className="hidden text-ui-lg text-ink-2 sm:block">{t("title")}</h1>
-        <nav aria-label={t("steps.label")} className="mx-auto flex items-center gap-1">
-          {stages.map(([n, label]) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setStage(n)}
-              aria-current={stage === n ? "step" : undefined}
-              disabled={busy}
-              className={cx(
-                "flex min-h-11 items-center gap-2 rounded-pill px-3 text-ui-md outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
-                stage === n ? "bg-surface-2 text-ink" : "text-ink-3 hover:text-ink-2",
-              )}
-            >
-              <span className={cx("grid size-5 place-items-center rounded-pill text-ui-xs tabular-nums", stage > n ? "bg-ink text-ink-inverse" : "border border-line-strong")}>
-                {stage > n ? <Icon name="check" size={12} /> : n}
-              </span>
-              <span className={cx(stage === n ? "inline" : "hidden md:inline")}>{label}</span>
-            </button>
-          ))}
-        </nav>
+        <h1 className="sr-only text-ui-lg text-ink-2 sm:not-sr-only">{t("title")}</h1>
+        <Stepper
+          aria-label={t("steps.label")}
+          steps={stages.map(([n, label]) => ({ id: String(n), label }))}
+          current={String(stage)}
+          onStepChange={(id) => setStage(Number(id) as Stage)}
+          isDisabled={busy}
+          className="mx-auto w-full max-w-md min-w-0"
+        />
         <Link href={data.signedIn ? "/studio" : "/"} className="grid size-11 shrink-0 place-items-center rounded-pill text-ink-2 hover:bg-surface-2 hover:text-ink" aria-label={t("close")}>
           <Icon name="close" size={20} />
         </Link>
       </header>
 
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.4fr)_minmax(380px,1fr)]">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1.4fr)_minmax(380px,1fr)] lg:grid-rows-1">
         {/* The live garment: the real engine on the configured state; tap a part to style it. */}
         <section className="sticky top-14 z-10 h-[40svh] min-h-[260px] min-w-0 bg-viewport shadow-[0_1px_0_var(--a-line)] lg:h-[calc(100dvh-3.5rem)] lg:shadow-none">
           <div className="pointer-events-none absolute inset-0 [background:radial-gradient(ellipse_50%_55%_at_50%_45%,var(--a-viewport-lift),transparent_75%)]" aria-hidden="true" />
@@ -259,11 +284,11 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
             <StageNote kind="unavailable" />
           ) : (
             <Viewport
-              state={state}
+              state={preview ?? state}
               manifest={garment.manifest as AssetManifest}
               resolveBlobUrl={(h) => `/api/blobs/${h}`}
               mode="navigate"
-              selectedPartId={target === "all" ? null : target}
+              selectedPartId={target === "all" || stage === 3 ? null : target}
               onSelectPart={(id) => {
                 setTarget(id ?? "all");
                 if (id && stage === 1) setStage(2);
@@ -276,10 +301,10 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
         </section>
 
         {/* The stages: one decision at a time. */}
-        <section className="flex min-w-0 flex-col gap-8 px-(--a-page-margin) pt-6 pb-32 lg:pb-0">
+        <section className="flex min-w-0 flex-col gap-8 px-(--a-page-margin) pt-6">
           {stage === 1 ? (
             <div className="flex flex-col gap-5">
-              <h2 className="font-display text-display-xs text-ink">{t("garment.title")}</h2>
+              <h2 ref={heading} tabIndex={-1} className="font-display text-display-xs text-ink outline-none">{t("garment.title")}</h2>
               <div className="grid grid-cols-3 gap-3">
                 {data.garments.map((g) => (
                   <button
@@ -300,19 +325,32 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                     </span>
                     <span className="flex flex-col gap-0.5 p-3">
                       <span className="text-ui-lg text-ink">{name(g)}</span>
-                      <span className="text-ui-sm text-ink-3">{t("garment.parts", { count: g.manifest.parts.length })}</span>
+                      <span className="hidden text-ui-sm text-ink-3 sm:block">{t("garment.parts", { count: g.manifest.parts.length })}</span>
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="text-ui-sm text-ink-3">{t("garment.own")}</p>
+              <p className="text-ui-sm text-ink-3">
+                {t("garment.own")}{" "}
+                {(() => {
+                  const project = data.projects.find((p) => p.id === data.projectId);
+                  return (
+                    <Link
+                      href={project ? `/projects/${encodeURIComponent(project.id)}?upload=1` : "/studio"}
+                      className="text-ink-2 underline underline-offset-4 hover:text-ink"
+                    >
+                      {project ? t("garment.ownLinkProject", { project: project.title }) : t("garment.ownLink")}
+                    </Link>
+                  );
+                })()}
+              </p>
             </div>
           ) : null}
 
           {stage === 2 ? (
             <div className="flex flex-col gap-7">
               <div className="flex items-baseline justify-between gap-4">
-                <h2 className="font-display text-display-xs text-ink">{t("style.title")}</h2>
+                <h2 ref={heading} tabIndex={-1} className="font-display text-display-xs text-ink outline-none">{t("style.title")}</h2>
                 <button
                   type="button"
                   className="min-h-11 text-ui-md text-ink-3 underline-offset-4 hover:text-ink hover:underline"
@@ -346,55 +384,80 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                 </div>
               </fieldset>
 
+              <ColourStorySuggestions
+                garment={{ id: garment.id, parts: garment.manifest.parts }}
+                state={state}
+                briefId={data.brief?.id ?? null}
+                partLabel={partLabel}
+                signedIn={data.signedIn}
+                onPreview={setPreview}
+                onKeep={(s) => {
+                  setPreview(null);
+                  setState(s);
+                }}
+              />
+
               <fieldset className="flex min-w-0 flex-col gap-3">
-                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">{t("style.fabric")}</legend>
-                <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-4 lg:overflow-visible">
-                  {data.fabrics.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      aria-pressed={fabricId === f.id}
-                      onClick={() => setState((s) => (s ? withFabric(s, parts, f) : s))}
-                      className="group flex w-20 shrink-0 snap-start flex-col items-center gap-2 text-center outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus lg:w-auto"
-                    >
-                      <span className={cx("block size-14 overflow-hidden rounded-pill ring-2 ring-offset-2 ring-offset-bg", fabricId === f.id ? "ring-ink" : "ring-transparent group-hover:ring-line-strong")}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- fabric swatch from the library */}
-                        <img src={f.thumbnail} alt="" className="h-full w-full object-cover" />
-                      </span>
-                      <span className="text-ui-xs leading-tight text-ink-2">{f.name[locale] ?? f.name.en}</span>
-                    </button>
-                  ))}
-                </div>
+                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">
+                  {t("style.fabric")}
+                  {fabricLabel ? <span className="tracking-normal text-ink-2 normal-case"> · {fabricLabel}</span> : null}
+                </legend>
+                <SwatchRail
+                  label={t("style.fabric")}
+                  labelHidden
+                  showNames
+                  nameLines={3}
+                  size="md"
+                  items={data.fabrics.map((f) => ({
+                    id: f.id,
+                    name: f.name[locale] ?? f.name.en,
+                    src: f.thumbnail,
+                    color: f.defaults.color,
+                    tint: f.tintable ? colour : null,
+                  }))}
+                  selectedKey={fabricId}
+                  onSelectionChange={(id) => {
+                    const f = data.fabrics.find((x) => x.id === id);
+                    if (!f) return;
+                    markOwn();
+                    setPlainNote(false);
+                    setState((s) => (s ? withFabric(s, parts, f) : s));
+                  }}
+                />
               </fieldset>
 
               <fieldset className="flex min-w-0 flex-col gap-3" disabled={!tintable}>
-                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">{t("style.colour")}</legend>
+                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">
+                  {t("style.colour")}
+                  {colour ? <span className="tracking-normal text-ink-2 normal-case"> · {colourName(colour)}</span> : null}
+                </legend>
+                {plainNote && tintable ? <p className="text-ui-sm text-ink-2">{t("style.plain")}</p> : null}
                 {!tintable ? <p className="text-ui-sm text-ink-3">{t("style.printed")}</p> : null}
                 {data.brief && data.brief.palette.length > 0 ? (
                   <div className="flex flex-col gap-2">
                     <p className="text-ui-sm text-ink-2">{t("style.palette", { house: data.brief.house })}</p>
-                    <SwatchRow
+                    <SwatchRail
                       label={t("style.palette", { house: data.brief.house })}
-                      swatches={data.brief.palette.map((p) => ({ hex: p.color, name: p.name ?? p.color }))}
-                      value={colour}
-                      onPick={(hex) => setState((s) => (s ? withColour(s, parts, hex) : s))}
-                      disabled={!tintable}
+                      labelHidden
+                      items={data.brief.palette.map((p) => ({ id: p.color.toLowerCase(), name: p.name ?? p.color, color: p.color, isDisabled: !tintable }))}
+                      selectedKey={colour}
+                      onSelectionChange={applyColour}
                     />
                   </div>
                 ) : null}
-                <SwatchRow
+                <SwatchRail
                   label={t("style.colour")}
-                  swatches={ATELIER_COLOURS.map(([key, hex]) => ({ hex, name: t(`colours.${key}`) }))}
-                  value={colour}
-                  onPick={(hex) => setState((s) => (s ? withColour(s, parts, hex) : s))}
-                  disabled={!tintable}
+                  labelHidden
+                  items={BUILDER_COLOURS.map(([key, hex]) => ({ id: hex, name: t(`colours.${key}`), color: hex, isDisabled: !tintable }))}
+                  selectedKey={colour}
+                  onSelectionChange={applyColour}
                 />
                 <ColorSwatchButton
                   label={t("style.custom")}
                   labelPosition="side"
                   value={colour ?? "#c9bba4"}
                   isDisabled={!tintable}
-                  onChangeEnd={(hex) => setState((s) => (s ? withColour(s, parts, hex) : s))}
+                  onChangeEnd={applyColour}
                 />
               </fieldset>
 
@@ -431,8 +494,8 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
 
           {stage === 3 ? (
             <div className="flex flex-col gap-6">
-              <h2 className="font-display text-display-xs text-ink">{t("save.title")}</h2>
-              <TextField label={t("save.name")} value={title} onChange={setTitle} placeholder={name(garment)} maxLength={120} isDisabled={busy} />
+              <h2 ref={heading} tabIndex={-1} className="font-display text-display-xs text-ink outline-none">{t("save.title")}</h2>
+              <TextField label={t("save.name")} value={title} onChange={setTitle} placeholder={t("save.namePlaceholder")} maxLength={120} isDisabled={busy} />
               {data.signedIn ? (
                 <>
                   <Select label={t("save.project")} selectedKey={projectId} onSelectionChange={(k) => setProjectId(String(k))} isDisabled={busy}>
@@ -466,65 +529,17 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
             </div>
           ) : null}
 
-          {/* Desktop actions sit under the stage; phones get a bar pinned above the home indicator. */}
-          <div className="sticky bottom-0 -mx-(--a-page-margin) mt-auto hidden items-center gap-3 border-t border-line bg-bg/95 px-(--a-page-margin) py-4 backdrop-blur-sm lg:flex">
+          <ActionBar className="mt-auto -mx-(--a-page-margin) lg:mx-0">
             {stage > 1 ? (
               <Button variant="secondary" size="lg" onPress={() => setStage((s) => (s - 1) as Stage)} isDisabled={busy}>
                 {t("back")}
               </Button>
             ) : null}
             {primary}
-          </div>
+          </ActionBar>
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t border-line bg-bg/95 px-(--a-page-margin) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm lg:hidden">
-        {stage > 1 ? (
-          <Button variant="secondary" size="lg" onPress={() => setStage((s) => (s - 1) as Stage)} isDisabled={busy}>
-            {t("back")}
-          </Button>
-        ) : null}
-        {primary}
-      </div>
     </main>
-  );
-}
-
-function SwatchRow({
-  label,
-  swatches,
-  value,
-  onPick,
-  disabled,
-}: {
-  label: string;
-  swatches: { hex: string; name: string }[];
-  value: string | null;
-  onPick: (hex: string) => void;
-  disabled: boolean;
-}) {
-  return (
-    <div role="group" aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 lg:flex-wrap lg:overflow-visible">
-      {swatches.map((s) => {
-        const on = value === s.hex.toLowerCase();
-        return (
-          <button
-            key={s.hex + s.name}
-            type="button"
-            title={s.name}
-            aria-label={s.name}
-            aria-pressed={on}
-            disabled={disabled}
-            onClick={() => onPick(s.hex)}
-            className={cx(
-              "grid size-11 shrink-0 place-items-center rounded-pill outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-40",
-              on ? "ring-2 ring-ink ring-offset-2 ring-offset-bg" : "",
-            )}
-          >
-            <span className="block size-9 rounded-pill border border-line-strong" style={{ background: s.hex }} />
-          </button>
-        );
-      })}
-    </div>
   );
 }

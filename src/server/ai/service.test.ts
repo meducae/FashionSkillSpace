@@ -526,6 +526,14 @@ describe("e2e test double (FAKE_CODEX_SCENARIO=auto)", () => {
     // Every brief item gets an answer from the double, so e2e sees a full checklist (no "Not checked").
     expect(checked.items.map((i) => i.id)).toEqual(check.context.checklist.map((c) => c.id));
 
+    const story = await finished(
+      (await startRun(ctx, director, { kind: "colour_story", garmentId: "dress-test", state: parseState(db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!) }, () => ctx)).run.id,
+      director,
+    );
+    expect(story.run.status).toBe("succeeded");
+    expect(story.run.dropped).toEqual([]);
+    expect((story.run.output as { options: { name: string }[] }).options.map((o) => o.name)).toEqual(["[Test double] Story one", "[Test double] Story two"]);
+
     const plan = await finished((await startRun(ctx, houseRep, { kind: "project_plan", briefId: "br_1" }, () => ctx)).run.id, houseRep);
     expect(plan.run.status).toBe("succeeded");
     expect((plan.run.output as ProjectPlan).evaluationCriteria.map((c) => c.weight)).toEqual([100]);
@@ -627,5 +635,57 @@ describe("brief check (D-017)", () => {
     await expect(startRun(ctx, designer, { kind: "brief_check", projectId: "pr_1", versionIds: ["ver_nope"] }, () => ctx)).rejects.toMatchObject({
       code: "invalid_input",
     });
+  });
+});
+
+describe("colour story (garment builder, D-022)", () => {
+  it("proposes library-only options for an unsaved look, private to the requester", async () => {
+    const state = parseState(db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!);
+    await answer({
+      options: [
+        {
+          id: "o1",
+          name: "Brick lining",
+          reason: "Warmer lining under the shell.",
+          parts: [
+            { partId: "p1-lining", fabricId: null, colourId: "terracotta" },
+            { partId: "p0-shell", fabricId: "velvet-nope", colourId: null },
+          ],
+        },
+        { id: "o2", name: "Ghost", reason: "r", parts: [{ partId: "p9-pocket", fabricId: null, colourId: "teal" }] },
+        { id: "o3", name: "Brief", reason: "r", parts: [{ partId: "p0-shell", fabricId: null, colourId: "brief-2" }] },
+      ],
+    });
+    const started = await startRun(ctx, designer, { kind: "colour_story", garmentId: "dress-test", state, briefId: "br_1" }, () => ctx);
+    expect(started.run.projectId).toBeNull();
+    const run = await finished(started.run.id);
+    expect(run.run.status).toBe("succeeded");
+    expect((run.run.output as { options: { id: string }[] }).options.map((o) => o.id)).toEqual(["o1", "o3"]);
+    expect(run.run.dropped.map((d) => d.reason)).toEqual(["unknown_fabric:velvet-nope", "unknown_part:p9-pocket", "patch_noop:o2"]);
+    expect(run.context).toMatchObject({
+      kind: "colour_story",
+      garment: { id: "dress-test" },
+      brief: { id: "br_1", title: "Quiet resort", house: "Maison Test" },
+      colourInfo: { "brief-2": { hex: "#e9e1d4", source: "brief" }, terracotta: { hex: "#a5533b", source: "builder" } },
+    });
+    // The model saw the fabrics and colours to choose from, but not the UI-only refs.
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.prompt).toContain('"id": "brief-2"');
+    expect(call.prompt).not.toContain("fabricInfo");
+    expect(call.args).toContain('model_reasoning_effort="low"');
+    // An unsaved look in someone's builder is theirs alone.
+    expect(() => getRunDetail(ctx, director, run.run.id)).toThrow(/not found/);
+  });
+
+  it("refuses a look on another garment and a brief the person cannot see", async () => {
+    const state = parseState(db.select().from(t.versions).where(eq(t.versions.id, ids.v2)).get()!);
+    await expect(
+      startRun(ctx, designer, { kind: "colour_story", garmentId: "dress-test", state: { ...state, base: { ...state.base, assetId: "other" } } }, () => ctx),
+    ).rejects.toMatchObject({ code: "invalid_input" });
+    await expect(startRun(ctx, designer, { kind: "colour_story", garmentId: "nope", state }, () => ctx)).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      startRun(ctx, designer, { kind: "colour_story", garmentId: "dress-test", state, briefId: "br_missing" }, () => ctx),
+    ).rejects.toMatchObject({ code: "not_found" });
   });
 });

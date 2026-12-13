@@ -150,6 +150,8 @@ async function saveVersion(page: Page, j: Journey, note: string): Promise<number
 async function journey(page: Page, context: BrowserContext, browserNew: () => Promise<BrowserContext>, device: string) {
   const j = new Journey(device);
   const pieceName = `QA journey ${device} ${Date.now().toString(36)}`;
+  const approvalNote = `Approved (run ${Math.random().toString(36).slice(2, 8)}): reads well from across the room.`;
+  const pieceRe = new RegExp(pieceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   let designId = "";
   let projectId: string = DEMO.project;
   let chosen: { part: string; colour: string } | null = null;
@@ -263,26 +265,37 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
 
   await j.step(6, "Select materials and colours", async () => {
     if (path3 !== "builder") throw new Error("not available before the piece exists (fabric and colour live only in the studio)");
-    const fabrics = page.getByRole("group", { name: "Fabric" }).getByRole("button");
-    const fabricNames = await fabrics.evaluateAll((els) => els.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent?.trim() || "", pressed: e.getAttribute("aria-pressed") === "true" })));
-    const colourGroup = page.getByRole("group", { name: "Colour" });
-    // a plain-dyed fabric (printed ones keep their own colours), then a colour that is not the current one
-    for (const f of fabricNames.filter((x) => !x.pressed && x.name)) {
-      await j.click(page.getByRole("group", { name: "Fabric" }).getByRole("button", { name: f.name, exact: true }));
+    // fabrics and colours: options in listboxes "Fabric" and "Colour" (earlier: buttons in groups)
+    const fabricList = (await page.getByRole("listbox", { name: "Fabric" }).count()) ? page.getByRole("listbox", { name: "Fabric" }) : page.getByRole("group", { name: "Fabric" });
+    const fabricRole = (await page.getByRole("listbox", { name: "Fabric" }).count()) ? "option" : "button";
+    const items = await fabricList.getByRole(fabricRole).evaluateAll((els) =>
+      els.map((e) => ({ name: (e.getAttribute("aria-label") || e.textContent || "").trim(), selected: e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-pressed") === "true" })),
+    );
+    for (const f of items.filter((x) => !x.selected && x.name)) {
+      await j.click(fabricList.getByRole(fabricRole, { name: f.name, exact: true }));
       if (await page.getByText("This fabric is printed").isVisible().catch(() => false)) continue;
       fabric = f.name;
       break;
     }
     if (!fabric) throw new Error("no plain fabric to choose");
-    const colours = await colourGroup.getByRole("button").evaluateAll((els) => els.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent?.trim() || "", pressed: e.getAttribute("aria-pressed") === "true", disabled: (e as HTMLButtonElement).disabled })));
-    const pick = colours.find((c) => !c.pressed && !c.disabled && c.name && c.name !== "Custom colour");
+    const colourList = (await page.getByRole("listbox", { name: "Colour" }).count()) ? page.getByRole("listbox", { name: "Colour" }) : page.getByRole("group", { name: "Colour" });
+    const colourRole = (await page.getByRole("listbox", { name: "Colour" }).count()) ? "option" : "button";
+    const colours = await colourList.getByRole(colourRole).evaluateAll((els) =>
+      els.map((e, i) => ({
+        i,
+        name: (e.getAttribute("aria-label") || (e as HTMLElement).title || e.textContent || "").trim(),
+        selected: e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-pressed") === "true",
+        disabled: e.getAttribute("aria-disabled") === "true" || (e as HTMLButtonElement).disabled === true,
+      })),
+    );
+    const pick = colours.find((c) => !c.selected && !c.disabled && c.name !== "Custom colour");
     if (!pick) throw new Error("no colour to choose for this fabric");
-    await j.click(colourGroup.getByRole("button", { name: pick.name, exact: true }));
+    await j.click(colourList.getByRole(colourRole).nth(pick.i));
     chosen = { part: "Collar", colour: pick.name };
     const next = await firstVisible([page.getByRole("button", { name: "Next: Save" })], 5000);
     if (!next) throw new Error("no Next: Save");
     await j.click(next);
-    return `builder: Collar → ${fabric}, ${pick.name}`;
+    return `builder: Collar → ${fabric}, ${pick.name || "a colour option WITHOUT an accessible name"}`;
   });
 
   await j.step(7, "Create the 3D garment", async () => {
@@ -324,7 +337,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
 
   await j.step(8, "Open the same garment in the studio", async () => {
     if (!designId) throw new Error("blocked: no piece was created");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(pieceName.slice(0, 20), { timeout: 30_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(pieceName, { timeout: 30_000 });
     const phoneNote = await page.getByText(/built for larger screens/i).isVisible().catch(() => false);
     if (phoneNote) return "opens, but view-only on this screen (\"built for larger screens\")";
     await viewportReady(page);
@@ -333,8 +346,8 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
       const collarRow = page.getByRole("grid", { name: "Parts" }).getByRole("row", { name: "Collar" });
       if (await collarRow.isVisible().catch(() => false)) {
         await expect(collarRow).toContainText(fabric);
-        await expect(collarRow).toContainText(chosen.colour);
-        return `opens in the studio; V1 collar = ${fabric} · ${chosen.colour}, exactly as built`;
+        if (chosen.colour) await expect(collarRow).toContainText(chosen.colour);
+        return `opens in the studio; V1 collar = ${fabric}${chosen.colour ? ` · ${chosen.colour}` : " (colour unnamed in the builder, not compared)"}, exactly as built`;
       }
       const versions = await versionsOf(designId);
       if (versions.length !== 1) throw new Error(`expected exactly V1 after creation, found ${versions.length} versions`);
@@ -421,7 +434,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     const ad = await adContext.newPage();
     // the reviewer finds it in the studio (Needs your attention), else by the review link
     await ad.goto("/studio");
-    const link = await firstVisible([ad.getByRole("link", { name: new RegExp(pieceName.slice(0, 18)) })], 6000);
+    const link = await firstVisible([ad.getByRole("link", { name: pieceRe })], 6000);
     let how = "via the studio's attention list";
     if (link) {
       j.interactions++;
@@ -431,6 +444,10 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
       await ad.goto(`/projects/${projectId}/reviews/${reviewId}`);
     }
     await ad.waitForURL(/\/reviews\//, { timeout: 30_000 });
+    // wait for the sign-off form itself (the page streams in and hydrates after the navigation)
+    await ad.waitForLoadState("networkidle");
+    await expect(ad.getByRole("button", { name: "Approve" })).toBeVisible({ timeout: 30_000 });
+    await expect(ad.getByRole("textbox", { name: "Summary" })).toBeEditable({ timeout: 30_000 });
     const scores = ad.getByRole("radiogroup", { name: /^Score for / });
     const count = await scores.count();
     for (let i = 0; i < count; i++) {
@@ -440,13 +457,21 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     const summary = await firstVisible([ad.getByRole("textbox", { name: "Summary" })], 3000);
     if (summary) {
       j.interactions++;
-      await summary.fill("Reads well from across the room; approved for the lookbook.");
+      await summary.fill(approvalNote);
     }
     j.interactions++;
+    const decision = ad.waitForResponse((r) => /\/api\/reviews\/[^/]+\/decisions$/.test(r.url()) && r.request().method() === "POST", { timeout: 15_000 }).catch(() => null);
     await ad.getByRole("button", { name: "Approve" }).click();
+    const posted = await decision;
     const api = await apiAs(AD);
-    await expect.poll(async () => (await json<{ review: { status: string } }>(await api.get(`/api/reviews/${reviewId}`))).review.status, { timeout: 30_000 }).toBe("approved");
+    let status = "";
+    for (let i = 0; i < 20 && status !== "approved"; i++) {
+      status = (await json<{ review: { status: string } }>(await api.get(`/api/reviews/${reviewId}`))).review.status;
+      if (status !== "approved") await new Promise((r) => setTimeout(r, 500));
+    }
     await api.dispose();
+    if (status !== "approved")
+      throw new Error(`not approved (status "${status}"; decision POST ${posted ? `${posted.status()} ${posted.url().split("/api/")[1]}` : "never sent"}; page ${new URL(ad.url()).pathname}; ${count} score groups)`);
     await adContext.close();
     return `approved at 4/5 on ${count} criteria, ${how}`;
   });
@@ -457,8 +482,11 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     if (profile) await j.click(profile);
     else await page.goto(`/u/${DESIGNER}`);
     await page.waitForLoadState("networkidle");
-    await expect(page.getByText(pieceName.slice(0, 18)).first(), "the approved piece is on the Folio").toBeVisible({ timeout: 30_000 });
-    return `the Folio lists the approved piece${profile ? "" : " (reached by URL: no Profile link in view)"}`;
+    // the evidence row quotes the art director's decision; it names the project and version (not the piece)
+    const row = page.getByText(approvalNote).first();
+    await expect(row, "the approval is evidence on the Folio").toBeVisible({ timeout: 30_000 });
+    const piecesNamed = await page.getByText(pieceRe).count();
+    return `the Folio shows the approval as evidence${piecesNamed ? " with the piece's name" : " (the row names the project and V-number, not the piece)"}${profile ? "" : " · reached by URL: no Profile link in view"}`;
   });
 
   // results

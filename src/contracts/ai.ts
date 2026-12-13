@@ -8,7 +8,7 @@ import { z } from "zod";
 import { PROJECT_ROLES } from "./roles";
 import { STANDARD_VIEWS, designStatePatchSchema } from "./design-state";
 
-export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note", "brief_check"] as const;
+export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note", "brief_check", "colour_story"] as const;
 export type AiRunKind = (typeof AI_RUN_KINDS)[number];
 
 export const AI_RUN_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
@@ -238,3 +238,34 @@ export const briefCheckSchema = z
   })
   .strict();
 export type BriefCheck = z.infer<typeof briefCheckSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Colour story (garment builder, D-022: AI inside the creation flow)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 2–3 short options for styling a base garment in the builder: per part, a library fabric and a colour from the
+ * builder's colour set or the brief's palette, referenced by id (validated). Applied only when the person keeps one;
+ * nothing is saved until the piece is created.
+ */
+export const colourStorySchema = z
+  .object({
+    options: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            name: z.string().max(40),
+            reason: z.string().max(160),
+            parts: z
+              .array(z.object({ partId: z.string(), fabricId: z.string().nullable(), colourId: z.string().nullable() }).strict())
+              .min(1)
+              .max(8),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(3),
+  })
+  .strict();
+export type ColourStory = z.infer<typeof colourStorySchema>;

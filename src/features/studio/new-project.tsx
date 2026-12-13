@@ -55,9 +55,11 @@ export function NewProjectDialog({
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [myRoles, setMyRoles] = useState<string[]>(
-    (ROLES as readonly ProjectRole[]).includes(defaultRole) ? [defaultRole] : [],
-  );
+  // Your primary role is chosen and shown; the other roles wait behind "Add more roles" (product, UX v3 audit).
+  const known = (ROLES as readonly ProjectRole[]).includes(defaultRole);
+  const [myRoles, setMyRoles] = useState<string[]>(known ? [defaultRole] : []);
+  const [allRoles, setAllRoles] = useState(!known);
+  const shownRoles = allRoles ? ROLES : ROLES.filter((r) => r === defaultRole);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const ready = title.trim().length > 0 && myRoles.length >= 1 && myRoles.length <= MAX_ROLES;
@@ -93,19 +95,24 @@ export function NewProjectDialog({
             <TextArea label={t("description")} value={description} onChange={setDescription} maxLength={2000} />
             <CheckboxGroup
               label={t("roles")}
-              description={t("rolesHint")}
+              description={allRoles ? t("rolesLimit") : t("rolesHint")}
               value={myRoles}
               onChange={(v) => setMyRoles(v.slice(0, MAX_ROLES))}
               isRequired
             >
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {ROLES.map((r) => (
+                {shownRoles.map((r) => (
                   <Checkbox key={r} value={r} isDisabled={!myRoles.includes(r) && myRoles.length >= MAX_ROLES}>
                     {roles.name(r)}
                   </Checkbox>
                 ))}
               </div>
             </CheckboxGroup>
+            {!allRoles ? (
+              <Button variant="quiet" size="sm" className="-mt-3 self-start" onPress={() => setAllRoles(true)}>
+                {t("rolesMore")}
+              </Button>
+            ) : null}
             {failed ? <InlineAlert tone="danger">{t("failed")}</InlineAlert> : null}
             <div className="flex justify-end gap-2 border-t border-line pt-4">
               <Button variant="quiet" onPress={close} isDisabled={pending}>

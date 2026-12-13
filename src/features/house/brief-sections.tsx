@@ -16,7 +16,7 @@ import { PaletteStrip } from "./palette";
 export type BriefAction =
   | { kind: "start"; href: string }
   | { kind: "signIn"; href: string }
-  | { kind: "yourProject"; href: string }
+  | { kind: "yourProject"; href: string; createHref: string }
   | { kind: "manage"; href: string }
   | { kind: "closed" }
   | { kind: "draft" };
@@ -92,10 +92,16 @@ async function BriefActionView({ action }: { action: BriefAction }) {
         </Link>
       );
     case "yourProject":
+      // In the brief's project already: the next thing is a garment, in the brief's palette, saved to that project.
       return (
-        <Link href={action.href} className={primaryClass}>
-          {t("yourProject")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={action.createHref} className={primaryClass}>
+            {t("createGarment")}
+          </Link>
+          <Link href={action.href} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+            {t("yourProject")}
+          </Link>
+        </div>
       );
     case "manage":
       return (

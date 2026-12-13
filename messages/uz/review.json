@@ -87,7 +87,8 @@
     "failed": "Qaror yozilmadi. Qayta urinib koʻring.",
     "forbidden": "Rolingiz bu yerda tasdiqlay olmaydi.",
     "waiting": "Kutilmoqda: {names}.",
-    "waitingYou": "Siz soʻrov yubordingiz; u taqrizchilarni kutmoqda."
+    "waitingYou": "Siz soʻrov yubordingiz; u taqrizchilarni kutmoqda.",
+    "jump": "Tasdiqlash yoki oʻzgartirish soʻrash"
   },
   "evidence": {
     "title": "Yozilgan dalillar",

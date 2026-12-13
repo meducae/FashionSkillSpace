@@ -42,6 +42,7 @@ const DEFAULT_TASK_SETTINGS: Record<AiRunKind, TaskSettings> = {
   talent_match: { effort: "medium", timeoutMs: 200_000 },
   change_note: { effort: "low", timeoutMs: 90_000 },
   brief_check: { effort: "low", timeoutMs: 150_000 },
+  colour_story: { effort: "low", timeoutMs: 90_000 },
 };
 
 function isEffort(value: string | undefined): value is ReasoningEffort {

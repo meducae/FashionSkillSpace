@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { FolioDTO } from "@/contracts/domain";
-import { DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
+import { cx, DemoDataMark, Eyebrow, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
 import { routes, safeExternalUrl } from "@/features/shell/routes";
@@ -61,55 +61,84 @@ export async function FolioMasthead({
                 : []),
             ].join(" · ")}
           </p>
-          <p className="text-body-sm text-ink-3 lg:col-span-5 lg:text-right">
+          <p className="hidden text-body-sm text-ink-3 lg:col-span-5 lg:block lg:text-right">
             {t("notCounted", { versions: folio.activity.versionsSaved, notes: folio.activity.notesWritten })}
           </p>
         </div>
 
-        {(folio.bio || folio.disciplines.length > 0 || folio.links.length > 0 || isOwner) && (
-          <div className="grid grid-cols-1 gap-8 lg:col-span-12 lg:grid-cols-12">
-            {folio.bio ? <p className="max-w-[62ch] text-body-md text-ink-2 lg:col-span-6">{folio.bio}</p> : null}
-            {folio.disciplines.length > 0 ? (
-              <div className="lg:col-span-3">
-                <Eyebrow as="h2">{t("disciplines")}</Eyebrow>
-                <p className="mt-2 text-body-sm text-ink">{folio.disciplines.join(" · ")}</p>
-              </div>
-            ) : null}
-            <div className="flex flex-col gap-4 lg:col-span-3">
-              {folio.links.length > 0 ? (
-                <div>
-                  <Eyebrow as="h2">{t("links")}</Eyebrow>
-                  <ul className="mt-2 flex flex-col gap-1">
-                    {folio.links.flatMap((l) => {
-                      const href = safeExternalUrl(l.url);
-                      return href ? [{ ...l, href }] : [];
-                    }).map((l) => (
-                      <li key={l.href}>
-                        <a
-                          href={l.href}
-                          rel="noopener noreferrer nofollow"
-                          target="_blank"
-                          className="text-body-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                        >
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {isOwner ? (
-                <p className="text-body-sm text-ink-2">
-                  {t("own")}{" "}
-                  <Link href={routes.studio} className="text-ink underline underline-offset-4">
-                    {t("manage")}
-                  </Link>
-                </p>
-              ) : null}
-            </div>
-          </div>
-        )}
+        <FolioAbout folio={folio} isOwner={isOwner} className="hidden lg:grid" />
       </Frame>
     </header>
+  );
+}
+
+/**
+ * Bio, disciplines, links and (for the owner) where to add work. Under the name on desktop; on phones it follows the
+ * selected work (UX v3: a portfolio leads with the work), with the recorded-but-not-counted line that the phone
+ * masthead leaves out.
+ */
+export async function FolioAbout({
+  folio,
+  isOwner,
+  className,
+  withActivity = false,
+}: {
+  folio: FolioDTO;
+  isOwner: boolean;
+  className?: string;
+  /** Also say what is recorded but not counted (phones, where the masthead keeps only the standing). */
+  withActivity?: boolean;
+}) {
+  if (!(folio.bio || folio.disciplines.length > 0 || folio.links.length > 0 || isOwner || withActivity)) return null;
+  const t = await getTranslations("folio.masthead");
+  const activity = withActivity
+    ? t("notCounted", { versions: folio.activity.versionsSaved, notes: folio.activity.notesWritten })
+    : null;
+  return (
+    // The caller sets display (one copy per breakpoint), so no two display utilities ever meet on one element.
+    <div className={cx("grid-cols-1 gap-8 lg:col-span-12 lg:grid-cols-12", className ?? "grid")}>
+      {activity ? <p className="text-body-sm text-ink-3">{activity}</p> : null}
+      {folio.bio ? <p className="max-w-[62ch] text-body-md text-ink-2 lg:col-span-6">{folio.bio}</p> : null}
+      {folio.disciplines.length > 0 ? (
+        <div className="lg:col-span-3">
+          <Eyebrow as="h2">{t("disciplines")}</Eyebrow>
+          <p className="mt-2 text-body-sm text-ink">{folio.disciplines.join(" · ")}</p>
+        </div>
+      ) : null}
+      <div className="flex flex-col gap-4 lg:col-span-3">
+        {folio.links.length > 0 ? (
+          <div>
+            <Eyebrow as="h2">{t("links")}</Eyebrow>
+            <ul className="mt-2 flex flex-col gap-1">
+              {folio.links
+                .flatMap((l) => {
+                  const href = safeExternalUrl(l.url);
+                  return href ? [{ ...l, href }] : [];
+                })
+                .map((l) => (
+                  <li key={l.href}>
+                    <a
+                      href={l.href}
+                      rel="noopener noreferrer nofollow"
+                      target="_blank"
+                      className="text-body-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ) : null}
+        {isOwner ? (
+          <p className="text-body-sm text-ink-2">
+            {t("own")}{" "}
+            <Link href={routes.studio} className="text-ink underline underline-offset-4">
+              {t("manage")}
+            </Link>
+          </p>
+        ) : null}
+      </div>
+    </div>
   );
 }

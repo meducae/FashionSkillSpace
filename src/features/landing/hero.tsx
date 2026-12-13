@@ -63,7 +63,12 @@ export function Hero({
   const [first, ...rest] = beats;
 
   return (
-    <section ref={ref} aria-labelledby="hero-title" className={cx("relative isolate overflow-hidden bg-bg", subject && "a-grain")}>
+    <section
+      ref={ref}
+      aria-labelledby="hero-title"
+      className={cx("relative isolate overflow-hidden bg-bg", subject && "a-grain")}
+      style={subject ? ({ "--subject-ar": (subject.width / subject.height).toFixed(4) } as CSSProperties) : undefined}
+    >
       {subject ? (
         // Light pool behind the subject (z0): the steel atmosphere, never a rectangular photo edge.
         <div
@@ -74,12 +79,17 @@ export function Hero({
       <Frame
         className={cx(
           "relative flex flex-col",
-          subject ? "min-h-[calc(100svh-3.5rem)] justify-end gap-10 pt-6 pb-10 lg:gap-12 lg:pt-0 lg:pb-14" : "gap-16 pt-[8vh] pb-[9vh] lg:gap-24",
+          // The first screen ends above the phone bar (--ui-bottom-nav-h), so "Create a garment" is never under it.
+          subject
+            ? "min-h-[calc(100svh-3.5rem-var(--ui-bottom-nav-h))] justify-end gap-8 pt-4 pb-8 lg:min-h-[calc(100svh-3.5rem)] lg:gap-12 lg:pt-0 lg:pb-14"
+            : "gap-16 pt-[8vh] pb-[9vh] lg:gap-24",
         )}
       >
         {subject ? (
           <motion.div
-            className="relative z-10 mx-auto w-[58%] max-w-[20rem] md:w-[38%] lg:absolute lg:top-[calc(min(50vw,720px)*-0.19)] lg:-right-10 lg:mx-0 lg:w-[min(50vw,720px)] lg:max-w-none"
+            // Phones: as wide as 58 % of the screen, but never taller than ~30 % of it, so short screens keep the CTA
+            // above the bar (--subject-ar is the cut-out's width / height).
+            className="relative z-10 mx-auto w-[min(58%,calc(30svh*var(--subject-ar)))] max-w-[20rem] md:w-[38%] lg:absolute lg:top-[calc(min(50vw,720px)*-0.19)] lg:-right-10 lg:mx-0 lg:w-[min(50vw,720px)] lg:max-w-none"
             style={{ y: subjectY, aspectRatio: `${subject.width} / ${subject.height}` }}
           >
             <Image

@@ -1,6 +1,6 @@
 {
   "crumbs": {
-    "studio": "Studiya"
+    "studio": "Loyihalar"
   },
   "aside": "Tasdiqlash, mualliflar va jamoa",
   "visibility": {
@@ -38,7 +38,7 @@
     "submit": "Brifga topshirish →"
   },
   "line": {
-    "title": "Asosiy variant",
+    "title": "Kiyimlar",
     "count": "{count, plural, one {# kiyim} other {# kiyim}}",
     "emptyTitle": "Hali kiyimlar yoʻq",
     "emptyBody": "Birinchi kiyimni yarating: kiyim turini, soʻng mato va ranglarni tanlang.",
@@ -135,15 +135,10 @@
     "showAll": "Barcha yangilanishlar ({count})"
   },
   "create": {
-    "open": "Yangi kiyim",
-    "title": "Yangi kiyim boshlash",
+    "open": "Kiyim yaratish",
     "name": "Nomi",
-    "namePlaceholder": "masalan, Oʻraladigan palto",
     "category": "Toifa",
-    "source": "Asos",
-    "fromLibrary": "Kutubxonadan",
-    "upload": "Faylni import qilish",
-    "libraryEmpty": "Kutubxonada hali kiyimlar yoʻq. Oʻz faylingizni import qiling.",
+    "upload": "Oʻz 3D faylingizni yuklash",
     "drop": "GLB yoki glTF faylni shu yerga tashlang",
     "formats": "GLB yoki ichki teksturali glTF · 60 MB gacha · 2 million uchburchakkacha",
     "choose": "Fayl tanlash",
@@ -189,5 +184,9 @@
   "error": {
     "title": "Loyiha ochilmadi",
     "description": "Yuklashda xatolik yuz berdi. Ishingiz saqlangan."
+  },
+  "quietStart": {
+    "title": "Tasdiqlashlar va mualliflar",
+    "body": "Studiyada versiyani saqlang va tasdiqlashga yuboring. Tasdiqlangan ish shu yerda mualliflari bilan chiqadi."
   }
 }

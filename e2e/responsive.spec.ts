@@ -72,14 +72,29 @@ function measure(touch: boolean): Measure {
   const H = innerHeight;
   const label = (el: Element) => `${el.tagName.toLowerCase()} "${((el.getAttribute("aria-label") || el.textContent || "") as string).trim().replace(/\s+/g, " ").slice(0, 32)}"`;
   const visible = (el: Element) => {
+    // the browser's own test also covers closed <details>, content-visibility and visibility:hidden ancestors
+    const cv = (el as Element & { checkVisibility?: (o: object) => boolean }).checkVisibility;
+    if (cv && !cv.call(el, { checkOpacity: true, checkVisibilityCSS: true, contentVisibilityAuto: true })) return false;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && Number(cs.opacity) > 0.05 && !el.closest("nextjs-portal, [aria-hidden=true], [inert]");
   };
+  // visually hidden: tiny, or clipped away by itself or a near ancestor (React Aria's hidden inputs and selects)
   const srOnly = (el: Element) => {
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return (r.width <= 2 && r.height <= 2) || cs.clip === "rect(0px, 0px, 0px, 0px)" || cs.clipPath === "inset(50%)";
+    let n: Element | null = el;
+    for (let depth = 0; n && depth < 4; depth++, n = n.parentElement) {
+      const r = n.getBoundingClientRect();
+      const cs = getComputedStyle(n);
+      if ((r.width <= 2 && r.height <= 2) || cs.clip === "rect(0px, 0px, 0px, 0px)" || cs.clipPath === "inset(50%)" || cs.opacity === "0") return true;
+    }
+    return false;
+  };
+  const fixedAncestor = (el: Element | null): Element | null => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const pos = getComputedStyle(n).position;
+      if (pos === "fixed" || pos === "sticky") return n;
+    }
+    return null;
   };
   const SEL = "a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=menuitem], [role=slider], [role=option]";
   const controls = [...document.querySelectorAll(SEL)].filter((el) => visible(el) && !srOnly(el) && !(el as HTMLButtonElement).disabled);
@@ -96,20 +111,43 @@ function measure(touch: boolean): Measure {
       if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
       // labels wrapping the control, and the control's own visual parts, are fine
       if (hit.closest("label")?.contains(el) || el.closest("label")?.contains(hit)) continue;
+      // content that scrolled under a top bar is fine (scroll back to reach it); a bottom bar or a panel over it is not
+      const bar = fixedAncestor(hit);
+      if (bar && !fixedAncestor(el) && bar.getBoundingClientRect().top < H / 3) continue;
+      // clipped away by a parent (a collapsed panel, a scroller's hidden part): not on screen, not "covered"
+      let clippedByParent = false;
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+        const pr = n.getBoundingClientRect();
+        if (x < pr.left || x > pr.right || y < pr.top || y > pr.bottom) clippedByParent = true;
+        // a sticky element inside the same scroller (e.g. a timeline's label column) that the control slid under
+        if (bar && n.contains(bar) && (cs.overflowX === "auto" || cs.overflowX === "scroll")) clippedByParent = true;
+        if (clippedByParent) break;
+      }
+      if (clippedByParent) continue;
       const tag = label(el);
       if (!covered.includes(tag)) covered.push(`${tag} under ${label(hit)}`);
     }
   };
   checkCovered();
 
+  // WCAG 2.2 2.5.8: a target under 24×24 still passes if a 24 px circle on its centre reaches no other target
+  // (approximated: no other target centre within 24 px). Inline links in running text are exempt.
   const under24: string[] = [];
   let under44 = 0;
-  for (const el of controls) {
-    const cs = getComputedStyle(el);
-    if (el.tagName === "A" && cs.display === "inline") continue; // inline links in running text are exempt (2.5.8)
+  const centres = controls.map((el) => {
     const r = el.getBoundingClientRect();
-    if (r.width < 24 || r.height < 24) under24.push(`${label(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
-    if (touch && (r.width < 44 || r.height < 44)) under44++;
+    return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+  });
+  for (const c of centres) {
+    const cs = getComputedStyle(c.el);
+    if (c.el.tagName === "A" && cs.display === "inline") continue;
+    if (c.w < 24 || c.h < 24) {
+      const crowded = centres.some((o) => o !== c && !o.el.contains(c.el) && !c.el.contains(o.el) && Math.hypot(o.x - c.x, o.y - c.y) < 24);
+      if (crowded) under24.push(`${label(c.el)} ${Math.round(c.w)}×${Math.round(c.h)}`);
+    }
+    if (touch && (c.w < 44 || c.h < 44)) under44++;
   }
 
   const tinyText: string[] = [];
@@ -205,8 +243,8 @@ test.describe("UX v3 responsive audit", () => {
       "| Metric | Total |",
       "|---|---|",
       `| pages with horizontal overflow | ${rows.filter((r) => r.overflowX > 0).length} |`,
-      `| covered controls (centre point hits another element) | ${sum((r) => r.covered.length)} |`,
-      `| targets under 24 px (WCAG 2.5.8) | ${sum((r) => r.under24.length)} |`,
+      `| covered controls (centre under a bottom bar, panel or other element; not a top bar) | ${sum((r) => r.covered.length)} |`,
+      `| targets under 24 px that fail the spacing test (WCAG 2.5.8) | ${sum((r) => r.under24.length)} |`,
       `| touch targets under 44 px (phones + tablets) | ${sum((r) => r.under44)} |`,
       `| text elements under 12 px | ${sum((r) => r.tinyTextCount)} |`,
       `| clipped text elements | ${sum((r) => r.clippedCount)} |`,

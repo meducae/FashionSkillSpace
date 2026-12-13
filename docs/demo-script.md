@@ -95,7 +95,7 @@ edit a word) → credits already say *Nilufar — designer* → *Save*. V6 appea
 ### 1:30–2:15 · Collaborate: the house signs off against its own criteria (window B, Akmal)
 
 **Click:** window B → switching to Akmal's window refreshes his Studio at once and the sign-off request is there (it also
-refreshes every 10 s while visible; QA-027 fixed) → open *Look 01 — Overshirt: sign-off* → compare
+refreshes every 10 s while visible; QA-027 fixed) → open the *Look 01 — Overshirt* review → compare
 **V3 → V6** (split) → the change list: *collar sand → terracotta, buttons ochre → teal*.
 
 *Say:*

@@ -267,7 +267,19 @@ export function VersionTimeline() {
     }),
     shallowEqual,
   );
-  const layout = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
+  // UX v3: the dock shows the lane you are working on; the other alternatives open on request.
+  const [allLanes, setAllLanes] = useState(false);
+  const full = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
+  const layout = useMemo(
+    () =>
+      allLanes || full.lanes.length < 2
+        ? full
+        : layoutTimeline(
+            boot.design.alternatives.filter((a) => a.id === alternativeId),
+            boot.versions.filter((v) => v.alternativeId === alternativeId),
+          ),
+    [allLanes, full, boot.design.alternatives, boot.versions, alternativeId],
+  );
   const scroller = useRef<HTMLDivElement>(null);
   const keysHelpId = useId();
 
@@ -348,7 +360,11 @@ export function VersionTimeline() {
                 </motion.div>
               )}
             </AnimatePresence>
-            {picks.length === 0 && <span className="hidden text-ui-xs text-ink-3 xl:inline">{t("timeline.hint")}</span>}
+            {picks.length === 0 && full.lanes.length > 1 && (
+              <Button variant="quiet" size="xs" aria-expanded={allLanes} onPress={() => setAllLanes((v) => !v)}>
+                {allLanes ? t("timeline.currentLaneOnly") : t("timeline.allAlternatives", { count: full.lanes.length - 1 })}
+              </Button>
+            )}
             <IconButton
               size="xs"
               variant="quiet"

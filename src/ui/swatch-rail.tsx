@@ -27,7 +27,7 @@ export interface SwatchItem {
   color?: string | null;
   /** Fabric thumbnail. */
   src?: string | null;
-  /** Multiplied over the thumbnail to preview a tintable fabric in a colour. */
+  /** Previews a tintable fabric in a colour: the colour times the thumbnail's luminance, as the 3D engine does. */
   tint?: string | null;
   /** Shown beside the name in the label row when selected (e.g. "Linen · 210 g/m²"). */
   meta?: string;
@@ -48,11 +48,23 @@ export interface SwatchRailProps {
   shape?: "circle" | "square";
   /** Names under the swatches. */
   showNames?: boolean;
+  /**
+   * Lines a name may take under its swatch before it is cut (centred, balanced, hyphenated). Default 2. Fabric names
+   * are long in ru/uz: 3 fits every library fabric in all three locales; 2 still cuts a few three-word names. The label
+   * row always shows the selected name in full.
+   */
+  nameLines?: 1 | 2 | 3;
   className?: string;
 }
 
 const SIZE = { sm: "size-11", md: "size-14" } as const;
 const NAME_W = { sm: "w-14", md: "w-[68px]" } as const;
+const ARROW_TOP = { sm: "top-8", md: "top-[38px]" } as const;
+const NAME_LINES = {
+  1: "truncate",
+  2: "line-clamp-2 leading-tight text-balance hyphens-auto break-words",
+  3: "line-clamp-3 leading-tight text-balance hyphens-auto break-words",
+} as const;
 
 function firstKey(selection: Selection): string | null {
   if (selection === "all") return null;
@@ -70,6 +82,7 @@ export function SwatchRail({
   size = "md",
   shape,
   showNames = false,
+  nameLines = 2,
   className,
 }: SwatchRailProps) {
   const t = useTranslations("ui");
@@ -125,54 +138,31 @@ export function SwatchRail({
     if (rail) rail.scrollBy({ left: dir * rail.clientWidth * 0.8, behavior: "smooth" });
   };
 
+  // A mask only reads alpha: "black" = shown, "transparent" = faded out at an edge that can still scroll.
   const fade = 20;
   const mask: CSSProperties | undefined =
     edges.start || edges.end
       ? {
-          maskImage: `linear-gradient(to right, ${edges.start ? "transparent" : "#000"}, #000 ${fade}px, #000 calc(100% - ${fade}px), ${edges.end ? "transparent" : "#000"})`,
+          maskImage: `linear-gradient(to right, ${edges.start ? "transparent" : "black"}, black ${fade}px, black calc(100% - ${fade}px), ${edges.end ? "transparent" : "black"})`,
         }
       : undefined;
 
   return (
     <div className={cx("flex min-w-0 flex-col gap-2", className)}>
-      {!labelHidden || edges.start || edges.end ? (
-        <div className="flex min-h-6 items-center gap-2">
-          <p id={labelId} className={cx("m-0 min-w-0 flex-1 truncate text-(length:--ui-fs-sm)", labelHidden && "sr-only")}>
-            <span className="font-medium text-ink-2">{label}</span>
-            {selected ? (
-              <>
-                <span aria-hidden className="text-ink-3"> · </span>
-                <span className="text-ink">{selected.name}</span>
-                {selected.meta ? <span className="text-ink-3"> · {selected.meta}</span> : null}
-              </>
-            ) : null}
-          </p>
-          <span className="flex shrink-0 gap-1 pointer-coarse:hidden">
-            {edges.start || edges.end ? (
-              <>
-                <IconButton
-                  label={t("rail.previous")}
-                  icon={<Glyph name="chevron-left" />}
-                  size="sm"
-                  isDisabled={!edges.start}
-                  onPress={() => page(-1)}
-                />
-                <IconButton
-                  label={t("rail.next")}
-                  icon={<Glyph name="chevron-right" />}
-                  size="sm"
-                  isDisabled={!edges.end}
-                  onPress={() => page(1)}
-                />
-              </>
-            ) : null}
-          </span>
-        </div>
-      ) : (
-        <span id={labelId} className="sr-only">
+      {/* The listbox is named by the label alone; the selected name beside it is for sighted users. */}
+      <p className={cx("m-0 min-w-0 truncate text-(length:--ui-fs-sm)", labelHidden && "sr-only")}>
+        <span id={labelId} className="font-medium text-ink-2">
           {label}
         </span>
-      )}
+        {selected && !labelHidden ? (
+          <>
+            <span aria-hidden className="text-ink-3"> · </span>
+            <span className="text-ink">{selected.name}</span>
+            {selected.meta ? <span className="text-ink-3"> · {selected.meta}</span> : null}
+          </>
+        ) : null}
+      </p>
+      <div className="relative min-w-0">
       <ListBox
         ref={railRef}
         aria-labelledby={labelId}
@@ -191,7 +181,7 @@ export function SwatchRail({
         }}
         style={mask}
         className={cx(
-          "-mx-1 flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 py-1.5 outline-hidden",
+          "relative -mx-1 flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain scroll-px-1 px-1 py-1.5 outline-hidden",
           "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         )}
       >
@@ -210,7 +200,7 @@ export function SwatchRail({
             >
               <span
                 className={cx(
-                  "relative block shrink-0 overflow-hidden bg-(color:--ui-tone-2)",
+                  "relative isolate block shrink-0 overflow-hidden bg-(color:--ui-tone-2)",
                   SIZE[size],
                   round ? "rounded-pill" : "rounded-(--ui-r-control)",
                   swatchRing,
@@ -218,21 +208,34 @@ export function SwatchRail({
                   "group-data-selected/swatch:outline-solid group-data-selected/swatch:outline-selection",
                   "group-data-pressed/swatch:scale-95",
                 )}
-                style={item.color ? { backgroundColor: item.color } : undefined}
+                style={
+                  item.src && item.tint
+                    ? { backgroundColor: item.tint }
+                    : item.color
+                      ? { backgroundColor: item.color }
+                      : undefined
+                }
               >
                 {item.src ? (
+                  // tint: the colour times the thumbnail's luminance, as the 3D engine applies it (see MaterialTile)
                   // eslint-disable-next-line @next/next/no-img-element -- library thumbnails of known small size
-                  <img src={item.src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-                ) : null}
-                {item.src && item.tint ? (
-                  <span aria-hidden className="absolute inset-0 mix-blend-multiply" style={{ backgroundColor: item.tint }} />
+                  <img
+                    src={item.src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className={cx("size-full object-cover", item.tint && "mix-blend-multiply grayscale")}
+                  />
                 ) : null}
               </span>
+              {!showNames ? <span className="sr-only">{item.name}</span> : null}
               {showNames ? (
                 <span
+                  title={item.name}
                   className={cx(
-                    "truncate text-center text-(length:--ui-label-fs) text-ink-3 group-data-selected/swatch:text-ink",
+                    "text-center text-(length:--ui-label-fs) text-ink-3 group-data-selected/swatch:text-ink",
                     NAME_W[size],
+                    NAME_LINES[nameLines],
                   )}
                 >
                   {item.name}
@@ -242,6 +245,34 @@ export function SwatchRail({
           );
         }}
       </ListBox>
+        {/* Fine pointers only (touch swipes): previous/next over the faded edges, centred on the swatches. */}
+        {edges.start ? (
+          // positioned on a wrapper: the Button's own `relative` would win over `absolute` (no class merging)
+          <span className={cx("absolute left-0 z-10 -translate-y-1/2 rounded-pill bg-(color:--ui-overlay-bg) shadow-[var(--ui-shadow-float)] pointer-coarse:hidden", ARROW_TOP[size])}>
+            <IconButton
+              label={t("rail.previous")}
+              icon={<Glyph name="chevron-left" />}
+              size="xs"
+              variant="secondary"
+              excludeFromTabOrder
+              onPress={() => page(-1)}
+            />
+          </span>
+        ) : null}
+        {edges.end ? (
+          // positioned on a wrapper: the Button's own `relative` would win over `absolute` (no class merging)
+          <span className={cx("absolute right-0 z-10 -translate-y-1/2 rounded-pill bg-(color:--ui-overlay-bg) shadow-[var(--ui-shadow-float)] pointer-coarse:hidden", ARROW_TOP[size])}>
+            <IconButton
+              label={t("rail.next")}
+              icon={<Glyph name="chevron-right" />}
+              size="xs"
+              variant="secondary"
+              excludeFromTabOrder
+              onPress={() => page(1)}
+            />
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

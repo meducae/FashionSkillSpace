@@ -1,34 +1,19 @@
 "use client";
 /**
  * The global Create action (D-022 §1): Garment (the builder), Project (makers), Brief (houses). OWNER: atelier-uipub.
- * Header: the "+ Create" pill opening a menu. Phone bar: the centre action opening an action sheet.
- * When there is only one thing to create (signed out: the builder), Create goes straight there.
- *
- * Adapter: drawn here with react-aria until components' CreateMenu lands in @/ui; it already takes the same shape
- * (items { id, label, description, icon, href }, appearance, onAction after the menu has closed).
+ * Drawn by components' CreateMenu (header popover / phone action sheet). When there is only one thing to create
+ * (signed out: the builder, which works without an account until the piece is created), Create goes straight there.
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogTrigger,
-  Heading,
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  ModalOverlay,
-  Popover,
-  Modal as RACModal,
-} from "react-aria-components";
 import { Icon } from "@/icons";
+import { CreateMenu } from "@/ui";
 import { buttonStyles } from "@/ui/button-styles";
-import { overlayShape, overlaySurface, popMotion } from "@/ui/overlay-styles";
-import { cx } from "./editorial";
-import { createItems, type CreateItem, type CreateKey } from "./nav-model";
-import styles from "./shell.module.css";
+import { cx } from "@/ui/cx";
+import { nativeFocusRing } from "@/ui/focus";
+import { createItems } from "./nav-model";
 import type { ShellViewer } from "./types";
 
 // Loaded only when someone starts a project from here.
@@ -36,160 +21,57 @@ const NewProjectDialog = dynamic(() => import("@/features/studio/new-project").t
   ssr: false,
 });
 
-type Appearance = "header" | "bottom-nav";
-
-const focusRing =
-  "outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
-
-/** The centre of the phone bar: a raised round action with its word under it, like the places beside it. */
-const barAction = cx(
-  "group flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 rounded-control px-1 text-ui-xs text-ink",
-  focusRing,
-);
-const barDisc =
-  "grid size-11 place-items-center rounded-pill bg-surface-inverse text-ink-inverse transition-transform duration-[var(--a-dur-1)] group-data-pressed:scale-95 group-active:scale-95";
-
-export function CreateMenu({ viewer, appearance }: { viewer: ShellViewer | null; appearance: Appearance }) {
+export function ShellCreate({ viewer, appearance }: { viewer: ShellViewer | null; appearance: "header" | "bottom-nav" }) {
   const t = useTranslations("shell.create");
-  const items = createItems(viewer);
   const [projectOpen, setProjectOpen] = useState(false);
-
+  const items = createItems(viewer);
   const label = t("label");
-  const single = items.length === 1 ? items[0] : null;
 
-  function act(id: CreateKey) {
-    // After the menu has closed and focus is back on Create, so the dialog restores focus there.
-    if (id === "project") requestAnimationFrame(() => setProjectOpen(true));
-  }
-
-  const dialog =
-    viewer && projectOpen ? (
-      <NewProjectDialog defaultRole={viewer.primaryRole} isOpen={projectOpen} onOpenChange={setProjectOpen} />
-    ) : null;
-
-  if (single?.href) {
+  const only = items.length === 1 ? items[0] : null;
+  if (only?.href) {
+    // The same faces as components' CreateMenu triggers: the header pill, and in the bar the filled pill over its word.
     return appearance === "header" ? (
-      <Link href={single.href} className={cx(buttonStyles({ variant: "primary", size: "sm" }), "gap-1.5")}>
+      <Link href={only.href} className={buttonStyles({ variant: "primary", size: "sm" })}>
         <Icon name="plus" size={16} />
         {label}
       </Link>
     ) : (
-      <Link href={single.href} className={barAction}>
-        <span aria-hidden="true" className={barDisc}>
+      <Link
+        href={only.href}
+        className={cx(
+          "group/create flex h-14 w-full min-w-11 flex-col items-center justify-center gap-1 rounded-pill px-0.5 font-text text-ink no-underline transition-[scale] duration-(--a-dur-1) ease-atelier-out active:scale-95",
+          nativeFocusRing,
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-12 items-center justify-center rounded-pill bg-surface-inverse text-ink-inverse transition-colors duration-(--a-dur-1) ease-atelier-out group-hover/create:bg-surface-inverse/88"
+        >
           <Icon name="plus" size={20} />
         </span>
-        {label}
+        <span className="max-w-full truncate text-ui-xs leading-none font-medium tracking-[-0.01em]">{label}</span>
       </Link>
     );
   }
 
-  return appearance === "header" ? (
-    <>
-      <MenuTrigger>
-        <Button className={cx(buttonStyles({ variant: "primary", size: "sm" }), "gap-1.5")}>
-          <Icon name="plus" size={16} />
-          {label}
-        </Button>
-        <Popover
-          placement="bottom end"
-          offset={10}
-          className={cx(overlaySurface, overlayShape.menu, popMotion, "w-80 p-1.5")}
-        >
-          <Menu aria-label={t("menu")} className="outline-none" onAction={(key) => act(key as CreateKey)}>
-            {items.map((item) => (
-              <MenuItem
-                key={item.id}
-                id={item.id}
-                href={item.href}
-                textValue={t(item.id)}
-                className="flex cursor-default items-start gap-3 rounded-(--ui-r-row) px-2.5 py-2.5 outline-none data-focused:bg-(color:--ui-tone-2) data-pressed:bg-(color:--ui-tone-3)"
-              >
-                <ItemBody item={item} />
-              </MenuItem>
-            ))}
-          </Menu>
-        </Popover>
-      </MenuTrigger>
-      {dialog}
-    </>
-  ) : (
-    <>
-      <DialogTrigger>
-        <Button className={barAction}>
-          <span aria-hidden="true" className={barDisc}>
-            <Icon name="plus" size={20} />
-          </span>
-          {label}
-        </Button>
-        <ModalOverlay
-          isDismissable
-          className="fixed inset-0 z-50 flex items-end bg-scrim data-entering:animate-[ui-fade-in_var(--a-dur-2)_var(--a-ease-out)] data-exiting:animate-[ui-fade-out_var(--a-dur-1)_var(--a-ease-out)]"
-        >
-          <RACModal
-            className={cx(
-              styles.riseSheet,
-              "w-full rounded-t-(--ui-r-menu) bg-(color:--ui-overlay-bg) pb-[max(env(safe-area-inset-bottom),1rem)] text-ink ring-1 ring-[color:var(--ui-overlay-ring)] outline-none",
-            )}
-          >
-            <Dialog aria-labelledby="create-sheet-title" className="outline-none">
-              {({ close }) => (
-                <div className="px-4 pt-3">
-                  <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-10 rounded-pill bg-line" />
-                  <Heading id="create-sheet-title" slot="title" className="px-2 pb-2 text-ui-md text-ink-2">
-                    {t("menu")}
-                  </Heading>
-                  <ul className="flex flex-col">
-                    {items.map((item) => (
-                      <li key={item.id}>
-                        {item.href ? (
-                          <Link href={item.href} onClick={close} className={sheetRow}>
-                            <ItemBody item={item} />
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            className={cx(sheetRow, "w-full text-left")}
-                            onClick={() => {
-                              close();
-                              act(item.id);
-                            }}
-                          >
-                            <ItemBody item={item} />
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </Dialog>
-          </RACModal>
-        </ModalOverlay>
-      </DialogTrigger>
-      {dialog}
-    </>
-  );
-}
-
-const sheetRow = cx(
-  "flex min-h-14 items-center gap-3 rounded-(--ui-r-row) px-2 py-2.5 hover:bg-(color:--ui-tone-2) active:bg-(color:--ui-tone-3)",
-  focusRing,
-);
-
-function ItemBody({ item }: { item: CreateItem }) {
-  const t = useTranslations("shell.create");
   return (
     <>
-      <span
-        aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-2 text-ink"
-      >
-        <Icon name={item.icon} size={20} />
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-ui-md text-ink">{t(item.id)}</span>
-        <span className="text-ui-sm text-ink-3">{t(`${item.id}Hint`)}</span>
-      </span>
+      <CreateMenu
+        appearance={appearance}
+        label={label}
+        items={items.map((item) => ({
+          id: item.id,
+          label: t(item.id),
+          description: t(`${item.id}Hint`),
+          icon: <Icon name={item.icon} size={20} />,
+          href: item.href,
+          // Runs after the menu has closed and focus is back on Create, so the dialog returns focus there.
+          onAction: item.id === "project" ? () => setProjectOpen(true) : undefined,
+        }))}
+      />
+      {viewer && projectOpen ? (
+        <NewProjectDialog defaultRole={viewer.primaryRole} isOpen onOpenChange={setProjectOpen} />
+      ) : null}
     </>
   );
 }

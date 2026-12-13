@@ -37,7 +37,7 @@ import { cx } from "./cx";
 import { nativeFocusRing } from "./focus";
 import { Glyph } from "./glyphs";
 import { IconButton } from "./icon-button";
-import { dragHeight, pickSnap, releaseVelocity, resolveSnaps, type SnapPoint } from "./sheet-math";
+import { dragHeight, pickSnap, releaseVelocity, resolveSnaps, sheetGeometry, type SnapPoint } from "./sheet-math";
 import { useSurface, useSurfaceAttributes } from "./surface";
 
 export type { SnapPoint } from "./sheet-math";
@@ -202,25 +202,26 @@ export function BottomSheet({
   const measure = useCallback(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    let top = 0;
-    let bottom = window.innerHeight;
-    if (!portal) {
+    let container: { top: number; bottom: number; height: number } | undefined;
+    if (portal) {
+      hostRef.current = document.documentElement;
+    } else {
       const host = (panel.offsetParent as HTMLElement | null) ?? document.documentElement;
       hostRef.current = host;
       const r = host.getBoundingClientRect();
-      top = r.top;
-      bottom = r.bottom;
-    } else {
-      hostRef.current = document.documentElement;
+      container = { top: r.top, bottom: r.bottom, height: r.height };
     }
     const vv = window.visualViewport;
-    const zoomed = vv ? vv.scale > 1.01 : false;
-    const visibleTop = Math.max(top, vv && !zoomed ? vv.offsetTop : 0, safeAreaTop());
-    const visibleBottom = Math.min(bottom, vv && !zoomed ? vv.offsetTop + vv.height : bottom);
     const next: Geometry = {
-      container: bottom - top,
-      inset: Math.max(0, Math.round(bottom - visibleBottom)),
-      available: Math.max(0, Math.round(visibleBottom - visibleTop - TOP_GAP - GAP)),
+      ...sheetGeometry({
+        portal,
+        layoutHeight: window.innerHeight,
+        visual: vv ? { offsetTop: vv.offsetTop, height: vv.height, scale: vv.scale } : null,
+        container,
+        safeTop: portal ? safeAreaTop() : 0,
+        topGap: TOP_GAP,
+        gap: GAP,
+      }),
       content:
         (headerRef.current?.offsetHeight ?? 0) +
         (contentRef.current?.offsetHeight ?? 0) +
@@ -421,6 +422,10 @@ export function BottomSheet({
       samples: [{ t: e.timeStamp, y: e.clientY }],
     };
     suppressClick.current = false;
+    // Touch pointers are captured implicitly; a mouse is not, and would leave the 24 px handle on its first move.
+    // Capture on the pressed element itself (not the header) so a plain click still reaches the handle button.
+    const target = e.target as Element;
+    if (!target.hasPointerCapture(e.pointerId)) target.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -431,7 +436,6 @@ export function BottomSheet({
     if (!d.moved) {
       if (Math.abs(dy) < 6) return;
       d.moved = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
       panel.dataset.dragging = "";
     }
     d.samples.push({ t: e.timeStamp, y: e.clientY });

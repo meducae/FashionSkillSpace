@@ -1,11 +1,11 @@
 "use client";
 /**
- * The studio's floating toolbar — only tools that work, grouped by intent:
- * mode (navigate · pin a note · pattern) · compare · camera (frame, views) · history (undo, redo) ·
- * contextual quick edits (materials for the selected part, the stage's light) · focus.
+ * The studio's floating toolbar (UX v3: basics first). Always: rotate · pin a note | reset view · views | undo · redo.
+ * Under "More": compare versions, pattern pieces, focus mode (their shortcuts still work). The quick materials popover
+ * appears only while the inspector is hidden (focus mode or the panel put away); scene and light live in the inspector.
  */
 import { useTranslations } from "next-intl";
-import type { Key } from "react-aria-components";
+import type { Key, Selection } from "react-aria-components";
 import type { StandardView } from "@/contracts/design-state";
 import type { ViewportMode } from "@/contracts/viewport";
 import {
@@ -14,6 +14,7 @@ import {
   IconButton,
   Menu,
   MenuItem,
+  MenuSeparator,
   MenuTrigger,
   Popover,
   ToggleButton,
@@ -24,18 +25,18 @@ import {
 import { canEditScope } from "../controller";
 import { SHORTCUT_SPEC } from "../keyboard/shortcuts";
 import { MaterialQuickPick } from "../panels/MaterialQuickPick";
-import { PresentationControls } from "../panels/PresentationControls";
 import { canRedo, canUndo } from "../state/history";
 import { shallowEqual, useStore } from "../state/store";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 
 const VIEWS: StandardView[] = ["front", "back", "left", "right", "three_quarter", "detail"];
+type MoreKey = "compare" | "pattern" | "focus";
 
 export function FloatingToolbar() {
   const t = useTranslations("workspace");
   const { store, caps, actions, lookups } = useWorkspace();
-  const { mode, comparing, viewing, undoable, redoable, selectedPartId, focus } = useStore(
+  const { mode, comparing, viewing, undoable, redoable, selectedPartId, focus, inspectorHidden } = useStore(
     store,
     (s) => ({
       mode: s.mode,
@@ -45,12 +46,19 @@ export function FloatingToolbar() {
       redoable: canRedo(s.history),
       selectedPartId: s.selectedPartId,
       focus: s.focus,
+      inspectorHidden: s.focus || !s.rightOpen || s.rightTab !== "inspector",
     }),
     shallowEqual,
   );
   const canAnnotate = caps.has("note.create") || caps.has("note.fit");
   const editsAnything = canEditScope(caps, "part") || canEditScope(caps, "accessory") || canEditScope(caps, "presentation");
   const selectedPart = selectedPartId ? lookups.part(selectedPartId) : undefined;
+  const on: MoreKey[] = [...(comparing ? (["compare"] as const) : []), ...(mode === "pattern" ? (["pattern"] as const) : []), ...(focus ? (["focus"] as const) : [])];
+  const toggle = (key: MoreKey) => {
+    if (key === "compare") actions.toggleCompare();
+    else if (key === "pattern") actions.setMode(mode === "pattern" ? "navigate" : "pattern");
+    else actions.toggleFocus();
+  };
 
   return (
     <SoftToolbar aria-label={t("tools.label")} className="pointer-events-auto">
@@ -59,7 +67,7 @@ export function FloatingToolbar() {
         aria-label={t("tools.modes")}
         selectionMode="single"
         disallowEmptySelection
-        selectedKeys={[mode]}
+        selectedKeys={[mode === "pattern" ? "navigate" : mode]}
         onSelectionChange={(keys: Set<Key>) => {
           const next = [...keys][0] as ViewportMode | undefined;
           if (next) actions.setMode(next);
@@ -77,17 +85,7 @@ export function FloatingToolbar() {
             isDisabled={viewing}
           />
         )}
-        <ToggleButton id="pattern" iconOnly icon={<WsIcon name="pattern" />} label={t("tools.pattern")} shortcut={SHORTCUT_SPEC["tool.pattern"]} tooltipPlacement="top" />
       </ToggleButtonGroup>
-      <ToggleButton
-        iconOnly
-        icon={<WsIcon name="compare" />}
-        label={comparing ? t("tools.compareStop") : t("tools.compare")}
-        shortcut={SHORTCUT_SPEC["tool.compare"]}
-        tooltipPlacement="top"
-        isSelected={comparing}
-        onChange={() => actions.toggleCompare()}
-      />
 
       <ToolbarSeparator />
       <IconButton label={t("tools.frame")} icon={<WsIcon name="frame" />} shortcut={SHORTCUT_SPEC["view.frame"]} tooltipPlacement="top" variant="quiet" onPress={() => actions.frame()} />
@@ -126,41 +124,48 @@ export function FloatingToolbar() {
         </>
       )}
 
-      {/* Contextual: quick materials for the selected part; the stage's light for the whole look. */}
-      {(canEditScope(caps, "part") && selectedPart && !viewing) || canEditScope(caps, "presentation") ? <ToolbarSeparator /> : null}
-      {canEditScope(caps, "part") && selectedPart && !viewing && (
-        <DialogTrigger>
-          <IconButton label={t("tools.materials", { part: selectedPart.name })} icon={<WsIcon name="fabric" />} tooltipPlacement="top" variant="quiet" />
-          <Popover placement="top">
-            <Dialog title={selectedPart.name} className="w-80">
-              <div className="-mx-1 max-h-[min(52dvh,420px)] overflow-y-auto px-1">
-                <MaterialQuickPick partId={selectedPart.id} />
-              </div>
-            </Dialog>
-          </Popover>
-        </DialogTrigger>
-      )}
-      {canEditScope(caps, "presentation") && (
-        <DialogTrigger>
-          <IconButton label={t("tools.lighting")} icon={<WsIcon name="environment" />} tooltipPlacement="top" variant="quiet" />
-          <Popover placement="top">
-            <Dialog title={t("inspector.light")} className="w-80">
-              <PresentationControls compact />
-            </Dialog>
-          </Popover>
-        </DialogTrigger>
+      {/* With the inspector out of sight, the selected part's fabric and colour stay one click away. */}
+      {canEditScope(caps, "part") && selectedPart && !viewing && inspectorHidden && (
+        <>
+          <ToolbarSeparator />
+          <DialogTrigger>
+            <IconButton label={t("tools.materials", { part: selectedPart.name })} icon={<WsIcon name="fabric" />} tooltipPlacement="top" variant="quiet" />
+            <Popover placement="top">
+              <Dialog title={selectedPart.name} className="w-80">
+                <div className="-mx-1 max-h-[min(52dvh,420px)] overflow-y-auto px-1">
+                  <MaterialQuickPick partId={selectedPart.id} />
+                </div>
+              </Dialog>
+            </Popover>
+          </DialogTrigger>
+        </>
       )}
 
       <ToolbarSeparator />
-      <ToggleButton
-        iconOnly
-        icon={<WsIcon name="eye" />}
-        label={focus ? t("tools.focusExit") : t("tools.focus")}
-        shortcut={SHORTCUT_SPEC["view.focus"]}
-        tooltipPlacement="top"
-        isSelected={focus}
-        onChange={() => actions.toggleFocus()}
-      />
+      <MenuTrigger>
+        <IconButton label={t("tools.more")} icon={<WsIcon name="more" />} tooltipPlacement="top" variant="quiet" />
+        <Menu
+          placement="top"
+          selectionMode="multiple"
+          selectedKeys={on}
+          onSelectionChange={(keys: Selection) => {
+            if (keys === "all") return;
+            const next = new Set([...keys].map(String));
+            for (const key of ["compare", "pattern", "focus"] as const) if (next.has(key) !== on.includes(key)) toggle(key);
+          }}
+        >
+          <MenuItem id="compare" shortcut={SHORTCUT_SPEC["tool.compare"]}>
+            {t("tools.compare")}
+          </MenuItem>
+          <MenuItem id="pattern" shortcut={SHORTCUT_SPEC["tool.pattern"]}>
+            {t("tools.pattern")}
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem id="focus" shortcut={SHORTCUT_SPEC["view.focus"]}>
+            {t("tools.focus")}
+          </MenuItem>
+        </Menu>
+      </MenuTrigger>
     </SoftToolbar>
   );
 }

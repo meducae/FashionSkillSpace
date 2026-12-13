@@ -11,6 +11,7 @@ import { Backdrop } from "@/features/landing/backdrop";
 import { campaignPhoto } from "@/features/landing/campaign";
 import { listBrands, listBriefs, listPublicPieces, listTalent, type Result } from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
+import { routes } from "@/features/shell/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("discover.meta");
@@ -60,7 +61,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
 
   return (
     <>
-      <header className="relative isolate flex min-h-[56svh] items-end sm:min-h-[44svh] lg:min-h-[46svh]">
+      {/* About a third of a phone screen: the atmosphere, then the tabs and the first work in the first screen. */}
+      <header className="relative isolate flex min-h-[34svh] items-end sm:min-h-[40svh] lg:min-h-[46svh]">
         {raincoat ? (
           <Backdrop
             photo={raincoat}
@@ -69,8 +71,10 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
             shade="linear-gradient(90deg, rgb(11 12 14 / 0.88) 0%, rgb(11 12 14 / 0.4) 50%, rgb(11 12 14 / 0.12) 100%), linear-gradient(0deg, rgb(11 12 14 / 0.92) 0%, transparent 45%)"
           />
         ) : null}
-        <Frame className="w-full pt-16 pb-10 lg:pb-14">
-          <h1 className="max-w-[16ch] font-display text-display-lg font-bold text-balance">{t("header.title")}</h1>
+        <Frame className="w-full pt-12 pb-8 lg:pt-16 lg:pb-14">
+          <h1 className="max-w-[16ch] font-display text-display-md font-bold text-balance sm:text-display-lg">
+            {t("header.title")}
+          </h1>
         </Frame>
       </header>
 
@@ -100,6 +104,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
             id="pieces"
             title={t("sections.pieces.title")}
             all={showAll ? { href: discoverHref({ ...params, view: "pieces" }), label: t("sections.pieces.all") } : null}
+            action={{ href: routes.create, label: t("sections.pieces.create") }}
             state={stateOf(piecesByRole)}
             emptyText={t("sections.pieces.empty")}
             errorText={t("sections.pieces.error")}

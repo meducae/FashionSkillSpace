@@ -3,9 +3,12 @@
  * Surface & density — OWNER: atelier-components.
  *
  * <Surface kind="atelier"> sets data-surface (tokens: dark workspace) and data-density (compact controls) on a div
- * AND provides a React context. Overlays (Popover, Menu, Tooltip, Modal, Select, Toast…) are portaled to <body>,
- * outside that div; they read the context and stamp the same attributes on their own root, so a menu opened
+ * AND provides a React context. Overlays (Popover, Menu, Tooltip, Modal, Select, BottomSheet…) are portaled to
+ * <body>, outside that div; they read the context and stamp the same attributes on their own root, so a menu opened
  * from the workspace is dark and compact too. A raw `data-surface` attribute alone cannot do that.
+ * Outside any <Surface> an overlay stamps nothing and takes the page root's plane (:root = obsidian), so a menu on a
+ * dark page is a raised dark plane, never a Mist one (identity's ruling: an overlay takes the scheme of the plane it
+ * opens from). Wrap a Mist band in <Surface kind="editorial"> (or <SurfaceProvider>) for light overlays there.
  */
 import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./cx";
@@ -18,20 +21,22 @@ export interface SurfaceValue {
   density: Density;
 }
 
+/** What `useSurface()` reports outside any provider: the root plane's density (editorial); no surface attribute. */
 const DEFAULT: SurfaceValue = { surface: "editorial", density: "editorial" };
-const SurfaceContext = createContext<SurfaceValue>(DEFAULT);
+const SurfaceContext = createContext<SurfaceValue | null>(null);
 
+/** The surface and density in effect (for density-dependent sizing). Outside a provider: editorial density. */
 export function useSurface(): SurfaceValue {
-  return useContext(SurfaceContext);
+  return useContext(SurfaceContext) ?? DEFAULT;
 }
 
 /**
  * Attributes for the root element of a portaled overlay so it renders on the surface it was opened from.
- * Spread onto the overlay's outermost element.
+ * Spread onto the overlay's outermost element. Empty outside a <Surface>: the overlay inherits :root.
  */
-export function useSurfaceAttributes(): { "data-surface": SurfaceKind; "data-density": Density } {
-  const { surface, density } = useSurface();
-  return { "data-surface": surface, "data-density": density };
+export function useSurfaceAttributes(): { "data-surface"?: SurfaceKind; "data-density"?: Density } {
+  const ctx = useContext(SurfaceContext);
+  return ctx ? { "data-surface": ctx.surface, "data-density": ctx.density } : {};
 }
 
 /** Context only — for code that already sets data-surface / data-density on its own element. */

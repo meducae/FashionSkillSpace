@@ -65,7 +65,7 @@ export function TreeItem<T extends object>({ title, textValue, icon, meta, actio
               <Button
                 slot="chevron"
                 aria-label={isExpanded ? t("collapse") : t("expand")}
-                className="flex size-4 shrink-0 cursor-default items-center justify-center rounded-mark text-ink-3 data-hovered:text-ink"
+                className="flex size-4 shrink-0 cursor-default items-center justify-center rounded-mark text-ink-3 data-hovered:text-ink pointer-coarse:-m-2 pointer-coarse:size-8"
               >
                 <Glyph
                   name="chevron-right"

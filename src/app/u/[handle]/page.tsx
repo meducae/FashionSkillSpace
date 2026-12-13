@@ -5,7 +5,7 @@ import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import { SKILLS, type SkillId } from "@/contracts/skills";
 import { BriefOutcomes, CreditsMasthead } from "@/features/folio/credits-and-briefs";
 import { EvidenceLedger } from "@/features/folio/evidence-ledger";
-import { FolioMasthead } from "@/features/folio/masthead";
+import { FolioAbout, FolioMasthead } from "@/features/folio/masthead";
 import { SelectedWork } from "@/features/folio/selected-work";
 import { SkillBands } from "@/features/folio/skill-bands";
 import { computeStanding, creditNameIndex, evidenceForSkill } from "@/features/folio/standing";
@@ -129,6 +129,8 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
         {showWork ? (
           <SelectedWork items={data.portfolio} people={people} isOwner={isOwner} evidenceLabels={evidenceLabels} />
         ) : null}
+        {/* Phones: the work first, then who they are (desktop keeps this under the name). */}
+        <FolioAbout folio={data} isOwner={isOwner} withActivity className="grid border-t border-line py-10 lg:hidden" />
         <div className={showWork ? "border-t border-line" : undefined}>
           <SkillBands skills={data.skills} handle={data.user.handle} activeSkill={activeSkill} />
         </div>

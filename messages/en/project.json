@@ -1,6 +1,6 @@
 {
   "crumbs": {
-    "studio": "Studio"
+    "studio": "Projects"
   },
   "aside": "Reviews, credits and team",
   "visibility": {
@@ -38,7 +38,7 @@
     "submit": "Submit to the brief →"
   },
   "line": {
-    "title": "Main design",
+    "title": "Pieces",
     "count": "{count, plural, one {# piece} other {# pieces}}",
     "emptyTitle": "No pieces yet",
     "emptyBody": "Create the first piece: choose a garment, then its fabrics and colours.",
@@ -135,15 +135,10 @@
     "showAll": "Show all {count} updates"
   },
   "create": {
-    "open": "New piece",
-    "title": "Start a new piece",
+    "open": "Create piece",
     "name": "Name",
-    "namePlaceholder": "e.g. Wrap coat",
     "category": "Category",
-    "source": "Start from",
-    "fromLibrary": "From the library",
-    "upload": "Import a file",
-    "libraryEmpty": "The library has no garments installed yet. Import your own file instead.",
+    "upload": "Upload your own 3D garment",
     "drop": "Drop a GLB or glTF file here",
     "formats": "GLB, or glTF with embedded textures · up to 60 MB · up to 2 million triangles",
     "choose": "Choose a file",
@@ -189,5 +184,9 @@
   "error": {
     "title": "The project could not open",
     "description": "Something failed while loading it. Your work is safe."
+  },
+  "quietStart": {
+    "title": "Reviews and credits",
+    "body": "Save a version in Studio, then request a review. Approved work is credited here."
   }
 }

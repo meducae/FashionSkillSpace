@@ -3,9 +3,9 @@
   "nav": {
     "label": "Main",
     "discover": "Discover",
+    "discoverShort": "Discover",
     "briefs": "Briefs",
     "houses": "Houses",
-    "studio": "Studio",
     "projects": "Projects",
     "profile": "Profile",
     "talent": "Talent"
@@ -20,16 +20,10 @@
     "brief": "Brief",
     "briefHint": "Ask designers to answer your house's brief"
   },
-  "menu": {
-    "open": "Menu",
-    "close": "Close",
-    "title": "Navigation"
-  },
   "account": {
     "label": "Account menu",
     "signIn": "Sign in",
     "join": "Join",
-    "studio": "Studio",
     "folio": "Your portfolio",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
@@ -40,8 +34,7 @@
     "explore": "Explore",
     "credits": "Credits & licences",
     "signIn": "Sign in",
-    "join": "Create an account",
-    "studio": "Studio"
+    "join": "Create an account"
   },
   "notFound": {
     "title": "This page is not in the collection.",
