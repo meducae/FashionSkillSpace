@@ -20,6 +20,8 @@ export interface CreativeReviewRefs {
   criterionIds: ReadonlySet<string>;
   /** The reviewed version's state (proposals are patches against it). */
   baseState: DesignState;
+  /** The engine fits the dress form to this garment (true), does not (false) or was not asked (null). */
+  dressFormFits?: boolean | null;
 }
 
 export interface ValidatedProposal {
@@ -52,6 +54,8 @@ function opProblems(patch: DesignStatePatch, refs: CreativeReviewRefs): string[]
         // Camera framing is the viewer's choice, not a design decision the AI should version.
         if (op.set.camera !== undefined) problems.push("unsupported_field:camera");
         if (Object.keys(op.set).length === 0) problems.push("empty_op:presentation");
+        // An unfitted form would be saved into the version and shown everywhere (QA-040): only when the engine fits it.
+        if (op.set.mannequin === true && refs.dressFormFits !== true) problems.push("dress_form_unfitted");
         break;
       case "set_accessory_visible":
         if (!refs.accessoryIds.has(op.accessoryId)) problems.push(`unknown_accessory:${op.accessoryId}`);

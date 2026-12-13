@@ -12,9 +12,15 @@ import { NotesPanel } from "./NotesPanel";
 
 function AiTab() {
   const { boot, store, actions, versions } = useWorkspace();
-  const { base, dirty, selectedPartId } = useStore(
+  const { base, dirty, selectedPartId, mannequinFits } = useStore(
     store,
-    (s) => ({ base: s.base, dirty: isDirty(s), selectedPartId: s.selectedPartId }),
+    (s) => ({
+      base: s.base,
+      dirty: isDirty(s),
+      selectedPartId: s.selectedPartId,
+      // The engine's dress-form verdict (QA-040); unknown until the viewport has loaded the garment.
+      mannequinFits: s.viewport.kind === "ready" ? s.mannequinFits : undefined,
+    }),
     shallowEqual,
   );
   const { lookups } = useWorkspace();
@@ -25,6 +31,7 @@ function AiTab() {
       versionId={base?.id ?? null}
       versionNumber={base?.number ?? null}
       workingIsDirty={dirty}
+      mannequinFits={mannequinFits}
       viewerCapabilities={boot.project.viewerCapabilities}
       selectedPartId={selectedPartId}
       selectedPartName={selectedPartId ? (lookups.part(selectedPartId)?.name ?? null) : null}

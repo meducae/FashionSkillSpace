@@ -80,14 +80,21 @@ function addPrimitive(
   );
 }
 
-/** A GLB (bytes) of the fixture dress, in metres, standing on y = 0. */
-export async function buildDevFixtureGlb(): Promise<Uint8Array> {
+/**
+ * A GLB (bytes) of the fixture dress, in metres, standing on y = 0. Options produce "revised" garment files for tests
+ * of the garment-update flow (a renamed band → a different part id; an extra hem trim → a new part).
+ */
+export async function buildDevFixtureGlb(opts: { bandName?: string; hemTrim?: boolean } = {}): Promise<Uint8Array> {
   const doc = new Document();
   doc.createBuffer();
   doc.getRoot().getAsset().generator = "ATELIER 3D dev fixture";
   const shell = doc.createMaterial("Shell").setBaseColorFactor([0.62, 0.55, 0.48, 1]).setRoughnessFactor(0.78).setMetallicFactor(0);
   const lining = doc.createMaterial("Lining").setBaseColorFactor([0.86, 0.83, 0.78, 1]).setRoughnessFactor(0.55).setMetallicFactor(0);
-  const band = doc.createMaterial("Waistband").setBaseColorFactor([0.2, 0.19, 0.18, 1]).setRoughnessFactor(0.6).setMetallicFactor(0);
+  const band = doc
+    .createMaterial(opts.bandName ?? "Waistband")
+    .setBaseColorFactor([0.2, 0.19, 0.18, 1])
+    .setRoughnessFactor(0.6)
+    .setMetallicFactor(0);
   shell.setDoubleSided(false);
   lining.setDoubleSided(false);
 
@@ -115,6 +122,10 @@ export async function buildDevFixtureGlb(): Promise<Uint8Array> {
   addPrimitive(doc, mesh, lathe(body, 64), shell);
   addPrimitive(doc, mesh, lathe(inner, 64, true), lining);
   addPrimitive(doc, mesh, lathe(waistband, 64), band);
+  if (opts.hemTrim) {
+    const trim = doc.createMaterial("Hem trim").setBaseColorFactor([0.1, 0.1, 0.1, 1]).setRoughnessFactor(0.5).setMetallicFactor(0);
+    addPrimitive(doc, mesh, lathe([[0.342, 0.5], [0.345, 0.52], [0.338, 0.54]], 64), trim);
+  }
   const node = doc.createNode("Dress").setMesh(mesh);
   doc.createScene("Scene").addChild(node);
   return new NodeIO().writeBinary(doc);

@@ -22,6 +22,7 @@ import type {
   PresenceInput,
   PublishBriefInput,
   PublishPortfolioInput,
+  RepinNoteInput,
   RequestReviewInput,
   RestoreVersionInput,
   SaveDraftInput,
@@ -63,7 +64,7 @@ import type {
   Viewer,
 } from "@/contracts/domain";
 import type { ProjectRole } from "@/contracts/roles";
-import type { AttentionDTO, BrandListItem, DesignDetail, DraftDTO, LibraryAssetDTO } from "@/contracts/domain";
+import type { AttentionDTO, BrandListItem, DesignDetail, DraftDTO, GarmentUpdateDTO, LibraryAssetDTO } from "@/contracts/domain";
 
 export type { DesignDetail, LibraryAssetDTO, BrandListItem, DraftDTO, AttentionDTO };
 
@@ -199,6 +200,15 @@ export const api = {
     notes: (id: string) => request<NoteDTO[]>("GET", `/api/designs/${enc(id)}/notes`),
     createNote: (id: string, input: CreateNoteInput) => request<NoteDTO>("POST", `/api/designs/${enc(id)}/notes`, input),
     reviews: (id: string) => request<ReviewDTO[]>("GET", `/api/designs/${enc(id)}/reviews`),
+    /** Update garment file (D-020): a new GLB → a new version on the lane; 409 version_conflict when the lane moved. */
+    updateGarment: (id: string, file: File, opts: { alternativeId: string; parentVersionId: string | null; note?: string }, signal?: AbortSignal) => {
+      const form = new FormData();
+      form.set("file", file);
+      form.set("alternativeId", opts.alternativeId);
+      if (opts.parentVersionId) form.set("parentVersionId", opts.parentVersionId);
+      if (opts.note) form.set("note", opts.note);
+      return request<GarmentUpdateDTO>("POST", `/api/designs/${enc(id)}/garment`, undefined, { raw: form, signal });
+    },
     requestReview: (id: string, input: RequestReviewInput) => request<ReviewDTO>("POST", `/api/designs/${enc(id)}/reviews`, input),
   },
   versions: {
@@ -215,6 +225,8 @@ export const api = {
   notes: {
     resolve: (id: string) => request<NoteDTO>("POST", `/api/notes/${enc(id)}/resolve`),
     reopen: (id: string) => request<NoteDTO>("POST", `/api/notes/${enc(id)}/reopen`),
+    /** Re-place a pin (clears needsRepin). */
+    repin: (id: string, input: RepinNoteInput) => request<NoteDTO>("PATCH", `/api/notes/${enc(id)}/anchor`, input),
   },
   reviews: {
     get: (id: string) => request<{ review: ReviewDTO; evidence: EvidenceDTO[] }>("GET", `/api/reviews/${enc(id)}`),

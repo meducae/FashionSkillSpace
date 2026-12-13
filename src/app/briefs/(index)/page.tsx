@@ -45,7 +45,7 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
     <>
       <Frame className="pt-10 pb-6 lg:pt-14">
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="max-w-[16ch] font-display text-display-lg lg:col-span-7 font-bold">{t("title")}</h1>
+          <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-8">{t("title")}</h1>
         </div>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-4 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label={t("statusLabel")}>

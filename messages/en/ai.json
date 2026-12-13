@@ -202,7 +202,8 @@
       "unknown_item": "Checked an item that is not in the brief ({ref}).",
       "foreign_version": "Cited a version that is not in the submission package ({ref}).",
       "uncited_status": "Said \"met\" or \"partly\" without citing a version ({ref}).",
-      "kind_corrected": "Item type corrected to the brief's own ({ref})."
+      "kind_corrected": "Item type corrected to the brief's own ({ref}).",
+      "dress_form_unfitted": "Suggested the dress form, which does not fit this garment."
     }
   },
   "cd": {

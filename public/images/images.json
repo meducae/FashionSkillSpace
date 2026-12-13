@@ -302,21 +302,6 @@
     "licence": "Unsplash License",
     "licenceUrl": "https://unsplash.com/license",
     "role": "making — draping"
-   },
-   "coatShore": {
-    "src": "/images/campaign/coat-at-shore.webp",
-    "avif": "/images/campaign/coat-at-shore.avif",
-    "width": 2560,
-    "height": 1707,
-    "blurDataURL": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQAAsAA4BaJZQCdAENe0d1wAD+mgfHSiQvNtZwtvTpnyIfNl8SuqRxsOE7EiJXBmpyLfkAAAA=",
-    "altKey": "common.images.coatShore.alt",
-    "title": "a man standing on a beach next to the ocean",
-    "creator": "Wang Sheeran",
-    "creatorUrl": "https://unsplash.com/@wangsheeran",
-    "landing": "https://unsplash.com/photos/pUu6cYscqJY",
-    "licence": "Unsplash License",
-    "licenceUrl": "https://unsplash.com/license",
-    "role": "Discover header — atmosphere"
    }
   },
   "cutouts": {

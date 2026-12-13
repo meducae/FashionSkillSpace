@@ -30,6 +30,7 @@ import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
 import { useWorkspace } from "../WorkspaceContext";
 import { SaveVersionDialog } from "./SaveVersionDialog";
+import { GarmentDialog } from "./GarmentDialog";
 
 const ALT_KINDS: Exclude<AlternativeKind, "main">[] = ["colourway", "fabrication", "silhouette", "styling"];
 
@@ -364,6 +365,8 @@ export function WorkspaceDialogs() {
       return <AlternativeDialog fromVersionId={dialog.fromVersionId} />;
     case "shortcuts":
       return <ShortcutsDialog />;
+    case "garment":
+      return <GarmentDialog />;
     case "restore": {
       const v = lookups.version(dialog.versionId);
       return (

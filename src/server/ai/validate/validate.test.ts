@@ -46,6 +46,22 @@ const proposal = (id: string, patch: CreativeReview["proposals"][number]["patch"
 });
 
 describe("validateCreativeReview", () => {
+  it("proposes the dress form only when the engine fits it to this garment (QA-040)", () => {
+    const withForm = review({
+      proposals: [
+        proposal("form", [{ op: "set_presentation", set: { mannequin: true } }]),
+        proposal("light", [{ op: "set_presentation", set: { environment: "studio" } }]),
+      ],
+    });
+    for (const dressFormFits of [undefined, null, false]) {
+      const r = validateCreativeReview(withForm, { ...refs, dressFormFits });
+      expect(r.output.proposals.map((x) => x.id)).toEqual(["light"]);
+      expect(r.dropped).toEqual([{ path: "proposals[0]", reason: "dress_form_unfitted" }]);
+    }
+    const fits = validateCreativeReview(withForm, { ...refs, dressFormFits: true });
+    expect(fits.output.proposals.map((x) => x.id)).toEqual(["form", "light"]);
+  });
+
   it("keeps grounded items and computes the preview state for proposals", () => {
     const r = validateCreativeReview(
       review({

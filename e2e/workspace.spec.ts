@@ -265,6 +265,42 @@ test.describe("workspace", () => {
     await expect(page.getByRole("switch", { name: "Dress form" })).toHaveCount(0);
   });
 
+  test("a lost WebGL context shows a recoverable state and the work survives (B13)", async ({ page, context, pageErrors }) => {
+    needs("engine");
+    pageErrors.allow(/3D viewport error context_lost|WebGL context lost|CONTEXT_LOST/i);
+    const LOST_TITLE = (ws.viewportError as unknown as { context_lost: { title: string } }).context_lost.title;
+    await signInContext(context, designer.user.handle);
+    const viewport = await openWithEngine(page);
+    const exposure = page.getByRole("slider", { name: "Exposure" });
+    await exposure.focus();
+    await page.keyboard.press("ArrowRight");
+    const edited = await exposure.getAttribute("aria-valuenow");
+    await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('[role=region][aria-label="3D viewport"] canvas, canvas');
+      const gl = canvas?.getContext("webgl2");
+      const ext = gl?.getExtension("WEBGL_lose_context");
+      (window as unknown as { __qaLose?: WEBGL_lose_context | null }).__qaLose = ext ?? null;
+      ext?.loseContext();
+    });
+    await expect(page.getByText(LOST_TITLE), "the interruption is explained").toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: ws.viewportError.reload }), "with a way back").toBeVisible();
+    await page.evaluate(() => (window as unknown as { __qaLose?: WEBGL_lose_context | null }).__qaLose?.restoreContext());
+    let path = "restored automatically";
+    const cleared = await page
+      .getByText(LOST_TITLE)
+      .waitFor({ state: "hidden", timeout: 8_000 })
+      .then(() => true, () => false);
+    if (!cleared) {
+      path = "restored with the reload button";
+      await page.getByRole("button", { name: ws.viewportError.reload }).click();
+    }
+    await expect(page.getByText(LOST_TITLE)).toHaveCount(0, { timeout: 30_000 });
+    await expect(viewport.locator("canvas")).toBeVisible({ timeout: 60_000 });
+    await expect(viewport.getByRole("status"), "the garment is back").toHaveCount(0, { timeout: 60_000 });
+    expect(await exposure.getAttribute("aria-valuenow"), "the unsaved edit survived").toBe(edited);
+    test.info().annotations.push({ type: "context loss", description: path });
+  });
+
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {
     needs("engine");
     await installRenderProbe(page);

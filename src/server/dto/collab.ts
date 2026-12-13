@@ -55,6 +55,7 @@ export function noteThreads(db: Db, rows: NoteRow[]): NoteDTO[] {
     anchor: n.anchor ?? null,
     number: n.number,
     parentId: n.parentId,
+    needsRepin: n.needsRepin,
     resolvedAt: n.resolvedAt,
     resolvedBy: n.resolvedById ? (people.get(n.resolvedById) ?? null) : null,
     createdAt: n.createdAt,

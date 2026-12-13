@@ -17,7 +17,18 @@ import {
 } from "../authz";
 import type { Actor, Ctx } from "../context";
 import { writeTx } from "../db";
-import { briefs, designs, notes, projectMembers, reviewDecisions, reviewReviewers, reviews, versions } from "../db/schema";
+import {
+  alternatives,
+  assets,
+  briefs,
+  designs,
+  notes,
+  projectMembers,
+  reviewDecisions,
+  reviewReviewers,
+  reviews,
+  versions,
+} from "../db/schema";
 import { noteDTO, reviewDTOs } from "../dto/collab";
 import { AppError } from "../errors";
 import { recordActivity } from "./activity";
@@ -92,6 +103,7 @@ export function createNote(ctx: Ctx, actor: Actor, args: CreateNoteArgs): NoteDT
       anchor: parent ? null : args.anchor,
       number,
       parentId: parent?.id ?? null,
+      needsRepin: false,
       resolvedAt: null,
       resolvedById: null,
       createdAt: at,
@@ -150,6 +162,7 @@ export function createAiNote(
       anchor: args.anchor,
       number,
       parentId: null,
+      needsRepin: false,
       resolvedAt: null,
       resolvedById: null,
       createdAt: at,
@@ -182,6 +195,43 @@ export function setNoteResolved(ctx: Ctx, actor: Actor, noteId: string, resolved
   ctx.db
     .update(notes)
     .set(resolved ? { resolvedAt: at, resolvedById: actor.id, updatedAt: at } : { resolvedAt: null, resolvedById: null, updatedAt: at })
+    .where(eq(notes.id, note.id))
+    .run();
+  ctx.publish({ type: "note.updated", projectId: note.projectId, designId: note.designId, noteId: note.id });
+  return noteDTO(ctx.db, ctx.db.select().from(notes).where(eq(notes.id, note.id)).get()!);
+}
+
+/**
+ * Re-place a pinned note (after a garment file update, or simply to move it). Clears `needsRepin`.
+ * The author or anyone who resolves notes may do it; the part must exist on the garment of the note's lane.
+ */
+export function repinNote(ctx: Ctx, actor: Actor, noteId: string, anchor: AnnotationAnchor): NoteDTO {
+  const note = ctx.db.select().from(notes).where(eq(notes.id, noteId)).get();
+  if (!note) throw new AppError("not_found", "note not found");
+  const { subject, facts, design } = designContext(ctx, actor, note.designId);
+  if (note.parentId) throw new AppError("note_invalid", "replies have no pin");
+  const caps = projectCapabilities(subject, facts);
+  if (!(note.authorId === actor.id && caps.includes("note.create")) && !caps.includes("note.resolve"))
+    throw new AppError("forbidden", "only the author or someone who resolves notes can move this pin", { capability: "note.resolve" });
+  if (anchor.partId) {
+    // The garment of the note's lane head (or the line head when the note is not tied to a version).
+    const laneId = note.versionId
+      ? ctx.db.select({ alt: versions.alternativeId }).from(versions).where(eq(versions.id, note.versionId)).get()?.alt
+      : undefined;
+    const lane = ctx.db
+      .select({ head: alternatives.headVersionId })
+      .from(alternatives)
+      .where(laneId ? eq(alternatives.id, laneId) : and(eq(alternatives.designId, design.id), eq(alternatives.kind, "main")))
+      .get();
+    const head = lane?.head ? ctx.db.select({ state: versions.state }).from(versions).where(eq(versions.id, lane.head)).get() : undefined;
+    const baseId = head ? (JSON.parse(head.state) as { base: { assetId: string } }).base.assetId : design.baseAssetId;
+    const garment = ctx.db.select({ manifest: assets.manifest }).from(assets).where(eq(assets.id, baseId)).get();
+    if (!garment?.manifest.parts.some((p) => p.id === anchor.partId))
+      throw new AppError("note_invalid", "that part is not on this garment", { partId: anchor.partId });
+  }
+  ctx.db
+    .update(notes)
+    .set({ anchor, needsRepin: false, updatedAt: ctx.now().toISOString() })
     .where(eq(notes.id, note.id))
     .run();
   ctx.publish({ type: "note.updated", projectId: note.projectId, designId: note.designId, noteId: note.id });

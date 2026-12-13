@@ -169,7 +169,7 @@ export function GarmentBand({
           <div className="flex flex-col gap-10 lg:col-span-4 lg:col-start-9">
             <h2
               id="garment-title"
-              className="font-display text-display-md font-bold text-balance sm:text-display-lg"
+              className="font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg"
             >
               {title}
             </h2>

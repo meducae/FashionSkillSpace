@@ -721,3 +721,50 @@ garment's catalog bounds (`garment(slot).camera(view)`) instead of fixed poses a
 trousers at the knee. The dress form stays off in every seeded look: codex-engine fitted it to the shirt only, and one
 look on a form beside two without would make a line board inconsistent. *Rejected:* centring pins on the bounding
 box (still floats wherever the cloth is not at full depth); dropping the pins (they carry the story).
+
+**D-ai-14 · The dress form is proposed only on the engine's word** (atelier-ai, 13 Dec; QA-040 follow-up)
+An accepted "dress form on" proposal saves `presentation.mannequin: true` into a version. The atelier hides an unfitted
+form (forDisplay), but other surfaces showed it. Decision: the Creative Director request carries `mannequinFits`, the
+workspace's copy of `ViewportApi.hasFittedMannequin`. The prompt allows `mannequin: true` only when it is true, and the
+validator drops any proposal that sets it otherwise (`dress_form_unfitted`, listed under "removed by validation").
+Unknown counts as "does not fit". *Rejected:* re-implementing the engine's fit test on the server (it needs the meshes:
+torso bounds and neck alignment, in src/three/mannequin.ts); a category whitelist (a "dress" passes the category gate yet
+the form is fitted to shirt-classic only).
+
+**D-020 · Final feature: update a garment file as the next version of the same piece** (lead, from §16 C10)
+Designers iterate the pattern in CLO/Marvelous and re-export; importing always created a NEW piece, losing notes,
+history and the sign-off chain. Now "Update garment file" creates the next version of the same piece with the new base
+asset; overrides carry over for part ids present in both manifests; dropped/new parts are reported; notes on vanished
+parts are flagged "needs re-pin" (no silent anchor moves). Minimal scope; engine-side pin re-fit is a later Codex task.
+
+**D-ai-15 · Transparent previews are flattened onto 18 % grey for the model; talent evidence strongest-first per skill** (atelier-ai, 13 Dec)
+(1) v2 previews are transparent (identity §11; uiws's single capture helper passes `background: "transparent"`). How a
+model pipeline fills alpha is undefined, and black would swallow a charcoal garment. So `imageForModel` flattens renders
+that have any transparency onto #777777 (photographic mid-grey), only in the copy sent to Codex. Stored previews are
+never changed; opaque images and JPEGs pass untouched; undecodable bytes pass through as before rather than fail a
+review. The prompt says the ground is presentation, not design. (2) Talent (§16 C4): each candidate's evidence is
+ordered by the platform's `weight` (credibility × outcome × scope × recency × repeat × critique), then newest, then
+id; at most 3 per skill and 12 per candidate (`selectEvidence`, unit-tested). The prompt cites the highest-weight
+supporting item first, with house and education-partner verification before team-internal work.
+*Rejected:* a white ground (pale linen and ecru disappear); the paper tone (bakes the v1 look back into the AI's view); a
+flat top-10 (one well-evidenced skill crowded out the others).
+
+**D-platform-11 · Garment file update keeps the work, never moves pins** (atelier-platform, implements D-020)
+A new GLB for an existing piece is a new version on the current lane (origin `import`, optimistic concurrency as any
+save). Overrides carry over by part id — `makePartId` = material index + name, so the same id is the same material slot;
+overrides on parts that no longer exist are dropped and reported (carried / dropped / added / removed). Pinned notes on
+that lane whose part disappeared are flagged `needsRepin`; anchors are never moved automatically (the engine re-fit comes
+later); `PATCH /api/notes/:id/anchor` re-pins and clears the flag. *Rejected:* guessing part matches by name similarity
+(silent mis-mapping of fabrics is worse than an explicit dropped list).
+
+**D-uiws-11 · Studio side of D-020 (update garment file)** (atelier-uiws)
+Decision: one entry point ("Update garment file…" in the parts panel's Garment file section, gated on design.version +
+asset.import); it runs only from a clean working copy (unsaved changes → "Save or discard first"), so the server never
+merges a draft into a new garment. The result is shown once as a dismissible line at the top of the parts panel
+("Garment file updated in V8 · 1 part kept · 1 new · 4 removed", names on a second line, re-pin count) plus a toast.
+Notes on vanished parts show a quiet "Needs re-pin" marker; "Re-pin" (author or note.resolve) reuses the existing
+anchor-request flow and PATCHes the anchor. The studio's parts list follows the LANE head's garment (looked up in
+DesignDetail.assets), not the Line's, so alternatives can carry their own garment file.
+Why: the founder's §16 C10 flow with no extra chrome; no silent anchor moves; refused files explained exactly as in New
+piece (shared UploadProblem module). Rejected: auto-merging a draft (surprising), moving pins automatically (dishonest
+until the engine can re-fit them), a separate "garment history" view (the version lane already is one).

@@ -281,3 +281,14 @@ KEEP all. Validation and error recovery. `ui.design.lede` is an internal page.
 (TOLA's), the approved contribution appears in the Folio as **verified evidence** at once. The **3D piece** joins
 the portfolio after TOLA decides. That's not a gap; it is IP respect, and it should read that way in the Folio: "Piece
 publishable after TOLA's decision on 30 Jan 2027".
+
+## Addendum (13 Dec) — a line for houses on the landing (release checklist C6)
+
+A house that lands on `/` reads only the designer promise. Add one line and one CTA to the proof section, after
+`proof.line`. Suggested keys: `landing.proof.houses`, `landing.proof.housesCta` (→ the brief editor; sign-in first if
+needed).
+
+| key | en | ru | uz |
+|---|---|---|---|
+| `proof.houses` | For houses: publish a brief, see who did what, hire on verified work. | Для домов моды: опубликуйте бриф, посмотрите, кто что сделал, и нанимайте по подтверждённой работе. | Moda uylari uchun: brif eʼlon qiling, kim nima qilganini koʻring va tasdiqlangan ish boʻyicha ishga oling. |
+| `proof.housesCta` | Write a brief | Написать бриф | Brif yozish |

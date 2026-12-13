@@ -27,7 +27,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/signin">)
         <section aria-labelledby="signin-title" className={showDemo ? "lg:col-span-5" : "lg:col-span-6 lg:col-start-4"}>
           <h1
             id="signin-title"
-            className="mt-4 font-display text-display-md text-balance font-bold"
+            className="mt-4 font-display text-display-md text-balance font-bold lg:text-display-sm xl:text-display-md"
           >
             {t("title")}
           </h1>

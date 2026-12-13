@@ -9,6 +9,7 @@ import type {
   AlternativeKind,
   AlternativeSummary,
   AssetDTO,
+  GarmentUpdateDTO,
   DesignSummary,
   EvidenceDTO,
   NoteDTO,
@@ -159,6 +160,16 @@ export const api = {
     if (opts.category) form.set("category", opts.category);
     return request<AssetDTO>("POST", `/api/projects/${enc(projectId)}/assets`, form);
   },
+  updateGarment: (designId: string, file: File, input: { alternativeId: string; parentVersionId: string | null; note?: string }) => {
+    const form = new FormData();
+    form.set("file", file, file.name);
+    form.set("alternativeId", input.alternativeId);
+    if (input.parentVersionId) form.set("parentVersionId", input.parentVersionId);
+    if (input.note?.trim()) form.set("note", input.note.trim());
+    return request<GarmentUpdateDTO>("POST", `/api/designs/${enc(designId)}/garment`, form);
+  },
+  /** Re-pin a note whose part is gone after a garment update (clears needsRepin). */
+  repinNote: (noteId: string, anchor: AnnotationAnchor) => request<NoteDTO>("PATCH", `/api/notes/${enc(noteId)}/anchor`, { anchor }),
 };
 
 export type WorkspaceApi = typeof api;

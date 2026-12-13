@@ -76,7 +76,8 @@ export const annotationAnchorSchema = z
     accessoryId: z.string().min(1).max(64).nullable().optional(),
     position: vec3,
     normal: vec3,
-    view: cameraPoseSchema.nullable(),
+    /** Camera pose when the pin was placed; may be omitted (treated as null). */
+    view: cameraPoseSchema.nullable().default(null),
   })
   .strict();
 
@@ -251,6 +252,9 @@ export const createNoteInput = z
   })
   .strict();
 export type CreateNoteInput = z.input<typeof createNoteInput>;
+
+export const repinNoteInput = z.object({ anchor: annotationAnchorSchema }).strict();
+export type RepinNoteInput = z.infer<typeof repinNoteInput>;
 
 export const criterionInput = z
   .object({

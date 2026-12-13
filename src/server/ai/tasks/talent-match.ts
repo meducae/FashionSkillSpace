@@ -9,6 +9,7 @@ import { talentMatchSchema, type TalentMatch } from "@/contracts/ai";
 import type { EvidenceDTO } from "@/contracts/domain";
 import { users } from "@/server/db/schema";
 import { evidenceDTOs, evidenceForUsers } from "@/server/dto/collab";
+import { selectEvidence } from "./evidence-selection";
 import { AppError } from "@/server/errors";
 import type { AiEvidenceRef, TalentMatchRequest } from "@/features/ai/api-types";
 import { buildTalentMatchPrompt } from "../prompts/talent-match";
@@ -16,7 +17,6 @@ import { validateTalentMatch } from "../validate/talent-match";
 import { loadBriefForHouse } from "./project-plan";
 import type { TaskDefinition, TaskEnv } from "./types";
 
-const MAX_EVIDENCE_PER_CANDIDATE = 10;
 const clip = (text: string | null | undefined, max: number) =>
   !text ? "" : text.length > max ? `${text.slice(0, max - 1)}…` : text;
 
@@ -66,10 +66,8 @@ export const talentMatchTask: TaskDefinition<TalentMatchRequest, TalentMatch> = 
 
     const evidenceByCandidate: Array<[string, string[]]> = [];
     const candidates = people.map((person) => {
-      const own = items
-        .filter((e) => e.user.id === person.id)
-        .sort((a, b) => b.weight - a.weight || (a.createdAt < b.createdAt ? 1 : -1))
-        .slice(0, MAX_EVIDENCE_PER_CANDIDATE);
+      // Strongest, then newest first; the strongest few per skill (§16 C4). The prompt cites in this order.
+      const own = selectEvidence(items.filter((e) => e.user.id === person.id));
       evidenceByCandidate.push([person.id, own.map((e) => e.id)]);
       return {
         userId: person.id,

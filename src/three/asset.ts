@@ -169,6 +169,9 @@ export class Part {
     if (revision !== this.revision) return;
     this.end.color.set((fabric?.tintable !== false && o.color) || fabric?.defaults.color || base.color);
     this.end.sheenColor.set(o.sheenColor ?? fabric?.defaults.sheenColor ?? (o.sheen && !base.sheen ? 0xffffff : base.sheenColor));
+    if (fabric?.tintable && o.color && !o.sheenColor && fabric.defaults.sheenColor.toLowerCase() === "#ffffff") {
+      this.end.sheenColor.set(o.color).lerp(new Color(0xffffff), 0.25);
+    }
     for (const field of numericFields) this.end[field] = o[field] ?? fabric?.defaults[field] ?? base[field];
     this.mesh.visible = o.visible !== false;
     this.start.copy(this.material);

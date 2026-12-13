@@ -66,7 +66,8 @@
     "libraryPending": "The 3D library is not published yet.",
     "softwareLede": "Direct dependencies, with the licence each package declares.",
     "unknown": "not declared",
-    "missing": "Not available in this build: the source files could not be read."
+    "missing": "Not available in this build: the source files could not be read.",
+    "campaign": "Campaign photography"
   },
   "loading": "Loading…"
 }

@@ -11,17 +11,11 @@ import { Button, Dialog, DialogTrigger, GridList, GridListItem, Modal, Select, S
 import { Icon } from "@/icons";
 import { ApiRequestError, api } from "@/features/workspace/data/api";
 import type { LibraryItem } from "@/features/workspace/data/types";
+import { UploadProblemAlert, uploadProblemFrom, type UploadProblem } from "./UploadProblem";
 
 const CATEGORIES = ["dress", "coat", "jacket", "shirt", "top", "trousers", "skirt", "other"] as const;
 const MAX_BYTES = 60 * 1024 * 1024;
-const UPLOAD_CODES = ["not_gltf", "too_large", "external_resources", "invalid_gltf", "too_many_triangles", "texture_too_large", "unsupported_extension"] as const;
-
 type Source = "library" | "upload";
-
-interface UploadProblem {
-  code: string;
-  messages: string[];
-}
 
 export function CreatePieceDialog({
   projectId,
@@ -79,12 +73,9 @@ export function CreatePieceDialog({
       setOpen(false);
       router.push(`/projects/${projectId}/atelier/${design.id}`);
     } catch (e) {
-      // The platform answers asset_* codes and puts the pipeline's own code in details.pipelineCode.
-      const details = e instanceof ApiRequestError ? (e.details as { pipelineCode?: string; messages?: { message: string }[] } | undefined) : undefined;
-      const pipelineCode = details?.pipelineCode ?? (e instanceof ApiRequestError ? e.code : "");
-      if (e instanceof ApiRequestError && (UPLOAD_CODES as readonly string[]).includes(pipelineCode)) {
-        setProblem({ code: pipelineCode, messages: (details?.messages ?? []).map((m) => m.message).slice(0, 6) });
-      } else if (e instanceof ApiRequestError && e.offline) setError(t("create.offline"));
+      const explained = uploadProblemFrom(e);
+      if (explained) setProblem(explained);
+      else if (e instanceof ApiRequestError && e.offline) setError(t("create.offline"));
       else setError(t("create.failed"));
     } finally {
       setPhase("idle");
@@ -188,19 +179,7 @@ export function CreatePieceDialog({
                 <p className="text-ui-sm text-ink-3">{t("create.interop")}</p>
               </TabPanel>
             </Tabs>
-            {problem && (
-              <div role="alert" className="flex flex-col gap-1 rounded-control border border-danger/40 px-3 py-2">
-                <p className="text-ui-md text-danger">{t(`create.errors.${problem.code}.title` as never)}</p>
-                <p className="text-ui-sm text-ink-2">{t(`create.errors.${problem.code}.help` as never)}</p>
-                {problem.messages.length > 0 && (
-                  <ul className="mt-1 list-disc pl-5 font-mono text-ui-xs text-ink-3">
-                    {problem.messages.map((m, i) => (
-                      <li key={i}>{m}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+            {problem && <UploadProblemAlert problem={problem} />}
             {error && (
               <p role="alert" className="text-ui-sm text-danger">
                 {error}

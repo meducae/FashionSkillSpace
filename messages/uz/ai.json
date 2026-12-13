@@ -202,7 +202,8 @@
       "unknown_item": "Brifda yoʻq bandni tekshirgan ({ref}).",
       "foreign_version": "Topshiriq paketida yoʻq versiyaga havola qilgan ({ref}).",
       "uncited_status": "Versiyaga havola qilmasdan «bajarildi» yoki «qisman» degan ({ref}).",
-      "kind_corrected": "Band turi brifdagi turga tuzatildi ({ref})."
+      "kind_corrected": "Band turi brifdagi turga tuzatildi ({ref}).",
+      "dress_form_unfitted": "Bu kiyimga mos kelmaydigan manekenni taklif qilgan."
     }
   },
   "cd": {

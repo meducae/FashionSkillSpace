@@ -353,7 +353,12 @@
     "emptyTitle": "Ochiq izohlar yoʻq",
     "emptyResolved": "Hali yopilgan izohlar yoʻq",
     "emptyHint": "Izohni kerakli joyga qadash uchun N ni, keyin kiyimni bosing.",
-    "failed": "Izoh saqlanmadi. Qayta urinib koʻring."
+    "failed": "Izoh saqlanmadi. Qayta urinib koʻring.",
+    "needsRepin": "Qayta biriktirish kerak",
+    "repin": "Qayta biriktirish",
+    "repinTitle": "Bu izoh yangi kiyimning qayeriga tegishli ekanini bosing",
+    "repinned": "Izoh qayta biriktirildi",
+    "repinFailed": "Izohni qayta biriktirib boʻlmadi"
   },
   "timeline": {
     "label": "Versiyalar shkalasi",
@@ -637,5 +642,25 @@
     "shell": "Ust qavat",
     "lining": "Astar",
     "waistband": "Belbogʻ"
+  },
+  "garment": {
+    "open": "Kiyim faylini yangilash…",
+    "title": "Kiyim faylini yangilash",
+    "explain": "Yangi fayl ushbu kiyimning keyingi versiyasi boʻladi. Ranglar va matolar nomi saqlangan qismlarga oʻtadi; yoʻqolgan qismlardagi izohlar qayta biriktirish uchun belgilanadi.",
+    "dirty": "Avval oʻzgarishlarni saqlang yoki bekor qiling, shunda yangi kiyim saqlangan versiyadan boshlanadi.",
+    "note": "Faylda nima oʻzgardi (ixtiyoriy)",
+    "notePlaceholder": "masalan, yeng topologiyasi tuzatildi",
+    "submit": "Kiyim faylini yangilash",
+    "updating": "Yangilanmoqda…",
+    "updated": "Kiyim fayli V{number} da yangilandi",
+    "kept": "{count} ta qism saqlandi",
+    "added": "{count} ta yangi",
+    "removed": "{count} ta olib tashlandi",
+    "addedNames": "Yangi: {names}",
+    "removedNames": "Olib tashlangan: {names}",
+    "repin": "{count} ta izohni qayta biriktirish kerak",
+    "conflict": "Bu liniyada yangiroq versiya saqlandi. Studiya uni yukladi — qaytadan urinib koʻring.",
+    "failed": "Kiyim faylini yangilab boʻlmadi. Hech narsa oʻzgarmadi.",
+    "dismiss": "Yopish"
   }
 }

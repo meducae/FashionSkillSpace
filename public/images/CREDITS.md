@@ -80,7 +80,7 @@ Unsplash License"; Unsplash+ images were excluded.
 |---|---|---|---|---|
 | `sculpted-pinstripe` | [David Banjo](https://unsplash.com/@davidbvnjo) | [kTjHKC9Vte0](https://unsplash.com/photos/kTjHKC9Vte0) | 1601×2400 | hero — campaign subject (cut-out) |
 | `ruffled-sleeves` | [Sou Jest](https://unsplash.com/@soujest) | [6m28Enlqvpk](https://unsplash.com/photos/6m28Enlqvpk) | 2560×1707 | close — atmosphere |
-| `coat-at-shore` | [Wang Sheeran](https://unsplash.com/@wangsheeran) | [pUu6cYscqJY](https://unsplash.com/photos/pUu6cYscqJY) | 2560×1707 | Discover header — atmosphere |
+| `coat-at-shore` | [Wang Sheeran](https://unsplash.com/@wangsheeran) | [pUu6cYscqJY](https://unsplash.com/photos/pUu6cYscqJY) | 2560×1707 | RETIRED 13 Dec: a face mask reads as pandemic reportage; file removed |
 | `hands-at-machine` | [Sina Bahar](https://unsplash.com/@sinabahar76) | [0oO621TE2_g](https://unsplash.com/photos/0oO621TE2_g) | 2560×1707 | band — craft, many hands |
 | `tailor-at-machine` | [Fenghua](https://unsplash.com/@fenghua1975) | [XecNtbtw74w](https://unsplash.com/photos/XecNtbtw74w) | 2560×1707 | making |
 | `cutting-cloth` | [SIL Group](https://unsplash.com/@silgroup) | [oshVSMH6JZQ](https://unsplash.com/photos/oshVSMH6JZQ) | 2560×1709 | making — tailoring |

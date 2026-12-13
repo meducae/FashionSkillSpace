@@ -507,6 +507,8 @@ export const notes = sqliteTable(
     /** Per-design pin number for threads; replies carry their thread's number. */
     number: integer("number").notNull(),
     parentId: text("parent_id").references((): AnySQLiteColumn => notes.id, { onDelete: "cascade" }),
+    /** The anchored part no longer exists on this lane's garment (after a garment file update); cleared on re-pin. */
+    needsRepin: integer("needs_repin", { mode: "boolean" }).notNull().default(false),
     resolvedAt: text("resolved_at"),
     resolvedById: text("resolved_by_id").references(() => users.id),
     createdAt: created(),

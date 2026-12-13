@@ -309,6 +309,8 @@ export interface NoteDTO {
   resolvedBy: UserSummary | null;
   createdAt: string;
   replies: NoteDTO[];
+  /** The anchored part no longer exists on this lane's garment (after a garment-file update); re-place the pin. */
+  needsRepin?: boolean;
 }
 
 export type ReviewStatus = "open" | "approved" | "changes_requested" | "withdrawn" | "superseded";
@@ -537,4 +539,14 @@ export interface ProjectCreditDTO {
   user: UserSummary;
   role: ProjectRole;
   contributions: { versionId: string; designId: string; number: number; contribution: string; approved: boolean }[];
+}
+
+/** POST /api/designs/:designId/garment — the result of updating a piece's garment file as its next version (D-020). */
+export interface GarmentUpdateDTO {
+  /** The new version, with its state and change list (the studio opens it directly). */
+  version: VersionDetail;
+  asset: AssetDTO;
+  /** Part ids: overrides carried over / overrides dropped / new in the file / gone from the file. */
+  parts: { carried: string[]; dropped: string[]; added: string[]; removed: string[] };
+  notesNeedingRepin: string[];
 }

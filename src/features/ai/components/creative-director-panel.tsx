@@ -50,6 +50,8 @@ export interface CreativeDirectorPanelProps {
   /** Called with every version the panel creates: an applied suggestion, or the restore that undoes one. */
   onAccepted: (version: VersionSummary) => void;
   onFocusPart: (partId: string) => void;
+  /** The 3D engine fits the dress form to this garment (ViewportApi.hasFittedMannequin). Unknown → the AI never proposes it. */
+  mannequinFits?: boolean;
   /** Turn the viewport to a standard view (feedback view chips). Optional. */
   onShowView?: (view: StandardView) => void;
   /** Let the person place the pin on the garment; resolve null if they cancel. */
@@ -140,9 +142,10 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
             focusPartId,
             ...(withViews ? {} : { withViews: false }),
             ...(withBrief ? {} : { withBrief: false }),
+            ...(props.mannequinFits === undefined ? {} : { mannequinFits: props.mannequinFits }),
           } as const)
         : null,
-    [versionId, canRun, health.status, active, focus, focusPartId, withViews, withBrief],
+    [versionId, canRun, health.status, active, focus, focusPartId, withViews, withBrief, props.mannequinFits],
   );
   const preview = useContextPreview(previewRequest);
   const previewCd = preview.context?.kind === "creative_review" ? preview.context : null;
@@ -168,6 +171,7 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
         focusPartId,
         ...(withViews ? {} : { withViews: false }),
         ...(withBrief ? {} : { withBrief: false }),
+        ...(props.mannequinFits === undefined ? {} : { mannequinFits: props.mannequinFits }),
       });
       setChosen({ versionId, runId: started.run.id, seed: started });
       setFocus("");
@@ -179,7 +183,7 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
     } finally {
       setStarting(false);
     }
-  }, [versionId, withViews, withBrief, ensureVersionPreviews, workingIsDirty, previewCd, source, focus, focusPartId, history, health]);
+  }, [versionId, withViews, withBrief, props.mannequinFits, ensureVersionPreviews, workingIsDirty, previewCd, source, focus, focusPartId, history, health]);
 
   const [cancelling, setCancelling] = useState(false);
   const cancel = useCallback(async () => {

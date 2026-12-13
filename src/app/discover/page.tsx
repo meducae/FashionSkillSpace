@@ -64,9 +64,8 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
         {raincoat ? (
           <Backdrop
             photo={raincoat}
-            position="50% 50%"
-            positionLg="50% 34%"
-            frameClassName="lg:right-auto lg:w-[150%]"
+            position="74% 50%"
+            positionLg="50% 20%"
             shade="linear-gradient(90deg, rgb(11 12 14 / 0.88) 0%, rgb(11 12 14 / 0.4) 50%, rgb(11 12 14 / 0.12) 100%), linear-gradient(0deg, rgb(11 12 14 / 0.92) 0%, transparent 45%)"
           />
         ) : null}

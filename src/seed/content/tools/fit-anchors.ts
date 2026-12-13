@@ -32,7 +32,8 @@ for (const project of seedContent.projects) {
       continue;
     }
     const { min, max } = meta.bounds;
-    const point = surfacePoint(part, hint.face, before[0], before[1]);
+    const face = hint.face;
+    const point = surfacePoint(part, face, before[0], before[1]);
     if (!point) {
       console.log(`${note.key}: no cloth of ${meta.name} near the pin; choose another spot`);
       continue;

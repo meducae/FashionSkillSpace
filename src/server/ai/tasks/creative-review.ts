@@ -6,6 +6,7 @@ import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { CREATIVE_CRITERIA, creativeReviewSchema, type CreativeReview } from "@/contracts/ai";
 import type { DesignState, PartOverride, StandardView } from "@/contracts/design-state";
 import { diffStates } from "@/lib/design-state";
+import { imageForModel } from "../codex/images";
 import { newId } from "@/lib/ids";
 import { requireProject } from "@/server/authz";
 import {
@@ -44,6 +45,7 @@ interface Internal {
   fabricIds: string[];
   accessoryIds: string[];
   criterionIds: string[];
+  dressFormFits?: boolean | null;
 }
 
 const clip = (text: string | null | undefined, max: number) =>
@@ -256,6 +258,8 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
         exposure: state.presentation.exposure,
         background: state.presentation.background,
         dressForm: state.presentation.mannequin,
+        // Whether the library dress form fits this garment, as the 3D engine reports it (null = not known).
+        dressFormFits: input.mannequinFits ?? null,
       },
       changesFromPrevious: changes,
       fabricLibrary: catalog
@@ -293,6 +297,7 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       fabricIds: catalog ? catalog.materials.map((m) => m.id) : [],
       accessoryIds: state.accessories.map((a) => a.id),
       criterionIds: [...CREATIVE_CRITERIA, ...briefCriteria.map((c) => c.id)],
+      dressFormFits: input.mannequinFits ?? null,
     };
 
     return {
@@ -314,8 +319,8 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
   async images(env, views) {
     const out: CodexImage[] = [];
     for (const v of views) {
-      const data = await env.ctx.blobs.read(v.blobHash);
-      const ext = data[0] === 0x89 ? "png" : data[0] === 0xff ? "jpg" : "webp";
+      // Transparent v2 previews are flattened onto neutral grey for the model (stored previews stay as they are).
+      const { data, ext } = await imageForModel(await env.ctx.blobs.read(v.blobHash));
       out.push({ fileName: `${v.view}.${ext}`, data });
     }
     return out;
@@ -340,6 +345,7 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       accessoryIds: new Set(internal.accessoryIds),
       criterionIds: new Set(internal.criterionIds),
       baseState: internal.baseState,
+      dressFormFits: internal.dressFormFits ?? null,
     });
     return { output: result.output, dropped: result.dropped, extra: result.proposals };
   },

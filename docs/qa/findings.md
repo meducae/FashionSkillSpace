@@ -55,6 +55,7 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-038 | S3 | atelier-uipub | verified | Phone: Discover tabs and Briefs role filters are clipped at the edge ("H…", "Stylis…") with no cue that the row scrolls |
 | QA-039 | S3 | atelier-components | verified | `src/ui/kbd.tsx:55` uses an arbitrary radius `rounded-[0.45em]`, the only raw radius in src (new scan rule ui/raw-radius) |
 | QA-040 | S2 (was S1) | codex-engine + uiws | verified | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
+| QA-041 | S3 | lead (`next.config.ts`) | open | No Content-Security-Policy header; a minimal policy costs nothing and hardens injection and framing |
 
 ---
 
@@ -646,3 +647,13 @@ permanent engine tests in `workspace.spec.ts` (2/2).
 **13 Dec status sweep:** QA-031 verified (scan: no `shadow-*` utilities left in uipub's paths). QA-032 verified (the AI
 specimen focus check passed in the full dev run on the real-library seed; the sampling race was QA's, now hardened).
 Every finding QA-001 to QA-040 is now verified or fixed. None is open.
+
+### QA-041 · S3 · lead (`next.config.ts`) · open — no Content-Security-Policy
+- **Evidence:** `e2e/security.spec.ts` on a production build. The other headers are present (nosniff, Referrer-Policy,
+  X-Frame-Options SAMEORIGIN, Permissions-Policy, no X-Powered-By), but there is no `Content-Security-Policy`.
+- **Fix (safe with Next's inline bootstrap scripts, no nonces needed):** add
+  `{ key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'" }`
+  to the `headers()` block. A full `script-src` policy needs Next's nonce support and is out of scope for the demo.
+- **Related note (not a defect):** session cookies are `Secure` in production (`src/server/auth/sessions.ts`), so
+  `next start` must be reached on `localhost`/`127.0.0.1` or over https. Over a plain-http LAN address, browsers drop the
+  cookie and sign-in silently fails.

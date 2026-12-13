@@ -27,7 +27,7 @@ export async function SkillBands({
     <section id="skills" aria-labelledby="skills-title" className="scroll-mt-28 py-14 lg:py-20">
       <div className="grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-12">
         <header className="lg:col-span-4">
-          <h2 id="skills-title" className="mt-3 font-display text-display-md font-bold">
+          <h2 id="skills-title" className="mt-3 font-display text-display-md font-bold text-balance lg:text-display-sm">
             {t("title")}
           </h2>
           {method ? (

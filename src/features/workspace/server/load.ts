@@ -70,8 +70,12 @@ export async function loadWorkspace(args: LoadWorkspaceArgs): Promise<LoadWorksp
     (d): d is VersionDetail => !!d,
   );
 
-  const { baseAsset, assets, viewerCapabilities: _caps, ...summary } = design;
+  const { baseAsset: lineAsset, assets, viewerCapabilities: _caps, ...summary } = design;
   void _caps;
+  // D-020: each lane can carry its own garment file. The studio's parts list follows the lane head's garment;
+  // design.baseAsset is the Line's current garment (platform), and `assets` holds every garment any version uses.
+  const laneAssetId = head?.state.base.assetId;
+  const baseAsset = (laneAssetId ? assets.find((a) => a.id === laneAssetId && a.kind === "garment") : undefined) ?? lineAsset;
   return {
     kind: "ok",
     boot: {

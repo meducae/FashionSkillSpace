@@ -58,7 +58,8 @@ Timings are cumulative. **Click** = what you do; *Say* = what you say (keep it c
 > "The research the organisers gave us says 72% of employers struggle to find qualified candidates, and that fashion
 > courses often give a certificate, not a skill. Uzbekistan sews for Inditex and The North Face, but the same
 > materials say the country needs its own brands and qualified people. A certificate says you attended. A portfolio
-> says you can make pictures. Neither tells a house **who actually did what, and who with authority judged it good.**
+> says you can make pictures. A 3D tool stores the files. None of them tells a house **who actually did what, and who
+> with authority judged it good.**
 > ATELIER 3D produces that proof as a by-product of real work. Here is one overshirt, from feedback to a job offer."
 
 (Numbers are claims from the hackathon research materials. Say "the research the organisers gave us".)
@@ -113,13 +114,17 @@ span, so catching the shoulder counts for the model too (D-014). Say: "One appro
 what they did: the designer for colour, the textile specialist for the cloth, the model for what she caught at the
 fitting." (Verified in QA rehearsal run 1.)
 
-### 2:15–2:55 · Prove: evidence, not activity (any window)
+**Click (3 s, no voice-over needed):** window C → **Rank 6 candidates with AI**. The ranking is a real run of about
+40 s; it finishes while you show the Folio. Then go to window A.
 
-**Click:** Nilufar's name → Folio `/u/nilufar` → *Verified skills*.
+### 2:15–2:55 · Prove: evidence, not activity (window A)
+
+**Click:** window A → **View your Folio** (`/u/nilufar`) → *Verified skills*, then the newest evidence item: Akmal's
+summary from the sign-off is quoted under his name.
 
 *Say:*
 > "Her Folio isn't a gallery she curated. Colour direction just moved from Emerging to Proficient, and it tells you
-> why: approved by TOLA's art director, four out of five, today. One credible approval moved it."
+> why: approved by TOLA's art director, four out of five, today, in his own words. One credible approval moved it."
 
 **Click:** `/u/jasur` → the *recorded activity* line and his skills.
 
@@ -130,13 +135,15 @@ fitting." (Verified in QA rehearsal run 1.)
 
 ### 2:55–3:20 · Get hired: a different house finds her (window C, Freja)
 
-**Click:** window C → Studio → *Talent* → brief *Archive Tailoring — SS27* → *Search*, then *AI recommendations*.
+**Click:** window C → the ranking you started at 2:15 has finished (its real steps stay visible) → point at Nilufar's
+reason and its evidence links (the AI chooses which items to cite). Stay on this page. If the ranking is still running,
+talk over the steps; they are real.
 
 *Say:*
-> "Freja runs talent at Halde Mørk in Copenhagen. Sevara, five verified projects, is already on her shortlist.
-> The AI also surfaces Nilufar as *promising*, and every claim links to evidence, including the approval we just
-> watched. What she cannot see is TOLA's unreleased capsule: it stays
-> private until TOLA decides. She sees who verified the work and how it scored. Proof without leaking IP."
+> "Freja runs talent at Halde Mørk in Copenhagen. Sevara, ten verified items for three houses, is already on her
+> shortlist. The AI ranked six candidates using only evidence her house may see, and every reason links to the
+> evidence behind it. Nilufar's newest item is the approval we just watched. What she cannot see is TOLA's
+> unreleased capsule: it stays private until TOLA decides. She sees who verified the work and how it scored. Proof without leaking IP."
 
 **Click:** Nilufar → **Shortlist** → **Invite**.
 
@@ -201,7 +208,7 @@ Bosish ketma-ketligi yuqoridagi bilan bir xil. Interfeys tili **Oʻzbekcha** bo�
 > "Tashkilotchilar bergan tadqiqotga koʻra, ish beruvchilarning 72 foizi malakali nomzod topishga qiynaladi, kurslar
 > esa koʻpincha koʻnikma emas, sertifikat beradi. Oʻzbekiston Inditex va The North Face uchun tikadi, lekin oʻsha
 > materiallar mamlakatga oʻz brendlari va malakali kadrlar kerakligini aytadi. Sertifikat — qatnashganingizni,
-> portfolio — chiroyli surat qila olishingizni koʻrsatadi. Ikkalasi ham moda uyiga **kim aynan nima qilganini va uni
+> portfolio — chiroyli surat qila olishingizni koʻrsatadi, 3D dastur esa fayllarni saqlaydi. Hech biri moda uyiga **kim aynan nima qilganini va uni
 > qaysi vakolatli odam yaxshi deb baholaganini** aytmaydi. ATELIER 3D bu dalilni haqiqiy ish jarayonida yaratadi.
 > Mana bitta ustki koʻylak: izohdan ish taklifigacha."
 
@@ -233,18 +240,25 @@ firuza*.
 Baholar → **Tasdiqlash**.
 > "Eng muhim lahza shu qaror. Qarang, u nimani qayd etadi."
 
-### 2:15–2:55 · Isbot (portfolio)
+C oynasi → **Rank 6 candidates with AI** (haqiqiy ish, taxminan 40 soniya; portfolio koʻrsatilayotganda tugaydi) →
+A oynasiga qayting.
+
+### 2:15–2:55 · Isbot (A oynasi, portfolio)
+A oynasi → **View your Folio** → *Verified skills* va eng yangi dalil: Akmalning tasdiqdagi soʻzlari uning nomi
+ostida keltirilgan.
 > "Nilufarning portfoliosi u oʻzi tanlagan galereya emas. Rang yoʻnalishi hozirgina Boshlangʻichdan Malakaliga
-> koʻtarildi va sababini koʻrsatadi: TOLA art-direktori tasdiqlagan, beshdan toʻrt, bugun. Uni bitta ishonchli
-> tasdiq koʻtardi."
+> koʻtarildi va sababini koʻrsatadi: TOLA art-direktori oʻz soʻzlari bilan tasdiqlagan, beshdan toʻrt, bugun. Uni
+> bitta ishonchli tasdiq koʻtardi."
 > "Jasur toʻqson toʻrtta versiya saqlab, yuzta izoh yozgan: bular qayd etiladi, lekin hisobga olinmaydi. Unda bor
 > narsa uchta tasdiqlangan dalildan keladi. Sevarada uchta moda uyi uchun toʻrtta loyihadan oʻnta tasdiqlangan dalil bor,
 > uchta koʻnikmasi Yuqori darajada. Koʻp faollik — mahorat emas."
 
 ### 2:55–3:20 · Ishga olinish (C oynasi, Freja)
-> "Freja Kopengagendagi Halde Mørk uyida iqtidorlar bilan ishlaydi. Beshta tasdiqlangan loyihasi bor Sevara allaqachon
-> uning saralanganlar roʻyxatida. SI Nilufarni ham *istiqbolli* deb koʻrsatadi va har bir daʼvo dalilga bogʻlangan,
-> jumladan biz hozir koʻrgan tasdiqqa ham. U TOLAning hali chiqmagan kapsulasini
+C oynasi → 2:15 da boshlangan reyting tugagan → Nilufarning sababi va dalil havolalarini koʻrsating (qaysi dalilni
+keltirishni SI tanlaydi). Shu sahifada qoling.
+> "Freja Kopengagendagi Halde Mørk uyida iqtidorlar bilan ishlaydi. Uchta moda uyi uchun oʻnta tasdiqlangan dalili
+> bor Sevara allaqachon uning saralanganlar roʻyxatida. SI oltita nomzodni faqat uning uyi koʻra oladigan dalillar
+> boʻyicha saraladi, har bir sabab oʻz daliliga bogʻlangan. Nilufarning eng yangi dalili — biz hozir koʻrgan tasdiq. U TOLAning hali chiqmagan kapsulasini
 > koʻrmaydi: TOLA qaror qilmaguncha u yopiq. Freja ishni kim tasdiqlaganini va qanday baholanganini koʻradi. Mualliflik
 > huquqi buzilmaydi, isbot esa koʻrinadi."
 

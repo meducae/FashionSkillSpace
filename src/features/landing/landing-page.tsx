@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BriefRow } from "@/features/discover/brief-row";
 import { PieceGrid } from "@/features/discover/piece-grid";
 import { getBrief, getFeaturedEvidence, listBriefs, listDesignVersions, listPublicPieces } from "@/features/shell/data";
@@ -15,6 +15,7 @@ import { VIEWER_READY } from "@/features/shell/engine";
 import { routes } from "@/features/shell/routes";
 import { getPublicViewer } from "@/features/shell/viewer";
 import { Icon } from "@/icons";
+import { buttonStyles } from "@/ui/button-styles";
 import { Backdrop } from "./backdrop";
 import { campaignCutout, campaignPhoto } from "./campaign";
 import { bandFabrics } from "./fabrics";
@@ -23,7 +24,7 @@ import { Hero } from "./hero";
 import { EvidenceMoment, VersionTrail } from "./moments";
 
 // Display headings never hyphenate (identity, design-system §3): columns are sized so every locale's longest word fits.
-const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual sm:text-display-lg";
+const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg";
 const quietLink =
   "inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors hover:text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus";
 
@@ -49,6 +50,7 @@ function Band({
   surface,
   backdrop,
   wideTitle = false,
+  aside,
 }: {
   id: string;
   title: string;
@@ -58,6 +60,8 @@ function Band({
   backdrop?: ReactNode;
   /** A 7-column title for headings with long words («Подтверждения,» at display size). */
   wideTitle?: boolean;
+  /** One more line and action under the band's line (e.g. the house path in the proof band). */
+  aside?: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} data-surface={surface} className={surface ? "bg-bg text-ink" : "relative isolate"}>
@@ -68,6 +72,7 @@ function Band({
             {title}
           </h2>
           <p className="mt-6 max-w-[38ch] text-body-lg text-ink-2">{line}</p>
+          {aside}
         </div>
         <div className={wideTitle ? "lg:col-span-5 lg:col-start-8" : "lg:col-span-6 lg:col-start-7"}>{children}</div>
       </Frame>
@@ -178,7 +183,26 @@ export async function LandingPage() {
         <VersionTrail piece={featured} versions={versions?.ok ? versions.data : []} />
       </Band>
 
-      <Band id="proof-title" title={t("proof.title")} line={t("proof.line")} surface="editorial" wideTitle>
+      <Band
+        id="proof-title"
+        title={t("proof.title")}
+        line={t("proof.line")}
+        surface="editorial"
+        wideTitle
+        aside={
+          // Houses read the landing too (C6): one line, one secondary action — straight to the brief writer.
+          <div className="mt-10 flex flex-col items-start gap-4 border-t border-line pt-6">
+            <p className="max-w-[44ch] text-body-md text-ink-2">{t("proof.houses")}</p>
+            <Link
+              href={viewer ? routes.studioNewBrief : `${routes.signin}?next=${encodeURIComponent(routes.studioNewBrief)}`}
+              className={buttonStyles({ variant: "secondary", size: "md" })}
+              style={{ "--ui-r-button": "var(--radius-pill)" } as CSSProperties}
+            >
+              {t("proof.housesCta")}
+            </Link>
+          </div>
+        }
+      >
         {evidence.ok ? (
           <EvidenceMoment evidence={evidence.data} />
         ) : (

@@ -4,7 +4,7 @@
  * autosave, server calls, conflict handling and viewport side effects live in one auditable place.
  */
 import type { DesignState, StandardView } from "@/contracts/design-state";
-import type { AlternativeKind, VersionCredit, VersionDetail, VersionSummary } from "@/contracts/domain";
+import type { AlternativeKind, GarmentUpdateDTO, VersionCredit, VersionDetail, VersionSummary } from "@/contracts/domain";
 import type { Capability } from "@/contracts/roles";
 import type { AnnotationAnchor, ViewportApi, ViewportMode } from "@/contracts/viewport";
 import { changedPartIds, diffStates } from "@/lib/design-state";
@@ -105,6 +105,14 @@ export function createController(deps: ControllerDeps) {
     store.set({ history });
     syncDraft();
   }
+
+  /** D-020: the version created by a garment update, waiting for the engine to load the new garment to get previews. */
+  let garmentPreviewFor: string | null = null;
+  /** True while the user is still on this version, unchanged, with nothing else on stage. */
+  const showingUnchanged = (versionId: string) => {
+    const s = store.get();
+    return s.base?.id === versionId && !s.viewing && !s.compare && !s.preview && statesEqual(s.history.present, s.base.state);
+  };
 
   const actions = {
     /* ---------------- editing ---------------- */
@@ -347,7 +355,7 @@ export function createController(deps: ControllerDeps) {
       if (!vp) return [];
       const boot = deps.getBoot();
       onStep?.("capture", 0, PREVIEW_VIEWS.length);
-      const views = await vp.captureViews({ views: PREVIEW_VIEWS, size: 1024, background: "studio" });
+      const views = await vp.captureViews({ views: PREVIEW_VIEWS, size: 1024, background: "transparent" });
       let done = 0;
       onStep?.("upload", 0, views.length);
       return Promise.all(
@@ -511,6 +519,62 @@ export function createController(deps: ControllerDeps) {
       } catch (error) {
         deps.notify().error(t("alternative.failed"), { description: errorMessage(t, error) });
         return null;
+      }
+    },
+
+    /**
+     * D-020: a new garment file becomes the next version of this piece (server-side: overrides carry over by part id,
+     * notes on vanished parts are flagged for re-pinning). Only from a clean working copy, so no draft is merged.
+     * Returns the server's result; throws ApiRequestError (asset_* with details.pipelineCode, 409, …) to the dialog.
+     */
+    async updateGarment(file: File, note: string): Promise<GarmentUpdateDTO> {
+      const s = store.get();
+      const result = await api.updateGarment(deps.getBoot().design.id, file, {
+        alternativeId: s.alternativeId,
+        parentVersionId: s.base?.id ?? null,
+        note,
+      });
+      const detail = result.version; // full VersionDetail: no extra fetch
+      deps.versions.seed(detail);
+      deps.saver()?.markConsumed();
+      garmentPreviewFor = detail.id;
+      store.set({ base: detail, history: reset(detail.state), viewing: null, compare: null, picks: [], selectedPartId: null });
+      deps.router.refresh();
+      return result;
+    },
+
+    /**
+     * The engine finished loading what is on stage. Right after a garment update this is the new garment: capture
+     * transparent standard views and attach them to the new version, silently. Skipped if the user moved on; checked
+     * again before attaching so a capture of something else is never attached.
+     */
+    async viewportReady() {
+      const versionId = garmentPreviewFor;
+      if (!versionId) return;
+      garmentPreviewFor = null;
+      if (!showingUnchanged(versionId) || (!can("design.version") && !can("scene.present"))) return;
+      try {
+        const previews = await actions.captureAndUpload();
+        if (previews.length === 0 || !showingUnchanged(versionId)) return;
+        await api.attachPreviews(versionId, previews);
+        deps.router.refresh();
+      } catch {
+        // A missing preview is not an error for the user: the lane keeps the version's colour strip.
+      }
+    },
+
+    /** D-020: the human clicks the new spot for a note whose part is gone; the server clears needsRepin. */
+    async repinNote(noteId: string) {
+      const t = deps.t();
+      const anchor = await actions.requestAnchor({ partId: null, title: t("notes.repinTitle") });
+      if (!anchor) return;
+      try {
+        await api.repinNote(noteId, anchor);
+        store.set({ activeNoteId: noteId });
+        deps.router.refresh();
+        deps.notify().success(t("notes.repinned"));
+      } catch (error) {
+        deps.notify().error(t("notes.repinFailed"), { description: errorMessage(t, error) });
       }
     },
 

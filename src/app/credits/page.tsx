@@ -76,6 +76,30 @@ async function photographs(): Promise<{ source: string; items: (ImageEntry & { k
   };
 }
 
+interface CampaignEntry {
+  title?: string;
+  creator?: string;
+  creatorUrl?: string;
+  landing?: string;
+  licence?: string;
+  licenceUrl?: string;
+}
+
+/** Identity's campaign photographs (images.json → campaign.images); cut-outs derive from these and need no row. */
+async function campaignPhotography(): Promise<{ source: string; items: (CampaignEntry & { key: string })[] }> {
+  const data = parseJson<{ campaign?: { source?: string; images?: Record<string, CampaignEntry> } }>(
+    await readText("public/images/images.json"),
+  );
+  const campaign = data?.campaign;
+  if (!campaign) return { source: "", items: [] };
+  return {
+    source: campaign.source ?? "",
+    items: Object.entries(campaign.images ?? {})
+      .filter(([, v]) => v.creator && v.title)
+      .map(([key, v]) => ({ key, ...v })),
+  };
+}
+
 interface LibraryLicence {
   license: string;
   title: string;
@@ -141,9 +165,10 @@ function Band({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default async function CreditsPage() {
-  const [t, fonts, photos, library, packages, phosphor] = await Promise.all([
+  const [t, fonts, campaign, photos, library, packages, phosphor] = await Promise.all([
     getTranslations("shell.credits"),
     typefaces(),
+    campaignPhotography(),
     photographs(),
     libraryAssets(),
     software(),
@@ -189,6 +214,50 @@ export default async function CreditsPage() {
             {phosphorNotice ? <p className="font-mono text-ui-sm">{phosphorNotice}</p> : null}
             <p className="mt-2">{t("custom")}</p>
           </div>
+        </Band>
+
+        <Band title={t("campaign")}>
+          {campaign.source ? <p className="mb-3 max-w-[72ch] text-body-sm text-ink-2">{campaign.source}</p> : null}
+          {campaign.items.length === 0 ? <p className="text-body-sm text-ink-2">{t("missing")}</p> : null}
+          <ul className="divide-y divide-line border-y border-line">
+            {campaign.items.map((p) => {
+              const creatorHref = safeExternalUrl(p.creatorUrl);
+              const photoHref = safeExternalUrl(p.landing);
+              const licenceHref = safeExternalUrl(p.licenceUrl);
+              const link = "text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink";
+              return (
+                <li key={p.key} className="py-3 text-body-sm text-ink-2 [overflow-wrap:anywhere]">
+                  {creatorHref ? (
+                    <a href={creatorHref} rel="noopener noreferrer" target="_blank" className={link}>
+                      {p.creator}
+                    </a>
+                  ) : (
+                    <span className="text-ink">{p.creator}</span>
+                  )}
+                  {" — "}
+                  {photoHref ? (
+                    <a href={photoHref} rel="noopener noreferrer" target="_blank" className={link}>
+                      {p.title}
+                    </a>
+                  ) : (
+                    p.title
+                  )}
+                  {p.licence ? (
+                    <>
+                      {", "}
+                      {licenceHref ? (
+                        <a href={licenceHref} rel="noopener noreferrer" target="_blank" className={link}>
+                          {p.licence}
+                        </a>
+                      ) : (
+                        p.licence
+                      )}
+                    </>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
         </Band>
 
         <Band title={t("images")}>

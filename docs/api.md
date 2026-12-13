@@ -72,6 +72,7 @@ of `weight` (D-011/D-012/D-016), for explaining every number in the UI.
 | POST `/api/designs/:id/alternatives` | `createAlternativeInput` | 201 `AlternativeSummary` |
 | POST `/api/alternatives/:id/adopt` | `adoptAlternativeInput` | 201 `VersionSummary` (line version, origin `adopt`; needs `alternative.adopt`) |
 | POST `/api/alternatives/:id/archive` | — | `AlternativeSummary` |
+| POST `/api/designs/:id/garment` | multipart `file`, `alternativeId`, `parentVersionId`, `note?` | 201 `GarmentUpdateDTO` (version = `VersionDetail`; parts carried/dropped/added/removed; `notesNeedingRepin`) · 409 `version_conflict` · `asset_*` · needs `design.version` + `asset.import` (D-020) |
 | GET · PUT · DELETE `/api/designs/:id/drafts/:alternativeId` | `saveDraftInput` | `{ draft }` · `{ updatedAt }` · 204 |
 
 Concurrency: `parentVersionId` must equal the lane head (`headVersionId ?? forkedFromVersionId`). Field rules: part
@@ -83,6 +84,7 @@ garment `asset.import`.
 |---|---|---|
 | GET · POST `/api/designs/:id/notes` | `createNoteInput` (`kind: note|fit`, `anchor`, `parentId` for replies) | `NoteDTO[]` · 201 `NoteDTO` |
 | POST `/api/notes/:id/{resolve|reopen}` | — | `NoteDTO` |
+| PATCH `/api/notes/:id/anchor` | `repinNoteInput` | `NoteDTO` (re-pin, clears `needsRepin`; author or `note.resolve`; 422 `note_invalid` if the part is not on the lane's garment) |
 | GET · POST `/api/designs/:id/reviews` | `requestReviewInput` | `ReviewDTO[]` · 201 `ReviewDTO` · 409 `review_exists` (one open sign-off per version) · 422 `reviewer_invalid` |
 | GET `/api/reviews/:id` | — | `{ review, evidence: EvidenceDTO[] }` |
 | POST `/api/reviews/:id/decisions` | `decideReviewInput` | 201 `{ review, evidence }` — approval records D-012/D-014 evidence |

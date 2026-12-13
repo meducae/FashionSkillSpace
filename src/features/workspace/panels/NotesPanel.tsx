@@ -14,6 +14,8 @@ import { api } from "../data/api";
 import { shallowEqual, useStore } from "../state/store";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
+import { displayPartName } from "../data/part-name";
+import { usePartNames } from "../data/usePartNames";
 
 type Filter = "open" | "resolved" | "all";
 
@@ -132,6 +134,7 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const tr = useTranslations("roles");
   const now = useNow({ updateInterval: 60_000 });
   const { boot, lookups, actions, caps } = useWorkspace();
+  const partNames = usePartNames();
   const [open, setOpen] = useState(false);
   const [replying, setReplying] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -148,7 +151,12 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const author = note.author;
   const member = author ? lookups.member(author.id) : undefined;
   const role = member?.roles[0];
-  const partName = note.anchor?.partId ? (lookups.part(note.anchor.partId)?.name ?? note.anchor.partId) : null;
+  // A part that is gone (garment updated) is still named, from its id, rather than shown raw.
+  const partName = note.anchor?.partId ? (lookups.part(note.anchor.partId)?.name ?? displayPartName(null, note.anchor.partId, partNames)) : null;
+  // D-020: the garment was replaced and this note's part is gone; its pin is not moved silently.
+  const needsRepin = note.needsRepin === true;
+  // Platform rule: the note's author, or anyone who can resolve notes.
+  const canRepin = (!!note.author && note.author.id === boot.viewer?.id) || caps.has("note.resolve");
   const version = note.versionId ? lookups.version(note.versionId) : null;
   const resolved = !!note.resolvedAt;
   const canResolve = caps.has("note.resolve");
@@ -229,6 +237,17 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
             <WsIcon name="pin" />
             {partName}
           </button>
+        )}
+        {needsRepin && (
+          <span className="inline-flex items-center gap-1 text-warning">
+            <WsIcon name="warning" />
+            {t("notes.needsRepin")}
+          </span>
+        )}
+        {needsRepin && canRepin && (
+          <Button variant="quiet" size="xs" onPress={() => void actions.repinNote(note.id)}>
+            {t("notes.repin")}
+          </Button>
         )}
         {version && (
           <button

@@ -17,7 +17,13 @@ export async function labInput(search:string) {
   const q=options.parse(Object.fromEntries(new URLSearchParams(search)));
   const blobs=new Map<string,string>();
   let state:DesignState, partId="p0-shell";
-  if(q.state) {
+  if(q.fixture==="seed-preview") {
+    // The local seed CLI serves this fixture only in its own Playwright page.
+    const response=await fetch("/internal/render/fixture",{cache:"no-store"});
+    if(!response.ok) throw new Error("Seed preview fixture unavailable");
+    state=designStateSchema.parse(await response.json());
+    partId=Object.keys(state.parts)[0] ?? partId;
+  } else if(q.state) {
     const bytes=Uint8Array.from(atob(q.state.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
     state=designStateSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
     partId=Object.keys(state.parts)[0] ?? partId;

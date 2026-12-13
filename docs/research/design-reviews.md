@@ -161,3 +161,18 @@ All 7 points were implemented and verified with fresh captures at 1440 px full p
 - **uiws studio eng3 (real engine, post-§11):** APPROVED. Notes: (1) the brick body renders pastel because wool sheenColor is white (catalog wool-coating sheen 0.56); fix sent to codex-engine: derive sheen from the tint in asset.ts:171. (2) Parts-list chip is over-saturated (140 51 26 vs #A5533B); chip = exact colour with a subtle texture overlay. (3) Review heading arrow: use the Onest → or the icon. Check the V2 collar black edge.
 - **Lead:** tinted-sheen fix is TASK 0 of codex-engine's next run (before seeded preview rendering); wool-coating sheen 0.42 only if needed. Re-shoot on ping.
 - **Live landing pass (13 Dec ~13:30):** hero, band and close on the new photos APPROVED. Fixes sent to uipub: Discover header → redRaincoat (coatShore's face mask reads as pandemic reportage, so it is retired); the 'Change the cloth' stage box dissolves into the page bg; fabric chips go to a 3-column grid with zoomed swatches; display h2s must never hyphenate (RU «Подтвер-»). StockSnap v2a retired (moved to the scratchpad archive; manifest and alt keys removed). OG image re-rendered with sculptedPinstripe. Note: the low next/image naturalWidth is an srcset-descriptor artefact; the files are served at full resolution.
+- **§16 section C (with product):** my verdicts: C1, C7 and C8 are each PARTLY, with one fix each:
+  - C1: render the seeded previews
+  - C7: /credits must list the campaign photography (uipub)
+  - C8: dissolve the "Change the cloth" stage box
+
+  :3000 is a stale snapshot (`…-live`) and must be synced before judging.
+- **Preview run decisions:**
+  - Capture background: transparent. The UI tile ground is `bg-viewport` plus the radial lift; no paper tone.
+  - crepe-satin effective roughness 0.26 (value × map) caused the latex look. Fix: roughness 0.80, sheen 0.45, sheenRoughness 0.45.
+  - Matte fabrics with effective roughness 0.62–0.66 (bouclé, linen, denim, suede): set roughness to 1.0.
+  - Tile recipe sent to uipub.
+- **Preview tile recipe** made canonical in design-system §11 and sent to uiws and uipub. :3000 is verified synced (sculpted-pinstripe 200). The 129-version run waits for my acceptance of the re-rendered v-ar-shirt-2 after Codex's 16:52 window.
+- **uipub v2h:** APPROVED. Discover uses redRaincoat; the cloth-band box is gone; fabric chips are a 3×2 grid; no display hyphenation (630-heading fit matrix); /credits lists campaign photographers (C7 fix). coatShore retired (11 photos). The band garment loses its silhouette on obsidian without the light pool, so the engine alpha clear is now REQUIRED (told the lead).
+- **uiws preview tiles:** approved. Found that transparent captures hide the contact shadow (output.ts:32), so I asked codex-task5 to keep it (alpha-blended). Opaque paper previews from earlier saves need a re-capture. C7 agreed as YES by the lead.
+- **§16 section C update to product:** C7 → YES (credits 11/11 verified); :3000 synced; C8 fix landed (stays PARTLY until the light pool and alpha clear land); C1 PARTLY until previews render. Tally would be 7 YES / 4 PARTLY.

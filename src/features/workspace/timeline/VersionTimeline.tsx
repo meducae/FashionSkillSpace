@@ -16,6 +16,7 @@ import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 import { layoutTimeline, type TimelineLane } from "./lanes";
+import { PreviewImage } from "@/features/project/components/PreviewImage";
 import { dominantPalette } from "@/features/project/logic/palette";
 import { PaletteBlock } from "@/features/project/components/PaletteStrip";
 
@@ -80,26 +81,28 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
             else void actions.viewVersion(version.id);
           }}
           className={cx(
-            "relative block overflow-hidden rounded-control border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
+            "relative block overflow-hidden rounded-media border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
             isViewing || compareSide ? "border-selection ring-1 ring-selection" : picked ? "border-focus" : "border-line hover:border-line-strong",
           )}
           style={{ width: THUMB, height: THUMB }}
         >
-          {url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- immutable blob previews behind authz
-            <img src={url} alt="" width={THUMB} height={THUMB} loading="lazy" className="h-full w-full object-cover" />
-          ) : palette.length > 0 ? (
-            // No rendered preview yet: the version's own dominant colours (real data), not a placeholder.
-            <span className="block h-full w-full" title={t("timeline.noPreviewHelp")}>
-              <PaletteBlock palette={palette} className="h-full w-full" />
-            </span>
-          ) : (
-            // No preview and no readable colours (textured parts): a quiet tile. No text inside the button, so its
-            // accessible name ("V1 by …") stays the only label (WCAG 2.5.3); the reason is on hover.
-            <span className="flex h-full w-full items-center justify-center text-ink-3" title={t("timeline.noPreviewHelp")}>
-              <WsIcon name="look" />
-            </span>
-          )}
+          {(() => {
+            const noPreview = (
+            palette.length > 0 ? (
+              // No rendered preview yet: the version's own dominant colours (real data), not a placeholder.
+              <span className="block h-full w-full" title={t("timeline.noPreviewHelp")}>
+                <PaletteBlock palette={palette} className="h-full w-full" />
+              </span>
+            ) : (
+              // No preview and no readable colours (textured parts): a quiet tile. No text inside the button, so its
+              // accessible name ("V1 by …") stays the only label (WCAG 2.5.3); the reason is on hover.
+              <span className="flex h-full w-full items-center justify-center text-ink-3" title={t("timeline.noPreviewHelp")}>
+                <WsIcon name="look" />
+              </span>
+            )
+          );
+            return url ? <PreviewImage key={url} src={url} fallback={noPreview} /> : noPreview;
+          })()}
           {compareSide && (
             <span className="absolute inset-x-0 bottom-0 bg-selection py-px text-center text-ui-xs text-ink-inverse">
               {t(`compare.${compareSide}`)}

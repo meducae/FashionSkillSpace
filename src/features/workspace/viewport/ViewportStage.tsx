@@ -520,10 +520,11 @@ export function ViewportStage() {
     (api) => {
       viewportApiRef.current = api;
       store.set({ viewport: { kind: "ready" }, mannequinFits: api.hasFittedMannequin });
+      void actions.viewportReady();
       // Signal for screenshot/e2e tooling (render service `wait=ready`, QA idle-render probe).
       (window as Window & { __ATELIER_READY__?: boolean }).__ATELIER_READY__ = true;
     },
-    [store, viewportApiRef],
+    [store, viewportApiRef, actions],
   );
 
   return (

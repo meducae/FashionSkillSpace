@@ -75,6 +75,7 @@ export const KNOWN_DROP_CODES = new Set([
   "foreign_version",
   "uncited_status",
   "kind_corrected",
+  "dress_form_unfitted",
 ]);
 
 /** `code:detail` → { code, ref }. Unknown codes map to "other" with the raw reason as ref. */

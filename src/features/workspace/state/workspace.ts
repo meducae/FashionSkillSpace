@@ -10,7 +10,7 @@ import type { DraftStatus } from "./autosave";
 import { createHistory, statesEqual, type History } from "./history";
 import type { RebaseResult } from "./rebase";
 import type { PendingSave } from "../controller";
-import type { WorkspaceBootstrap } from "../data/types";
+import type { GarmentReport, WorkspaceBootstrap } from "../data/types";
 
 export type LeftTab = "parts" | "look" | "library";
 export type RightTab = "inspector" | "notes" | "ai";
@@ -41,6 +41,7 @@ export type DialogState =
   | { kind: "restore"; versionId: string }
   | { kind: "adopt"; alternativeId: string }
   | { kind: "discard" }
+  | { kind: "garment" }
   | { kind: "shortcuts" };
 
 export type ViewportStatus =
@@ -83,6 +84,8 @@ export interface WorkspaceState {
   mannequinFits: boolean;
   /** An AI run of this project in progress (from the project bus), for the top-bar indicator. */
   aiRunId: string | null;
+  /** The last "Update garment file" result, shown once in the parts panel (session only). */
+  garmentReport: GarmentReport | null;
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -119,6 +122,7 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     viewport: { kind: "loading", progress: 0 },
     mannequinFits: false,
     aiRunId: null,
+    garmentReport: null,
   };
 }
 

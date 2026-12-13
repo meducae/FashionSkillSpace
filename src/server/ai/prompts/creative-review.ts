@@ -27,7 +27,7 @@ export interface CreativePromptInput {
 export function buildCreativeReviewPrompt({ context, views, focusQuestion, locale }: CreativePromptInput): string {
   const imagesLine =
     views.length > 0
-      ? `IMAGES: ${views.length} rendered view(s) of exactly this version, attached in this order: ${views.join(", ")}. They are real-time 3D renders of library fabrics — a faithful visual approximation, not lab-accurate colour, weight or drape.`
+      ? `IMAGES: ${views.length} rendered view(s) of exactly this version, attached in this order: ${views.join(", ")}. They are real-time 3D renders of library fabrics — a faithful visual approximation, not lab-accurate colour, weight or drape. The ground behind the garment (a neutral grey or a studio backdrop) is presentation, not part of the design.`
       : "IMAGES: none are attached for this version. Judge from the design state only, say so in the summary, and do not describe how the garment looks beyond what the state (fabrics, colours, finishes) implies. Use view = null.";
 
   return [
@@ -53,7 +53,7 @@ export function buildCreativeReviewPrompt({ context, views, focusQuestion, local
     bullets([
       'set_part: { "op": "set_part", "partId": <part id>, "set": { material?, color?, roughness?, metalness?, sheen?, sheenColor?, sheenRoughness?, pattern?, visible? } } — set only the fields you change (null for the others). material is a fabric id; roughness/metalness/sheen/sheenRoughness are 0–1; pattern = { scale 0.05–20, rotation −180–180, offset [u, v] in −1–1 }.',
       'clear_part: { "op": "clear_part", "partId": <part id>, "fields": [...] } — return fields to the asset\'s authored look.',
-      'set_presentation: { "op": "set_presentation", "set": { environment?, exposure?, background?, mannequin? } } — environment is one of atelier, studio, daylight, evening. Never set camera.',
+      'set_presentation: { "op": "set_presentation", "set": { environment?, exposure?, background?, mannequin? } } — environment is one of atelier, studio, daylight, evening. Never set camera. Set mannequin: true ONLY when CONTEXT.presentation.dressFormFits is true; when it is false or null the dress form does not fit this garment — never propose it.',
       'set_accessory_visible: { "op": "set_accessory_visible", "accessoryId": <id>, "visible": true|false }',
     ]),
     "",

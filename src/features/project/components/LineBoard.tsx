@@ -15,6 +15,7 @@ import { AlertDialog, Button, EmptyState, Link, toast } from "@/ui";
 import { api } from "@/features/workspace/data/api";
 import type { ProjectPiece } from "../data/types";
 import { PaletteBlock, PaletteStrip } from "./PaletteStrip";
+import { PreviewImage } from "./PreviewImage";
 
 type Pending = {
   kind: "adopt" | "archive";
@@ -102,12 +103,16 @@ export function LineBoard({
               <div className="relative">
                 <Link
                   href={`/projects/${projectId}/atelier/${design.id}`}
-                  className="group block aspect-[4/5] overflow-hidden rounded-control bg-surface-2"
+                  className="group block aspect-[4/5] overflow-hidden rounded-media bg-surface-2"
                   aria-label={t("line.open", { title: design.title })}
                 >
                   {preview ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- authorised blob preview
-                    <img src={preview.url} alt="" className="h-full w-full object-cover transition-transform duration-(--a-dur-4) ease-atelier-out group-hover:scale-[1.015]" />
+                    <PreviewImage
+                      key={preview.url}
+                      src={preview.url}
+                      fallback={<PaletteBlock palette={palette} className="h-full w-full" />}
+                      className="transition-transform duration-(--a-dur-4) ease-atelier-out group-hover:scale-[1.015]"
+                    />
                   ) : (
                     <PaletteBlock palette={palette} className="h-full w-full" />
                   )}

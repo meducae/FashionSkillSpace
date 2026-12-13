@@ -7,11 +7,14 @@ import { useStore } from "./state/store";
 import { WsIcon } from "./ui/icons";
 import { ViewportHost, resolveBlobUrl } from "./viewport/ViewportHost";
 import { useWorkspace } from "./WorkspaceContext";
+import { displayPartName } from "./data/part-name";
+import { usePartNames } from "./data/usePartNames";
 
 export function NarrowWorkspace() {
   const t = useTranslations("workspace");
   const dates = useDates();
   const { boot, store, lookups } = useWorkspace();
+  const partNames = usePartNames();
   const state = useStore(store, (s) => s.base?.state ?? s.history.present);
   const base = useStore(store, (s) => s.base);
   const notes = boot.notes.filter((n) => !n.parentId && !n.resolvedAt);
@@ -45,7 +48,7 @@ export function NarrowWorkspace() {
                 <div className="flex items-baseline gap-2 text-ui-xs text-ink-3">
                   <span className="font-mono text-ink-2">{n.number}</span>
                   <span>{n.kind === "ai" ? t("notes.aiAuthor") : (n.author?.name ?? t("someone"))}</span>
-                  {n.anchor?.partId && <span>· {lookups.part(n.anchor.partId)?.name ?? n.anchor.partId}</span>}
+                  {n.anchor?.partId && <span>· {lookups.part(n.anchor.partId)?.name ?? displayPartName(null, n.anchor.partId, partNames)}</span>}
                   <time dateTime={n.createdAt} className="ml-auto">
                     {dates.date(n.createdAt)}
                   </time>

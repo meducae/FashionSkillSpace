@@ -29,7 +29,9 @@
   },
   "proof": {
     "title": "Faollik emas, dalil.",
-    "line": "Koʻnikma faqat art-direktor, moda uyi yoki ustoz tasdiqlaganda hisobga olinadi."
+    "line": "Koʻnikma faqat art-direktor, moda uyi yoki ustoz tasdiqlaganda hisobga olinadi.",
+    "houses": "Moda uylari uchun: brif eʼlon qiling, kim nima qilganini koʻring va tasdiqlangan ish boʻyicha ishga oling.",
+    "housesCta": "Brif yozish"
   },
   "entry": {
     "cta": "Studiyaga kirish"

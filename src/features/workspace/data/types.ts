@@ -83,3 +83,13 @@ export interface WorkspaceBootstrap {
   /** Dev fixture: no backend behind it (realtime off). */
   isFixture?: boolean;
 }
+
+
+/** The result line shown after an update (session only); names resolved when the update happened. */
+export interface GarmentReport {
+  versionNumber: number;
+  kept: number;
+  added: string[];
+  removed: string[];
+  repin: number;
+}

@@ -233,6 +233,16 @@ soft UI: Phosphor's round caps and joins already read soft, which a hard-cornere
 
     The lab's own check throws for anything above 5, so evening shows `pass:false` there. That is expected for a look
     preset. The model fitted before the fix predicted 124 42 37 for atelier; the measurement was 125 42 37.
+- **Version preview tiles** (decided 13 Dec for the seeded preview run):
+  - **Capture:** previews are captured with a transparent background (garment plus soft contact shadow), stored as
+    WebP with alpha and lit by the calibrated `atelier` rig. Never bake in a paper or page colour.
+  - **Tile:** the UI supplies the ground, so presentation is identical on every surface (FRZN principle): a 3:4 tile
+    on `bg-viewport` (#1E2227 on obsidian and carbon; #D3D9E0 when inside Mist), with the radial lift
+    `radial-gradient(ellipse 60% 55% at 50% 42%, var(--a-viewport-lift), transparent 72%)`.
+  - **Garment framing:** `object-fit: contain` at about 86 % of the tile height, object-position 50% 45%.
+  - **Corners:** `rounded-none` in editorial grids; `rounded-media` in product UI (timeline, review, inspector).
+  - **Fallback:** without a preview, the tile shows the colour strip.
+  - **Default opaque capture** (exports and sharing): #1E2227.
 - **Selection:** a 2 px screen-space outline in glacier #8AB4FF.
 - **Pins:** the author's presence colour, a mono number, and a 1 px bg ring; the label sits on a glass chip.
 - **Paper/editorial contexts** (Folio, discovery on mist): `<AtelierViewer background="#D3D9E0" />`, display-only.

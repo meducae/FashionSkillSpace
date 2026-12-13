@@ -20,6 +20,7 @@ import { DemoDataMark, MetaLine, cx } from "@/features/shell/editorial";
 import { useRoleLabels } from "@/features/shell/labels";
 import { routes } from "@/features/shell/routes";
 import { VIEWER_READY, ViewerStage } from "@/features/shell/viewer-stage";
+import { Skeleton } from "@/ui/states";
 import styles from "./piece-tile.module.css";
 
 function previewOf(piece: PublicPieceDTO) {
@@ -46,6 +47,12 @@ export function PieceTile({
   const roles = useRoleLabels();
   const preview = previewOf(piece);
   const credits = piece.credits.slice(0, 3);
+  // Version previews (design-system §11): garment on the viewport ground; a skeleton while loading; any error falls
+  // back silently to the colour strip.
+  const [previewState, setPreviewState] = useState<
+    "loading" | "loaded" | "failed"
+  >("loading");
+  const showPreview = !!preview && previewState !== "failed";
 
   return (
     <figure className="group flex flex-col">
@@ -58,22 +65,47 @@ export function PieceTile({
                 : t("openPlain", { title: piece.design.title })
             }
             className={cx(
-              "relative block w-full overflow-hidden rounded-none bg-surface-2 outline-none",
+              "relative block w-full overflow-hidden rounded-none outline-none",
+              showPreview ? "bg-viewport" : "bg-surface-2",
               "aspect-[3/4]",
               "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-solid data-focus-visible:outline-focus",
             )}
           >
-            {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element -- version previews are served by the authorised blob route
-              <img
-                src={preview.url}
-                alt=""
-                width={preview.width}
-                height={preview.height}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-contain transition-transform duration-[var(--a-dur-4)] ease-atelier-out group-hover:scale-[1.02] motion-reduce:transition-none"
-              />
+            {showPreview ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 [background:radial-gradient(ellipse_60%_55%_at_50%_42%,var(--a-viewport-lift),transparent_72%)]"
+                />
+                {previewState === "loading" ? (
+                  <Skeleton className="absolute inset-0 rounded-none opacity-60" />
+                ) : null}
+                {/* eslint-disable-next-line @next/next/no-img-element -- version previews are served by the authorised blob route */}
+                <img
+                  ref={(el) => {
+                    // Cached images can finish before hydration attaches onLoad.
+                    if (
+                      el?.complete &&
+                      el.naturalWidth > 0 &&
+                      previewState === "loading"
+                    )
+                      setPreviewState("loaded");
+                  }}
+                  src={preview!.url}
+                  alt=""
+                  width={preview!.width}
+                  height={preview!.height}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={() => setPreviewState("loaded")}
+                  onError={() => setPreviewState("failed")}
+                  className={cx(
+                    "absolute inset-0 m-auto h-[86%] w-full object-contain [object-position:50%_45%]",
+                    "transition-[transform,opacity] duration-[var(--a-dur-4)] ease-atelier-out group-hover:scale-[1.02] motion-reduce:transition-none",
+                    previewState === "loaded" ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              </>
             ) : colours.length > 0 ? (
               <span
                 aria-hidden="true"
@@ -90,7 +122,7 @@ export function PieceTile({
             ) : null}
           </Button>
           {/* Visible labels sit beside the button, not inside it, so its accessible name stays "Open … in 3D". */}
-          {!preview && colours.length === 0 ? (
+          {!showPreview && colours.length === 0 ? (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex flex-col justify-end p-6 text-left"

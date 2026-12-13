@@ -21,6 +21,8 @@ export const creativeReviewRequestSchema = z
     withViews: z.boolean().optional(),
     /** Review against the project's brief (default true). False → a general creative review. */
     withBrief: z.boolean().optional(),
+    /** The 3D engine's verdict: the dress form fits this garment (ViewportApi.hasFittedMannequin). Unknown → no form. */
+    mannequinFits: z.boolean().optional(),
   })
   .strict();
 

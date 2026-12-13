@@ -353,7 +353,12 @@
     "emptyTitle": "No open notes",
     "emptyResolved": "No resolved notes yet",
     "emptyHint": "Press N, then click the garment to pin a note where it belongs.",
-    "failed": "The note could not be saved. Try again."
+    "failed": "The note could not be saved. Try again.",
+    "needsRepin": "Needs re-pin",
+    "repin": "Re-pin",
+    "repinTitle": "Click where this note belongs on the new garment",
+    "repinned": "Note re-pinned",
+    "repinFailed": "The note could not be re-pinned"
   },
   "timeline": {
     "label": "Version timeline",
@@ -637,5 +642,25 @@
     "shell": "Shell",
     "lining": "Lining",
     "waistband": "Waistband"
+  },
+  "garment": {
+    "open": "Update garment file…",
+    "title": "Update garment file",
+    "explain": "The new file becomes the next version of this piece. Colours and fabrics carry over to parts that keep their name; notes on parts that are gone are marked for re-pinning.",
+    "dirty": "Save or discard your changes first, so the new garment starts from a saved version.",
+    "note": "What changed in the file (optional)",
+    "notePlaceholder": "e.g. Fixed sleeve topology",
+    "submit": "Update garment file",
+    "updating": "Updating…",
+    "updated": "Garment file updated in V{number}",
+    "kept": "{count, plural, one {# part kept} other {# parts kept}}",
+    "added": "{count} new",
+    "removed": "{count} removed",
+    "addedNames": "New: {names}",
+    "removedNames": "Removed: {names}",
+    "repin": "{count, plural, one {# note needs re-pinning} other {# notes need re-pinning}}",
+    "conflict": "Someone saved a newer version on this line. The studio has reloaded it; try again.",
+    "failed": "The garment file could not be updated. Nothing was changed.",
+    "dismiss": "Dismiss"
   }
 }

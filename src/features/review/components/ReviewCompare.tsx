@@ -9,6 +9,7 @@ import type { AssetManifest } from "@/contracts/asset";
 import type { VersionDetail } from "@/contracts/domain";
 import { ToggleButton, ToggleButtonGroup } from "@/ui";
 import { ViewportHost, resolveBlobUrl } from "@/features/workspace/viewport/ViewportHost";
+import { PreviewImage } from "@/features/project/components/PreviewImage";
 
 export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionDetail; base: VersionDetail | null; manifest: AssetManifest }) {
   const t = useTranslations("review");
@@ -118,8 +119,15 @@ export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionD
                 <div className="grid grid-cols-2 gap-1">
                   {[before, after].map((p, i) =>
                     p ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- authorised blob previews
-                      <img key={i} src={p.url} alt="" className="aspect-square w-full rounded-media bg-surface-2 object-cover" />
+                      <span key={i} className="block aspect-square w-full overflow-hidden rounded-media">
+                        <PreviewImage
+                          key={p.url}
+                          src={p.url}
+                          fallback={
+                            <span className="flex h-full w-full items-center justify-center bg-surface-2 text-ui-xs text-ink-3">{t("compare.noPreview")}</span>
+                          }
+                        />
+                      </span>
                     ) : (
                       <span key={i} className="flex aspect-square items-center justify-center rounded-media bg-surface-2 text-ui-xs text-ink-3">
                         {t("compare.noPreview")}
