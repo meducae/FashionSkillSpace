@@ -89,6 +89,7 @@ Every e2e page is watched for uncaught exceptions, hydration errors, `console.er
 | Seed labels | `e2e/seed-labels.spec.ts` | active (6) | one "Demo" marker per seeded record on /briefs and /houses; exactly one in the header of brief, house and Folio pages, named "Demo data", opening its explanation; none on a project a person creates (B3) |
 | Validation | `e2e/validation.spec.ts` | active (2) | 10 mutating endpoints × empty / unknown fields / wrong types / oversized / malformed JSON → 400 `invalid_input`, never 5xx; translated form errors (B5) |
 | Keyboard-only walk | `e2e/keyboard-walk.spec.ts` | active (1) | landing → sign-in → persona → studio → atelier → edit → save shortcut → saved version, with Tab/Enter/Space/arrows only; fails naming any control not reachable within a bounded number of Tabs (B6) |
+| Failure, slow and empty states | `e2e/failures.spec.ts` | active (5) | create project / shortlist / submission fail (500) → message in words, input kept, retry works; weak-3G atelier shows progress then the garment; a new account's empty Studio points somewhere (B4) |
 
 ## Review of changes (each pass)
 

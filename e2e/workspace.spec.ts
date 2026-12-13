@@ -318,6 +318,51 @@ test.describe("workspace", () => {
     }
   });
 
+  test("the viewport stays responsive while an AI run is active (D2)", async ({ page, context }) => {
+    needs("engine", "ai");
+    test.skip(Number(process.env.FAKE_CODEX_DELAY_MS ?? 20) < 4000, "run with FAKE_CODEX_DELAY_MS=8000 so the run stays active");
+    await installRenderProbe(page);
+    await signInContext(context, designer.user.handle);
+    const viewport = await openWithEngine(page);
+    await expect(async () => {
+      await page.getByRole("tab", { name: "AI" }).click();
+      await expect(page.getByRole("tab", { name: "AI" })).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+    }).toPass({ timeout: 30_000 });
+    const panel = page.getByRole("tabpanel", { name: "AI" });
+    await panel.getByRole("button", { name: /^Review V\d+$/ }).click({ timeout: 60_000 });
+    // the run is now active (the double answers after FAKE_CODEX_DELAY_MS)
+    await page.waitForTimeout(800);
+    const box = (await viewport.locator("canvas").boundingBox())!;
+    const drawsBefore = await page.evaluate(() => window.__qaDraws ?? 0);
+    await page.evaluate(() => {
+      const w = window as unknown as { __qaFrames: number[] };
+      w.__qaFrames = [];
+      let last = performance.now();
+      // performance.now(), not the rAF argument: the render probe wraps requestAnimationFrame
+      const tick = () => {
+        const now = performance.now();
+        w.__qaFrames.push(now - last);
+        last = now;
+        if (w.__qaFrames.length < 120) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 0; i < 30; i++) await page.mouse.move(box.x + box.width / 2 + i * 8, box.y + box.height / 2 + (i % 5), { steps: 2 });
+    await page.mouse.up();
+    const drawsAfter = await page.evaluate(() => window.__qaDraws ?? 0);
+    const raw: unknown = await page.evaluate(() => Array.from((window as unknown as { __qaFrames?: number[] }).__qaFrames ?? []));
+    const frames = (Array.isArray(raw) ? (raw as number[]) : []).slice(1).sort((a, b) => a - b);
+    expect(frames.length, `frame samples (got ${typeof raw})`).toBeGreaterThan(20);
+    const p95 = frames[Math.floor(frames.length * 0.95)] ?? 0;
+    const stillRunning = await panel.getByText(/Test double — not a real AI answer/).count().then((n) => n === 0);
+    test.info().annotations.push({ type: "during AI run", description: `draws ${drawsAfter - drawsBefore}; frame p95 ${p95.toFixed(1)} ms over ${frames.length} frames; run still active at the end: ${stillRunning}` });
+    expect(stillRunning, "the AI run was still active while orbiting").toBe(true);
+    expect(drawsAfter - drawsBefore, "the viewport renders while the AI works").toBeGreaterThan(0);
+    expect(p95, "frames stay smooth (p95 < 50 ms)").toBeLessThan(50);
+  });
+
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {
     needs("engine");
     await installRenderProbe(page);

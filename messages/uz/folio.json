@@ -22,7 +22,8 @@
     "projects": "{count} ta loyiha",
     "people": "{count} kishi tasdiqlagan",
     "houses": "{count} ta moda uyi",
-    "schools": "{count} ta maktab"
+    "schools": "{count} ta maktab",
+    "reviewsGiven": "{count} ta berilgan baho"
   },
   "work": {
     "title": "Tanlangan ishlar",
@@ -50,7 +51,8 @@
     "howMeasured": "Nima dalil hisoblanadi",
     "relative": "0–100 shkaladagi nisbiy kuch",
     "empty": "Hali tasdiqlangan koʻnikma yoʻq. Art-direktor, moda uyi yoki ustoz bu inson ishtirok etgan ishni tasdiqlaganda koʻnikmalar paydo boʻladi.",
-    "method": "Koʻnikmalar qanday hisoblanadi"
+    "method": "Koʻnikmalar qanday hisoblanadi",
+    "basedOnReviews": "{projects} ta loyihadagi {items} ta berilgan baho asosida"
   },
   "ledger": {
     "title": "Dalillar",

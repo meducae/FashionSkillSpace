@@ -74,7 +74,10 @@ export async function SkillBands({
                         <span className="absolute inset-y-[-1px] left-0 bg-ink" style={{ width: `${Math.max(2, Math.min(100, s.score))}%` }} />
                       </div>
                       <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-ui-md text-ink-2">
-                        <span>{t("basedOn", { items: s.evidenceCount, projects: s.projectCount })}</span>
+                        <span>
+                          {/* Critique is computed only from reviews a person gave: not "verified items". */}
+                          {t(s.skillId === "critique" ? "basedOnReviews" : "basedOn", { items: s.evidenceCount, projects: s.projectCount })}
+                        </span>
                         <Link
                           href={`/u/${encodeURIComponent(handle)}?skill=${s.skillId}#evidence`}
                           scroll={false}

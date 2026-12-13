@@ -22,7 +22,8 @@
     "projects": "{count, plural, one {# project} other {# projects}}",
     "people": "{count, plural, one {verified by # person} other {verified by # people}}",
     "houses": "{count, plural, one {# house} other {# houses}}",
-    "schools": "{count, plural, one {# school} other {# schools}}"
+    "schools": "{count, plural, one {# school} other {# schools}}",
+    "reviewsGiven": "{count, plural, one {# review given} other {# reviews given}}"
   },
   "work": {
     "title": "Selected work",
@@ -50,7 +51,8 @@
     "howMeasured": "What counts as evidence",
     "relative": "Relative strength on a 0–100 scale",
     "empty": "No verified skills yet. Skills appear when an art director, a house or a mentor signs off on work this person contributed to.",
-    "method": "How skills are computed"
+    "method": "How skills are computed",
+    "basedOnReviews": "based on {items, plural, one {# review given} other {# reviews given}} from {projects, plural, one {# project} other {# projects}}"
   },
   "ledger": {
     "title": "Evidence",

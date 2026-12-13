@@ -22,6 +22,7 @@ export async function FolioMasthead({
 }) {
   const [t, roles] = await Promise.all([getTranslations("folio.masthead"), getRoleLabels()]);
   const { user } = folio;
+  const reviewOnly = folio.evidence.length > 0 && folio.evidence.every((e) => e.kind === "review_given");
 
   return (
     <header className="border-b border-line">
@@ -47,11 +48,13 @@ export async function FolioMasthead({
         <div className="grid grid-cols-1 gap-6 border-t border-line pt-6 lg:col-span-12 lg:grid-cols-12">
           <p className="font-display text-display-xs lg:col-span-7">
             {[
-              t("items", { count: standing.items }),
+              // A reviewer's Folio holds reviews they gave, which nobody else verified (product): say so.
+              reviewOnly ? t("reviewsGiven", { count: standing.items }) : t("items", { count: standing.items }),
               ...(standing.items > 0
                 ? [
                     t("projects", { count: standing.projects }),
-                    t("people", { count: standing.reviewers }),
+                    // Nobody verified review-only Folios: no "verified by 0 people" (and no dangling separator).
+                    ...(standing.reviewers > 0 ? [t("people", { count: standing.reviewers })] : []),
                     ...(standing.houses > 0 ? [t("houses", { count: standing.houses })] : []),
                     ...(standing.schools > 0 ? [t("schools", { count: standing.schools })] : []),
                   ]

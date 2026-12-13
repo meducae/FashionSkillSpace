@@ -112,6 +112,8 @@ export default defineConfig({
                     : `${process.cwd()}/src/server/ai/codex/__fixtures__/fake-codex.mjs`,
                 ATELIER_AI_TEST_DOUBLE: "1",
                 FAKE_CODEX_SCENARIO: process.env.FAKE_CODEX_SCENARIO ?? "auto",
+                // D2 runs with a slow double (e.g. FAKE_CODEX_DELAY_MS=8000) so a run stays active while the viewport is used.
+                FAKE_CODEX_DELAY_MS: process.env.FAKE_CODEX_DELAY_MS ?? "20",
               }),
         },
       },

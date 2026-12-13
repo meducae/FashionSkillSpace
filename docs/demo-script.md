@@ -12,6 +12,7 @@ discovery (0:30–3:20) → AI in depth (3:20–4:30) → close (4:30–5:00). A
 
 1. **Fresh seed** on the demo server (lead runs `npm run db:seed`; the live demo is http://127.0.0.1:3000).
    Check: Nilufar's Folio shows *Colour direction — Emerging*. TOLA's overshirt shows Akmal's **open** note on the collar.
+   Jasur's Folio opens on one piece, *Chinor polo: matte jersey finish*.
    Then render version previews for the seeded history (`scripts/3d-render-previews.ts`, run by the lead outside
    sandboxes), so the timeline, Discover and Folio show garments instead of "No preview yet".
 2. **AI health**: open `/api/ai/health` → it must say the AI is available. If not, use the fallbacks in §6.
@@ -126,12 +127,12 @@ summary from the sign-off is quoted under his name.
 > "Her Folio isn't a gallery she curated. Colour direction just moved from Emerging to Proficient, and it tells you
 > why: approved by TOLA's art director, four out of five, today, in his own words. One credible approval moved it."
 
-**Click:** `/u/jasur` → the *recorded activity* line and his skills.
+**Click:** `/u/jasur` → his one piece (*Chinor polo: matte jersey finish*), the *recorded activity* line and his skills.
 
 *Say:*
-> "Jasur saved ninety-four versions and wrote a hundred notes. That is recorded, and it counts for nothing. What he
-> has comes from three verified items. Sevara has ten verified items from four projects for three houses, and three of
-> her skills are Advanced. Volume is not expertise."
+> "Jasur saved ninety-four versions and wrote a hundred notes. That is recorded, and it counts for nothing. The one
+> piece he shows is the polo finish a house approved, and his skills come from three verified items. Sevara has ten
+> verified items from four projects for three houses, and three of her skills are Advanced. Volume is not expertise."
 
 ### 2:55–3:20 · Get hired: a different house finds her (window C, Freja)
 
@@ -249,9 +250,9 @@ ostida keltirilgan.
 > "Nilufarning portfoliosi u oʻzi tanlagan galereya emas. Rang yoʻnalishi hozirgina Boshlangʻichdan Malakaliga
 > koʻtarildi va sababini koʻrsatadi: TOLA art-direktori oʻz soʻzlari bilan tasdiqlagan, beshdan toʻrt, bugun. Uni
 > bitta ishonchli tasdiq koʻtardi."
-> "Jasur toʻqson toʻrtta versiya saqlab, yuzta izoh yozgan: bular qayd etiladi, lekin hisobga olinmaydi. Unda bor
-> narsa uchta tasdiqlangan dalildan keladi. Sevarada uchta moda uyi uchun toʻrtta loyihadan oʻnta tasdiqlangan dalil bor,
-> uchta koʻnikmasi Yuqori darajada. Koʻp faollik — mahorat emas."
+> "Jasur toʻqson toʻrtta versiya saqlab, yuzta izoh yozgan: bular qayd etiladi, lekin hisobga olinmaydi. Portfoliosidagi
+> yagona ish — moda uyi tasdiqlagan polo, koʻnikmalari esa uchta tasdiqlangan dalildan keladi. Sevarada uchta moda uyi
+> uchun toʻrtta loyihadan oʻnta tasdiqlangan dalil bor, uchta koʻnikmasi Yuqori darajada. Koʻp faollik — mahorat emas."
 
 ### 2:55–3:20 · Ishga olinish (C oynasi, Freja)
 C oynasi → 2:15 da boshlangan reyting tugagan → Nilufarning sababi va dalil havolalarini koʻrsating (qaysi dalilni
@@ -295,7 +296,7 @@ keltirishni SI tanlaydi). Shu sahifada qoling.
 |---|---|
 | Is the AI output real? | Yes. Every run goes through the local Codex bridge; the steps you see are real events. Seeded history contains no AI output at all. If the AI is down, the UI says "AI unavailable" instead of faking it. |
 | Does this replace CLO 3D or Browzwear? | No. They do patterns and simulation and export glTF/GLB, which we import. We are the layer where teams across companies decide, sign off and earn credit. |
-| Where do Jasur's skills come from? | Only from three contributions others verified: a polo finish approved by Chinor Knit and shortlisted, plus a peer approval. Verified work counts; his 94 versions and 100 notes don't. |
+| Where do Jasur's skills come from? | Only from three contributions others verified: a polo finish approved by Chinor Knit and shortlisted, plus a peer approval. That polo is also the one piece in his Folio. Verified work counts; his 94 versions and 100 notes don't. |
 | Can I farm evidence with a friend's account? | No. A verifier with no verified standing (not a member of a verified house or school, never verified by one) counts 0.15. Brand and mentor roles need real membership, and self-approval is refused. |
 | What stops friends approving each other? | Credibility tiers: reviewers acting for the brief's house and verified education partners weigh most; a team art director less; repeated pairs diminish (D-012). Self-approval is refused by the server outright. Show it live if asked: as Jasur, request sign-off from yourself and the request is rejected. |
 | Can a colour tweak earn "silhouette design"? | No. Evidence records only the skills the contributor actually demonstrated, derived from the exact changes (D-012). |
