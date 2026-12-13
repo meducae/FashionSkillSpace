@@ -15,7 +15,7 @@ The same notes appear in the presenter view (`/presentation/presenter`, press **
    ("A public piece is shown") means you are not signed in: open `/demo/step/start` again.
 5. Check the AI: one review must have run successfully today on this machine (the ChatGPT quota is shared with Codex).
    If the AI panel says the limit is reached, use the fallback below and say so.
-6. Fallbacks ready: `deliverables/ATELIER-3D-presentation.pdf` (slides) and `deliverables/ATELIER-3D-demo-recording.webm`
+6. Fallbacks ready: `deliverables/ATELIER-3D-presentation.pdf` (slides) and `deliverables/ATELIER-3D-demo-recording.mp4`
    (a real run, recorded). If you show the recording, say: **"This is a recording of the same flow, made today."**
 
 Keys: → / Space / PageDown next · ← / PageUp back · F fullscreen · P presenter view. The demo rail (bottom-right
@@ -63,18 +63,23 @@ running product and every write is saved for real.
 |---|---|---|---|---|
 | 0:00 | Brand challenge | slide 4 → **Open the brief** · Nilufar | click | "TOLA, a Tashkent label that now makes its own clothes, published this brief." |
 | 0:08 | Inspect the brief | brief page | scroll to palette + criteria | "Their palette, their criteria. They will score against exactly these." |
-| 0:18 | The team | rail **Next: The team** | — | "Concrete & Clay: a designer, a textile specialist, a fit model." |
-| 0:26 | Into the 3D studio | rail **Next: The 3D studio** | — | "Look 01, the overshirt. The real 3D piece, not a picture." |
-| 0:32 | Modify the garment | Notes → Akmal's collar note; Parts → *Collar* → Colour → **Brick terracotta**; Parts → *Buttons* → **Mosaic teal** | 4 clicks each | "The art director pinned a note on the collar. The brief's palette is right here." |
-| 0:45 | Save a version | **Save version** → **Draft the note with AI** → **Use this draft** → **Save V6** | | "The change list is exact. The AI drafted the note from that list; it describes, it doesn't decide." |
-| 0:55 | Real AI feedback | AI tab → **Review V6** (starts a real run) | | "Now the AI creative director reviews V6 against TOLA's brief. It's a real run, so while it works…" |
-| 0:58 | Compare versions | timeline: ⌘-click **V3** and **V6** | | "…V3 against V6: collar sand to terracotta, buttons ochre to teal." |
-| 1:08 | AI result | AI tab | read one line | "It cites the brief's own criteria." (If still running: "it keeps running; the result stays on the version.") |
-| 1:15 | Request sign-off | **Request sign-off** → reviewer Akmal → **Request sign-off** | | "Now a professional decides." |
-| 1:18 | Review & approve | rail **Next: The sign-off** · Akmal | 5 scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
-| 1:40 | Portfolio evidence | rail **Next: The Folio** | point at the newest item | "Her Folio isn't a gallery she curated. Colour direction just moved, approved by TOLA's art director, in his words." |
+| 0:14 | The team | rail **Next: The team** | — | "Concrete & Clay: a designer, a textile specialist, a fit model." |
+| 0:20 | Into the 3D studio | rail **Next: The 3D studio** | — | "Look 01, the overshirt. The real 3D piece, not a picture." |
+| 0:24 | Real AI feedback (starts) | AI tab → **Review V3** | click, keep going | "I'll ask the AI creative director for a review. It's a real run, about half a minute." |
+| 0:27 | Modify the garment | Notes → Akmal's collar note; Parts → *Collar* → Colour → **Brick terracotta**; *Buttons* → **Mosaic teal** | | "The art director pinned a note on the collar. The brief's palette is right here." |
+| 0:46 | (AI still running) | AI tab | point at its live steps | "It reads three renders of the piece, TOLA's brief and the open notes." |
+| 0:58 | Real AI feedback (result) | AI tab | read the first proposal | "Its first proposal is the tonal collar, exactly what the art director asked for." |
+| 1:06 | Save a version | **Save version** → **Draft the note with AI** → **Use this draft** → **Save V6** | | "The change list is exact. The AI drafted the note from it; it describes, it doesn't decide." |
+| 1:18 | Compare versions | timeline: Shift-click **V3** and **V6** | | "V3 against V6: collar sand to terracotta, buttons ochre to teal." |
+| 1:23 | Request sign-off | **Request sign-off** → **Request sign-off** | | "Now a professional decides." |
+| 1:26 | Review & approve | rail **Next: The sign-off** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
+| 1:43 | Portfolio evidence | rail **Next: The Folio** | point at the newest item | "Her Folio isn't a gallery she curated. This approval is now evidence, in his words." |
 | 1:50 | Talent discovery | rail **Next: Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
-| 1:58 | Back | rail **Presentation** | | — |
+| 1:57 | Back | rail **Presentation** | | — |
+
+Measured in the recorded rehearsal (13 Dec, 17:43, real runs): Creative Director review 35–38 s at low effort, the AI
+note 9 s, the whole path 113 s at machine pace. The review must start at 0:24, because after V6 is saved the AI
+panel follows V6 and the V3 review is no longer on screen.
 
 If the AI run is slow, skip waiting and come back to it after the approval; never fill the gap with made-up AI
 output. If the quota is exhausted, the AI panel says so with the reset time: read that line, then go on.

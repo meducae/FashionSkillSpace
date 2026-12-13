@@ -29,12 +29,13 @@ function pickPreview(v: VersionSummary | null): ProofSide["preview"] {
 /** "p3-collar" → "collar"; "wool-boucle" → "wool boucle". Display only. */
 const words = (id: string) => id.replace(/^p\d+-/, "").replace(/[-_]+/g, " ").trim();
 
-const SHOWN_FIELDS = new Set<string>(["color", "material", "pattern"]);
+// Colour and fabric only: "pattern" is a texture placement (scale/rotation/offset), not something a slide can show.
+const SHOWN_FIELDS = new Set<string>(["color", "material"]);
 
 function compactChanges(changes: StateChange[]): ProofChange[] {
   const out: ProofChange[] = [];
   for (const c of changes) {
-    // A slide shows what a person sees: colour, fabric and print. Numeric finish values stay in the product.
+    // A slide shows what a person sees: colour and fabric. Finish and placement numbers stay in the product.
     if (c.scope !== "part" || !SHOWN_FIELDS.has(c.field)) continue;
     const show = (v: unknown) => (typeof v === "string" ? v : v == null ? null : String(v));
     out.push({
