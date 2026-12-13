@@ -268,9 +268,10 @@ export const GARMENT_RULES: Record<GarmentType, GarmentTypeRule> = {
     length: [90, 125],
     sleeveLength: [40, 68],
     preset: base("chapan", {
-      body: { length: 115, ease: 26, flare: 24, shoulderDrop: 10 },
+      // Fuller and longer-sleeved, as a chopon is cut (identity's heritage review); a designer can slim it down.
+      body: { length: 115, ease: 30, flare: 28, shoulderDrop: 10 },
       neckline: "collarless",
-      sleeve: { length: 64, width: 18, cuff: "none" },
+      sleeve: { length: 68, width: 22, cuff: "none" },
       closure: "wrap",
       // A chopon opens at the side seams (identity, D-023 review).
       hem: "split",

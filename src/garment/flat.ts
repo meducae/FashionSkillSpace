@@ -226,7 +226,7 @@ export interface FlatExtras {
 }
 
 export type FlatRegionPiece = { d: string; transform?: string };
-export function assemble(scene: Scene, regionsPresent: readonly GarmentRegion[], view: FlatView, top: number, bounds: [number, number, number, number]): FlatDrawing & FlatExtras & {
+export function assemble(scene: Scene, regionsPresent: readonly GarmentRegion[], view: FlatView, top: number, bounds: [number, number, number, number]): Omit<FlatDrawing, "regions" | "details"> & FlatExtras & {
   regions: { region: GarmentRegion; d: string; pieces: FlatRegionPiece[] }[];
   details: { kind: FlatDrawing["details"][number]["kind"]; d: string; region: GarmentRegion }[];
 } {

@@ -114,7 +114,7 @@ test.describe("FDS · API (fdsApi)", () => {
     expect(v2.state.garment?.sleeve.length).toBe(shorter.sleeve.length);
     expect(v2.changes.length, "what changed is recorded").toBeGreaterThan(0);
     // restore V1: its shape comes back
-    const restored = await json<VersionSummary>(await api.post(`/api/versions/${created.versionId}/restore`, { data: {}, headers: ORIGIN_HEADERS }), 201);
+    const restored = await json<VersionSummary>(await api.post(`/api/versions/${created.versionId}/restore`, { data: { alternativeId: v1.alternativeId, parentVersionId: saved.id }, headers: ORIGIN_HEADERS }), 201);
     const v3 = await versionDetail(api, restored.id);
     expect(v3.state.garment, "restoring V1 brings back its spec").toEqual(v1.state.garment);
     expect(v3.state.base.assetId).toBe(created.asset.asset.id);
@@ -243,9 +243,18 @@ test.describe("FDS · Create a design (fdsCreate)", () => {
     await page.goto("/create");
     await toDesignStage(page, /^Shirt\b/);
     await tap(page, part(page, "Sleeves"));
-    await tap(page, page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Sleeveless\b/ }));
-    const band = page.getByRole("radiogroup", { name: "Cuffs" }).getByRole("radio", { name: "Band cuff" });
-    await expect(band, "a cuff needs a sleeve").toBeDisabled();
+    const sleeveless = page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Sleeveless\b/ });
+    const cuffs = page.getByRole("radiogroup", { name: "Cuffs" });
+    // The shirt starts with a band cuff: going sleeveless would break it, so (either way round) the conflicting choice is
+    // disabled and the reason is in words.
+    if (await sleeveless.isDisabled()) {
+      await expect(page.getByText("Cuffs need sleeves.").first(), "why Sleeveless is unavailable").toBeVisible();
+      test.info().annotations.push({ type: "rule", description: "with a band cuff, Sleeveless is disabled with its reason" });
+      await tap(page, cuffs.getByRole("radio", { name: "No cuff" }));
+      await expect(sleeveless, "without a cuff, Sleeveless is available").toBeEnabled();
+    }
+    await tap(page, sleeveless);
+    await expect(cuffs.getByRole("radio", { name: "Band cuff" }), "a cuff needs a sleeve").toBeDisabled();
     await expect(page.getByText("Cuffs need sleeves.").first(), "the disabled option says why").toBeVisible();
   });
 });
@@ -271,7 +280,8 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
     await expect(page.getByText("Design applied. Nothing is saved until you create the piece.")).toBeVisible();
   });
 
-  test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context }) => {
+  test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context, pageErrors }) => {
+    pageErrors.allow(/status of 4\d\d/); // the refused picture is a 4xx by design
     await signInContext(context, DESIGNER);
     await page.goto("/create");
     await page.waitForLoadState("networkidle");
@@ -325,7 +335,7 @@ test.describe("FDS · Edit design in the studio (fdsEdit)", () => {
     requiresMutations();
   });
 
-  test("(b) Edit design → Apply → V2 with the changed spec; reload keeps it; compare names it; restore V1", async ({ page, context }) => {
+  test("(b) the Design tab → Apply → V2 with the changed spec; reload keeps it; compare names it; restore V1", async ({ page, context }) => {
     const api = await apiAs(DESIGNER);
     const { body } = await createFromSpec(api, `QA FDS studio ${Date.now().toString(36)}`, presetFor("shirt"));
     const created = body!;
@@ -333,7 +343,10 @@ test.describe("FDS · Edit design in the studio (fdsEdit)", () => {
     await signInContext(context, DESIGNER);
     await page.goto(`/projects/${PROJECT}/atelier/${created.designId}`);
     await viewportReady(page);
-    await page.getByRole("button", { name: "Edit design" }).first().click();
+    // the studio's design editor: the "Design" tab (desktop left panel) or the "Design" sheet (phone bottom bar)
+    const designTab = page.getByRole("tab", { name: "Design", exact: true });
+    if (await designTab.isVisible().catch(() => false)) await designTab.click();
+    else await page.getByRole("navigation", { name: "Studio tools" }).getByRole("button", { name: "Design", exact: true }).click();
     await part(page, "Sleeves").click();
     await page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Short\b/ }).click();
     await page.getByRole("button", { name: "Apply to the 3D garment" }).click();
@@ -404,7 +417,7 @@ test.describe("FDS · performance (fdsPerf)", () => {
   test("(g) a generated garment: load time, orbit FPS on a phone and JS heap @mobile", async ({ page, context }) => {
     const api = await apiAs(DESIGNER);
     const started = Date.now();
-    const { body } = await createFromSpec(api, `QA FDS perf ${Date.now().toString(36)}`, presetFor("coat"));
+    const { body } = await createFromSpec(api, `QA FDS perf ${Date.now().toString(36)}`, presetFor("coat"), { parts: { body: LOOK.parts.body }, accessories: [] });
     const createMs = Date.now() - started;
     await api.dispose();
     await installRenderProbe(page);

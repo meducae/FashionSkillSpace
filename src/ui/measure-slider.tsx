@@ -10,8 +10,9 @@
  *   every keyboard step or stop press), so undo history can be pushed on end only.
  * - The value reads "72 cm" (Intl unit formatting in the UI locale; override with `formatOptions`). On a stop, the
  *   thumb announces "Hip · 68 cm".
- * - Stops: ticks on the track and their names under it; a name is a button that snaps the value there. When names
- *   would collide (long ru/uz names, narrow panels) they wrap into a row of chips instead.
+ * - Stops: ticks on the track and their names under it; a name is a button that snaps the value there. Names that
+ *   would touch are staggered onto a second row under their own ticks (e.g. flare's −6 and 0); only when two rows
+ *   aren't enough (long ru/uz names, narrow panels) do they wrap into a row of chips with their values.
  * - Touch: the thumb's hit area is 44 px and so is each stop's.
  * - `isDisabled` + `disabledReason`: the reason is shown and is the thumb's description.
  */
@@ -28,6 +29,7 @@ import { useContext, useId, useLayoutEffect, useMemo, useRef, useState, type Rea
 import { cx } from "./cx";
 import { Label } from "./field";
 import { nativeFocusRing } from "./focus";
+import { layoutStops, type StopLayout } from "./measure-math";
 
 export interface MeasureStop {
   value: number;
@@ -57,12 +59,15 @@ export interface MeasureSliderProps {
 const pct = (v: number, min: number, max: number) => (max > min ? Math.min(1, Math.max(0, (v - min) / (max - min))) : 0);
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
-/** Stop names under the ticks, or a wrapped chip row when they would collide. */
+/**
+ * Stop names under their ticks. Neighbours that would touch are staggered onto a second row (still under their own
+ * ticks); only when two rows aren't enough do the names wrap into a chip row with their values.
+ */
 function Stops({ stops, label, onChangeEnd }: { stops: MeasureStop[]; label: string; onChangeEnd?: (v: number) => void }) {
   const t = useTranslations("ui.measure");
   const state = useContext(SliderStateContext);
   const rowRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<{ lefts: number[]; crowded: boolean } | null>(null);
+  const [layout, setLayout] = useState<{ placed: StopLayout | null; crowded: boolean } | null>(null);
   const min = state?.getThumbMinValue(0) ?? 0;
   const max = state?.getThumbMaxValue(0) ?? 1;
   const value = state?.values[0];
@@ -79,10 +84,23 @@ function Stops({ stops, label, onChangeEnd }: { stops: MeasureStop[]; label: str
       if (!layout?.crowded && buttons.length === sorted.length) widths.current = buttons.map((b) => b.offsetWidth);
       const ws = widths.current;
       if (ws.length !== sorted.length || W === 0) return;
-      const lefts = sorted.map((s, i) => Math.min(Math.max(pct(s.value, min, max) * W - ws[i] / 2, 0), Math.max(0, W - ws[i])));
-      const crowded = lefts.some((l, i) => i > 0 && l < lefts[i - 1] + ws[i - 1] + 4);
+      const placed = layoutStops(
+        sorted.map((s) => pct(s.value, min, max) * W),
+        ws,
+        W,
+      );
+      const crowded = placed === null;
       setLayout((prev) =>
-        prev && prev.crowded === crowded && prev.lefts.every((l, i) => Math.abs(l - lefts[i]) < 0.5) ? prev : { lefts, crowded },
+        prev &&
+        prev.crowded === crowded &&
+        (crowded ||
+          (prev.placed !== null &&
+            placed !== null &&
+            prev.placed.rowCount === placed.rowCount &&
+            prev.placed.rows.every((r, i) => r === placed.rows[i]) &&
+            prev.placed.lefts.every((l, i) => Math.abs(l - placed.lefts[i]) < 0.5)))
+          ? prev
+          : { placed, crowded },
       );
     };
     place();
@@ -98,12 +116,17 @@ function Stops({ stops, label, onChangeEnd }: { stops: MeasureStop[]; label: str
     onChangeEnd?.(next);
   };
   const crowded = layout?.crowded ?? false;
+  const placed = layout?.placed ?? null;
   return (
     <div
       ref={rowRef}
       role="group"
       aria-label={`${label}: ${t("presets")}`}
-      className={cx("relative -mt-1 min-w-0", crowded ? "flex flex-wrap gap-1.5" : "h-8 pointer-coarse:h-11")}
+      style={!crowded ? { height: `calc(var(--ui-stop-row) * ${placed?.rowCount ?? 1})` } : undefined}
+      className={cx(
+        "relative -mt-1 min-w-0 [--ui-stop-row:2rem] pointer-coarse:[--ui-stop-row:2.75rem]",
+        crowded && "flex flex-wrap gap-1.5",
+      )}
     >
       {sorted.map((s, i) => {
         const active = value != null && near(value, s.value);
@@ -113,7 +136,13 @@ function Stops({ stops, label, onChangeEnd }: { stops: MeasureStop[]; label: str
             data-stop=""
             isDisabled={state.isDisabled}
             onPress={() => press(s.value)}
-            style={!crowded ? { left: layout ? layout.lefts[i] : `${pct(s.value, min, max) * 100}%`, translate: layout ? undefined : "-50% 0" } : undefined}
+            style={
+              crowded
+                ? undefined
+                : placed
+                  ? { left: placed.lefts[i], top: `calc(var(--ui-stop-row) * ${placed.rows[i]})` }
+                  : { left: `${pct(s.value, min, max) * 100}%`, translate: "-50% 0" }
+            }
             className={cx(
               "flex h-8 cursor-default items-center gap-1 rounded-pill px-2 font-text text-(length:--ui-label-fs) whitespace-nowrap",
               "transition-colors duration-(--a-dur-1) ease-atelier-out pointer-coarse:h-11 data-disabled:opacity-40",

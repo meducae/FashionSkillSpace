@@ -192,7 +192,7 @@ export function GarmentOptions({
 
   return (
     <div className={cx("flex flex-col", layout === "sheet" ? "gap-3" : "gap-4", className)}>
-      <div className={cx(layout === "sheet" && "-mx-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]")}>
+      <div className={cx(layout === "sheet" && "-mx-(--options-bleed,1.25rem) overflow-x-auto overscroll-x-contain px-(--options-bleed,1.25rem) [scrollbar-width:none]")}>
         <ToggleButtonGroup
           aria-label={tw("tabs.parts")}
           selectionMode="single"

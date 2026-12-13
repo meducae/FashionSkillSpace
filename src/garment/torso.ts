@@ -44,6 +44,8 @@ export interface TorsoPlan {
   /** Inner-edge row index where the front edge (opening) starts. */
   edgeStartRow: number;
   shellHem: (x: number) => number;
+  /** Side vents (hem "split"): first strip row inside the vent and the vent's height (m); null without vents. */
+  vent: { fromRow: number; height: number } | null;
   lined: boolean;
   edgeR: number;
   stiffFront: boolean;
@@ -558,6 +560,33 @@ export function buildTorso(b: Block): TorsoPlan {
     backL: toGrid(halfB.strip, -1, false, null, stripUV(halfB, uvB, -1)),
     backR: toGrid(halfB.strip, -1, true, null, stripUV(halfB, uvB, -1)),
   };
+  // Side vents: from the hem up, the front and back separate at the side seam and open slightly towards the hem.
+  let vent: TorsoPlan["vent"] = null;
+  if (s.hem === "split") {
+    const height = s.type === "tshirt" || s.type === "shirt" ? 0.075 : s.type === "coat" || s.type === "chapan" ? Math.min(0.2, 0.15 * b.length + 0.02) : 0.11;
+    const rows = strips.frontL.Q.length;
+    let fromRow = rows - 1;
+    for (let j = rows - 1; j >= 1; j--) {
+      const q = strips.frontL.Q[j][strips.frontL.Q[j].length - 1];
+      if (q[1] < shellHem(q[0]) + height) fromRow = j; else break;
+    }
+    if (fromRow < rows - 1) {
+      vent = { fromRow, height };
+      const open = (g: Grid, sign: 1 | -1) => {
+        const last = g.P[0].length - 1;
+        for (let j = fromRow; j < rows; j++) {
+          const q = g.Q[j][last];
+          const t = clamp((shellHem(q[0]) + height - q[1]) / height, 0, 1);
+          // Ease the opening over the last two columns so the strip stays smooth.
+          for (const [i, w] of [[last, 1], [last - 1, 0.35]] as const) {
+            const p = g.P[j][i];
+            g.P[j][i] = [p[0] + Math.sign(p[0]) * 0.003 * t * t * w, p[1], p[2] + sign * 0.007 * t * t * w];
+          }
+        }
+      };
+      open(strips.frontL, 1); open(strips.frontR, 1); open(strips.backL, -1); open(strips.backR, -1);
+    }
+  }
 
   // Armhole ring (left side): SP → (front) → A → U → A' → (back) → SP.
   const ring: V3[] = [];
@@ -580,6 +609,7 @@ export function buildTorso(b: Block): TorsoPlan {
     neckRows: { front: halfFL.neckRows, back: halfB.neckRows },
     edgeStartRow: halfFL.neckRows,
     shellHem,
+    vent,
     lined,
     edgeR,
     stiffFront,

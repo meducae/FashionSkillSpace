@@ -99,9 +99,19 @@ export default function Harness() {
       setUrl(objectUrl);
       // ?tint=1 colours every region differently (to check where regions land); part ids follow makePartId.
       const tints = ["#c9b18a", "#8aa0b8", "#b8848a", "#93a986", "#c7a35a", "#7f8fa6", "#a98bb0", "#d08c5c", "#6f9c9a", "#b0a07a", "#9b7f6a", "#86a3c2", "#c4c09a", "#7a7f88", "#444444"];
-      const parts = q.get("tint") === "1"
+      const parts: DesignState["parts"] = q.get("tint") === "1"
         ? Object.fromEntries(mesh.regions.map((r, i) => [makePartId(i, r.region), { color: tints[i % tints.length] }]))
         : {};
+      // ?mat=body:adras-madder-saffron,trim:atlas-khan-festive  ·  ?color=lining:#2b2f45
+      for (const [key, field] of [["mat", "material"], ["color", "color"]] as const) {
+        for (const pair of (q.get(key) ?? "").split(",").filter(Boolean)) {
+          const [region, value] = pair.split(":");
+          const index = mesh.regions.findIndex((r) => r.region === region);
+          if (index < 0 || !value) continue;
+          const id = makePartId(index, region);
+          parts[id] = { ...parts[id], [field]: value };
+        }
+      }
       setState({
         schema: DESIGN_STATE_SCHEMA,
         base: { assetId: "garment-preview", blobHash: hash },

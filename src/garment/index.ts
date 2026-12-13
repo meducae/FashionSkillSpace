@@ -130,7 +130,7 @@ export function buildGarmentGlb(spec: GarmentSpec): Uint8Array {
  * `insides` (depth shapes painted after the regions), `details[].region`, and `regions[].pieces` (per-piece paths with
  * an optional SVG `transform` for the fabric grain, e.g. along each sleeve; `d` stays the union of the pieces).
  */
-export type GarmentFlat = FlatDrawing & FlatExtras & {
+export type GarmentFlat = Omit<FlatDrawing, "regions" | "details"> & FlatExtras & {
   regions: { region: GarmentRegion; d: string; pieces: FlatRegionPiece[] }[];
   details: { kind: FlatDrawing["details"][number]["kind"]; d: string; region: GarmentRegion }[];
 };

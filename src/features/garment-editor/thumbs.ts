@@ -4,6 +4,9 @@
  * reads as one kind of thing at one zoom: groups that change the body's own outline (necklines, fastenings, hems)
  * draw the body solid in every tile with the option's parts on top; the others (pockets, cuffs, panels) ghost the
  * context in every tile and draw only the option's parts solid.
+ * Mirrored pairs (cuffs, sleeve stripes, a pair of hip pockets) crop to ONE side, the viewer's left piece: the union of
+ * a left and a right cuff spans the whole garment, and one cuff at tile size says it all. Single or centred options
+ * (a chest pocket, a kangaroo pocket, necklines, hems) keep the union.
  */
 import type { GarmentRegion, GarmentSpec, PanelKey } from "@/contracts/garment";
 import { regionsFor } from "@/contracts/garment";
@@ -41,6 +44,22 @@ function union(boxes: (Box | null)[]): Box | null {
   return [x0, y0, x1 - x0, y1 - y0];
 }
 
+/** Groups whose parts can come in mirrored pairs; the crop is built from the viewer's left piece. */
+const PAIRED = new Set<ChoicePath | `panels.${PanelKey}`>(["sleeve.cuff", "panels.sleeveStripe", "pockets.hip"]);
+
+/** The closed subpaths of a path: drawFlat writes absolute M…Z, and each piece of a pair is its own subpath. */
+function subpaths(d: string): string[] {
+  return d.split(/(?=M)/).map((x) => x.trim()).filter(Boolean);
+}
+
+/** One side of a mirrored pair (the viewer's left of `mid`), else everything: the box of these pieces. */
+function leftOfPair(pieces: string[], mid: number): Box | null {
+  const boxes = pieces.map(pathBox).filter((b): b is Box => !!b);
+  const left = boxes.filter((b) => b[0] + b[2] / 2 < mid);
+  const right = boxes.filter((b) => b[0] + b[2] / 2 > mid);
+  return union(left.length > 0 && right.length > 0 ? left : boxes);
+}
+
 function bodySlice(box: Box, part: "top" | "middle" | "bottom" | "all"): Box {
   const [x, y, w, h] = box;
   if (part === "top") return [x, y, w, h * 0.38];
@@ -75,19 +94,31 @@ export function groupThumbs(
   };
   // One decision for the row: if any option is carried by the body's outline, every tile shows the body solid.
   const bodySolid = rule.outline && drawn.some((d) => d.own.length === 0);
-  // Chest and hip pockets are one region ("pockets"): its box spans both, so a pocket row always frames its own
-  // area of the body instead (identity's review: whole-coat tiles with tiny pockets).
-  const bodyFramed = path === "pockets.chest" || path === "pockets.hip";
-  const boxes: (Box | null)[] = drawn.map(({ drawing, own }) => {
-    if (bodyFramed) {
+  const pieceSets = drawn.map(({ drawing, own }) =>
+    own.flatMap((r) => subpaths(drawing.regions.find((x) => x.region === r)?.d ?? "")),
+  );
+  // What the options change: a piece every option draws the same (the chest pocket in the hip row; the region is
+  // shared) is context, not the option.
+  // Row-wide fallback only: an option whose pieces are all shared (no hip pockets, a chest pocket kept) draws nothing of
+  // its own and must not pull the crop up to the chest.
+  const changed = pieceSets.map((set) => set.filter((d) => !pieceSets.every((other) => other.includes(d))));
+  const varying = changed.some((set) => set.length > 0) ? changed : pieceSets;
+  const boxes: (Box | null)[] = drawn.map(({ drawing, own }, i) => {
+    if (PAIRED.has(path)) {
+      // An option without the part (no cuff, no hip pockets) doesn't widen the crop: it shows the same spot, empty.
+      const body = boxOf(drawing, "body");
+      return own.length > 0 && body ? leftOfPair(varying[i]!, body[0] + body[2] / 2) : null;
+    }
+    // The chest pocket row frames the chest (the "pockets" region also spans the hip pockets: identity's review,
+    // whole-coat tiles with tiny pockets).
+    if (path === "pockets.chest") {
       const body = boxOf(drawing, "body");
       if (!body) return null;
       const [x, y, w, h] = body;
-      return path === "pockets.chest" ? [x, y + h * 0.1, w, h * 0.4] : [x, y + h * 0.52, w, h * 0.48];
+      return [x, y + h * 0.1, w, h * 0.4];
     }
     if (own.length > 0) return union(own.map((r) => boxOf(drawing, r)));
-    // Nothing separate to show (a crew neck, no pockets, no cuff): crop to the part that would change.
-    if (path === "sleeve.cuff" || path === "panels.sleeveStripe") return boxOf(drawing, "sleeves");
+    // Nothing separate to show (a crew neck, no chest pocket): crop to the part of the body that would change.
     const body = boxOf(drawing, "body");
     return body ? bodySlice(body, rule.body) : null;
   });
@@ -95,5 +126,16 @@ export function groupThumbs(
     drawing,
     focus: bodySolid ? ["body", ...own] : own,
   }));
-  return { crop: union(boxes), thumbs };
+  let crop = union(boxes);
+  if (!crop && PAIRED.has(path) && drawn[0]) {
+    // No option has the part: frame where it would sit, on the viewer's left (the sleeve, or the hip).
+    const { drawing } = drawn[0];
+    const body = boxOf(drawing, "body");
+    if (body) {
+      const [x, y, w, h] = body;
+      const sleeves = drawing.regions.find((r) => r.region === "sleeves");
+      crop = path === "pockets.hip" || !sleeves ? [x, y + h * 0.52, w / 2, h * 0.48] : leftOfPair(subpaths(sleeves.d), x + w / 2);
+    }
+  }
+  return { crop, thumbs };
 }

@@ -245,3 +245,10 @@ Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, 
     - neck openings still show the stage (a crescent below the shirt's top button, a strip under the coat collar); the insides must fill to the collar edge;
     - underarm spurs on the chapan and the hoodie.
 - **uiws grain and insides approved:** bouclé runs along each sleeve, mirrored; the shaded inside neck sits behind the collar. Rule added (flats §6): mirrored pairs crop to one side, because the cuff tiles showed the whole shirt.
+- **Garment flats re-check (14 Dec ~02:45, current tree):** neck openings verified fixed (shirt, coat). Underarm spurs still on the chapan front/back and the hoodie front; garment told (may be in progress). uiws queued the mirrored-pair crop (their usage limit); insides now carry the fabric tint under the veil.
+- **Garment flats SIGNED OFF (14 Dec ~02:50).** All six M1 issues are resolved on the current tree (`garment-m4-flats.png`).
+  - Correction: the underarm "spurs" I flagged are the dropped-shoulder seam meeting the sleeve underseam, a correct seam corner. I misread it in a tight crop; the whole view (`z-m4-chapan-front.png`) reads right.
+- **Heritage chapan approved:** adras madder-saffron body and sleeves, khan-festive atlas trim, atlas lining. A recognisable chapan, the trim reads as traditional edging, and the close-up reads as real cloth. Demo notes to the lead: show it on the dark Workroom stage; identical repeats are Codex polish #5; the fuller silhouette is optional.
+- **uiws mirrored-pair crops approved:** cuffs show one sleeve end; the hip row shows a large patch pocket vs the same spot empty. Nit sent: crop the chest-pocket row the same way.
+- **Fuller chapan preset verified** (ease 30, flare 28, sleeves 68×22; `z-m5-chapan.png`). It reads more traditional.
+- **Found a dead control:** hem "split" (side vents) has no geometry in src/garment, so it looks identical to "straight" in the Hem tiles (tshirt, shirt, chapan) and the chapan preset shows no vents. Sent to garment (implement vents in the flat and 3D) and the lead (or drop "split" until it lands).

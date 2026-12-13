@@ -40,7 +40,8 @@ export function planSleeve(b: Block, t: TorsoPlan): SleevePlan {
   const bicepG = SLEEVE_BODY_GIRTH + s.sleeve.width / 100 + drop * 0.35;
   const rB = bicepG / (2 * Math.PI);
   const cuffKind = s.sleeve.cuff;
-  const cuffLen = cuffKind === "none" ? 0 : cuffKind === "rib" ? 0.065 : cuffKind === "turn-up" ? 0.055 : 0.06;
+  // A cuff never takes more than ~35 % of a (very short) sleeve.
+  const cuffLen = cuffKind === "none" ? 0 : Math.min(cuffKind === "rib" ? 0.065 : cuffKind === "turn-up" ? 0.055 : 0.06, Math.max(0.018, 0.35 * totalReach));
   const hemG = totalReach < 0.38 ? bicepG * lerp(0.98, 0.86, smoothstep(0.12, 0.38, totalReach)) : Math.max(0.245, bicepG * 0.72);
   const cuffG = cuffKind === "band" ? Math.max(0.225, hemG * 0.86) : cuffKind === "rib" ? 0.205 : hemG;
   const end = reach - (cuffKind === "band" || cuffKind === "rib" ? cuffLen - 0.008 : 0);

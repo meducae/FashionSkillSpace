@@ -259,6 +259,7 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
         return (
           <g key={`inside-${region}-${i}`} className="pointer-events-none">
             <path d={d} fill={cloth ? fillOf(region) : "var(--a-flat-toile-shade)"} stroke="none" />
+            {l?.pattern?.tint && <path d={d} fill={l.pattern.tint} stroke="none" style={{ mixBlendMode: "multiply" }} />}
             {cloth && <path d={d} fill="var(--a-flat-line)" fillOpacity={0.12} stroke="none" />}
             <path d={d} fill="none" stroke={ink(dark(region))} style={{ ...NS, strokeWidth: "var(--a-flat-w-seam)" }} />
           </g>

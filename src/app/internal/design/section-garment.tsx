@@ -142,6 +142,21 @@ function GarmentSpecimens() {
             description={ended != null ? `Saved to history at ${ended} cm` : "From the shoulder's high point to the hem at centre back"}
           />
         </div>
+        <div className="w-full max-w-[360px]">
+          <MeasureSlider
+            label="Flare"
+            minValue={-8}
+            maxValue={40}
+            defaultValue={0}
+            stops={[
+              { value: -6, label: "Tapered" },
+              { value: 0, label: "Straight" },
+              { value: 12, label: "A-line" },
+              { value: 28, label: "Full" },
+            ]}
+            description="Close stops stagger onto a second row, still under their ticks"
+          />
+        </div>
         <div className="w-full max-w-[260px]">
           <MeasureSlider label="Длина" minValue={60} maxValue={90} defaultValue={70} stops={CROWDED_STOPS} />
         </div>

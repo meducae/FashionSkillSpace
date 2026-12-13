@@ -59,3 +59,39 @@ describe("pocket rows", () => {
     expect(chest.crop![3]).toBeLessThan(shirt.body.length * 0.5);
   });
 });
+
+/** A stand-in drawFlat with mirrored pairs: one subpath per side for sleeves, cuffs and hip pockets; centre line x = 0. */
+function drawPairs(spec: GarmentSpec): FlatDrawing {
+  const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} Z`;
+  const regions: FlatDrawing["regions"] = [{ region: "body", d: rect(-30, 0, 60, spec.body.length) }];
+  regions.push({ region: "sleeves", d: `${rect(-50, 0, 20, 60)} ${rect(30, 0, 20, 60)}` });
+  if (spec.sleeve.cuff !== "none") regions.push({ region: "cuffs", d: `${rect(-50, 60, 20, 6)} ${rect(30, 60, 20, 6)}` });
+  const pockets = [
+    spec.pockets.chest !== "none" ? rect(8, 15, 12, 14) : "",
+    spec.pockets.hip === "kangaroo" ? rect(-15, 50, 30, 18) : "",
+    spec.pockets.hip === "patch" || spec.pockets.hip === "welt" ? `${rect(-24, 50, 14, 16)} ${rect(10, 50, 14, 16)}` : "",
+  ].filter(Boolean);
+  if (pockets.length) regions.push({ region: "pockets", d: pockets.join(" ") });
+  return { viewBox: "-60 -10 120 100", regions, details: [] };
+}
+
+describe("mirrored pairs", () => {
+  const shirt = presetFor("shirt"); // band cuffs, a chest pocket, no hip pockets
+
+  it("crop a cuff row to the viewer's left cuff, not both cuffs and the garment between them", () => {
+    const { crop } = groupThumbs("sleeve.cuff", ["band", "none", "turn-up"].map((v) => withOption(shirt, "sleeve.cuff", v)), drawPairs);
+    expect(crop).toEqual([-50, 60, 20, 6]); // the left cuff; "No cuff" doesn't widen it
+  });
+
+  it("crop a pair of hip pockets to the left one, without the chest pocket shared by every option", () => {
+    const { crop } = groupThumbs("pockets.hip", ["none", "patch"].map((v) => withOption(shirt, "pockets.hip", v)), drawPairs);
+    expect(crop).toEqual([-24, 50, 14, 16]);
+  });
+
+  it("keep the union for a single centred option (a kangaroo pocket) next to a pair", () => {
+    const hoodie = withOption(shirt, "pockets.chest", "none");
+    const specs = (["patch", "kangaroo"] as const).map((v) => ({ ...hoodie, pockets: { ...hoodie.pockets, hip: v } }));
+    const { crop } = groupThumbs("pockets.hip", specs, drawPairs);
+    expect(crop).toEqual([-24, 50, 39, 18]); // the left patch pocket and the whole kangaroo pocket
+  });
+});

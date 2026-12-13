@@ -84,7 +84,7 @@ function regionOfGrid(c: Ctx, g: Grid): GarmentRegion {
 
 /** Edge binding (chapan trim): wraps the edge, 1.2 cm on the outside and inside. */
 export function binding(c: Ctx, e: EdgeSample[], group: string) {
-  const w = 0.012, r = c.t.edgeR + 0.0009;
+  const w = c.b.spec.type === "chapan" ? 0.017 : 0.012, r = c.t.edgeR + 0.0009;
   const profile: V2[] = [];
   profile.push([0.0004, w]);
   for (let k = 0; k <= 6; k++) {
@@ -94,7 +94,12 @@ export function binding(c: Ctx, e: EdgeSample[], group: string) {
   profile.push([-2 * r + 0.0009 - 0.0004, w]);
   // Profile coordinates: (along normal, along b).
   const P = profile.map(([a, d]) => e.map((s) => add(s.p, add(mul(s.n, a), mul(s.b, d)))));
-  const UV = profile.map((_, k) => e.map((s) => [s.s, k * 0.004] as V2));
+  // The binding's warp runs ALONG the edge (v = arc length along it, u = across the band), so a striped fabric
+  // (atlas, adras) reads as a clean band instead of chopped stripes.
+  const across = [0];
+  for (let k = 1; k < profile.length; k++) across.push(across[k - 1] + Math.hypot(profile[k][0] - profile[k - 1][0], profile[k][1] - profile[k - 1][1]));
+  const mid = across[Math.floor(profile.length / 2)];
+  const UV = profile.map((_, k) => e.map((s) => [across[k] - mid, s.s] as V2));
   c.scene.grid("trim", P, UV, { group: group + ":trim", ref: (_p, j, i) => madd(e[i].p, e[i].n, -r), facing: "out" });
   // Flat: the visible band along the edge, in the view it faces (tubes such as sleeve ends show in both).
   const outerQ = e.map((s) => [s.p[0], s.p[1]] as V2);
