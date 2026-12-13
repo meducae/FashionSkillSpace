@@ -1,0 +1,165 @@
+{
+  "metaTitle": "ATELIER 3D — Presentation",
+  "deck": {
+    "label": "ATELIER 3D presentation",
+    "slide": "Slide {current} of {total}",
+    "keys": "Arrow keys, Space or a clicker move between slides. F: fullscreen. P: presenter view."
+  },
+  "titles": {
+    "s1": "ATELIER 3D",
+    "s2": "The experience paradox",
+    "s3": "The solution",
+    "s4": "Live demonstration",
+    "s5": "Proof of skill",
+    "s6": "Business model and impact",
+    "s7": "Create what's next"
+  },
+  "s1": {
+    "positioning": "GitHub for Fashion."
+  },
+  "s2": {
+    "loop": "no experience → no job → ",
+    "stat": "72%",
+    "scope": "of UK design and designer-fashion employers with hard-to-fill vacancies said candidates lacked the required skills.",
+    "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), employer survey 2025. Cited in the hackathon research materials."
+  },
+  "s3": {
+    "kicker": "ATELIER 3D is one professional path",
+    "education": "Education",
+    "creation": "Collaborative creation",
+    "verified": "Verified experience",
+    "employment": "Employment"
+  },
+  "s4": {
+    "kicker": "Live",
+    "context": "{house} · {brief}",
+    "piece": "{design} · V{number}",
+    "team": "Team: {project}",
+    "honesty": "From here on, everything is the running product with real data. Nothing is a mock-up.",
+    "enter": "Open the brief",
+    "fallback": "A public piece is shown. Start from the demo path to show the flagship story."
+  },
+  "s5": {
+    "line1": "GitHub shows how developers work.",
+    "line2": "ATELIER 3D shows how fashion professionals work.",
+    "work": "Creative work",
+    "history": "Version history",
+    "review": "Professional review",
+    "verified": "Verified contribution",
+    "by": "{name} · {role}",
+    "versions": "V{before} → V{after}",
+    "approvedBy": "Approved by {name}, {role}",
+    "countsToward": "Counts toward",
+    "live": "Recorded live in this demo · {time}",
+    "seed": "Prepared demo data. The live approval has not happened yet.",
+    "none": "No approved contribution is visible yet.",
+    "previewMissing": "V{number}: no rendered view yet",
+    "change": "{part}: {field}"
+  },
+  "s6": {
+    "title": "Three customers, one record of work",
+    "professionals": "Fashion professionals",
+    "professionalsNeed": "Show verified work, not certificates.",
+    "professionalsModel": "Pro subscription",
+    "universities": "Universities",
+    "universitiesNeed": "Teach on real briefs. Watch graduates get hired.",
+    "universitiesModel": "Institutional licence",
+    "brands": "Fashion brands",
+    "brandsNeed": "Brief emerging talent. Hire on demonstrated work.",
+    "brandsModel": "Brand challenges and recruitment fees",
+    "hypotheses": "Business model: hypotheses to test. No revenue yet.",
+    "uzbekistan": "For Uzbekistan, our organisers' research names two needs: more own brands and more qualified people. ATELIER 3D works on both.",
+    "uzSource": "Hackathon research materials (gov.uz, national statistics committee, GIZ)."
+  },
+  "s7": {
+    "create": "Create.",
+    "collaborate": "Collaborate.",
+    "prove": "Prove.",
+    "scan": "Scan to open ATELIER 3D",
+    "noUrl": "The public address appears here once it is configured."
+  },
+  "notes": {
+    "s1": "0:00–0:18 · 18 s\nATELIER 3D is GitHub for fashion. Garments are made together in 3D, every change is a version, and approved work becomes proof of skill.",
+    "s2": "0:18–0:54 · 36 s\nEvery fashion graduate meets the same loop. No experience, no job. No job, no experience. Certificates don't break it.\nIn the UK skills audit from our organisers' research, 72% of design and fashion employers with hard-to-fill roles said candidates lacked the required skills.\nThe talent exists. What's missing is a trusted record of what someone can actually do.\n(Q&A: the global ManpowerGroup 2026 survey also reports 72% of employers with hiring difficulty, 39,063 employers in 41 countries.)",
+    "s3": "0:54–1:21 · 27 s\nATELIER 3D turns study into work you can prove. Students and young designers join real brand challenges, build the garment together in 3D, a professional reviews it, and each approval becomes verified experience that a brand can search and hire on.",
+    "s4": "1:21–3:21 · 120 s · LIVE\n0:00 Open the brief: TOLA, a Tashkent label, published Tashkent Modernism AW27.\n0:08 Inspect: palette and criteria, the same ones they will score.\n0:18 Rail › Team: Concrete & Clay, designer, textiles, fit model.\n0:26 Open Look 01 — Overshirt: the real 3D piece.\n0:32 Notes › Akmal's collar note. Collar › brick terracotta, buttons › mosaic teal.\n0:45 Save version: change list + AI-drafted note (real run). V6.\n0:55 AI › Review this version (real run starts).\n0:58 Compare V3 › V6 on the timeline.\n1:08 AI result: read one line of its critique.\n1:15 Request sign-off › Akmal.\n1:18 Rail › Sign-off (Akmal): what changed, score criteria, summary, Approve.\n1:40 Rail › Folio: colour direction moved, Akmal's words.\n1:50 Rail › Talent (Freja): Nilufar found on verified colour direction.\n1:58 Rail › Presentation.",
+    "s5": "3:21–3:48 · 27 s\nGitHub shows how developers work. ATELIER 3D shows how fashion professionals work.\nThis is the live record of what you just saw: the version Nilufar saved, what changed, the art director who approved it, and the skill it now counts toward. Not activity: verified contribution.",
+    "s6": "3:48–4:25 · 37 s\nThree customers share one record of work. Professionals pay for a Pro profile. Universities license studio courses on real briefs and see their graduates hired. Brands pay for challenges and for hiring on demonstrated work.\nThese are hypotheses to test; we have no revenue yet.\nFor Uzbekistan, the organisers' research names two needs, own brands and qualified people. ATELIER 3D works on both.",
+    "s7": "4:25–4:43 · 18 s\nCreate. Collaborate. Prove. Scan the code and try it now. Thank you."
+  },
+  "presenter": {
+    "metaTitle": "Presenter view — ATELIER 3D",
+    "title": "Presenter view",
+    "waiting": "Open /presentation in the audience window. This view follows it.",
+    "current": "Now",
+    "next": "Next",
+    "end": "End of presentation",
+    "notes": "Notes",
+    "total": "Total",
+    "slide": "This slide",
+    "target": "target {seconds} s",
+    "over": "{seconds} s over",
+    "left": "{seconds} s left",
+    "start": "Start timer",
+    "reset": "Reset timer",
+    "prev": "Previous slide",
+    "nextSlide": "Next slide",
+    "demo": "Demo path",
+    "connected": "Following the audience window",
+    "disconnected": "No audience window yet"
+  },
+  "demo": {
+    "metaTitle": "Demo path — ATELIER 3D",
+    "title": "Demo path",
+    "intro": "A guided path through the real product for the live presentation. Each step signs in a labelled demo persona and opens the exact screen. Nothing on these screens is mocked.",
+    "keepsPersona": "Public page",
+    "honesty": "Demo personas and their history are seeded data, marked “Demo”. Everything done during the demo is saved for real.",
+    "errors": {
+      "rate_limited": "Too many demo sign-ins from this device. Wait a few minutes and try again.",
+      "not_found": "That demo persona is missing from this instance's data.",
+      "demo_disabled": "Demo access is turned off on this instance.",
+      "internal": "The demo step could not start. Try again."
+    },
+    "steps": {
+      "start": {
+        "label": "Start the presentation",
+        "what": "Signs in as the flagship designer and opens slide 1."
+      },
+      "brief": {
+        "label": "The brand challenge",
+        "what": "TOLA's brief: direction, palette, criteria."
+      },
+      "team": {
+        "label": "The team",
+        "what": "The project that answers the brief and its people."
+      },
+      "studio": {
+        "label": "The 3D studio",
+        "what": "Look 01 — Overshirt in the atelier."
+      },
+      "signoff": {
+        "label": "The sign-off",
+        "what": "The art director reviews the newest open sign-off."
+      },
+      "folio": {
+        "label": "The Folio",
+        "what": "The designer's verified evidence."
+      },
+      "talent": {
+        "label": "Talent discovery",
+        "what": "A house finds people by verified skill."
+      },
+      "back": {
+        "label": "Back to the presentation",
+        "what": "Signs in as the designer again and opens slide 5."
+      }
+    }
+  },
+  "rail": {
+    "label": "Demo path",
+    "progress": "Step {current} of {total}",
+    "next": "Next: {step}",
+    "all": "All steps",
+    "back": "Presentation"
+  }
+}

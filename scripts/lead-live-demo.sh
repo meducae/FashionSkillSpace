@@ -2,7 +2,11 @@
 # Stable live demo on http://localhost:3000. OWNER: lead.
 #   scripts/lead-live-demo.sh update     # snapshot the working tree, build it, swap servers only if the build succeeds
 #   scripts/lead-live-demo.sh stop
+#   scripts/lead-live-demo.sh snapshot   # save the demo data as the presentation's starting state (golden copy)
+#   scripts/lead-live-demo.sh reset      # restore that starting state (demo data only) and restart the same build
 # Env: RESEED=1 re-runs `db:seed` on the live data dir; LIVE_PORT (default 3000).
+# Presentation settings (D-021) live in $LIVE/.presentation.env (KEY=VALUE, not committed), e.g.
+#   PRESENTATION_URL=https://…  PRESENTATION_TEAM=…  ATELIER_AI_EFFORT_CREATIVE_REVIEW=low
 #
 # Why a snapshot (not a git commit): ten sessions edit the tree continuously, so a commit can catch a feature
 # half-written (a file that imports a sibling not yet saved). We copy the tree, build it into a FRESH dist dir
@@ -28,8 +32,42 @@ stop() {
   rm -f "$PIDFILE"
 }
 
+GOLDEN="$LIVE/storage.golden"
+
+start() {
+  # $1 = dist dir to serve. Presentation settings are read from $LIVE/.presentation.env when present.
+  cd "$LIVE"
+  export ATELIER_DATA_DIR="$LIVE/storage" ATELIER_DEMO_LOGIN=1
+  if [ -f "$LIVE/.presentation.env" ]; then set -a; . "$LIVE/.presentation.env"; set +a; fi
+  NEXT_DIST_DIR="$1" nohup npx next start -p "$PORT" >> "$LOG" 2>&1 &
+  echo $! > "$PIDFILE"
+  echo "$1" > "$CURFILE"
+}
+
 case "${1:-update}" in
   stop) stop; exit 0 ;;
+  snapshot)
+    # Online-safe copy: SQLite's backup API for the database, then the content-addressed blobs.
+    [ -f "$LIVE/storage/db/atelier.sqlite" ] || { echo "live-demo: no live data to snapshot"; exit 1; }
+    rm -rf "$GOLDEN.tmp" && mkdir -p "$GOLDEN.tmp/db"
+    sqlite3 "$LIVE/storage/db/atelier.sqlite" ".backup '$GOLDEN.tmp/db/atelier.sqlite'"
+    rsync -a "$LIVE/storage/blobs/" "$GOLDEN.tmp/blobs/"
+    rm -rf "$GOLDEN" && mv "$GOLDEN.tmp" "$GOLDEN"
+    date '+%F %T' > "$GOLDEN/.taken"
+    echo "live-demo: starting state saved ($(cat "$GOLDEN/.taken")) → $GOLDEN"
+    ;;
+  reset)
+    # Restores ONLY the live demo's own data dir from the golden copy; the build is not touched.
+    [ -d "$GOLDEN/db" ] || { echo "live-demo: no starting state yet — run: $0 snapshot"; exit 1; }
+    SERVING="$(cat "$CURFILE" 2>/dev/null || true)"
+    [ -n "$SERVING" ] && [ -d "$LIVE/$SERVING" ] || { echo "live-demo: no build to restart — run: $0 update"; exit 1; }
+    stop
+    rm -f "$LIVE/storage/db/atelier.sqlite-wal" "$LIVE/storage/db/atelier.sqlite-shm"
+    cp "$GOLDEN/db/atelier.sqlite" "$LIVE/storage/db/atelier.sqlite"
+    rsync -a --delete "$GOLDEN/blobs/" "$LIVE/storage/blobs/"
+    start "$SERVING"
+    echo "live-demo: reset to the starting state of $(cat "$GOLDEN/.taken") → http://localhost:$PORT (pid $(cat "$PIDFILE"))"
+    ;;
   update)
     echo "=== $(date '+%F %T') live-demo update" >> "$LOG"
     rsync -a --delete \
@@ -61,12 +99,10 @@ case "${1:-update}" in
       npm run -s db:seed >> "$LOG" 2>&1 || echo "live-demo: seed failed (see log)"
     fi
     stop
-    NEXT_DIST_DIR="$NEW" nohup npx next start -p "$PORT" >> "$LOG" 2>&1 &
-    echo $! > "$PIDFILE"
-    echo "$NEW" > "$CURFILE"
+    start "$NEW"
     echo "$SNAP" > "$LIVE/.live-demo.snapshot"
     for d in .next-live-*; do [ "$d" != "$NEW" ] && [ -d "$d" ] && rm -rf "$d"; done
     echo "live-demo: serving $SNAP → http://localhost:$PORT (pid $(cat "$PIDFILE"))"
     ;;
-  *) echo "usage: $0 update | stop" >&2; exit 2 ;;
+  *) echo "usage: $0 update | stop | snapshot | reset" >&2; exit 2 ;;
 esac

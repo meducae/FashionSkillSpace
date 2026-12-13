@@ -813,3 +813,14 @@ Why: Tab cost no longer grows with history length (Jasur's long histories); the 
 Rejected: React Aria GridList (the cards are absolutely positioned on a lane × column grid with SVG fork links and
 lane labels between rows: re-rendering them as GridList rows would rebuild the layout for no user-visible gain); a
 "Skip to inspector" link alone (it hides the cost instead of removing it).
+
+**D-021 · The final presentation is a route in the real app** (lead, from the presentation brief)
+`/presentation` (7 slides, public) and `/demo` (guided steps through the real product, demo mode only) live inside the
+Next app: same identity (Pliant + Onest, tokens), the real 3D engine for garments, Motion + CSS for transitions, and a
+presenter view synced over BroadcastChannel. The demo runs in ONE window: `/demo/step/[n]` signs in the step's persona
+and lands on the exact screen, so browser fullscreen persists and nothing is mocked. Slide 5 reads the evidence the
+live demo just created (labelled as the seeded example if that step didn't run). QR from `PRESENTATION_URL` via `uqr`
+(MIT, unjs). PDF fallback from 1920×1080 slide captures (Playwright, no new dependency); a real run recording is the
+second fallback, labelled "Recording". Rejected: Reveal.js (a second visual system and an extra dependency for what a
+small deck shell does), GSAP (licence, D-015), a separate deck tool (breaks the product ↔ presentation continuity the
+brief asks for), three persona windows (window juggling on stage, fullscreen breaks).

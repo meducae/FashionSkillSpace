@@ -1,0 +1,165 @@
+{
+  "metaTitle": "ATELIER 3D — taqdimot",
+  "deck": {
+    "label": "ATELIER 3D taqdimoti",
+    "slide": "{total} ta slayddan {current}-si",
+    "keys": "Strelkalar, Space yoki kliker slaydlarni almashtiradi. F — toʻliq ekran. P — maʼruzachi oynasi."
+  },
+  "titles": {
+    "s1": "ATELIER 3D",
+    "s2": "Tajriba paradoksi",
+    "s3": "Yechim",
+    "s4": "Jonli namoyish",
+    "s5": "Mahorat isboti",
+    "s6": "Biznes model va taʼsir",
+    "s7": "Keyingisini yarat"
+  },
+  "s1": {
+    "positioning": "Moda uchun GitHub."
+  },
+  "s2": {
+    "loop": "tajriba yoʻq → ish yoʻq → ",
+    "stat": "72%",
+    "scope": "Buyuk Britaniyadagi dizayn va dizaynerlik modasi sohasida toʻldirish qiyin vakansiyalari bor ish beruvchilar nomzodlarda kerakli koʻnikmalar yetishmasligini aytgan.",
+    "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), ish beruvchilar soʻrovi 2025. Xakaton tadqiqot materiallarida keltirilgan."
+  },
+  "s3": {
+    "kicker": "ATELIER 3D — yagona professional yoʻl",
+    "education": "Taʼlim",
+    "creation": "Birgalikda yaratish",
+    "verified": "Tasdiqlangan tajriba",
+    "employment": "Ish"
+  },
+  "s4": {
+    "kicker": "Jonli",
+    "context": "{house} · {brief}",
+    "piece": "{design} · V{number}",
+    "team": "Jamoa: {project}",
+    "honesty": "Bundan keyin hammasi haqiqiy maʼlumotlar bilan ishlayotgan mahsulot. Hech qanday maket yoʻq.",
+    "enter": "Brifni ochish",
+    "fallback": "Ommaviy ish koʻrsatilmoqda. Asosiy hikoyani koʻrsatish uchun demo yoʻlidan boshlang."
+  },
+  "s5": {
+    "line1": "GitHub dasturchilar qanday ishlashini koʻrsatadi.",
+    "line2": "ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.",
+    "work": "Ijodiy ish",
+    "history": "Versiyalar tarixi",
+    "review": "Professional baho",
+    "verified": "Tasdiqlangan hissa",
+    "by": "{name} · {role}",
+    "versions": "V{before} → V{after}",
+    "approvedBy": "Tasdiqladi: {name}, {role}",
+    "countsToward": "Hisobga olinadi",
+    "live": "Shu demoda jonli yozib olindi · {time}",
+    "seed": "Tayyorlangan demo maʼlumotlari. Jonli tasdiq hali boʻlmagan.",
+    "none": "Tasdiqlangan hissa hali koʻrinmaydi.",
+    "previewMissing": "V{number}: hali tasvir yoʻq",
+    "change": "{part}: {field}"
+  },
+  "s6": {
+    "title": "Uch mijoz, bitta ish yozuvi",
+    "professionals": "Moda mutaxassislari",
+    "professionalsNeed": "Sertifikat emas, tasdiqlangan ishni koʻrsatadi.",
+    "professionalsModel": "Pro obuna",
+    "universities": "Universitetlar",
+    "universitiesNeed": "Haqiqiy briflarda oʻqitadi. Bitiruvchilar ishga olinishini koʻradi.",
+    "universitiesModel": "Institutsional litsenziya",
+    "brands": "Moda brendlari",
+    "brandsNeed": "Yosh isteʼdodlarga brif beradi. Koʻrsatilgan ish asosida ishga oladi.",
+    "brandsModel": "Brend challenjlari va ishga olish toʻlovi",
+    "hypotheses": "Biznes model: tekshiriladigan farazlar. Hozircha daromad yoʻq.",
+    "uzbekistan": "Tashkilotchilar tadqiqoti Oʻzbekiston uchun ikki ehtiyojni koʻrsatadi: koʻproq oʻz brendlari va koʻproq malakali kadrlar. ATELIER 3D ikkalasi uchun ishlaydi.",
+    "uzSource": "Xakaton tadqiqot materiallari (gov.uz, Statistika qoʻmitasi, GIZ)."
+  },
+  "s7": {
+    "create": "Yarat.",
+    "collaborate": "Hamkorlik qil.",
+    "prove": "Isbotla.",
+    "scan": "ATELIER 3D ni ochish uchun skanerlang",
+    "noUrl": "Ommaviy manzil sozlangach shu yerda chiqadi."
+  },
+  "notes": {
+    "s1": "0:00–0:18 · 18 s\nATELIER 3D — moda uchun GitHub. Kiyimlar 3D'da birgalikda yaratiladi, har bir oʻzgarish versiya boʻladi, tasdiqlangan ish esa mahorat isbotiga aylanadi.",
+    "s2": "0:18–0:54 · 36 s\nHar bir moda bitiruvchisi bir xil aylanaga tushadi: tajriba yoʻq — ish yoʻq, ish yoʻq — tajriba yoʻq. Sertifikatlar bu aylanani buzmaydi.\nTashkilotchilar tadqiqotidagi Buyuk Britaniya koʻnikmalar auditida toʻldirish qiyin vakansiyalari bor dizayn va moda ish beruvchilarining 72 foizi nomzodlarda kerakli koʻnikmalar yetishmasligini aytgan.\nIsteʼdod bor. Odam aslida nima qila olishini koʻrsatadigan ishonchli yozuv yoʻq.\n(Savollar uchun: ManpowerGroup 2026 global soʻrovi ham ish beruvchilarning 72 foizi ishga olishda qiynalishini koʻrsatadi — 41 mamlakatda 39 063 ish beruvchi.)",
+    "s3": "0:54–1:21 · 27 s\nATELIER 3D oʻqishni isbotlanadigan ishga aylantiradi. Talabalar va yosh dizaynerlar brendlarning haqiqiy briflariga qoʻshiladi, kiyimni 3D'da birgalikda yaratadi, mutaxassis uni baholaydi, va har bir tasdiq brend qidira oladigan va ishga ola oladigan tasdiqlangan tajribaga aylanadi.",
+    "s4": "1:21–3:21 · 120 s · JONLI\n0:00 Brifni oching: TOLA, Toshkent brendi, Tashkent Modernism AW27 ni eʼlon qilgan.\n0:08 Palitra va mezonlar — baho shular boʻyicha qoʻyiladi.\n0:18 Panel › Jamoa: Concrete & Clay — dizayner, tekstil mutaxassisi, fit-model.\n0:26 Look 01 — Overshirt: haqiqiy 3D kiyim.\n0:32 Izohlar › Akmalning yoqa haqidagi izohi. Yoqa › gʻisht terrakota, tugmalar › mozaika feruza.\n0:45 Versiyani saqlash: oʻzgarishlar roʻyxati + AI yozgan izoh (haqiqiy ishga tushirish). V6.\n0:55 AI › Shu versiyani baholash (haqiqiy ishga tushirish).\n0:58 Vaqt chizigʻida V3 › V6 ni solishtirish.\n1:08 AI javobi: bir qatorini oʻqing.\n1:15 Tasdiq soʻrash › Akmal.\n1:18 Panel › Tasdiq (Akmal): nima oʻzgargani, mezonlar, xulosa, Tasdiqlash.\n1:40 Panel › Folio: rang yoʻnalishi oʻsdi, Akmalning soʻzlari.\n1:50 Panel › Isteʼdodlar (Freja): Nilufar tasdiqlangan rang koʻnikmasi boʻyicha topildi.\n1:58 Panel › Taqdimot.",
+    "s5": "3:21–3:48 · 27 s\nGitHub dasturchilar qanday ishlashini koʻrsatadi. ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.\nBu hozir koʻrganingizning jonli yozuvi: Nilufar saqlagan versiya, nima oʻzgargani, uni tasdiqlagan art-direktor va u hisobga olinadigan koʻnikma. Faollik emas — tasdiqlangan hissa.",
+    "s6": "3:48–4:25 · 37 s\nUch mijoz bitta ish yozuvidan foydalanadi. Mutaxassislar Pro profil uchun toʻlaydi. Universitetlar haqiqiy briflardagi kurslarni litsenziyalaydi va bitiruvchilari ishga olinishini koʻradi. Brendlar challenjlar va koʻrsatilgan ish asosida ishga olish uchun toʻlaydi.\nBular tekshiriladigan farazlar; hozircha daromad yoʻq.\nOʻzbekiston uchun tashkilotchilar tadqiqoti ikki ehtiyojni koʻrsatadi: oʻz brendlari va malakali kadrlar. ATELIER 3D ikkalasi uchun ishlaydi.",
+    "s7": "4:25–4:43 · 18 s\nYarat. Hamkorlik qil. Isbotla. Kodni skanerlang va hozir sinab koʻring. Rahmat."
+  },
+  "presenter": {
+    "metaTitle": "Maʼruzachi oynasi — ATELIER 3D",
+    "title": "Maʼruzachi oynasi",
+    "waiting": "Zal uchun oynada /presentation ni oching. Bu oyna unga ergashadi.",
+    "current": "Hozir",
+    "next": "Keyingi",
+    "end": "Taqdimot oxiri",
+    "notes": "Izohlar",
+    "total": "Jami",
+    "slide": "Shu slayd",
+    "target": "maqsad {seconds} s",
+    "over": "{seconds} s oshdi",
+    "left": "{seconds} s qoldi",
+    "start": "Taymerni boshlash",
+    "reset": "Taymerni tiklash",
+    "prev": "Oldingi slayd",
+    "nextSlide": "Keyingi slayd",
+    "demo": "Demo yoʻli",
+    "connected": "Zal oynasiga ergashmoqda",
+    "disconnected": "Zal oynasi hali yoʻq"
+  },
+  "demo": {
+    "metaTitle": "Demo yoʻli — ATELIER 3D",
+    "title": "Demo yoʻli",
+    "intro": "Jonli taqdimot uchun haqiqiy mahsulot boʻylab yoʻnaltirilgan yoʻl. Har bir qadam belgilangan demo personaga kiradi va kerakli ekranni ochadi. Bu ekranlarda hech narsa soxta emas.",
+    "keepsPersona": "Ommaviy sahifa",
+    "honesty": "Demo personalar va ularning tarixi tayyorlangan maʼlumot boʻlib, “Demo” deb belgilangan. Demo davomida qilingan hamma narsa haqiqatan saqlanadi.",
+    "errors": {
+      "rate_limited": "Bu qurilmadan demo kirishlar juda koʻp. Bir necha daqiqa kutib, qayta urinib koʻring.",
+      "not_found": "Bu demo persona shu nusxaning maʼlumotlarida yoʻq.",
+      "demo_disabled": "Bu nusxada demo kirish oʻchirilgan.",
+      "internal": "Demo qadamini boshlab boʻlmadi. Qayta urinib koʻring."
+    },
+    "steps": {
+      "start": {
+        "label": "Taqdimotni boshlash",
+        "what": "Asosiy hikoya dizayneri sifatida kiradi va 1-slaydni ochadi."
+      },
+      "brief": {
+        "label": "Brend challenji",
+        "what": "TOLA brifi: yoʻnalish, palitra, mezonlar."
+      },
+      "team": {
+        "label": "Jamoa",
+        "what": "Brifga javob beradigan loyiha va uning odamlari."
+      },
+      "studio": {
+        "label": "3D studiya",
+        "what": "Atelyedagi Look 01 — Overshirt."
+      },
+      "signoff": {
+        "label": "Tasdiq",
+        "what": "Art-direktor eng yangi ochiq tasdiq soʻrovini koʻradi."
+      },
+      "folio": {
+        "label": "Folio",
+        "what": "Dizaynerning tasdiqlangan isbotlari."
+      },
+      "talent": {
+        "label": "Isteʼdod qidiruvi",
+        "what": "Moda uyi odamlarni tasdiqlangan koʻnikma boʻyicha topadi."
+      },
+      "back": {
+        "label": "Taqdimotga qaytish",
+        "what": "Yana dizayner sifatida kiradi va 5-slaydni ochadi."
+      }
+    }
+  },
+  "rail": {
+    "label": "Demo yoʻli",
+    "progress": "{total} qadamdan {current}-si",
+    "next": "Keyingi: {step}",
+    "all": "Barcha qadamlar",
+    "back": "Taqdimot"
+  }
+}

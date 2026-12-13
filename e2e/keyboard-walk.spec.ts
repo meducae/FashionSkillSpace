@@ -95,7 +95,7 @@ test("the core demo path works with the keyboard alone", async ({ page }) => {
       );
     }, true);
   });
-  const n = await tabTo(page, /Exposure/, 60).catch(async (err: Error) => {
+  const n = await tabTo(page, /Exposure/, 40).catch(async (err: Error) => {
     const lost = await page.evaluate(() => (window as unknown as { __qaLost: string[] }).__qaLost);
     const counts = new Map<string, number>();
     for (const x of lost) counts.set(x, (counts.get(x) ?? 0) + 1);
