@@ -335,15 +335,15 @@ test.describe("workspace", () => {
     const box = (await viewport.locator("canvas").boundingBox())!;
     const drawsBefore = await page.evaluate(() => window.__qaDraws ?? 0);
     await page.evaluate(() => {
-      const w = window as unknown as { __qaFrames: number[] };
-      w.__qaFrames = [];
+      const w = window as unknown as { __qaFrameTimes: number[] };
+      w.__qaFrameTimes = [];
       let last = performance.now();
       // performance.now(), not the rAF argument: the render probe wraps requestAnimationFrame
       const tick = () => {
         const now = performance.now();
-        w.__qaFrames.push(now - last);
+        w.__qaFrameTimes.push(now - last);
         last = now;
-        if (w.__qaFrames.length < 120) requestAnimationFrame(tick);
+        if (w.__qaFrameTimes.length < 120) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
@@ -352,7 +352,7 @@ test.describe("workspace", () => {
     for (let i = 0; i < 30; i++) await page.mouse.move(box.x + box.width / 2 + i * 8, box.y + box.height / 2 + (i % 5), { steps: 2 });
     await page.mouse.up();
     const drawsAfter = await page.evaluate(() => window.__qaDraws ?? 0);
-    const raw: unknown = await page.evaluate(() => Array.from((window as unknown as { __qaFrames?: number[] }).__qaFrames ?? []));
+    const raw: unknown = await page.evaluate(() => Array.from((window as unknown as { __qaFrameTimes?: number[] }).__qaFrameTimes ?? []));
     const frames = (Array.isArray(raw) ? (raw as number[]) : []).slice(1).sort((a, b) => a - b);
     expect(frames.length, `frame samples (got ${typeof raw})`).toBeGreaterThan(20);
     const p95 = frames[Math.floor(frames.length * 0.95)] ?? 0;

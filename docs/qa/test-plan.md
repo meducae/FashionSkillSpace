@@ -120,3 +120,9 @@ daylight and evening ≤ 10. Baseline 13 Dec on the Metal GPU: atelier 1.583, st
 `QA_STORY_TARGET` to repoint). It fingerprints the target against a reference freshly seeded from the current code and opens both
 databases read-only. Exit 1 on drift, listing every non-seed row added since seeding with who and when, and every seeded
 row missing. Run it before the preview render and before any live-demo update.
+
+### Performance and assets (13 Dec)
+- D2: `FAKE_CODEX_DELAY_MS=8000 npx playwright test e2e/workspace.spec.ts -g D2`. While an AI run is active, an orbit drag
+  must render and keep frame p95 < 50 ms (the slow test double keeps the run open; skipped in normal runs).
+- D3: `npx tsx scripts/qa-assets.ts` (read-only) checks every catalog model: file bytes = `manifest.bytes`, textures
+  ≤ 2048 px, and the optimised file not larger than its source (`originalBytes`).

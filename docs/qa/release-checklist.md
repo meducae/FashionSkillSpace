@@ -64,6 +64,6 @@ requirements) and §16 (final quality standard). Status: ☐ open · ☑ verifie
 | # | Check | Target | Status | Evidence |
 |---|---|---|---|---|
 | D1 | Workspace idle rendering | 0 WebGL draw calls during 3 s idle after load (`e2e/workspace-perf.spec.ts`) | ☑ | 13 Dec, production build, real engine on the Metal GPU ("ANGLE Metal Renderer: Apple M3 Pro"): `workspace.spec.ts` "does not keep rendering when nothing changes": 0 draw calls in 3 s idle, and an orbit drag renders (the probe is live). |
-| D2 | Viewport responsive during AI runs | interaction still renders while an AI run is active | ☐ | |
-| D3 | Asset weight | each library GLB optimised (manifest `bytes`), textures ≤ 2048 px | ☐ | |
-| D4 | No console errors on the demo path | the e2e page-error guard is clean on every demo step | ☐ | |
+| D2 | Viewport responsive during AI runs | interaction still renders while an AI run is active | ☑ | 13 Dec `workspace.spec.ts` (D2, run with `FAKE_CODEX_DELAY_MS=8000`): while an AI review run is still active, an orbit drag renders (2,700 draw calls) with frame p95 19.4 ms over 76 frames (dev server, Metal GPU). |
+| D3 | Asset weight | each library GLB optimised (manifest `bytes`), textures ≤ 2048 px | ◐ | 13 Dec `scripts/qa-assets.ts` (read-only, glTF-Transform): 7 library models, 23.2 MB; every manifest `bytes` matches its file; every texture ≤ 2048 px (webp). Open QA-045 (S3): bag-tote (4.4 MB, source 2.1 MB) and shoe-leather (10.6 MB, source 7.5 MB) grew in optimisation. |
+| D4 | No console errors on the demo path | the e2e page-error guard is clean on every demo step | ☑ | 13 Dec: the e2e page-error guard (`e2e/support/test.ts`: uncaught errors, `console.error`, hydration errors and same-origin 5xx fail the test) is clean on every demo step: production gate 132 passed / 0 failed (demo-flow, rehearsal, workspace, AI, submission included), dev run 141 / 0. |

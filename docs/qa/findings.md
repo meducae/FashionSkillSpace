@@ -57,8 +57,9 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-040 | S2 (was S1) | codex-engine + uiws | verified | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
 | QA-041 | S3 | lead (`next.config.ts`) | verified | No Content-Security-Policy header; a minimal policy costs nothing and hardens injection and framing |
 | QA-042 | S2 | atelier-uipub | verified | Display headings overflow on phones in ru/uz: /studio/talent and /studio/briefs/new scroll sideways (ru +88 px at 360) |
-| QA-043 | S3 | atelier-uiws | fixed (uiws) | The timeline card of the version on screen (the line's base) is marked only visually; to assistive tech it is an unpressed button that does nothing |
+| QA-043 | S3 | atelier-uiws | verified | The timeline card of the version on screen (the line's base) is marked only visually; to assistive tech it is an unpressed button that does nothing |
 | QA-044 | S2 | atelier-uipub | verified | House page: the giant h1 covers the header's "Demo" marker, so clicking it does nothing (pointer users can't open the explanation) |
+| QA-045 | S3 | codex-assets (via lead) | open | Two library accessories got larger in "optimisation": bag-tote 2.1 → 4.4 MB, shoe-leather 7.5 → 10.6 MB (half the library's weight) |
 
 ---
 
@@ -684,7 +685,7 @@ flow, new piece and submission all pass under it on the production build (37/37)
 **QA-042 verified 13 Dec:** `e2e/locale-layout.spec.ts` (new, permanent) checks ru and uz at 360 and 390 over 14 public and
 signed-in pages: no page scrolls sideways and no English UI chrome is left (4/4).
 
-### QA-043 · S3 · atelier-uiws · open — the current version card doesn't say it is current
+### QA-043 · S3 · atelier-uiws · verified — the current version card doesn't say it is current
 - **Evidence:** click-through audit (`QA_AUDIT=1 e2e/clickthrough.spec.ts`, production build). On a fresh atelier load the
   line's base version card (`V3 by Nilufar Ergasheva…` on the overshirt) produces no effect when clicked. That's correct:
   `VersionTimeline.tsx:80` calls `backToWorking()` when nothing else is viewed. But the only "current" cue is the accent underline at
@@ -717,3 +718,19 @@ fabricated AI output. Every seeded user, project, brief and brand has `is_seed`.
 /houses; one in the header of brief, Folio and house pages; the popover explains it; a project a person creates has none.
 
 **QA-044 verified 13 Dec:** `e2e/seed-labels.spec.ts` 6/6. The house header's Demo marker is the hit target and opens its explanation.
+
+### QA-045 · S3 · codex-assets (via lead) · open — optimised accessories are bigger than their sources
+- **Evidence:** `npx tsx scripts/qa-assets.ts` (read-only, glTF-Transform over `public/library/catalog.json`):
+  `bag-tote` 4,633,564 bytes vs `manifest.originalBytes` 2,198,008; `shoe-leather` 11,064,272 vs 7,833,592. Garments and the
+  dress form shrank as expected. Textures are all webp ≤ 2048 px; manifests match the files.
+- **Effect:** the shoe alone is 10.6 MB of the library's 23.2 MB. Adding it to a look on a weak connection adds tens of seconds
+  (the weak-3G atelier load of the shirt took 22.7 s in `failures.spec.ts`).
+- **Likely cause:** re-encoding already-compressed textures (e.g. JPEG/KTX2 → webp at a higher quality or size) or dropping
+  mesh compression. **Fix:** keep the source's compression when it is smaller, or cap the accessory textures at 1024 px.
+
+**QA-043 verified 13 Dec:** atelier click-through has 0 dead controls (56 controls; 51 clicked; 5 already selected, including the
+current-version card via `aria-current`).
+
+**QA-045 plan (lead, 13 Dec):** item E of Codex's catalog rebuild: accessory textures ≤ 1024 px, bag-tote ≤ 2.5 MB,
+shoe-leather ≤ 4 MB, ids and part ids unchanged. `scripts/qa-assets.ts` now enforces exactly these budgets. Close D3 when it
+passes after the rebuild, together with `e2e/calibration.spec.ts`.

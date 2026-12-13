@@ -96,6 +96,19 @@ test.describe("click-through audit (B1)", () => {
       await page.waitForTimeout(1200);
       const noise = await effects(page);
 
+      // one handler for the whole page: "leave with unsaved changes?" prompts on reload are expected and accepted;
+      // any other native dialog counts as the click's effect
+      let dialog = false;
+      let leavePrompts = 0;
+      page.on("dialog", (d) => {
+        if (d.type() === "beforeunload") {
+          leavePrompts++;
+          void d.accept();
+        } else {
+          dialog = true;
+          void d.dismiss();
+        }
+      });
       const dead: string[] = [];
       const skipped: string[] = [];
       const selected: string[] = [];
@@ -116,12 +129,8 @@ test.describe("click-through audit (B1)", () => {
         const onRequest = (r: import("@playwright/test").Request) => {
           if (!/\/_next\/|\.(js|css|woff2?|png|jpe?g|webp|svg|glb|ktx2|hdr)(\?|$)/.test(r.url())) requests++;
         };
-        let dialog = false;
+        dialog = false;
         page.on("request", onRequest);
-        page.once("dialog", (d) => {
-          dialog = true;
-          void d.dismiss();
-        });
         const before = page.url();
         await arm(page);
         const samePage = await target.evaluate((el) => (el.getAttribute("href") ?? "").startsWith("#")).catch(() => false);
@@ -144,7 +153,7 @@ test.describe("click-through audit (B1)", () => {
       }
       test.info().annotations.push({
         type: "click-through",
-        description: `${controls.length} controls; ${controls.length - skipped.length - selected.length} clicked; ${selected.length} already selected; ${skipped.length} destructive not clicked (${skipped.join(" · ") || "—"}); background mutations ${noise}; dead: ${dead.length ? dead.join(" · ") : "none"}`,
+        description: `${controls.length} controls; ${controls.length - skipped.length - selected.length} clicked; ${selected.length} already selected; ${skipped.length} destructive not clicked (${skipped.join(" · ") || "—"}); background mutations ${noise}; leave-with-unsaved-changes prompts ${leavePrompts}; dead: ${dead.length ? dead.join(" · ") : "none"}`,
       });
       expect(dead, `controls on ${p.name} that do nothing`).toEqual([]);
     });
