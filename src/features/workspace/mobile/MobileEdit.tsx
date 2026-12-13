@@ -74,17 +74,23 @@ function PartEditor({ partId }: { partId: string }) {
           ) : null
         }
       >
-        <ColourRail partId={partId} editable={editable} />
-        {r.color && (
-          <ColorSwatchButton
-            label={t("mobile.anyColour")}
-            value={r.color}
-            palette={palette}
-            isDisabled={!editable || tintBlocked}
-            onChange={(hex: string) => set({ color: hex }, `part:${partId}:color`)}
-          />
+        {/* A fabric with its own colours (an ikat) takes no dye: the hint alone, no colours that would do nothing. */}
+        {tintBlocked ? (
+          <p className="text-ui-xs text-ink-3">{t("inspector.notTintable")}</p>
+        ) : (
+          <>
+            <ColourRail partId={partId} editable={editable} />
+            {r.color && (
+              <ColorSwatchButton
+                label={t("mobile.anyColour")}
+                value={r.color}
+                palette={palette}
+                isDisabled={!editable}
+                onChange={(hex: string) => set({ color: hex }, `part:${partId}:color`)}
+              />
+            )}
+          </>
         )}
-        {tintBlocked && <p className="text-ui-xs text-ink-3">{t("inspector.notTintable")}</p>}
       </Section>
       <div>
         <Disclosure title={t("inspector.more")}>

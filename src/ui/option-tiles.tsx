@@ -165,7 +165,7 @@ export function OptionTiles({
                 {item.label}
               </span>
               {item.isDisabled ? (
-                <span id={reasonId} className="line-clamp-3 px-0.5 text-center text-(length:--ui-label-fs) leading-tight text-balance text-ink-3">
+                <span id={reasonId} className="px-0.5 text-center text-(length:--ui-label-fs) leading-tight text-balance text-ink-3">
                   {item.disabledReason ?? t("unavailable")}
                 </span>
               ) : null}

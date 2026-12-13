@@ -1,12 +1,14 @@
 "use client";
 /**
- * The garment's parts as chips with their current colour: the one-glance way to pick what to change (UX v3).
+ * The garment's parts as chips with their current colour, or the fabric itself when it has its own colours (an ikat
+ * has no single colour), the same swatch as the parts list: the one-glance way to pick what to change (UX v3).
  * Phones scroll them sideways in the Edit sheet; the desktop inspector wraps them when nothing is selected.
  */
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { cx } from "@/ui/cx";
 import { resolvePart } from "../data/parts";
+import { Swatch } from "../ui/Swatch";
 import { useStore } from "../state/store";
 import { useWorkspace } from "../WorkspaceContext";
 
@@ -50,10 +52,12 @@ export function PartChips({ layout = "scroll", className }: { layout?: "scroll" 
               active ? "border-selection bg-selection/10 text-ink" : "border-line text-ink-2 hover:border-line-strong active:bg-surface-2",
             )}
           >
-            <span
-              aria-hidden
-              className={cx("rounded-pill ring-1 ring-line-strong", layout === "scroll" ? "size-8" : "size-7")}
-              style={{ backgroundColor: r.color ?? undefined }}
+            <Swatch
+              color={r.color}
+              thumbnail={r.fabric?.thumbnail}
+              tint={r.fabric?.tintable ?? true}
+              size={layout === "scroll" ? 32 : 28}
+              className="rounded-pill"
             />
             {part.name || part.id}
           </button>

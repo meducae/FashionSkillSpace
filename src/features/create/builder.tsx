@@ -414,7 +414,8 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                     name: f.name[locale] ?? f.name.en,
                     src: f.thumbnail,
                     color: f.defaults.color,
-                    tint: f.tintable ? (colour ?? NATURAL_COLOURS[f.id] ?? null) : null,
+                    // Each fabric in its own look (a "Blue linen" swatch stays blue); the colour row sets the colour.
+                    tint: f.tintable ? (NATURAL_COLOURS[f.id] ?? null) : null,
                   }))}
                   selectedKey={fabricId}
                   onSelectionChange={(id) => {

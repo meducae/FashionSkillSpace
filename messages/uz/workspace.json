@@ -374,6 +374,8 @@
     "hint": "Ochish uchun bosing · solishtirish uchun ⌘/Shift bilan ikkitasini tanlang",
     "keysHelp": "Versiyalar orasida strelkalar bilan oʻting. Enter versiyani ochadi, Shift+F10 esa uning amallarini.",
     "picked": "2 tadan {count} tasi tanlandi",
+    "compareStart": "Solishtirish…",
+    "pickTwo": "Ikkita versiyani tanlang",
     "compare": "Solishtirish",
     "clear": "Tozalash",
     "empty": "Hali versiyalar yoʻq.",

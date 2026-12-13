@@ -374,6 +374,8 @@
     "hint": "Click to open · ⌘/Shift-click two to compare",
     "keysHelp": "Arrow keys move between versions. Enter opens one. Shift+F10 opens its actions.",
     "picked": "{count} of 2 selected",
+    "compareStart": "Compare…",
+    "pickTwo": "Select two versions",
     "compare": "Compare",
     "clear": "Clear",
     "empty": "No versions yet.",

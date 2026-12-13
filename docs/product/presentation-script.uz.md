@@ -65,23 +65,32 @@ haqiqatan saqlanadi.
 |---|---|---|---|---|
 | 0:00 | Brend challenji | 4-slayd → **«Brifni ochish»** · Nilufar | | «Endi oʻz kiyimini tikayotgan Toshkent brendi TOLA shu brifni eʼlon qilgan.» |
 | 0:08 | Brif | brif sahifasi | palitra va mezonlargacha aylantiring | «Ularning palitrasi, ularning mezonlari. Baho aynan shular boʻyicha qoʻyiladi.» |
-| 0:14 | Jamoa | panel **«Keyingi: Jamoa»** | | «Concrete & Clay: dizayner, tekstil mutaxassisi, fit-model.» |
-| 0:20 | 3D studiya | panel **«Keyingi: 3D studiya»** | | «Look 01, overshirt. Bu rasm emas, haqiqiy 3D kiyim.» |
-| 0:24 | AI tahlil (boshlanishi) | AI → **«V3 ni koʻrib chiqish»** | bosing va davom eting | «AI kreativ direktordan tahlil soʻrayman. Bu haqiqiy ishga tushirish, yarim daqiqacha oladi.» |
-| 0:27 | Kiyimni oʻzgartirish | Izohlar → Akmalning yoqa izohi; Qismlar → **Yoqa** → Rang → **Brick terracotta**; **Tugmalar** → **Mosaic teal** | | «Art-direktor yoqaga izoh qoldirgan. Brif palitrasi shu yerda.» |
-| 0:46 | (AI ishlamoqda) | AI paneli | uning qadamlarini koʻrsating | «U kiyimning uchta renderini, TOLA brifini va ochiq izohlarni oʻqiyapti.» |
-| 0:58 | AI javobi | AI paneli | birinchi taklifni oʻqing | «Uning birinchi taklifi — tonli yoqa, aynan art-direktor soʻragan narsa.» |
-| 1:06 | Versiyani saqlash | **«Versiyani saqlash»** → **«SI bilan izoh qoralamasi»** → **«Qoralamadan foydalanish»** → **«V6 ni saqlash»** | | «Oʻzgarishlar roʻyxati aniq. Izohni AI shu roʻyxatdan yozdi: u tasvirlaydi, qaror qilmaydi.» |
-| 1:18 | Versiyalarni solishtirish | Versiyalar: **V3** va **V6** ni Shift bilan bosing | | «V3 va V6: yoqa qumrangdan terrakotaga, tugmalar ochradan feruzaga.» |
-| 1:23 | Tasdiq soʻrash | **«Tasdiqlashga yuborish»** → **«Tasdiqlashga yuborish»** | | «Endi qarorni mutaxassis qiladi.» |
-| 1:26 | Baholash va tasdiqlash | panel **«Keyingi: Tasdiq»** · Akmal | baholar, xulosa *«Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal TOLA mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
-| 1:43 | Portfolio dalili | panel **«Keyingi: Folio»** | eng yangi dalilni koʻrsating | «Uning Foliosi u oʻzi yigʻgan galereya emas. Bu tasdiq endi dalil, Akmalning soʻzlari bilan.» |
-| 1:50 | Isteʼdod qidiruvi | panel **«Keyingi: Isteʼdod qidiruvi»** · Freja | Nilufarni koʻrsating | «Rang yoʻnalishi boʻyicha mutaxassis qidirayotgan boshqa moda uyi uni tasdiqlangan ish orqali topadi.» |
-| 1:57 | Qaytish | panel **«Taqdimot»** | | — |
+| 0:14 | AI tahlil (boshlanishi) | panel **«3D studiya»** → AI → **«V3 ni tahlil qilish»** | bosing va davom eting | «Avval AI kreativ direktordan overshirtni brif boʻyicha tahlil qilishni soʻrayman. Bu haqiqiy ishga tushirish, yarim daqiqacha oladi va biz yangi narsa yaratayotganimizda ham davom etadi.» |
+| 0:18 | Dizayn yaratish | panel **«Dizayn yaratish»** (brifdan) → **«Chopon»** → **«Keyingi: Dizayn»** | | «Shu brif uchun yangi kiyim, 3D model shart emas. Chopon.» |
+| 0:22 | Shakl | Shakl → Siluet → Kiyim uzunligi **«Tizzagacha»** | | «Har bir tanlov 3D kiyimni ham, chizmalarni ham birga oʻzgartiradi.» |
+| 0:26 | Qismlar boʻyicha mato | Mato → **«Butun kiyim»** → **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** → **Mosaic teal** | | «Asosiy qism — adras, jiyak — brif palitrasidagi feruza.» |
+| 0:34 | 3D kiyim yaratish | **«Keyingi: Saqlash»** → **«3D kiyim yaratish»** | taxminan 4 s | — |
+| 0:40 | Studiyada | uning choponi, V1; bir marta aylantiring | | «Parametrik: bitta bazaviy oʻlcham, uning qarorlaridan qurilgan. Bu tayyor model ham, ishlab chiqarish andozasi ham emas.» |
+| 0:46 | AI javobi | panel **«3D studiya»** (overshirt) → AI paneli | birinchi taklifni oʻqing | «Biz ishlayotganimizda AI tugatdi. Birinchi taklifi — tonli yoqa, aynan art-direktor soʻragan narsa.» |
+| 0:56 | Kiyimni oʻzgartirish | Izohlar → Akmalning yoqa izohi; **Yoqa** → **Brick terracotta**; **Tugmalar** → **Mosaic teal** | | «Art-direktor yoqaga izoh qoldirgan. Brif palitrasi shu yerda.» |
+| 1:08 | Versiyani saqlash | **«Versiyani saqlash»** (izoh oʻzgarishlar roʻyxatidan toʻldirilgan) → **«V6 ni saqlash»** | | «Oʻzgarishlar roʻyxati aniq, izoh shundan tuziladi.» |
+| 1:14 | Versiyalarni solishtirish | Versiyalar: **V3** va **V6** ni Shift bilan bosing → **«Solishtirish»** | | «V3 va V6: yoqa qumrangdan terrakotaga, tugmalar ochradan feruzaga.» |
+| 1:19 | Tasdiq soʻrash | **«Tasdiqlashga yuborish»** → **«Tasdiqlashga yuborish»** | | «Endi qarorni mutaxassis qiladi.» |
+| 1:22 | Baholash va tasdiqlash | panel **«Tasdiq»** · Akmal | baholar, xulosa *«Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal TOLA mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
+| 1:39 | Portfolio dalili | panel **«Folio»** | eng yangi dalilni koʻrsating | «Uning portfoliosi u oʻzi yigʻgan galereya emas. Bu tasdiq endi dalil, Akmalning soʻzlari bilan.» |
+| 1:46 | Isteʼdod qidiruvi | panel **«Isteʼdod qidiruvi»** · Freja | Nilufarni koʻrsating | «Rang yoʻnalishi boʻyicha mutaxassis qidirayotgan boshqa moda uyi uni tasdiqlangan ish orqali topadi.» |
+| 1:52 | Qaytish | panel **«Taqdimot»** | | — |
 
-Bugungi repetitsiyada oʻlchandi (haqiqiy AI): AI tahlil 35–38 soniya, izoh qoralamasi 9 soniya, butun yoʻl mashina
-tezligida 117 soniya. Tahlilni 0:24 da boshlash shart, chunki V6 saqlangach AI paneli V6 ga oʻtadi va V3 tahlili
-koʻrinmay qoladi. AI kechiksa, kutmang: tasdiqdan keyin unga qayting. AI javobini hech qachon oʻzingizdan toʻqimang.
+Paneldagi nomli qadamlar «Barcha qadamlar» orqali ochiladi.
+
+14-dekabr repetitsiyalaridan:
+- AI tahlil 13-dekabrda jonli oʻlchanganda 35–38 soniya oldi. Bu yerda u 0:14 da boshlanadi va chopon yaratilayotganda
+  serverda davom etadi, shuning uchun 0:46 da tayyor boʻladi.
+- «3D kiyim yaratish» production buildda studiyaga taxminan 4 soniyada olib boradi.
+- AI javobini V6 ni saqlashdan oldin oʻqing, chunki saqlangach AI paneli V6 ga oʻtadi.
+
+AI kechiksa, kutmang: tasdiqdan keyin unga qayting. AI javobini hech qachon oʻzingizdan toʻqimang. Yaratilgan
+chopon bu vaqtda tahlil qilinmaydi: u kiyim qarorlardan yaratilishini koʻrsatadi.
 
 ### 5 · Mahorat isboti (3:21–3:48 · 27 s)
 

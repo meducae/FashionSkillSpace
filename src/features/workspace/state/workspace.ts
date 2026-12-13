@@ -82,6 +82,8 @@ export interface WorkspaceState {
   dialog: DialogState | null;
   /** Up to two versions picked in the filmstrip for compare. */
   picks: string[];
+  /** Picking two versions to compare ("Compare…"): a plain click or tap then selects a version instead of opening it. */
+  picking: boolean;
   viewport: ViewportStatus;
   /** The engine fitted the library dress form inside this garment (QA-040); the "Dress form" control shows only then. */
   mannequinFits: boolean;
@@ -131,6 +133,7 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     draft: boot.draft && !clean ? { kind: "saved", at: boot.draft.updatedAt } : { kind: "clean" },
     dialog: null,
     picks: [],
+    picking: false,
     viewport: { kind: "loading", progress: 0 },
     mannequinFits: false,
     aiRunId: null,

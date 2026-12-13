@@ -13,18 +13,39 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Locator, Page, BrowserContext } from "@playwright/test";
-import type { VersionSummary } from "../src/contracts/domain";
+import type { VersionDetail, VersionSummary } from "../src/contracts/domain";
 import { DEMO } from "../src/seed/content";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
 import { BASE_URL, ORIGIN_HEADERS, requiresMutations } from "./support/env";
 import { apiAs, json } from "./support/api";
 import { installRenderProbe } from "./support/render-probe";
+import { FRESH, apiFor, inviteAndAccept, signInWithForm, signUp, type FreshUser } from "./support/fresh";
 
 const h = (id: string) => id.replace(/^u-/, "");
 const DESIGNER = h(DEMO.designer);
 const AD = h(DEMO.artDirector);
 const OUT = path.resolve(process.env.QA_JOURNEY_OUT ?? ".sessions/qa/journey.json");
+
+/** QA_FRESH=1: a new designer and art director (no demo persona, no story data). Set per journey run. */
+let freshDesigner: FreshUser | null = null;
+let freshDirector: FreshUser | null = null;
+const designerApi = () => (freshDesigner ? apiFor(freshDesigner) : apiAs(DESIGNER));
+const directorApi = () => (freshDirector ? apiFor(freshDirector) : apiAs(AD));
+
+/** Phones: the design builder's sticky canvas covers the top; tap a control in the band below it. */
+async function tapIn(page: Page, target: Locator) {
+  if ((page.viewportSize()?.width ?? 1440) >= 600) return target.click();
+  await target.evaluate((el) => {
+    el.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
+    const canvas = document.querySelector("main section.sticky");
+    const below = canvas ? canvas.getBoundingClientRect().bottom : 0;
+    window.scrollBy({ top: el.getBoundingClientRect().top - below - 24, behavior: "instant" });
+  });
+  await page.waitForTimeout(400);
+  const box = (await target.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
 
 type Step = { n: number; name: string; ok: boolean; ms: number; interactions: number; how: string };
 
@@ -73,6 +94,11 @@ async function firstVisible(candidates: Locator[], timeout = 4000): Promise<Loca
 
 async function signInIfAsked(page: Page, j: Journey, handle = DESIGNER) {
   if (!/\/signin/.test(page.url())) return false;
+  if (freshDesigner) {
+    j.interactions += 3; // email, password, Sign in
+    await signInWithForm(page, freshDesigner);
+    return true;
+  }
   const card = await firstVisible([page.getByRole("button", { name: /^Enter as Nilufar/ }), page.getByRole("button", { name: new RegExp(`Enter as .*${handle}`, "i") })], 8000);
   if (!card) throw new Error("sign-in page without a demo card for the designer");
   await j.click(card);
@@ -88,7 +114,7 @@ async function viewportReady(page: Page) {
 }
 
 async function versionsOf(designId: string): Promise<VersionSummary[]> {
-  const api = await apiAs(DESIGNER);
+  const api = await designerApi();
   const list = await json<VersionSummary[] | { versions: VersionSummary[] }>(await api.get(`/api/designs/${designId}/versions`));
   await api.dispose();
   return Array.isArray(list) ? list : list.versions;
@@ -156,6 +182,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   const pieceRe = new RegExp(pieceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   let designId = "";
   let projectId: string = DEMO.project;
+  let projectTitle = /Concrete & Clay/;
   let chosen: { part: string; colour: string } | null = null;
   const savedNumbers: number[] = [];
   let reviewId = "";
@@ -193,7 +220,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     const create = await firstVisible([page.getByRole("button", { name: /^Create$/ }), page.getByRole("link", { name: /^Create$/ }), page.getByRole("link", { name: /create a garment|start (a |your )?garment|design a garment/i })], 2500);
     if (create) {
       await j.click(create);
-      const garment = await firstVisible([page.getByRole("menuitem", { name: /^Garment/ }), page.getByRole("link", { name: /^Garment/ })], 2000);
+      const garment = await firstVisible([page.getByRole("menuitem", { name: /^Create a design/ }), page.getByRole("menuitem", { name: /^Garment/ }), page.getByRole("link", { name: /^Garment/ })], 2000);
       if (garment) await j.click(garment);
       await page.waitForURL(/\/create/, { timeout: 30_000 });
       path3 = "builder";
@@ -240,6 +267,25 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   let fabric = "";
   await j.step(4, "Select the garment type", async () => {
     if (path3 === "builder") {
+      // FDS (D-023): /create is the design builder: a garment type, then its shape on the flat/3D
+      await page.waitForLoadState("networkidle");
+      const type = await firstVisible([page.getByRole("button", { name: /^Shirt\b/ })], 8000);
+      if (type) {
+        path3 = "design";
+        await tapIn(page, type);
+        j.interactions++;
+        const tools = page.getByRole("radiogroup", { name: "Design tools" });
+        for (let i = 0; i < 20 && !(await tools.isVisible().catch(() => false)); i++) {
+          const next = page.getByRole("button", { name: "Next: Design", exact: true });
+          if (await next.isVisible().catch(() => false)) {
+            await tapIn(page, next).catch(() => {});
+            if (i === 0) j.interactions++;
+          }
+          await page.waitForTimeout(700);
+        }
+        await expect(tools).toBeVisible();
+        return "design builder: Shirt → Next: Design";
+      }
       const card = await firstVisible([page.getByRole("button", { name: /Checked button-down shirt/ })], 15_000);
       if (!card) throw new Error("the builder shows no shirt card");
       await j.click(card);
@@ -257,6 +303,12 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   });
 
   await j.step(5, "Configure supported garment details (a region)", async () => {
+    if (path3 === "design") {
+      await tapIn(page, page.getByRole("radiogroup", { name: "Parts" }).getByRole("radio", { name: "Sleeves", exact: true }));
+      await tapIn(page, page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Short\b/ }));
+      j.interactions += 2;
+      return "design builder: Sleeves → Short (22 cm), a real change of shape";
+    }
     if (path3 !== "builder") throw new Error("not available: the New piece dialog takes a name, category and garment only");
     const region = page.getByRole("group", { name: "Part" }).getByRole("button", { name: "Collar", exact: true });
     await expect(region).toBeVisible({ timeout: 15_000 });
@@ -266,6 +318,16 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   });
 
   await j.step(6, "Select materials and colours", async () => {
+    if (path3 === "design") {
+      await tapIn(page, page.getByRole("radiogroup", { name: "Design tools" }).getByRole("radio", { name: "Fabric" }));
+      await tapIn(page, page.getByRole("group", { name: "Region" }).getByRole("button", { name: "Whole garment" }));
+      await tapIn(page, page.getByRole("listbox", { name: "Fabric" }).getByRole("option", { name: "Light indigo denim" }));
+      await tapIn(page, page.getByRole("listbox", { name: "Colour" }).getByRole("option", { name: "Indigo", exact: true }));
+      j.interactions += 4;
+      fabric = "Light indigo denim";
+      chosen = { part: "Body", colour: "Indigo" };
+      return "design builder: whole garment → Light indigo denim, Indigo";
+    }
     if (path3 !== "builder") throw new Error("not available before the piece exists (fabric and colour live only in the studio)");
     // fabrics and colours: options in listboxes "Fabric" and "Colour" (earlier: buttons in groups)
     const fabricList = (await page.getByRole("listbox", { name: "Fabric" }).count()) ? page.getByRole("listbox", { name: "Fabric" }) : page.getByRole("group", { name: "Fabric" });
@@ -301,7 +363,41 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   });
 
   await j.step(7, "Create the 3D garment", async () => {
-    if (path3 === "builder") {
+    if (path3 === "design") {
+      await tapIn(page, page.getByRole("button", { name: "Next: Save", exact: true }));
+      j.interactions++;
+      const signIn = await firstVisible([page.getByRole("link", { name: /^Sign in to save/ })], 2500);
+      if (signIn) {
+        await j.click(signIn);
+        await page.waitForURL(/\/signin/, { timeout: 30_000 });
+        await signInIfAsked(page, j);
+        await page.waitForURL(/\/create/, { timeout: 30_000 });
+        await page.waitForLoadState("networkidle");
+        const again = await firstVisible([page.getByRole("button", { name: "Next: Save", exact: true })], 3000);
+        if (again) await tapIn(page, again);
+      }
+      const nameBox = await firstVisible([page.getByRole("textbox", { name: "Name" })], 15_000);
+      if (!nameBox) throw new Error("no Name field on the Save stage");
+      await j.fill(nameBox, pieceName);
+      const projectBtn = await firstVisible([page.getByRole("button", { name: /Project$/ })], 5000);
+      if (projectBtn) {
+        await tapIn(page, projectBtn);
+        j.interactions++;
+        if (freshDesigner) {
+          await tapIn(page, page.getByRole("option", { name: "New project" }));
+          j.interactions++;
+          const projectName = await firstVisible([page.getByRole("textbox", { name: "Project name" })], 5000);
+          const title = `QA journey project ${Date.now().toString(36)}`;
+          if (projectName) await j.fill(projectName, title);
+          projectTitle = new RegExp(title);
+        } else {
+          await tapIn(page, page.getByRole("option", { name: /Concrete & Clay/ }));
+          j.interactions++;
+        }
+      }
+      await tapIn(page, page.getByRole("button", { name: "Create 3D garment", exact: true }));
+      j.interactions++;
+    } else if (path3 === "builder") {
       const signIn = await firstVisible([page.getByRole("link", { name: "Sign in to save" })], 2500);
       if (signIn) {
         await j.click(signIn);
@@ -343,6 +439,17 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     const phoneNote = await page.getByText(/built for larger screens/i).isVisible().catch(() => false);
     if (phoneNote) return "opens, but view-only on this screen (\"built for larger screens\")";
     await viewportReady(page);
+    if (path3 === "design") {
+      const api = await designerApi();
+      const versions = await versionsOf(designId);
+      if (versions.length !== 1) throw new Error(`expected exactly V1 after creation, found ${versions.length}`);
+      const v1 = await json<VersionDetail>(await api.get(`/api/versions/${versions[0].id}`));
+      await api.dispose();
+      const spec = (v1.state as { garment?: { type: string; sleeve: { length: number } } }).garment;
+      const denim = Object.entries(v1.state.parts).filter(([id, o]) => /-(body|sleeves)$/.test(id) && o.material === "denim" && o.color === "#253455").length;
+      if (spec?.type !== "shirt" || spec.sleeve.length !== 22 || denim < 2) throw new Error(`V1 is not what was designed: ${JSON.stringify(spec)?.slice(0, 120)}, ${denim} regions in denim`);
+      return `opens in the studio; V1 = the designed shirt (sleeve 22 cm, body + sleeves in denim · indigo)`;
+    }
     if (chosen && fabric) {
       // V1 is what was built: the studio's own parts list shows the collar's fabric and colour
       const collarRow = page.getByRole("grid", { name: "Parts" }).getByRole("row", { name: "Collar" });
@@ -408,6 +515,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   });
 
   await j.step(14, "Request professional review", async () => {
+    if (freshDesigner && freshDirector && projectId) await inviteAndAccept(freshDesigner, freshDirector, projectId); // setup: the art director joins
     if (!savedNumbers.length) throw new Error("blocked: no version");
     let request = await firstVisible([page.getByRole("button", { name: /^Request (sign-off|review)$/ })], 6000);
     if (!request) {
@@ -423,13 +531,14 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     // the request dialog by name ("Request review of V{n}"): on phones a closing sheet or menu may still be in the page
     const dialog = page.getByRole("dialog", { name: /^Request (review|sign-off)/ });
     await expect(dialog).toBeVisible();
-    const reviewer = await firstVisible([dialog.getByRole("checkbox", { name: /Akmal/ }), dialog.getByRole("radio", { name: /Akmal/ }), dialog.getByRole("option", { name: /Akmal/ })], 3000);
+    const reviewerName = freshDirector ? new RegExp(freshDirector.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) : /Akmal/;
+    const reviewer = await firstVisible([dialog.getByRole("checkbox", { name: reviewerName }), dialog.getByRole("radio", { name: reviewerName }), dialog.getByRole("option", { name: reviewerName })], 3000);
     if (reviewer && !(await reviewer.isChecked().catch(() => false))) await j.click(reviewer);
     const submit = await firstVisible([dialog.getByRole("button", { name: /^Request (sign-off|review)$/ })]);
     if (!submit) throw new Error("no submit in the request dialog");
     await j.click(submit);
     await expect(dialog).toBeHidden({ timeout: 30_000 });
-    const api = await apiAs(DESIGNER);
+    const api = await designerApi();
     const reviews = await json<{ id: string; status: string }[] | { reviews: { id: string; status: string }[] }>(await api.get(`/api/designs/${designId}/reviews`));
     await api.dispose();
     const list = Array.isArray(reviews) ? reviews : reviews.reviews;
@@ -442,8 +551,13 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   await j.step(15, "Approve through an authorised account", async () => {
     if (!reviewId) throw new Error("blocked: no sign-off");
     const adContext = await browserNew();
-    await adContext.request.post(`${BASE_URL}/api/auth/demo`, { data: { handle: AD }, headers: ORIGIN_HEADERS });
+    if (!freshDirector) await adContext.request.post(`${BASE_URL}/api/auth/demo`, { data: { handle: AD }, headers: ORIGIN_HEADERS });
     const ad = await adContext.newPage();
+    if (freshDirector) {
+      j.interactions += 3; // email, password, Sign in
+      await ad.goto("/signin");
+      await signInWithForm(ad, freshDirector);
+    }
     // the reviewer finds it in the studio (Needs your attention), else by the review link
     await ad.goto("/studio");
     const link = await firstVisible([ad.getByRole("link", { name: pieceRe })], 6000);
@@ -485,7 +599,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     const decision = ad.waitForResponse((r) => /\/api\/reviews\/[^/]+\/decisions$/.test(r.url()) && r.request().method() === "POST", { timeout: 15_000 }).catch(() => null);
     await ad.getByRole("button", { name: "Approve", exact: true }).click();
     const posted = await decision;
-    const api = await apiAs(AD);
+    const api = await directorApi();
     let status = "";
     for (let i = 0; i < 20 && status !== "approved"; i++) {
       status = (await json<{ review: { status: string } }>(await api.get(`/api/reviews/${reviewId}`))).review.status;
@@ -503,7 +617,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     // the studio has its own top bar: leave it the way a person would (back to the project), then Profile
     let profile = await firstVisible([page.getByRole("link", { name: /^(Profile|Folio|View your Folio)$/ })], 1500);
     if (!profile) {
-      const back = await firstVisible([page.getByRole("link", { name: /^Back to / }), page.getByRole("banner").getByRole("link", { name: /Concrete & Clay/ })], 2000);
+      const back = await firstVisible([page.getByRole("link", { name: /^Back to / }), page.getByRole("banner").getByRole("link", { name: projectTitle })], 2000);
       if (back) {
         await j.click(back);
         await page.waitForLoadState("networkidle");
@@ -511,7 +625,7 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
       }
     }
     if (profile) await j.click(profile);
-    else await page.goto(`/u/${DESIGNER}`);
+    else await page.goto(`/u/${freshDesigner ? freshDesigner.handle : DESIGNER}`);
     await page.waitForLoadState("networkidle");
     // the evidence row quotes the art director's decision; it names the project and version (not the piece)
     const row = page.getByText(approvalNote).first();
@@ -533,19 +647,28 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
 
 test.describe("MVP journey (brief §17)", () => {
   test.beforeEach(() => {
-    needs("demoLogin", "workspace", "engine", "review", "folio");
+    needs("workspace", "engine", "review", "folio");
+    if (!FRESH) needs("demoLogin");
     requiresMutations();
   });
 
   test("desktop: from the landing page to portfolio evidence", async ({ page, context, browser, pageErrors }) => {
     test.setTimeout(600_000);
     pageErrors.allow(/status of 4\d\d/);
+    if (FRESH) {
+      freshDesigner = await signUp("designer", "designer desktop");
+      freshDirector = await signUp("art_director", "director desktop");
+    }
     await journey(page, context, () => browser.newContext({ baseURL: BASE_URL, viewport: { width: 1440, height: 900 } }), "desktop");
   });
 
   test("phone: from the landing page to portfolio evidence @mobile", async ({ page, context, browser, pageErrors }) => {
     test.setTimeout(600_000);
     pageErrors.allow(/status of 4\d\d/);
+    if (FRESH) {
+      freshDesigner = await signUp("designer", "designer phone");
+      freshDirector = await signUp("art_director", "director phone");
+    }
     await journey(page, context, () => browser.newContext({ baseURL: BASE_URL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), "phone");
   });
 });

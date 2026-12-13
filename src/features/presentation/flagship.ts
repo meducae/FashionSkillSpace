@@ -13,7 +13,7 @@ export const FLAGSHIP = {
   publicReviewId: "r-ke-polo-1",
 } as const;
 
-export type DemoStepSlug = "start" | "brief" | "create" | "team" | "studio" | "signoff" | "folio" | "talent" | "back";
+export type DemoStepSlug = "start" | "brief" | "create" | "team" | "studio" | "result" | "signoff" | "folio" | "talent" | "back";
 
 export interface DemoStep {
   slug: DemoStepSlug;
@@ -27,10 +27,14 @@ export interface DemoStep {
 export const DEMO_STEPS: readonly DemoStep[] = [
   { slug: "start", persona: "nilufar", inRail: false },
   { slug: "brief", persona: "nilufar", inRail: true },
+  // The live script (notes.s4): start the AI review on the overshirt, create a design while it runs, come back for
+  // the result. "result" is the same studio page, so the presenter only ever presses Next.
+  { slug: "studio", persona: "nilufar", inRail: true },
   // Create a design for the brief, in the flagship project: a garment from a type, no 3D model (D-023).
   { slug: "create", persona: "nilufar", inRail: true },
-  { slug: "team", persona: "nilufar", inRail: true },
-  { slug: "studio", persona: "nilufar", inRail: true },
+  { slug: "result", persona: "nilufar", inRail: true },
+  // Kept on /demo (all steps) for questions; the 120 s script no longer stops here.
+  { slug: "team", persona: "nilufar", inRail: false },
   { slug: "signoff", persona: "akmal", inRail: true },
   { slug: "folio", persona: null, inRail: true },
   { slug: "talent", persona: "freja", inRail: true },

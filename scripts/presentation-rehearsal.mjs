@@ -34,6 +34,9 @@ const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const RX = (ref, params = {}, anchor = true) =>
   new RegExp((anchor ? "^" : "") + esc(L(ref, params)).replace(/\\\{\w+\\\}/g, ".*"));
 const step = (slug) => L(`presentation:demo.steps.${slug}.label`);
+/** Library fabric names are catalog data, not messages. */
+const CATALOG = JSON.parse(readFileSync("public/library/catalog.json", "utf8"));
+const fabricName = (id) => CATALOG.materials.find((m) => m.id === id).name[LOCALE];
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
 const ctx = await browser.newContext({
   viewport: { width: 1920, height: 1080 },
@@ -71,13 +74,11 @@ async function stage(label, fn) {
 }
 
 async function pickColour(part, swatch) {
+  // A part in the Parts list, then a colour from the always-visible rail (the brief's palette leads it).
   await page.getByRole("grid", { name: L("workspace:parts.title") }).getByRole("row", { name: new RegExp(esc(L(`workspace:partNames.${part}`))) }).first().click();
   await pause(700);
-  await page.getByRole("button", { name: new RegExp(`^${esc(L("workspace:inspector.colour"))} #`) }).first().click();
-  await page.getByRole("listbox", { name: L("ui:color.palette") }).getByRole("option", { name: swatch }).click();
-  await pause(500);
-  await page.keyboard.press("Escape");
-  await pause(700);
+  await page.getByRole("tabpanel", { name: L("workspace:tabs.inspector") }).getByRole("option", { name: swatch }).first().click();
+  await pause(900);
 }
 
 try {
@@ -103,11 +104,6 @@ try {
       await pause(1600);
     }
   });
-  await stage("2 · the team", async () => {
-    await railNext("team").click();
-    await page.waitForURL(/\/projects\/[^/]+$/, { timeout: 30_000 });
-    await pause(3500);
-  });
   await stage("3 · the 3D studio", async () => {
     await railNext("studio").click();
     await page.waitForURL(/\/atelier\//, { timeout: 30_000 });
@@ -119,6 +115,49 @@ try {
     await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.composer.send", { number: 3 }) }).click({ timeout: 30_000 });
     await pause(1500);
   });
+  await stage("4a · create a design from the brief (no 3D model)", async () => {
+    await railNext("create").click();
+    await page.waitForURL(/\/create/, { timeout: 30_000 });
+    await pause(2500);
+    await page.getByRole("button", { name: new RegExp(`^${esc(L("garment:types.chapan"))}`) }).first().click();
+    await pause(1200);
+    await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.design") }), exact: true }).click();
+    await pause(1500);
+  });
+  await stage("4b · shape: body length → knee", async () => {
+    await page.getByRole("button", { name: L("garment:stops.length.knee"), exact: true }).first().click();
+    await pause(2500);
+  });
+  await stage("4c · fabric: adras on the whole garment, edge trim in the brief's Mosaic teal", async () => {
+    await page.getByRole("radio", { name: L("create:design.fabric"), exact: true }).click();
+    await pause(800);
+    await page.getByRole("option", { name: fabricName("adras-madder-saffron"), exact: true }).click();
+    await pause(2500);
+    await page.getByRole("button", { name: L("garment:regions.trim"), exact: true }).click();
+    await pause(600);
+    await page.getByRole("option", { name: "Mosaic teal", exact: true }).first().click();
+    await pause(2500);
+  });
+  await stage("4d · create the 3D garment → studio V1", async () => {
+    await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.save") }), exact: true }).click();
+    await pause(1200);
+    await page.getByRole("button", { name: L("create:design.save.create"), exact: true }).click();
+    await page.waitForURL(/\/atelier\//, { timeout: 60_000 });
+    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
+    await pause(5000);
+  });
+  await stage("4e · back to the overshirt for the AI result", async () => {
+    await railNext("result").click();
+    await page.waitForURL(/\/atelier\//, { timeout: 30_000 });
+    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
+    await pause(1500);
+  });
+  await stage("8 · AI review result for V3 (read before saving)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
+    // The review is done when its proposals are on screen (each can be compared in 3D); the disclaimer is static.
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
+    await pause(4000);
+  });
   await stage("5 · the collar note", async () => {
     await page.getByRole("tab", { name: RX("workspace:tabs.notes") }).click();
     await pause(2500);
@@ -127,19 +166,11 @@ try {
   });
   await stage("6 · collar → Brick terracotta", () => pickColour("collar", "Brick terracotta"));
   await stage("7 · buttons → Mosaic teal", () => pickColour("buttons", "Mosaic teal"));
-  await stage("8 · AI review result for V3 (read before saving)", async () => {
-    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
-    // The review is done when its proposals are on screen (each can be compared in 3D); the disclaimer is static.
-    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
-    await pause(4000);
-  });
   let savedNumber = 0;
-  await stage("9 · save V6 with the AI-drafted note (real run)", async () => {
+  await stage("9 · save V6 (the note is prefilled from the exact change list)", async () => {
     await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: L("ai:note.draft") }).click();
-    await dialog.getByRole("button", { name: L("ai:note.use") }).click({ timeout: 120_000 });
-    await pause(1200);
+    await pause(1500);
     const save = dialog.getByRole("button", { name: RX("workspace:save.submit") });
     savedNumber = Number((await save.innerText()).match(/\d+/)?.[0] ?? 0);
     await save.click();

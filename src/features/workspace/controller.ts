@@ -270,7 +270,11 @@ export function createController(deps: ControllerDeps) {
       });
     },
     clearPicks() {
-      store.set({ picks: [] });
+      store.set({ picks: [], picking: false });
+    },
+    /** "Compare…": pick two versions; the one open read-only, if any, is the first. */
+    startPicking() {
+      store.set((s) => ({ picking: true, picks: s.viewing ? [s.viewing.id] : s.picks }));
     },
     /** Start comparing. Without arguments: the two picked versions, else base → working, else head vs its parent. */
     async startCompare(beforeId?: string, afterId?: string | "working") {
@@ -305,7 +309,8 @@ export function createController(deps: ControllerDeps) {
       }
       const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const compare: CompareState = { beforeId: before, afterId: after, mode: "split", split: reduce ? 0.5 : 0.98, showing: "after" };
-      store.set({ compare, viewing: null, preview: null, mode: "navigate" });
+      // The picks did their job: a plain click on a card opens a version again.
+      store.set({ compare, viewing: null, preview: null, mode: "navigate", picks: [], picking: false });
       if (!reduce) revealSplit();
     },
     setCompare(patch: Partial<CompareState>) {

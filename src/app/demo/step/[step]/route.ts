@@ -33,6 +33,7 @@ function target(ctx: Ctx, step: DemoStepSlug): string {
     case "team":
       return project;
     case "studio":
+    case "result":
       return `${project}/atelier/${FLAGSHIP.designId}`;
     case "signoff": {
       const open = ctx.db

@@ -1,7 +1,7 @@
 # Fashion Design System: technical report (FDS brief §24)
 
-Owner: `atelier-product` · 14 Dec 2026 · Decision D-023 · Status: **draft; sections 7–9 are filled from the
-URBAN HERITAGE rehearsal.** Only facts checked in code, in a production build or at a licence source appear here.
+Owner: `atelier-product` · 14 Dec 2026 · Decision D-023 · Status: **complete as of 14 Dec, ~03:30.** Only facts
+checked in code, in a production build (QA's 14/14 run and product's rehearsal) or at a licence source appear here.
 
 ## 1. What existed before
 
@@ -72,12 +72,69 @@ garment is a normal piece in a project.
 
 ## 7. Verified end to end
 
-*Filled from the URBAN HERITAGE rehearsal (desktop + 390 px).*
+**QA: 14 of 14** (`e2e/fds.spec.ts`; production build, fresh seed, isolated server; `docs/qa/fds-verification.md`).
+- **API:**
+  - A spec creates V1 that is exactly the normalised spec, with exactly its regions.
+  - An incompatible spec (a cuff on a sleeveless shirt) is refused with `cuff_without_sleeve`, and nothing is created.
+  - A changed spec builds a new base, and the look carries over by region name.
+  - Restoring V1 brings back its spec.
+- **Review:** a created jacket goes through review and approval, which records `approved_version` evidence on the
+  designer's portfolio.
+- **UI, create:** create → Studio took 3.9 s on desktop and 7.4 s on a 390 px touch phone. Disabled options show
+  their reason ("Cuffs need sleeves.").
+- **UI, Studio:** the Design tab change → V2 → compare names the change ("Sleeve length: 62 cm · Long → 22 cm ·
+  Short") → restore.
+- **Create menu:** the three ways to start lead where they should.
+- **AI proposal:** checked with a labelled test double.
+- **Phone performance:** server create (spec → GLB → V1) took 212 ms; Studio was ready in 724 ms; orbit frames p95
+  18.0 ms; JS heap 17 MB.
+
+**Product: the URBAN HERITAGE rehearsal** (`docs/product/fds-flagship.md`; production build, real UI, desktop 1440
+and phone 390).
+1. A new project, with an art director invited and accepted.
+2. An oversized jacket with a dropped shoulder, stand collar, long wide sleeves, band cuffs, zip, welt pockets, yoke,
+   side panels and sleeve stripes.
+3. Dark denim, Adras · Madder & saffron on the yoke and side panels, an Ochre satin stripe, a Burgundy lining.
+4. Create 3D garment → Studio in **3.6 s** (phone 3.5 s), with 11 named parts.
+5. Design tab, Hip → Thigh: regenerated in **0.2 s** (phone 0.4 s); V2 saved with the note prefilled "Body length:
+   68 cm · Hip → 80 cm · Thigh".
+6. Compare shows the same change.
+7. Review requested; the art director approves with a summary.
+8. The designer's verified items go **2 → 3**: `approved_version`, quoting the art director, with skills Silhouette
+   design and Colour direction.
+
+No page errors, and no sideways scrolling on any phone screen.
 
 ## 8. Still incomplete
 
-*Filled after the rehearsal.*
+- **Phone:** the phone studio's version actions have no Compare (Open read-only, Restore, Try an alternative,
+  Request review). Compare works on desktop. *With uiws.*
+- **Studio clarity:**
+  - Regions in a fabric with its own colours (adras) show a white chip in the Edit panel.
+  - Desktop compare needs two versions Shift-selected, then Compare.
+  *With uiws.*
+- **AI garment proposal:** verified only with a labelled test double. A run on the live model waits for the shared
+  AI quota.
+- **By design (said in the product):**
+  - One base size (unisex M), no grading, no cloth simulation; folds are procedural.
+  - Measurements are design measurements, not a production pattern.
+  - The parametric engine covers seven upper-body types; dresses and trousers come from templates.
+  - There is no sewing-pattern export (FreeSewing is the candidate).
+- **Presentation note:** on the jacket the adras yoke sits on the back. Show it with Standard views → Back. A chapan
+  in adras reads from the front.
 
 ## 9. How to test it by hand
 
-*Final routes after the rehearsal.*
+1. `/signin` → **Enter as Nilufar** (demo access).
+2. **Create** (header; on a phone, the centre of the bottom bar) → **Create a design** (`/create`) → Jacket → Shape
+   (zones and stops) → Fabric (Whole garment, then regions) → Save → **Create 3D garment** → Studio on V1.
+3. Studio **Design** tab → Body length → **Apply to the 3D garment** → **Save version**. Then Shift-select V1 and V2 →
+   **Compare** (desktop).
+4. Project Team → **Invite** an art director. In a second browser, sign in as **Akmal** → Projects → **Accept**.
+5. Back in Studio → **Request review**. As Akmal: Projects → the request → write a summary → **Approve**.
+6. `/u/nilufar`: the newest verified item quotes the approval.
+7. Other starts:
+   - `/create?template=1` (Use a template);
+   - Create → **Import 3D** → pick a project → upload dialog;
+   - `/create?brief=b-tashkent-modernism&project=p-concrete-clay` (from a brief, with its palette).
+8. Phone: repeat at 390 px. In the phone studio, Design is in the bottom bar and Request review is under More.

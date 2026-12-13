@@ -525,7 +525,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                       showNames
                       nameLines={3}
                       size="md"
-                      items={data.fabrics.map((f) => ({ id: f.id, name: f.name[locale] ?? f.name.en, src: f.thumbnail, color: f.defaults.color, tint: f.tintable ? (colour ?? NATURAL_COLOURS[f.id] ?? null) : null }))}
+                      items={data.fabrics.map((f) => ({ id: f.id, name: f.name[locale] ?? f.name.en, src: f.thumbnail, color: f.defaults.color, tint: f.tintable ? (NATURAL_COLOURS[f.id] ?? null) : null }))}
                       selectedKey={fabricId}
                       onSelectionChange={(id) => {
                         const f = data.fabrics.find((x) => x.id === id);

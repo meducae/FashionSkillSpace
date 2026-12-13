@@ -97,7 +97,8 @@ white ink have equal contrast.
 - **Tile:** a `surface-2` ground with `rounded-media` corners. The label sits below in `text-ui-sm`, 2 lines, no
   hyphenation.
   - Selected: a 2 px `--a-selection` ring at 2 px offset, like SwatchRail.
-  - Disabled: 40 % opacity, with the reason shown.
+  - Disabled: 40 % opacity, with the reason shown in full. Never clamp a reason: it is the only explanation for a
+    disabled choice.
 - **Garment-type tiles** (T-shirt, shirt, hoodie…): the whole front silhouette in toile.
 
 ## 7. Canvas composition

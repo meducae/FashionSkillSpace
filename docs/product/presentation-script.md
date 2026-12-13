@@ -63,23 +63,32 @@ running product and every write is saved for real.
 |---|---|---|---|---|
 | 0:00 | Brand challenge | slide 4 → **Open the brief** · Nilufar | click | "TOLA, a Tashkent label that now makes its own clothes, published this brief." |
 | 0:08 | Inspect the brief | brief page | scroll to palette + criteria | "Their palette, their criteria. They will score against exactly these." |
-| 0:14 | The team | rail **Next: The team** | — | "Concrete & Clay: a designer, a textile specialist, a fit model." |
-| 0:20 | Into the 3D studio | rail **Next: The 3D studio** | — | "Look 01, the overshirt. The real 3D piece, not a picture." |
-| 0:24 | Real AI feedback (starts) | AI tab → **Review V3** | click, keep going | "I'll ask the AI creative director for a review. It's a real run, about half a minute." |
-| 0:27 | Modify the garment | Notes → Akmal's collar note; Parts → *Collar* → Colour → **Brick terracotta**; *Buttons* → **Mosaic teal** | | "The art director pinned a note on the collar. The brief's palette is right here." |
-| 0:46 | (AI still running) | AI tab | point at its live steps | "It reads three renders of the piece, TOLA's brief and the open notes." |
-| 0:58 | Real AI feedback (result) | AI tab | read the first proposal | "Its first proposal is the tonal collar, exactly what the art director asked for." |
-| 1:06 | Save a version | **Save version** → **Draft the note with AI** → **Use this draft** → **Save V6** | | "The change list is exact. The AI drafted the note from it; it describes, it doesn't decide." |
-| 1:18 | Compare versions | timeline: Shift-click **V3** and **V6** | | "V3 against V6: collar sand to terracotta, buttons ochre to teal." |
-| 1:23 | Request sign-off | **Request sign-off** → **Request sign-off** | | "Now a professional decides." |
-| 1:26 | Review & approve | rail **Next: The sign-off** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
-| 1:43 | Portfolio evidence | rail **Next: The Folio** | point at the newest item | "Her Folio isn't a gallery she curated. This approval is now evidence, in his words." |
-| 1:50 | Talent discovery | rail **Next: Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
-| 1:57 | Back | rail **Presentation** | | — |
+| 0:14 | Real AI feedback (starts) | rail **The 3D studio** → AI → **Get suggestions for V3** | click, move on | "First I ask the AI creative director to review our overshirt against the brief. It's a real run, about half a minute, and it keeps going while we design something new." |
+| 0:18 | Create a design | rail **Create a design** (from the brief) → **Chapan** → **Next: Design** | | "A new piece for the same brief, and no 3D model needed. A chapan." |
+| 0:22 | Shape it | Shape → Body → Body length **Knee** | | "Every choice changes the 3D garment and its flats together." |
+| 0:26 | Materials by region | Fabric → **Whole garment** → **Adras · Madder & saffron**; **Edge trim** → **Mosaic teal** | | "Adras for the body, the brief's teal on the edge trim." |
+| 0:34 | Create the 3D garment | **Next: Save** → **Create 3D garment** | about 4 s | — |
+| 0:40 | In the studio | her chapan, V1; drag once | | "Parametric: one base size, built from her choices. It's not a stock model, and it's not a production pattern." |
+| 0:46 | Real AI feedback (result) | rail **The 3D studio** (the overshirt) → AI tab | read the first proposal | "The AI finished while we worked. Its first proposal is the tonal collar, exactly what the art director asked for." |
+| 0:56 | Modify the garment | Notes → Akmal's collar note; *Collar* → **Brick terracotta**; *Buttons* → **Mosaic teal** | | "The art director pinned a note on the collar. The brief's palette is right here." |
+| 1:08 | Save a version | **Save version** (the note is prefilled from the change list) → **Save V6** | | "The change list is exact, and it becomes the note." |
+| 1:14 | Compare versions | timeline: Shift-click **V3** and **V6** → **Compare** | | "V3 against V6: collar sand to terracotta, buttons ochre to teal." |
+| 1:19 | Request review | **Request review** → **Request review** | | "Now a professional decides." |
+| 1:22 | Review & approve | rail **The sign-off** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
+| 1:39 | Portfolio evidence | rail **The Folio** | point at the newest item | "Her portfolio isn't a gallery she curated. This approval is now evidence, in his words." |
+| 1:46 | Talent discovery | rail **Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
+| 1:52 | Back | rail **Presentation** | | — |
 
-Measured in the recorded rehearsal (13 Dec, 17:43, real runs): Creative Director review 35–38 s at low effort, the AI
-note 9 s, the whole path 113 s at machine pace. The review must start at 0:24, because after V6 is saved the AI
-panel follows V6 and the V3 review is no longer on screen.
+The rail's named steps are reached from **All steps**.
+
+Timings from the 14 Dec rehearsals:
+- The review measured 35–38 s live on 13 Dec. Here it starts at 0:14 and runs on the server while the chapan is made,
+  so it is ready by 0:46.
+- "Create 3D garment" reaches the studio in about 4 s on a production build (3.6 s for the URBAN HERITAGE jacket).
+- Read the AI result before saving V6, because after the save the AI panel follows V6.
+
+The created chapan isn't reviewed in this slot; it shows that the garment is made from decisions. The approval in
+this slot is on the overshirt, as before.
 
 If the AI run is slow, skip waiting and come back to it after the approval; never fill the gap with made-up AI
 output. If the quota is exhausted, the AI panel says so with the reset time: read that line, then go on.

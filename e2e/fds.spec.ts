@@ -22,16 +22,50 @@ import { needs } from "./support/features";
 import { ORIGIN_HEADERS, requiresMutations } from "./support/env";
 import { apiAs, json, signInContext } from "./support/api";
 import { installRenderProbe } from "./support/render-probe";
+import { FRESH, apiFor, inviteAndAccept, signUp, type FreshUser } from "./support/fresh";
 
 const DESIGNER = DEMO.designer.replace(/^u-/, "");
 const AD = DEMO.artDirector.replace(/^u-/, "");
 const PROJECT = DEMO.project;
 
+/** Who and where (QA_FRESH=1: a new designer + art director and their own project; never story data). */
+const ctx = {
+  handle: DESIGNER,
+  project: PROJECT as string,
+  projectTitle: /Concrete & Clay/,
+  directorId: DEMO.artDirector as string,
+  designer: null as FreshUser | null,
+  director: null as FreshUser | null,
+};
+const asDesigner = () => (ctx.designer ? apiFor(ctx.designer) : apiAs(DESIGNER));
+const asDirector = () => (ctx.director ? apiFor(ctx.director) : apiAs(AD));
+async function signInUi(context: import("@playwright/test").BrowserContext) {
+  if (!ctx.designer) return signInContext(context, DESIGNER);
+  const res = await context.request.post("/api/auth/signin", { data: { email: ctx.designer.email, password: ctx.designer.password }, headers: ORIGIN_HEADERS });
+  expect(res.ok(), `sign in ${ctx.designer.handle}`).toBe(true);
+}
+/** The live demo uses the real AI (quota); QA's server uses the labelled test double. */
+const LIVE_AI_SKIP = process.env.QA_ALLOW_LIVE_DEMO === "1" && !process.env.QA_LIVE_AI;
+
+test.beforeAll(async () => {
+  if (!FRESH || ctx.designer) return;
+  ctx.designer = await signUp("designer", "fds designer");
+  ctx.director = await signUp("art_director", "fds director");
+  const api = await apiFor(ctx.designer);
+  const title = `QA FDS project ${Date.now().toString(36)}`;
+  const res = await api.post("/api/projects", { data: { title, description: "", visibility: "private", myRoles: ["designer"] } });
+  expect(res.status(), await res.text()).toBe(201);
+  const project = (await res.json()) as { id: string };
+  await api.dispose();
+  await inviteAndAccept(ctx.designer, ctx.director, project.id);
+  Object.assign(ctx, { handle: ctx.designer.handle, project: project.id, projectTitle: new RegExp(title), directorId: ctx.director.id });
+});
+
 /** A look by region name (fabric ids from public/library/catalog.json). */
 const LOOK = { parts: { body: { material: "linen", color: "#a5533b" }, collar: { material: "cotton-poplin", color: "#ece6da" } }, accessories: [] };
 
 async function createFromSpec(api: APIRequestContext, title: string, spec: GarmentSpec, look: object = LOOK) {
-  const res = await api.post(`/api/projects/${PROJECT}/garments`, { data: { title, spec, look }, headers: ORIGIN_HEADERS });
+  const res = await api.post(`/api/projects/${ctx.project}/garments`, { data: { title, spec, look }, headers: ORIGIN_HEADERS });
   return { res, body: res.ok() ? ((await res.json()) as CreatedGarmentDesign) : null };
 }
 
@@ -46,7 +80,7 @@ test.describe("FDS · API (fdsApi)", () => {
   });
 
   test("(a) a spec becomes a piece whose V1 holds exactly that spec, a generated base and the look per region", async () => {
-    const api = await apiAs(DESIGNER);
+    const api = await asDesigner();
     const spec = presetFor("shirt");
     expect(garmentIssues(spec), "the preset is compatible").toEqual([]);
     const { res, body } = await createFromSpec(api, `QA FDS shirt ${Date.now().toString(36)}`, spec);
@@ -64,13 +98,13 @@ test.describe("FDS · API (fdsApi)", () => {
     }
     const versions = await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`));
     expect(versions, "exactly V1").toHaveLength(1);
-    expect(versions[0].author.handle).toBe(DESIGNER);
+    expect(versions[0].author.handle).toBe(ctx.handle);
     await api.dispose();
   });
 
   test("(e) incompatible choices are refused with the reason, and nothing is created", async () => {
-    const api = await apiAs(DESIGNER);
-    const before = (await json<unknown[]>(await api.get(`/api/projects/${PROJECT}/designs`))).length;
+    const api = await asDesigner();
+    const before = (await json<unknown[]>(await api.get(`/api/projects/${ctx.project}/designs`))).length;
     // a cuff on a sleeveless garment
     const spec: GarmentSpec = { ...presetFor("shirt"), sleeve: { ...presetFor("shirt").sleeve, length: 0, cuff: "band" } };
     const expected = garmentIssues(spec).map((i) => i.code);
@@ -80,18 +114,18 @@ test.describe("FDS · API (fdsApi)", () => {
     const err = (await res.json()) as { error: { code: string; details?: { issues?: { code: string }[] } } };
     expect(err.error.code).toBe("garment_incompatible");
     expect((err.error.details?.issues ?? []).map((i) => i.code)).toEqual(expect.arrayContaining(expected));
-    expect((await json<unknown[]>(await api.get(`/api/projects/${PROJECT}/designs`))).length, "nothing was created").toBe(before);
+    expect((await json<unknown[]>(await api.get(`/api/projects/${ctx.project}/designs`))).length, "nothing was created").toBe(before);
     await api.dispose();
   });
 
   test("(b) a changed spec builds a new base (reused for the same spec); V2 carries the look by region; V1 restores", async () => {
-    const api = await apiAs(DESIGNER);
+    const api = await asDesigner();
     const spec = presetFor("shirt");
     const { body } = await createFromSpec(api, `QA FDS edit ${Date.now().toString(36)}`, spec);
     const created = body!;
     const shorter: GarmentSpec = { ...spec, sleeve: { ...spec.sleeve, length: Math.max(20, spec.sleeve.length - 25) } };
     expect(garmentIssues(shorter)).toEqual([]);
-    const build = async () => json<GarmentAssetDTO>(await api.post(`/api/projects/${PROJECT}/garment-assets`, { data: { spec: shorter }, headers: ORIGIN_HEADERS }));
+    const build = async () => json<GarmentAssetDTO>(await api.post(`/api/projects/${ctx.project}/garment-assets`, { data: { spec: shorter }, headers: ORIGIN_HEADERS }));
     const a1 = await build();
     const a2 = await build();
     expect(a2.asset.id, "the same spec in the same project reuses its base").toBe(a1.asset.id);
@@ -129,15 +163,15 @@ test.describe("FDS · review and evidence on a created garment (fdsApi)", () => 
   });
 
   test("(f) a created garment is reviewed, approved and becomes the designer's evidence", async () => {
-    const designer = await apiAs(DESIGNER);
+    const designer = await asDesigner();
     const title = `QA FDS reviewed ${Date.now().toString(36)}`;
     const { body } = await createFromSpec(designer, title, presetFor("jacket"));
     const created = body!;
     const review = await json<{ id: string; criteria: { id: string }[] }>(
-      await designer.post(`/api/designs/${created.designId}/reviews`, { data: { versionId: created.versionId, title, message: "", reviewerIds: [DEMO.artDirector] }, headers: ORIGIN_HEADERS }),
+      await designer.post(`/api/designs/${created.designId}/reviews`, { data: { versionId: created.versionId, title, message: "", reviewerIds: [ctx.directorId] }, headers: ORIGIN_HEADERS }),
       201,
     );
-    const director = await apiAs(AD);
+    const director = await asDirector();
     const summary = `Approved (run ${Math.random().toString(36).slice(2, 8)}): the jacket's proportions work.`;
     await json(
       await director.post(`/api/reviews/${review.id}/decisions`, {
@@ -148,8 +182,8 @@ test.describe("FDS · review and evidence on a created garment (fdsApi)", () => 
     );
     const read = await json<{ review: { status: string }; evidence: { user: { handle: string }; kind: string; version?: { id: string } }[] }>(await director.get(`/api/reviews/${review.id}`));
     expect(read.review.status).toBe("approved");
-    expect(read.evidence.some((e) => e.user.handle === DESIGNER && e.kind === "approved_version" && e.version?.id === created.versionId), "credited designer gets evidence for V1").toBe(true);
-    const folio = await json<{ evidence: { statement?: string }[] }>(await designer.get(`/api/users/${DESIGNER}/folio`));
+    expect(read.evidence.some((e) => e.user.handle === ctx.handle && e.kind === "approved_version" && e.version?.id === created.versionId), "credited designer gets evidence for V1").toBe(true);
+    const folio = await json<{ evidence: { statement?: string }[] }>(await designer.get(`/api/users/${ctx.handle}/folio`));
     expect(folio.evidence.some((e) => (e.statement ?? "").includes(summary.slice(0, 24))), "the approval is on the Folio").toBe(true);
     await designer.dispose();
     await director.dispose();
@@ -204,9 +238,9 @@ test.describe("FDS · Create a design (fdsCreate)", () => {
 
   for (const device of ["desktop", "phone"] as const) {
     test(`(a) /create → a shirt designed by region opens in the studio as exactly that garment (${device})${device === "phone" ? " @mobile" : ""}`, async ({ page, context }) => {
-      await signInContext(context, DESIGNER);
+      await signInUi(context);
       const t0 = Date.now();
-      await page.goto(`/create?project=${PROJECT}`);
+      await page.goto(`/create?project=${ctx.project}`);
       await toDesignStage(page, /^Shirt\b/);
       // Shape: short sleeves
       await tap(page, part(page, "Sleeves"));
@@ -219,13 +253,13 @@ test.describe("FDS · Create a design (fdsCreate)", () => {
       await tap(page, page.getByRole("button", { name: "Next: Save", exact: true }));
       const name = `QA FDS ${device} ${Date.now().toString(36)}`;
       await page.getByRole("textbox", { name: "Name" }).fill(name);
-      await expect(page.getByRole("button", { name: /Project$/ }), "the project from the link is chosen").toContainText("Concrete & Clay");
+      await expect(page.getByRole("button", { name: /Project$/ }), "the project from the link is chosen").toContainText(ctx.projectTitle);
       await tap(page, page.getByRole("button", { name: "Create 3D garment", exact: true }));
       await page.waitForURL(/\/atelier\//, { timeout: 90_000 });
       await viewportReady(page);
       const ms = Date.now() - t0;
       const designId = /\/atelier\/([^/?#]+)/.exec(page.url())![1];
-      const api = await apiAs(DESIGNER);
+      const api = await asDesigner();
       const versions = await json<VersionSummary[]>(await api.get(`/api/designs/${designId}/versions`));
       expect(versions, "exactly V1").toHaveLength(1);
       const v1 = await versionDetail(api, versions[0].id);
@@ -239,7 +273,7 @@ test.describe("FDS · Create a design (fdsCreate)", () => {
   }
 
   test("(e) an incompatible choice is disabled with its reason", async ({ page, context }) => {
-    await signInContext(context, DESIGNER);
+    await signInUi(context);
     await page.goto("/create");
     await toDesignStage(page, /^Shirt\b/);
     await tap(page, part(page, "Sleeves"));
@@ -263,7 +297,8 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   test.beforeEach(() => needs("fdsCreate", "fdsAiProposal", "ai"));
 
   test("a described garment comes back as a labelled proposal; Preview changes nothing saved; Keep applies it", async ({ page, context }) => {
-    await signInContext(context, DESIGNER);
+    test.skip(LIVE_AI_SKIP, "AI quota: the live demo uses the real AI (out of quota until ~03:20); QA_LIVE_AI=1 to run");
+    await signInUi(context);
     await page.goto("/create");
     await page.waitForLoadState("networkidle");
     const describe = page.getByRole("region", { name: "Describe your garment" });
@@ -282,8 +317,9 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   });
 
   test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context, pageErrors }) => {
+    test.skip(LIVE_AI_SKIP, "AI quota: the live demo uses the real AI (out of quota until ~03:20); QA_LIVE_AI=1 to run");
     pageErrors.allow(/status of 4\d\d/); // the refused picture is a 4xx by design
-    await signInContext(context, DESIGNER);
+    await signInUi(context);
     await page.goto("/create");
     await page.waitForLoadState("networkidle");
     const describe = page.getByRole("region", { name: "Describe your garment" });
@@ -302,7 +338,7 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
 
   test("POST /api/ai/references stores the viewer's picture and refuses anything else", async () => {
     requiresMutations();
-    const api = await apiAs(DESIGNER);
+    const api = await asDesigner();
     const png = await sharp({ create: { width: 32, height: 48, channels: 3, background: "#253455" } }).png().toBuffer();
     const ok = await api.post("/api/ai/references", { data: png, headers: { ...ORIGIN_HEADERS, "content-type": "image/png" } });
     expect(ok.status(), await ok.text()).toBe(201);
@@ -337,12 +373,12 @@ test.describe("FDS · Edit design in the studio (fdsEdit)", () => {
   });
 
   test("(b) the Design tab → Apply → V2 with the changed spec; reload keeps it; compare names it; restore V1", async ({ page, context }) => {
-    const api = await apiAs(DESIGNER);
+    const api = await asDesigner();
     const { body } = await createFromSpec(api, `QA FDS studio ${Date.now().toString(36)}`, presetFor("shirt"));
     const created = body!;
     const v1 = await versionDetail(api, created.versionId);
-    await signInContext(context, DESIGNER);
-    await page.goto(`/projects/${PROJECT}/atelier/${created.designId}`);
+    await signInUi(context);
+    await page.goto(`/projects/${ctx.project}/atelier/${created.designId}`);
     await viewportReady(page);
     // the studio's design editor: the "Design" tab (desktop left panel) or the "Design" sheet (phone bottom bar)
     const designTab = page.getByRole("tab", { name: "Design", exact: true });
@@ -390,7 +426,7 @@ test.describe("FDS · the Create menu (fdsMenu)", () => {
   test.beforeEach(() => needs("fdsMenu"));
 
   test("(c)(d) Create offers Create a design, Use a template and Import 3D, and each leads somewhere real", async ({ page, context }) => {
-    await signInContext(context, DESIGNER);
+    await signInUi(context);
     await page.goto("/studio");
     const open = async () => {
       await page.getByRole("button", { name: /^Create$/ }).first().click();
@@ -408,7 +444,7 @@ test.describe("FDS · the Create menu (fdsMenu)", () => {
     await page.getByRole("menuitem", { name: /^Import 3D/ }).click();
     const picker = page.getByRole("dialog", { name: "Import 3D" });
     await expect(picker).toBeVisible();
-    await picker.getByRole("button", { name: /Concrete & Clay/ }).or(picker.getByRole("link", { name: /Concrete & Clay/ })).or(picker.getByRole("radio", { name: /Concrete & Clay/ })).first().click();
+    await picker.getByRole("button", { name: ctx.projectTitle }).or(picker.getByRole("link", { name: ctx.projectTitle })).or(picker.getByRole("radio", { name: ctx.projectTitle })).first().click();
     await expect(page).toHaveURL(/\/projects\/[^/?]+\?(.*&)?upload=1/, { timeout: 30_000 });
     await expect(page.getByRole("dialog", { name: "Upload your own 3D garment" })).toBeVisible();
   });
@@ -421,15 +457,15 @@ test.describe("FDS · performance (fdsPerf)", () => {
   });
 
   test("(g) a generated garment: load time, orbit FPS on a phone and JS heap @mobile", async ({ page, context }) => {
-    const api = await apiAs(DESIGNER);
+    const api = await asDesigner();
     const started = Date.now();
     const { body } = await createFromSpec(api, `QA FDS perf ${Date.now().toString(36)}`, presetFor("coat"), { parts: { body: LOOK.parts.body }, accessories: [] });
     const createMs = Date.now() - started;
     await api.dispose();
     await installRenderProbe(page);
-    await signInContext(context, DESIGNER);
+    await signInUi(context);
     const t0 = Date.now();
-    await page.goto(`/projects/${PROJECT}/atelier/${body!.designId}`);
+    await page.goto(`/projects/${ctx.project}/atelier/${body!.designId}`);
     const viewport = await viewportReady(page);
     const readyMs = Date.now() - t0;
     const box = (await viewport.locator("canvas").boundingBox())!;

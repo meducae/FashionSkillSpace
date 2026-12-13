@@ -3,13 +3,16 @@
  * Mobile studio · Versions sheet: the piece's history as pictures, newest first. Each version shows its preview,
  * number, who saved it and when, its note and its review state. Tap to look at it (read-only); its menu restores it,
  * tries an alternative from it or asks for a review. The main design and alternatives switch at the top.
+ * "Compare versions" picks two (taps select instead of opening), then the sheet shows the same comparison as the
+ * desktop: the split on the stage above, and what changed, who and why in the sheet.
  */
 import { useNow, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { VersionSummary } from "@/contracts/domain";
-import { Avatar, EmptyState, IconButton, Menu, MenuItem, MenuTrigger, StatusTag, ToggleButton, ToggleButtonGroup } from "@/ui";
+import { Avatar, Button, EmptyState, IconButton, Menu, MenuItem, MenuTrigger, StatusTag, ToggleButton, ToggleButtonGroup } from "@/ui";
 import { cx } from "@/ui/cx";
 import { PreviewImage } from "@/features/project/components/PreviewImage";
+import { ComparePanel } from "../panels/ComparePanel";
 import { shallowEqual, useStore } from "../state/store";
 import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
@@ -57,9 +60,16 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
   const router = useRouter();
   const dates = useDates();
   const { boot, store, actions, caps } = useWorkspace();
-  const { isBase, isViewing, viewingAny, dirty } = useStore(
+  const { isBase, isViewing, viewingAny, dirty, picked, picking } = useStore(
     store,
-    (s) => ({ isBase: s.base?.id === version.id, isViewing: s.viewing?.id === version.id, viewingAny: !!s.viewing, dirty: isDirty(s) }),
+    (s) => ({
+      isBase: s.base?.id === version.id,
+      isViewing: s.viewing?.id === version.id,
+      viewingAny: !!s.viewing,
+      dirty: isDirty(s),
+      picked: s.picks.includes(version.id),
+      picking: s.picking || s.picks.length > 0,
+    }),
     shallowEqual,
   );
   const reviews = boot.reviews.filter((r) => r.version.id === version.id);
@@ -78,8 +88,10 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
       <button
         type="button"
         aria-current={current || isViewing ? "true" : undefined}
+        aria-pressed={picking ? picked : undefined}
         aria-label={t("timeline.cardLabel", { number: version.number, name: version.author.name, date: dates.dateTime(version.createdAt) })}
         onClick={() => {
+          if (picking) return actions.togglePick(version.id);
           if (current || isViewing) actions.backToWorking();
           else void actions.viewVersion(version.id);
           actions.setSheet("versions", 0);
@@ -88,6 +100,17 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
       >
         <span className="relative size-16 shrink-0 overflow-hidden rounded-media">
           {url ? <PreviewImage key={url} src={url} fallback={fallback} /> : fallback}
+          {picking && (
+            <span
+              aria-hidden
+              className={cx(
+                "absolute top-1 left-1 flex size-6 items-center justify-center rounded-pill border",
+                picked ? "border-selection bg-selection text-ink-inverse" : "border-line-strong bg-surface/90",
+              )}
+            >
+              {picked && <WsIcon name="check" size={16} />}
+            </span>
+          )}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -116,6 +139,11 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
           placement="bottom end"
           onAction={(key) => {
             if (key === "open") return void actions.viewVersion(version.id);
+            if (key === "pick") return actions.togglePick(version.id);
+            if (key === "compareWorking") {
+              void actions.startCompare(version.id, "working");
+              return actions.setSheet("versions", 0);
+            }
             if (key === "restore") return actions.openDialog({ kind: "restore", versionId: version.id });
             if (key === "alternative") return actions.openDialog({ kind: "alternative", fromVersionId: version.id });
             if (key === "signoff") return actions.openDialog({ kind: "signoff", versionId: version.id });
@@ -123,6 +151,8 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
           }}
         >
           <MenuItem id="open">{t("timeline.open")}</MenuItem>
+          <MenuItem id="pick">{picked ? t("timeline.unpick") : t("timeline.pick")}</MenuItem>
+          {dirty ? <MenuItem id="compareWorking">{t("timeline.compareWorking")}</MenuItem> : null}
           {caps.has("design.version") && !isBase && version.alternativeId === store.get().alternativeId ? (
             <MenuItem id="restore">{t("timeline.restore")}</MenuItem>
           ) : null}
@@ -135,15 +165,63 @@ function VersionRow({ version, now }: { version: VersionSummary; now: Date }) {
   );
 }
 
+/** "Compare versions", then (while picking) what to do next, the Compare action and a way out. */
+function ComparePicker() {
+  const t = useTranslations("workspace");
+  const { store, actions } = useWorkspace();
+  const { picks, picking } = useStore(store, (s) => ({ picks: s.picks.length, picking: s.picking || s.picks.length > 0 }), shallowEqual);
+  if (!picking) {
+    return (
+      <div className="flex shrink-0 pb-3">
+        <Button variant="secondary" size="md" icon={<WsIcon name="compare" />} onPress={() => actions.startPicking()}>
+          {t("tools.compare")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2 pb-3">
+      <span aria-live="polite" className="min-w-0 flex-1 text-ui-sm text-ink-2">
+        {picks === 0 ? t("timeline.pickTwo") : t("timeline.picked", { count: picks })}
+      </span>
+      <Button
+        variant="primary"
+        size="md"
+        icon={<WsIcon name="compare" />}
+        isDisabled={picks !== 2}
+        onPress={() => {
+          void actions.startCompare();
+          actions.setSheet("versions", 0); // the split on the stage stays in view above the sheet
+        }}
+      >
+        {t("timeline.compare")}
+      </Button>
+      <Button variant="quiet" size="md" onPress={() => actions.clearPicks()}>
+        {t("common.cancel")}
+      </Button>
+    </div>
+  );
+}
+
 export function MobileVersions() {
   const t = useTranslations("workspace");
   const { boot, store, caps } = useWorkspace();
   const alternativeId = useStore(store, (s) => s.alternativeId);
+  const comparing = useStore(store, (s) => s.compare !== null);
   const now = useNow({ updateInterval: 60_000 });
   const versions = boot.versions.filter((v) => v.alternativeId === alternativeId).sort((a, b) => b.number - a.number);
+  if (comparing) {
+    // The desktop's comparison panel: what changed in words, who changed it and why; "Close comparison" returns here.
+    return (
+      <div className="-mx-3 flex min-h-0 flex-col pb-4">
+        <ComparePanel />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col pb-4">
       <Alternatives />
+      {versions.length >= 2 && <ComparePicker />}
       {versions.length === 0 ? (
         <EmptyState size="compact" title={caps.has("design.version") ? t("timeline.emptyEditor") : t("timeline.empty")} />
       ) : (
