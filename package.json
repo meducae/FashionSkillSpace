@@ -18,7 +18,8 @@
     "qa": "tsx scripts/qa-static.ts",
     "qa:i18n": "tsx scripts/qa-i18n.ts",
     "qa:scan": "tsx scripts/qa-scan.ts",
-    "qa:contrast": "tsx scripts/qa-contrast.ts"
+    "qa:contrast": "tsx scripts/qa-contrast.ts",
+    "qa:story": "tsx scripts/qa-story-check.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

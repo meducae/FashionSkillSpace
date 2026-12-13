@@ -80,6 +80,12 @@ Every e2e page is watched for uncaught exceptions, hydration errors, `console.er
 | Rehearsal story | `e2e/rehearsal.spec.ts` | active when product's story is seeded (default catalog profile or `QA_SEED=product-fixture`) (8) | product's demo-critical checks on the rehearsal seed: studio → main piece with the open collar note; colour change → sign-off → approval → evidence for the designer (colour direction…) and the model (fit assessment); Folio band Emerging → Proficient after refresh; redacted for another house's talent lead; self-review refused |
 | Core demo flow | `e2e/demo-flow.spec.ts` | active (8) |  brand publishes a brief → AI plan → designer edits a garment in the atelier → saves a version → AI review → art director approves → evidence on the Folio → brand finds the designer |
 | States and recovery | `e2e/states.spec.ts` | active (4) | failing draft save → "Draft not saved" → Retry recovers; offline edit → offline notice → syncs on reconnect; recent history browses offline; empty project shows its first action |
+| Reduced motion | `e2e/motion.spec.ts` | active (5) | with `prefers-reduced-motion`: no running animations, no change once loaded or after a scroll on landing/Discover/Folio/Studio; the landing's 3D garment stays still (B17) |
+| Security headers and secrets | `e2e/security.spec.ts` | active (5; bundle scan needs `QA_SERVER=prod`) | security headers + CSP directives on pages and API, no X-Powered-By; session cookie HttpOnly/SameSite/Secure; personal API never publicly cached; no stack traces in errors; production JS free of secrets, server modules, env names and local paths; no source maps (B18) |
+| Russian and Uzbek on phones | `e2e/locale-layout.spec.ts` | active (4) | ru/uz × 360/390 over 14 public and signed-in pages: no sideways scroll, no English UI chrome left (B16, QA-042) |
+| 3D colour calibration | `e2e/calibration.spec.ts` | dev only (4) | reference swatch ΔE00 per lighting preset within design-system §11 budgets |
+| Update garment file | `e2e/garment-file.spec.ts` | active (3, serial) | unsaved-changes guard; non-glTF refused with nothing created; a new file becomes a verified chained version with the part-match summary; flagged notes re-pin on the garment (§16 C10) |
+| Click-through audit | `e2e/clickthrough.spec.ts` | on demand: `QA_AUDIT=1` (12) | every visible control on 12 demo-path pages × personas produces an effect (navigation, request, dialog, focus move, DOM/ARIA change or WebGL draw); already-selected and destructive controls are listed, not clicked (B1) |
 
 ## Review of changes (each pass)
 
@@ -104,3 +110,9 @@ error, renderer recorded), note pins sit on the cloth, and there are 0 WebGL dra
 #7A2E2A front-on in each lighting preset via `/internal/3d-lab?fixture=swatch&action=swatch&view=front&env=<preset>`. It
 reads the lab's `ATELIER calibration` console line and enforces identity's §11 budgets: atelier and studio ΔE00 ≤ 5,
 daylight and evening ≤ 10. Baseline 13 Dec on the Metal GPU: atelier 1.583, studio 3.933, daylight 3.45, evening 9.397.
+
+### Demo story guard (13 Dec)
+`npx tsx scripts/qa-story-check.ts [--target <dataDir>]` (default `.data/shared`; also a step of `scripts/qa-static.ts`,
+`QA_STORY_TARGET` to repoint). It fingerprints the target against a reference freshly seeded from the current code and opens both
+databases read-only. Exit 1 on drift, listing every non-seed row added since seeding with who and when, and every seeded
+row missing. Run it before the preview render and before any live-demo update.

@@ -55,7 +55,8 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-038 | S3 | atelier-uipub | verified | Phone: Discover tabs and Briefs role filters are clipped at the edge ("H…", "Stylis…") with no cue that the row scrolls |
 | QA-039 | S3 | atelier-components | verified | `src/ui/kbd.tsx:55` uses an arbitrary radius `rounded-[0.45em]`, the only raw radius in src (new scan rule ui/raw-radius) |
 | QA-040 | S2 (was S1) | codex-engine + uiws | verified | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
-| QA-041 | S3 | lead (`next.config.ts`) | open | No Content-Security-Policy header; a minimal policy costs nothing and hardens injection and framing |
+| QA-041 | S3 | lead (`next.config.ts`) | verified | No Content-Security-Policy header; a minimal policy costs nothing and hardens injection and framing |
+| QA-042 | S2 | atelier-uipub | verified | Display headings overflow on phones in ru/uz: /studio/talent and /studio/briefs/new scroll sideways (ru +88 px at 360) |
 
 ---
 
@@ -657,3 +658,26 @@ Every finding QA-001 to QA-040 is now verified or fixed. None is open.
 - **Related note (not a defect):** session cookies are `Secure` in production (`src/server/auth/sessions.ts`), so
   `next start` must be reached on `localhost`/`127.0.0.1` or over https. Over a plain-http LAN address, browsers drop the
   cookie and sign-in silently fails.
+
+### QA-042 · S2 · atelier-uipub · verified — long ru/uz words overflow display headings on phones
+- **Repro (shared :3006, cookie `ATELIER_LOCALE`):**
+
+  | Page | ru 360 | ru 390 | uz 360 | uz 390 |
+  |---|---|---|---|---|
+  | `/studio/talent` | +88 px | +58 px | +25 px | 0 |
+  | `/studio/briefs/new` | +67 px | +37 px | +25 px | 0 |
+
+  English is fine. The cause is the `h1.font-display.text-display-lg` heading: "Находите людей по подтверждённым работам."
+  The single word "подтверждённым" at display size is wider than the 358 px column, and without hyphenation it can't break.
+  Same class on `/credits`, no overflow there today.
+- **Fix:** on display headings, `hyphens: auto` (the document `lang` is set per locale) plus `overflow-wrap: anywhere` as a
+  last resort, or a smaller display step below `sm` for these two pages. Check the result with
+  `.sessions/qa/overflow-sweep.mts` (ru/uz × 360/390 over the studio and public pages).
+- The locale pass otherwise holds: no English UI words on any ru/uz page; the rest of the overflow sweep is 0 at 360 and 390.
+
+**QA-041 verified 13 Dec:** production build sends `Content-Security-Policy: base-uri 'self'; object-src 'none';
+frame-ancestors 'self'; form-action 'self'` (asserted in `security.spec.ts`). Forms, AI composer, 3D asset loading, demo
+flow, new piece and submission all pass under it on the production build (37/37).
+
+**QA-042 verified 13 Dec:** `e2e/locale-layout.spec.ts` (new, permanent) checks ru and uz at 360 and 390 over 14 public and
+signed-in pages: no page scrolls sideways and no English UI chrome is left (4/4).

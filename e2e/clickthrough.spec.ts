@@ -10,6 +10,7 @@ import { DEMO } from "../src/seed/content";
 import { test, expect } from "./support/test";
 import { requiresMutations } from "./support/env";
 import { signInContext } from "./support/api";
+import { installRenderProbe } from "./support/render-probe";
 
 const h = (id: string) => id.replace(/^u-/, "");
 const SELECTOR =
@@ -31,7 +32,7 @@ const PAGES: { name: string; path: string; as: string | null }[] = [
   { name: "brief writer", path: "/studio/briefs/new", as: h(DEMO.talentLead) },
 ];
 
-type Control = { index: number; label: string };
+type Control = { index: number; label: string; selected: boolean };
 
 async function listControls(page: Page): Promise<Control[]> {
   return page.evaluate((sel) => {
@@ -47,6 +48,7 @@ async function listControls(page: Page): Promise<Control[]> {
       })
       .map(({ el, index }) => ({
         index,
+        selected: ["aria-selected", "aria-checked", "aria-pressed"].some((a) => el.getAttribute(a) === "true") || el.hasAttribute("data-selected") || el.getAttribute("aria-current") === "page" || (el.querySelector("input") as HTMLInputElement | null)?.checked === true,
         label: `${el.getAttribute("role") ?? el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 50)}"`,
       }));
   }, SELECTOR);
@@ -65,9 +67,15 @@ async function arm(page: Page) {
       }
     });
     w.__qaObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    (window as unknown as { __qaDrawsAtArm: number }).__qaDrawsAtArm = (window as unknown as { __qaDraws?: number }).__qaDraws ?? 0;
   });
 }
-const effects = (page: Page) => page.evaluate(() => (window as unknown as { __qaEffects: number }).__qaEffects);
+/** DOM/ARIA mutations, plus WebGL draws (a 3D-only effect) since arming. */
+const effects = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __qaEffects: number; __qaDraws?: number; __qaDrawsAtArm: number };
+    return w.__qaEffects + ((w.__qaDraws ?? 0) - w.__qaDrawsAtArm);
+  });
 
 test.describe("click-through audit (B1)", () => {
   test.skip(!process.env.QA_AUDIT, "on demand: QA_AUDIT=1");
@@ -79,6 +87,7 @@ test.describe("click-through audit (B1)", () => {
       // Clicking through can legitimately hit 4xx (e.g. a guarded action); 5xx and uncaught errors still fail the test.
       pageErrors.allow(/status of 4\d\d/);
       if (p.as) await signInContext(context, p.as);
+      await installRenderProbe(page); // WebGL draw calls count as an effect (3D-only controls)
       await page.goto(p.path);
       await page.waitForLoadState("networkidle");
       const controls = await listControls(page);
@@ -89,9 +98,14 @@ test.describe("click-through audit (B1)", () => {
 
       const dead: string[] = [];
       const skipped: string[] = [];
+      const selected: string[] = [];
       for (const c of controls) {
-        if (DESTRUCTIVE.test(c.label)) {
+        if (!c.label.startsWith('a "') && DESTRUCTIVE.test(c.label)) {
           skipped.push(c.label);
+          continue;
+        }
+        if (c.selected) {
+          selected.push(c.label); // clicking the current tab/tool/preset is rightly a no-op
           continue;
         }
         await page.goto(p.path);
@@ -110,16 +124,27 @@ test.describe("click-through audit (B1)", () => {
         });
         const before = page.url();
         await arm(page);
-        await target.click({ timeout: 5_000 }).catch(() => target.click({ force: true, timeout: 5_000 }).catch(() => {}));
+        const samePage = await target.evaluate((el) => (el.getAttribute("href") ?? "").startsWith("#")).catch(() => false);
+        if (samePage) {
+          // skip links are visually hidden until focused: users reach them with Tab and Enter
+          await target.focus();
+          await page.keyboard.press("Enter");
+        } else {
+          await target.click({ timeout: 5_000 }).catch(() => target.click({ force: true, timeout: 5_000 }).catch(() => {}));
+        }
         await page.waitForTimeout(1200);
         const navigated = page.url() !== before;
-        const changed = navigated ? 1 : await effects(page).catch(() => 1);
+        // focus moved elsewhere (skip links, "jump to" controls)
+        const focusMoved = navigated
+          ? false
+          : await target.evaluate((el) => document.activeElement !== null && document.activeElement !== document.body && document.activeElement !== el && !el.contains(document.activeElement)).catch(() => false);
+        const changed = navigated || focusMoved ? 1 : await effects(page).catch(() => 1);
         page.off("request", onRequest);
         if (!navigated && !dialog && requests === 0 && changed === 0) dead.push(c.label);
       }
       test.info().annotations.push({
         type: "click-through",
-        description: `${controls.length} controls; ${controls.length - skipped.length} clicked; ${skipped.length} destructive not clicked; background mutations ${noise}; dead: ${dead.length ? dead.join(" · ") : "none"}`,
+        description: `${controls.length} controls; ${controls.length - skipped.length - selected.length} clicked; ${selected.length} already selected; ${skipped.length} destructive not clicked (${skipped.join(" · ") || "—"}); background mutations ${noise}; dead: ${dead.length ? dead.join(" · ") : "none"}`,
       });
       expect(dead, `controls on ${p.name} that do nothing`).toEqual([]);
     });

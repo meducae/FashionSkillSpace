@@ -180,7 +180,7 @@ export default async function CreditsPage() {
     <>
       <Frame className="pt-10 pb-6 lg:pt-14">
         <div className="mt-3 mb-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="font-display text-display-lg font-bold lg:col-span-7">{t("title")}</h1>
+          <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-7">{t("title")}</h1>
           <p className="max-w-[58ch] text-body-md text-ink-2 lg:col-span-5">{t("lede")}</p>
         </div>
 

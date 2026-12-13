@@ -45,7 +45,7 @@ export default async function StartProjectPage({ params }: PageProps<"/briefs/[b
             {b.brand.name} · {b.title}
           </Link>
         </p>
-        <h1 className="mt-4 max-w-[18ch] font-display text-display-lg font-bold">{t("title")}</h1>
+        <h1 className="mt-4 font-display text-display-md font-bold text-balance sm:text-display-lg">{t("title")}</h1>
         <div className="mt-12">
           {b.status === "open" ? (
             <StartProject brief={b} viewerId={viewer.id} />

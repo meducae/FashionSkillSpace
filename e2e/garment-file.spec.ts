@@ -82,7 +82,8 @@ test("with unsaved changes, the dialog asks to save first", async ({ page, conte
   await expect(dialog.getByRole("button", { name: "Update garment file", exact: true })).toHaveCount(0);
 });
 
-test("a file that is not glTF is refused and nothing changes", async ({ page, context }) => {
+test("a file that is not glTF is refused and nothing changes", async ({ page, context, pageErrors }) => {
+  pageErrors.allow(/status of 4\d\d/); // the refusal is a 4xx by design
   await signInContext(context, owner);
   await discardDrafts();
   const before = (await versions()).length;

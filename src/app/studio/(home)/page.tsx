@@ -123,7 +123,7 @@ export default async function StudioPage() {
         <div className="flex items-center gap-5 lg:col-span-7">
           <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={72} className="text-display-xs" />
           <div className="min-w-0">
-            <h1 className="mt-1 font-display text-display-lg font-bold">{viewer.name}</h1>
+            <h1 className="mt-1 font-display text-display-md font-bold text-balance sm:text-display-lg">{viewer.name}</h1>
             <p className="mt-1 text-body-md text-ink-2">
               {roles.name(viewer.primaryRole)}
               {houseNames.length > 0 ? <span> · {t("header.house", { house: houseNames.join(", ") })}</span> : null}

@@ -183,6 +183,25 @@ function qaScript(name: string, script: string): StepResult {
   };
 }
 
+/* ---------------- demo story guard ---------------- */
+function storyCheck(): StepResult {
+  const target = process.env.QA_STORY_TARGET ?? ".data/shared";
+  if (!existsSync(path.join(ROOT, target, "db", "atelier.sqlite"))) {
+    return { name: "Demo story", command: "npx tsx scripts/qa-story-check.ts", ok: true, seconds: 0, summary: `skipped: no database at ${target}`, findings: [] };
+  }
+  const r = run("npx", ["tsx", "scripts/qa-story-check.ts", "--target", target]);
+  const lines = r.stdout.trim().split("\n");
+  const drift = lines.filter((l) => l.startsWith("  "));
+  return {
+    name: "Demo story",
+    command: `npx tsx scripts/qa-story-check.ts --target ${target}`,
+    ok: r.status === 0,
+    seconds: r.seconds,
+    summary: r.status === 0 ? `${target} matches a fresh seed` : `${drift.length} difference(s) on ${target}`,
+    findings: drift.map((d) => finding({ check: "story/drift", severity: "error", file: target, message: d.trim() })),
+  };
+}
+
 const steps: StepResult[] = [];
 const log = (s: StepResult) => console.log(`${s.ok ? "PASS" : "FAIL"}  ${s.name.padEnd(18)} ${s.summary}  (${s.seconds.toFixed(1)}s)`);
 for (const step of [
@@ -192,6 +211,7 @@ for (const step of [
   () => qaScript("i18n", "scripts/qa-i18n.ts"),
   () => qaScript("scan", "scripts/qa-scan.ts"),
   () => qaScript("contrast", "scripts/qa-contrast.ts"),
+  storyCheck,
 ]) {
   const s = step();
   steps.push(s);

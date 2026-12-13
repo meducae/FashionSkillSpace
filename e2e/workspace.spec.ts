@@ -301,6 +301,23 @@ test.describe("workspace", () => {
     test.info().annotations.push({ type: "context loss", description: path });
   });
 
+  test("clicking an older version in the timeline shows that version", async ({ page, context }) => {
+    needs("engine");
+    await signInContext(context, designer.user.handle);
+    await openWithEngine(page);
+    const timeline = page.getByRole("region", { name: "Version timeline" });
+    const cards = timeline.getByRole("button", { name: /^V\d+ by / });
+    const labels = await cards.evaluateAll((els) => els.map((e) => ({ name: e.getAttribute("aria-label") ?? "", pressed: e.getAttribute("aria-pressed") })));
+    const older = labels.filter((l) => l.pressed !== "true").map((l) => l.name);
+    test.skip(older.length === 0, "only one version on this design");
+    // every older version, one by one: each click must select that card
+    for (const name of older) {
+      const card = timeline.getByRole("button", { name, exact: true });
+      await card.click();
+      await expect(card, `${name.split(",")[0]} is shown`).toHaveAttribute("aria-pressed", "true");
+    }
+  });
+
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {
     needs("engine");
     await installRenderProbe(page);

@@ -22,7 +22,7 @@ export function StudioNav({ isBrandRep }: { isBrandRep: boolean }) {
   ];
   return (
     <nav aria-label={t("label")} className="border-b border-line">
-      <ul className={cx(frameClass, "flex min-w-max items-center gap-1 overflow-x-auto py-3")}>
+      <ul className={cx(frameClass, "flex flex-wrap items-center gap-1 py-3")}>
         {items.map((item) => (
           <li key={item.key}>
             <Link

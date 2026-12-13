@@ -31,7 +31,7 @@ export function StatusPage({
     <Frame className="grid min-h-[62dvh] grid-cols-1 content-center gap-10 py-20 lg:grid-cols-12">
       <div className="lg:col-span-8">
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 className="mt-6 max-w-[18ch] font-display text-display-lg text-balance font-bold">
+        <h1 className="mt-6 font-display text-display-md text-balance font-bold sm:text-display-lg">
           {title}
         </h1>
         <p className="mt-6 max-w-[52ch] text-body-md text-ink-2">{body}</p>
