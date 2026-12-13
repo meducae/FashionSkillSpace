@@ -1,0 +1,14 @@
+Pliant, modified for ATELIER 3D (13 Dec 2026): cap+i kerning class zeroed, U+02BB mapped to the turned-comma glyph, space/nbsp advance 0.250 em. OFL-1.1; original Copyright 2025 The Pliant Project Authors.
+
+This modified version is distributed under the SIL Open Font License, Version 1.1 (see OFL.txt in this folder).
+Pliant declares no Reserved Font Name, so the modified build keeps the family name.
+
+Modifications (all made with fontTools on the upstream variable fonts, roman and italic):
+1. GPOS PairPos lookup 0: the format-2 class containing only "i" added +90 units after capitals. Its 15 records are
+   zeroed, so N→i now spaces like N→l.
+2. cmap: U+02BB (MODIFIER LETTER TURNED COMMA, the Uzbek oʻ/gʻ mark) is mapped to the font's own quoteleft glyph.
+   The upstream uni02BB was drawn at 143 units tall against 245 for ‘ and read as a backtick at heading sizes.
+3. hmtx: U+0020 and U+00A0 advance widened from 0.150 em to 0.250 em, constant across the wght/wdth axes, because words
+   ran together at 24–40 px.
+The fonts are subset to Latin, Cyrillic (incl. Uzbek) and punctuation and shipped as WOFF2.
+Details: docs/research/typography-icons.md · decision D-identity-6.

@@ -72,10 +72,10 @@
   /* display — font-display, fluid between 390 px and 1920 px viewports */
   --text-display-xs: 1.5rem;
   --text-display-xs--line-height: 1.15;
-  --text-display-xs--letter-spacing: -0.01em;
+  --text-display-xs--letter-spacing: -0.005em;
   --text-display-sm: clamp(1.75rem, 1.47rem + 0.85vw, 2.25rem);
   --text-display-sm--line-height: 1.1;
-  --text-display-sm--letter-spacing: -0.015em;
+  --text-display-sm--letter-spacing: -0.01em;
   --text-display-md: clamp(2.25rem, 1.75rem + 2.05vw, 3.5rem);
   --text-display-md--line-height: 1.04;
   --text-display-md--letter-spacing: -0.02em;

@@ -104,13 +104,18 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
     waiting.flatMap((e) => (pendingByBrief.has(e.brief!.id) ? [[e.id, pendingByBrief.get(e.brief!.id)!] as const] : [])),
   );
 
+  // Visitors never see an empty "Selected work" (product): it shows when there is published work, or to its owner
+  // (with the empty state and how to publish). Its nav link goes with it.
+  const showWork = data.portfolio.length > 0 || isOwner;
+  const sections = showWork ? SECTIONS : SECTIONS.filter((s) => s !== "work");
+
   return (
     <>
       <FolioMasthead folio={data} standing={standing} isOwner={isOwner} />
       <nav aria-label={t("nav.label")} className="sticky top-14 z-30 border-b border-line bg-bg">
         <Frame className="overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] lg:[mask-image:none]">
           <ul className="flex min-w-max items-center gap-8 py-3">
-            {SECTIONS.map((s) => (
+            {sections.map((s) => (
               <li key={s}>
                 <a href={`#${s}`} className="rounded-control text-ui-md text-ink-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus">
                   {t(`nav.${s}`)}
@@ -121,8 +126,10 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
         </Frame>
       </nav>
       <Frame>
-        <SelectedWork items={data.portfolio} people={people} isOwner={isOwner} evidenceLabels={evidenceLabels} />
-        <div className="border-t border-line">
+        {showWork ? (
+          <SelectedWork items={data.portfolio} people={people} isOwner={isOwner} evidenceLabels={evidenceLabels} />
+        ) : null}
+        <div className={showWork ? "border-t border-line" : undefined}>
           <SkillBands skills={data.skills} handle={data.user.handle} activeSkill={activeSkill} />
         </div>
         <EvidenceLedger evidence={ledger} handle={data.user.handle} activeSkill={activeSkill} awaitingDecision={awaitingDecision} />

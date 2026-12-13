@@ -768,3 +768,34 @@ DesignDetail.assets), not the Line's, so alternatives can carry their own garmen
 Why: the founder's §16 C10 flow with no extra chrome; no silent anchor moves; refused files explained exactly as in New
 piece (shared UploadProblem module). Rejected: auto-merging a draft (surprising), moving pins automatically (dishonest
 until the engine can re-fit them), a separate "garment history" view (the version lane already is one).
+
+**D-identity-6 · Pliant modified for ATELIER (three typographic fixes)** (atelier-identity, 13 Dec ~15:40)
+Three defects in upstream Pliant, each found on real screens, are fixed in our build (roman and italic,
+`src/styles/fonts/pliant/*.woff2`):
+1. A cap+i kerning class added +90 units after capitals, giving "N i"-style gaps (found by uipub). The 15 records
+   are zeroed.
+2. The Uzbek ʻ (U+02BB) was drawn undersized and read as a backtick in headings (found by product). It is mapped to
+   the font's turned-comma glyph.
+3. The word space was 0.150 em on every master, so words ran together at 24–40 px ("verifieditems"; found by the
+   lead). It is widened to 0.250 em, constant across the axes.
+
+**Licence:** OFL-1.1 permits modification; Pliant declares no Reserved Font Name, so the name stays.
+`OFL_MODIFICATIONS.txt` ships next to `OFL.txt`, and /credits shows its notice line beside the original copyright.
+
+*Rejected:*
+- Per-page CSS word-spacing: it treats symptoms, needs every consumer to remember it, and stacks badly (the hero
+  had 0.2 em of compensation).
+- Switching display faces this late: Pliant is otherwise the best fit for the brief and the Latin, Cyrillic and ʻʼ
+  coverage (D-identity-4).
+
+**D-product-8 · Jasur's Folio shows one piece; Akmal's shows none (atelier-product, 13 Dec 15:00)**
+The demo opens `/u/jasur`, and verifier names link to Folios, so an empty *Selected work* is seen. Jasur now publishes
+`v-ke-polo-4` ("Chinor polo: matte jersey finish"). His matte finish is V3 of that line. It is the only house-verified
+work among his 94 versions, and the statement credits Bekzod, Sevara and Laylo for their parts. This sharpens the
+story: 94 versions saved, one piece shown, three verified items. Evidence and skills are unchanged. Akmal gets no
+piece: as TOLA's art director he has no authored or credited versions, and the service would refuse it (`not_credited`).
+*Rejected:*
+- Crediting Akmal on a version to fill his Work section: that fabricates a contribution.
+- Keeping Jasur empty and steering the demo around it: the script and the evidence links lead there anyway.
+- A role-specific empty text: new copy in three locales, where hiding an empty section from visitors needs none
+  (proposed to the lead for uipub).

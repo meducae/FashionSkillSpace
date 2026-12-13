@@ -154,3 +154,11 @@ reporting upstream to github.com/TheJonassss/Pliant.
 245 for ‘, so it reads like a backtick at heading sizes (product spotted it in "koʻylak"). Our build maps U+02BB to
 Pliant's own `quoteleft` glyph, a proper turned comma in the same design (`fix_pliant_okina.py`). ʼ U+02BC was
 already identical to ’ and is unchanged. Onest's ʻ was already a full turned comma.
+
+**Word-space fix (13 Dec).** Upstream Pliant ships a fixed 0.150 em word space on every master. That is about a quarter
+of an average lowercase letter, where Onest's is about half. At 24–40 px, words ran together ("verifieditems",
+"1house"; reported by the lead on the Folio stats line), and negative display tracking made it worse. Our build
+widens U+0020 and U+00A0 to **0.250 em**, constant across `wght`/`wdth` (`fix_pliant_space.py`; any gvar phantom
+deltas are removed). Verified with fontTools at 400/100, 700/100, 880/118 and 100/125. The fix lives in the font, so
+every Pliant use benefits and no per-page word-spacing is needed. Small display steps were also eased slightly:
+display-xs −0.005 em and display-sm −0.01 em.

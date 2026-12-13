@@ -88,6 +88,7 @@ Every e2e page is watched for uncaught exceptions, hydration errors, `console.er
 | Click-through audit | `e2e/clickthrough.spec.ts` | on demand: `QA_AUDIT=1` (12) | every visible control on 12 demo-path pages × personas produces an effect (navigation, request, dialog, focus move, DOM/ARIA change or WebGL draw); already-selected and destructive controls are listed, not clicked (B1) |
 | Seed labels | `e2e/seed-labels.spec.ts` | active (6) | one "Demo" marker per seeded record on /briefs and /houses; exactly one in the header of brief, house and Folio pages, named "Demo data", opening its explanation; none on a project a person creates (B3) |
 | Validation | `e2e/validation.spec.ts` | active (2) | 10 mutating endpoints × empty / unknown fields / wrong types / oversized / malformed JSON → 400 `invalid_input`, never 5xx; translated form errors (B5) |
+| Keyboard-only walk | `e2e/keyboard-walk.spec.ts` | active (1) | landing → sign-in → persona → studio → atelier → edit → save shortcut → saved version, with Tab/Enter/Space/arrows only; fails naming any control not reachable within a bounded number of Tabs (B6) |
 
 ## Review of changes (each pass)
 

@@ -715,6 +715,8 @@ export const knitEssentials: SeedProject = {
   },
   portfolio: [
     { personKey: P.sevara, designKey: "d-ke-polo", versionKey: "v-ke-polo-4", title: "Chinor knit polo", statement: "Olive jersey with a milk collar; shortlisted by Chinor Knit for sampling.", order: 4 },
+    // Jasur's one curated piece: the only house-verified work among his 94 versions (his finish is V3 in this line).
+    { personKey: P.jasur, designKey: "d-ke-polo", versionKey: "v-ke-polo-4", title: "Chinor polo: matte jersey finish", statement: "My part was the finish: I took the shine off the olive jersey. Bekzod built the base, Sevara chose the olive and the milk collar, Laylo styled it. Chinor Knit approved this version and shortlisted it.", order: 1 },
   ],
 };
 
