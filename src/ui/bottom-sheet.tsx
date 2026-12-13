@@ -602,7 +602,13 @@ export function BottomSheet({
                   </div>
                   {headerEnd ? <div className="flex shrink-0 items-center gap-1">{headerEnd}</div> : null}
                   {!hideClose ? (
-                    <IconButton label={t("close")} icon={<Glyph name="close" />} size="sm" onPress={close} />
+                    <IconButton
+                      label={t("close")}
+                      icon={<Glyph name="close" />}
+                      size="sm"
+                      onPress={close}
+                      className="pointer-coarse:size-11"
+                    />
                   ) : null}
                 </div>
               ) : null}

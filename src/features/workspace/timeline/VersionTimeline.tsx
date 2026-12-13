@@ -438,8 +438,7 @@ export function VersionTimeline() {
                       className={cx("rounded-control border border-dashed border-line-strong", !viewingId && "bg-surface-2")}
                       style={{ width: THUMB, height: THUMB }}
                     />
-                    <span className="px-1 text-ui-xs leading-none text-ink-2">{t("timeline.workingShort")}</span>
-                    <span className="px-1 text-ui-xs leading-none text-ink-3">{t("timeline.unsaved")}</span>
+                    <span className="max-w-full px-1 text-center text-ui-xs leading-tight text-ink-2">{t("timeline.unsavedCard")}</span>
                   </button>
                 )}
               </div>

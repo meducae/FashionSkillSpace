@@ -94,35 +94,36 @@ async function versionsOf(designId: string): Promise<VersionSummary[]> {
   return Array.isArray(list) ? list : list.versions;
 }
 
-/** Choose a part and a colour in the studio, desktop or mobile; returns what changed. */
+/** Choose a part and a colour in the studio, desktop or phone; returns the colour chosen. */
 async function changeColour(page: Page, j: Journey, part: string, avoid: string[]): Promise<string> {
-  // the part: desktop parts grid row, or a part chip / sheet item on phones
-  const partCtl = await firstVisible([
-    page.getByRole("grid", { name: "Parts" }).getByRole("row", { name: part }),
-    page.getByRole("button", { name: new RegExp(`^${part}$`) }),
-    page.getByRole("radio", { name: new RegExp(`^${part}$`) }),
-    page.getByRole("option", { name: new RegExp(`^${part}`) }),
-  ]);
-  if (!partCtl) {
-    // phones: a Parts / Colour sheet may have to be opened first
-    const opener = await firstVisible([page.getByRole("button", { name: /^(Parts|Colour|Color|Fabric and colour|Edit)$/ })]);
-    if (!opener) throw new Error(`no way to select the ${part} part on this screen`);
-    await j.click(opener);
-    const inSheet = await firstVisible([page.getByRole("button", { name: new RegExp(`^${part}$`) }), page.getByRole("radio", { name: new RegExp(`^${part}$`) }), page.getByRole("option", { name: new RegExp(`^${part}`) }), page.getByRole("row", { name: part })]);
-    if (!inSheet) throw new Error(`the ${part} part is not offered after opening "${await opener.innerText().catch(() => "")}"`);
-    await j.click(inSheet);
+  // the part: the desktop Parts list, or (phones) the bottom bar's Edit sheet
+  const grid = page.getByRole("grid", { name: "Parts" });
+  if (await grid.isVisible().catch(() => false)) {
+    await j.click(grid.getByRole("row", { name: part }));
+    const editTab = page.getByRole("tab", { name: "Edit", exact: true });
+    if ((await editTab.isVisible().catch(() => false)) && (await editTab.getAttribute("aria-selected")) !== "true") await j.click(editTab);
   } else {
-    await j.click(partCtl);
+    const edit = await firstVisible([page.getByRole("navigation", { name: "Studio tools" }).getByRole("button", { name: "Edit", exact: true })], 3000);
+    if (!edit) throw new Error(`no way to select the ${part} part on this screen`);
+    await j.click(edit);
+    const chip = await firstVisible([page.getByRole("dialog").getByRole("group", { name: "Parts" }).getByRole("button", { name: part, exact: true })], 5000);
+    if (!chip) throw new Error(`the Edit sheet does not offer the ${part} part`);
+    await j.click(chip);
   }
-  // a colour swatch that is not the current one
+  // UX v3: the Colour rail (a listbox of named colours)
+  const rail = page.getByRole("listbox", { name: "Colour", exact: true }).last();
+  if (await rail.isVisible().catch(() => false)) {
+    const options = await rail.getByRole("option").evaluateAll((els) => els.map((e) => ({ name: (e.getAttribute("aria-label") || e.textContent || "").trim(), selected: e.getAttribute("aria-selected") === "true" })));
+    const pick = options.find((o) => !o.selected && o.name && !avoid.includes(o.name));
+    if (!pick) throw new Error("no other colour to choose");
+    await j.click(rail.getByRole("option", { name: pick.name, exact: true }));
+    const close = page.getByRole("dialog").getByRole("button", { name: "Close" });
+    if (await close.isVisible().catch(() => false)) await j.click(close);
+    return pick.name;
+  }
+  // before UX v3: swatch buttons in a "Swatches…" group
   const swatches = page.getByRole("group", { name: /^Swatches/ }).getByRole("button");
-  let opened = await firstVisible([swatches]);
-  if (!opened) {
-    const colourTab = await firstVisible([page.getByRole("button", { name: /^(Colour|Color)$/ }), page.getByRole("tab", { name: /^(Colour|Color)$/ })]);
-    if (colourTab) await j.click(colourTab);
-    opened = await firstVisible([swatches]);
-  }
-  if (!opened) throw new Error("no colour swatches after selecting the part");
+  if (!(await firstVisible([swatches]))) throw new Error("no colour choices after selecting the part");
   const names = await swatches.evaluateAll((els) => els.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent?.trim() || "", pressed: e.getAttribute("aria-pressed") === "true" })));
   const pick = names.find((s) => !s.pressed && s.name && !avoid.includes(s.name));
   if (!pick) throw new Error("no other colour to choose");
@@ -135,7 +136,8 @@ async function saveVersion(page: Page, j: Journey, note: string): Promise<number
   if (!save) throw new Error("no Save version control on this screen");
   await expect(save, "Save is enabled after a change").toBeEnabled({ timeout: 10_000 });
   await j.click(save);
-  const dialog = page.getByRole("dialog");
+  // the save dialog by name ("Save V{n} · …"): on phones the Edit sheet may still be closing
+  const dialog = page.getByRole("dialog", { name: /^Save V\d+/ });
   await expect(dialog).toBeVisible();
   const noteBox = await firstVisible([dialog.getByLabel("Design note"), dialog.getByRole("textbox").first()], 3000);
   if (noteBox) await j.fill(noteBox, note);
@@ -391,8 +393,9 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
   await j.step(12, "Reopen the saved design after refreshing", async () => {
     if (!savedNumbers.length) throw new Error("blocked: nothing saved");
     await page.reload();
-    await expect(page.getByText(new RegExp(`Up to date with V${savedNumbers.at(-1)}`)).first()).toBeVisible({ timeout: 60_000 });
-    return `after reload: "Up to date with V${savedNumbers.at(-1)}"`;
+    const state = page.getByText(new RegExp(`(Saved as|Up to date with) V${savedNumbers.at(-1)}\\b`)).first();
+    await expect(state).toBeVisible({ timeout: 60_000 });
+    return `after reload: "${(await state.innerText()).trim()}"`;
   });
 
   await j.step(13, "Create a new version", async () => {
@@ -406,8 +409,16 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
 
   await j.step(14, "Request professional review", async () => {
     if (!savedNumbers.length) throw new Error("blocked: no version");
-    const request = await firstVisible([page.getByRole("button", { name: /^Request (sign-off|review)$/ })], 8000);
-    if (!request) throw new Error("no Request sign-off control on this screen");
+    let request = await firstVisible([page.getByRole("button", { name: /^Request (sign-off|review)$/ })], 6000);
+    if (!request) {
+      // phones: the top bar's More menu
+      const more = await firstVisible([page.getByRole("button", { name: "More", exact: true })], 2000);
+      if (more) {
+        await j.click(more);
+        request = await firstVisible([page.getByRole("menuitem", { name: /^Request (sign-off|review)$/ })], 3000);
+      }
+    }
+    if (!request) throw new Error("no Request review control on this screen");
     await j.click(request);
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -478,7 +489,16 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
 
   await j.step(16, "View the resulting portfolio evidence", async () => {
     if (!reviewId) throw new Error("blocked: nothing approved");
-    const profile = await firstVisible([page.getByRole("link", { name: /^(Profile|Folio|View your Folio)$/ })], 2000);
+    // the studio has its own top bar: leave it the way a person would (back to the project), then Profile
+    let profile = await firstVisible([page.getByRole("link", { name: /^(Profile|Folio|View your Folio)$/ })], 1500);
+    if (!profile) {
+      const back = await firstVisible([page.getByRole("link", { name: /^Back to / }), page.getByRole("banner").getByRole("link", { name: /Concrete & Clay/ })], 2000);
+      if (back) {
+        await j.click(back);
+        await page.waitForLoadState("networkidle");
+        profile = await firstVisible([page.getByRole("link", { name: /^(Profile|Folio|View your Folio)$/ })], 4000);
+      }
+    }
     if (profile) await j.click(profile);
     else await page.goto(`/u/${DESIGNER}`);
     await page.waitForLoadState("networkidle");

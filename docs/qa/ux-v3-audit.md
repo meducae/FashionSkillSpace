@@ -93,3 +93,31 @@ Owner: atelier-qa. Plan: `docs/sessions/ux-v3.md` (QA row). Brief: `docs/brief/A
 | 16 | View the resulting portfolio evidence | ✗ | blocked: nothing approved | 0 | 0.0 s |
 
 
+
+### Responsive audit, before (210 measurements: 15 routes × 14 viewports)
+
+Shots and raw data: `.sessions/shots/ux-v3-before/` (`<route>__<viewport>.png`, `responsive.jsonl`, `summary.md`).
+
+| Metric | Before |
+|---|---|
+| pages with horizontal overflow | 0 |
+| covered controls (bottom bar, panel or other element over a control's centre) | 20 |
+| targets under 24 px failing WCAG 2.2 2.5.8's spacing test | 0 |
+| touch targets under 44 px (phones and tablets) | 3656 |
+| text elements under 12 px (all 11 px) | 1522 |
+| clipped text | 0 |
+| `/create` | 404 at every size |
+
+| Device class | Pages | Covered | Touch targets < 44 px | Text < 12 px |
+|---|---|---|---|---|
+| phone | 120 | 15 | 2247 | 728 |
+| tablet | 60 | 2 | 1409 | 512 |
+| desktop | 30 | 3 | — | 282 |
+
+Real issues behind the numbers (before):
+- **Brief writer on phones (320–430):** the sticky "Publish the brief" bar covers the last fields even when the page is
+  scrolled to the bottom (no bottom padding for the bar).
+- **Discover in phone landscape:** the tab bar slides under the sticky header at the end of its container (minor).
+- **Tablet portrait (768/1024):** the studio keeps the three-column desktop layout; the 3D view is about 375 px wide.
+- **Small type:** 11 px metadata and labels throughout (1,522 elements); no 2.5.8 failures once spacing is counted, but
+  thousands of touch targets under 44 px on phones (locale switch, Demo marker, inline links, swatches).

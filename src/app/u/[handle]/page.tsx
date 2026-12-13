@@ -9,7 +9,7 @@ import { FolioAbout, FolioMasthead } from "@/features/folio/masthead";
 import { SelectedWork } from "@/features/folio/selected-work";
 import { SkillBands } from "@/features/folio/skill-bands";
 import { computeStanding, creditNameIndex, evidenceForSkill } from "@/features/folio/standing";
-import { getBrief, getFolio } from "@/features/shell/data";
+import { getBrief, getDesignTitle, getFolio } from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
 import { RetryButton } from "@/features/shell/retry-button";
 import { StatusPage } from "@/features/shell/status-page";
@@ -61,6 +61,16 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
   const isOwner = viewer?.handle === data.user.handle;
   const standing = computeStanding(data.evidence);
   const ledger = evidenceForSkill(data.evidence, activeSkill);
+  // Name the piece each visible item judged ("Look 01 — Overshirt · V3"), not only its project (QA, UX v3). Redacted
+  // items stay redacted: their version is null, so they are never looked up.
+  const designIds = [...new Set(ledger.flatMap((e) => (!e.redacted && e.version ? [e.version.designId] : [])))];
+  const titles = await Promise.all(designIds.map((id) => getDesignTitle(id)));
+  const pieceTitles = Object.fromEntries(
+    designIds.flatMap((id, i) => {
+      const r = titles[i];
+      return r?.ok && r.data ? [[id, r.data] as const] : [];
+    }),
+  );
   const people = Object.fromEntries(creditNameIndex(data));
   // "Approved by Akmal Yusupov, TOLA" — who stands behind each piece, instead of opaque evidence numbers.
   const evidenceLabels = Object.fromEntries(
@@ -134,7 +144,13 @@ export default async function FolioPage({ params, searchParams }: PageProps<"/u/
         <div className={showWork ? "border-t border-line" : undefined}>
           <SkillBands skills={data.skills} handle={data.user.handle} activeSkill={activeSkill} />
         </div>
-        <EvidenceLedger evidence={ledger} handle={data.user.handle} activeSkill={activeSkill} awaitingDecision={awaitingDecision} />
+        <EvidenceLedger
+          evidence={ledger}
+          handle={data.user.handle}
+          activeSkill={activeSkill}
+          awaitingDecision={awaitingDecision}
+          pieceTitles={pieceTitles}
+        />
         <div className="grid grid-cols-1 gap-x-12 border-t border-line lg:grid-cols-2">
           <CreditsMasthead credits={data.credits} />
           <BriefOutcomes briefs={data.briefs} />

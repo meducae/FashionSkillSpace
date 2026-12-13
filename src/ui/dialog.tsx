@@ -131,7 +131,13 @@ export function Dialog({ title, description, footer, hideClose = false, children
                 {description ? <p className="m-0 mt-0.5 text-(length:--ui-fs-sm) text-ink-3">{description}</p> : null}
               </div>
               {!hideClose ? (
-                <IconButton label={t("close")} icon={<Glyph name="close" />} size="sm" onPress={close} className="-mt-0.5 -mr-2" />
+                <IconButton
+                  label={t("close")}
+                  icon={<Glyph name="close" />}
+                  size="sm"
+                  onPress={close}
+                  className="-mt-0.5 -mr-2 pointer-coarse:size-11"
+                />
               ) : null}
             </div>
           ) : null}

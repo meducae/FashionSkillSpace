@@ -392,8 +392,6 @@
     "inReview": "In review",
     "work": "Work here",
     "adopt": "Use as main design…",
-    "workingShort": "Working",
-    "unsaved": "unsaved",
     "origin": {
       "ai_proposal": "AI proposal accepted",
       "restore": "Restored",
@@ -405,7 +403,8 @@
     "collapse": "Collapse the timeline",
     "expand": "Expand the timeline",
     "allAlternatives": "{count, plural, one {Show # alternative} other {Show # alternatives}}",
-    "currentLaneOnly": "Show this one only"
+    "currentLaneOnly": "Show this one only",
+    "unsavedCard": "Unsaved"
   },
   "changes": {
     "none": "No changes.",

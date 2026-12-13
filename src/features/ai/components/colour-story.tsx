@@ -55,14 +55,33 @@ export function applyOption(state: DesignState, option: Option, info: Pick<Story
   return next;
 }
 
-export function ColourStorySuggestions({ garment, state, briefId, partLabel, signedIn, onPreview, onKeep, initialRunId, className }: ColourStorySuggestionsProps) {
+export function ColourStorySuggestions(props: ColourStorySuggestionsProps) {
+  // Signed out: one quiet line, and no AI hook mounts, so the page never probes /api/ai/health (401 for visitors).
+  return props.signedIn ? <StoryPanel {...props} /> : <SignInLine className={props.className} />;
+}
+
+function SignInLine({ className }: { className?: string }) {
+  const t = useTranslations("ai.story");
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const query = search.toString();
+  const next = `${pathname}${query ? `?${query}` : ""}`;
+  return (
+    <p className={cx("m-0 flex items-center gap-2 text-ui-sm text-ink-3", className)}>
+      <AiMark />
+      <Link href={`/signin?next=${encodeURIComponent(next)}`} variant="quiet">
+        {t("signin")}
+      </Link>
+    </p>
+  );
+}
+
+function StoryPanel({ garment, state, briefId, partLabel, onPreview, onKeep, initialRunId, className }: ColourStorySuggestionsProps) {
   const t = useTranslations("ai.story");
   const tc = useTranslations("create.colours");
   const tStatus = useTranslations("ai.status");
   const source = useAiSource();
   const health = useAiHealth();
-  const pathname = usePathname();
-  const search = useSearchParams();
 
   // The run belongs to the garment it was asked for; another garment starts fresh.
   const [run, setRun] = useState<{ garmentId: string; id: string; seed: AiRunDetail | null } | null>(null);
@@ -129,19 +148,6 @@ export function ColourStorySuggestions({ garment, state, briefId, partLabel, sig
     if (!c) return null;
     return c.source === "builder" ? tc(id as never) : (c.name ?? c.hex.toUpperCase());
   };
-
-  if (!signedIn) {
-    const query = search.toString();
-    const next = `${pathname}${query ? `?${query}` : ""}`;
-    return (
-      <p className={cx("m-0 flex items-center gap-2 text-ui-sm text-ink-3", className)}>
-        <AiMark />
-        <Link href={`/signin?next=${encodeURIComponent(next)}`} variant="quiet">
-          {t("signin")}
-        </Link>
-      </p>
-    );
-  }
 
   const unavailable = health.status === "unavailable" || health.status === "error";
 

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { VersionDetail, VersionSummary } from "../src/contracts/domain";
 import { test, expect } from "./support/test";
+import { changePartColour } from "./support/studio";
 import { needs } from "./support/features";
 import { ORIGIN_HEADERS, requiresMutations } from "./support/env";
 import { apiAs, json, listPersonas, newApi, signInContext } from "./support/api";
@@ -41,9 +42,9 @@ async function openDialog(page: import("@playwright/test").Page) {
   const viewport = page.getByRole("region", { name: "3D viewport" });
   await expect(viewport.locator("canvas")).toBeVisible({ timeout: 60_000 });
   await expect(viewport.getByRole("status")).toHaveCount(0, { timeout: 60_000 });
-  await page.getByRole("button", { name: "Garment file" }).click();
-  await page.getByRole("button", { name: "Update garment file…" }).click();
-  const dialog = page.getByRole("dialog", { name: "Update garment file" });
+  await page.getByRole("button", { name: "3D garment", exact: true }).click();
+  await page.getByRole("button", { name: "Replace 3D garment…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Replace 3D garment" });
   await expect(dialog).toBeVisible();
   return dialog;
 }
@@ -71,15 +72,13 @@ test("with unsaved changes, the dialog asks to save first", async ({ page, conte
   await page.goto(url);
   const viewport = page.getByRole("region", { name: "3D viewport" });
   await expect(viewport.getByRole("status")).toHaveCount(0, { timeout: 60_000 });
-  const exposure = page.getByRole("slider", { name: "Exposure" });
-  await exposure.focus();
-  await page.keyboard.press("ArrowRight");
-  await page.getByRole("button", { name: "Garment file" }).click();
-  await page.getByRole("button", { name: "Update garment file…" }).click();
-  const dialog = page.getByRole("dialog", { name: "Update garment file" });
+  await changePartColour(page, "Body");
+  await page.getByRole("button", { name: "3D garment", exact: true }).click();
+  await page.getByRole("button", { name: "Replace 3D garment…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Replace 3D garment" });
   await expect(dialog.getByText(/Save or discard your changes first/)).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Save version", exact: true })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Update garment file", exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Replace 3D garment", exact: true })).toHaveCount(0);
 });
 
 test("a file that is not glTF is refused and nothing changes", async ({ page, context, pageErrors }) => {
@@ -89,7 +88,7 @@ test("a file that is not glTF is refused and nothing changes", async ({ page, co
   const before = (await versions()).length;
   const dialog = await openDialog(page);
   await dialog.locator("input[type=file]").setInputFiles({ name: "garment.glb", mimeType: "model/gltf-binary", buffer: Buffer.from("not a garment") });
-  await dialog.getByRole("button", { name: "Update garment file", exact: true }).click();
+  await dialog.getByRole("button", { name: "Replace 3D garment", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText(/glTF|GLB/);
   expect((await versions()).length, "no version was created").toBe(before);
 });
@@ -103,9 +102,9 @@ test("a new garment file becomes a verified version and reports the part match",
   await expect(dialog.getByText(/Save or discard your changes first/)).toHaveCount(0);
   await dialog.locator("input[type=file]").setInputFiles({ name: "model.glb", mimeType: "model/gltf-binary", buffer: readFileSync(NEW_FILE) });
   await dialog.getByRole("textbox", { name: "What changed in the file (optional)" }).fill("QA: midi dress block replaces the shirt block.");
-  await dialog.getByRole("button", { name: "Update garment file", exact: true }).click();
+  await dialog.getByRole("button", { name: "Replace 3D garment", exact: true }).click();
 
-  const summary = page.getByRole("status").filter({ hasText: /Garment file updated in V\d+/ });
+  const summary = page.getByRole("status").filter({ hasText: /3D garment replaced in V\d+/ });
   await expect(summary).toBeVisible({ timeout: 60_000 });
   const line = (await summary.innerText()).replace(/\s+/g, " ");
   test.info().annotations.push({ type: "update summary", description: line.slice(0, 240) });
@@ -113,7 +112,7 @@ test("a new garment file becomes a verified version and reports the part match",
 
   const after = await versions();
   expect(after.length, "one new version").toBe(before.length + 1);
-  const n = Number(/updated in V(\d+)/.exec(line)![1]);
+  const n = Number(/replaced in V(\d+)/.exec(line)![1]);
   const created = after.find((v) => v.number === n && !before.some((b) => b.id === v.id));
   expect(created, `V${n} exists`).toBeTruthy();
   const reader = await apiAs(owner);

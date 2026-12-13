@@ -75,7 +75,7 @@ test("the core demo path works with the keyboard alone", async ({ page }) => {
   await expect(viewport.getByRole("status")).toHaveCount(0, { timeout: 60_000 });
   test.info().annotations.push({ type: "atelier after Continue", description: `interactive after ${(interactiveAfter / 1000).toFixed(1)} s, garment ready after ${((Date.now() - navStarted) / 1000).toFixed(1)} s` });
 
-  // an edit: the exposure slider, by keyboard
+  // an edit, the basic path (UX v3): a part chip, then the Colour rail, by keyboard
   const before = await (async () => {
     const api = await apiAs(designer);
     const list = await json<VersionSummary[] | { versions: VersionSummary[] }>(await api.get(`/api/designs/${DEMO.mainPiece}/versions`));
@@ -95,15 +95,30 @@ test("the core demo path works with the keyboard alone", async ({ page }) => {
       );
     }, true);
   });
-  const n = await tabTo(page, /Exposure/, 40).catch(async (err: Error) => {
+  const n = await tabTo(page, /^Body$/, 40).catch(async (err: Error) => {
     const lost = await page.evaluate(() => (window as unknown as { __qaLost: string[] }).__qaLost);
     const counts = new Map<string, number>();
     for (const x of lost) counts.set(x, (counts.get(x) ?? 0) + 1);
     throw new Error(`${err.message}\nfocused elements that were removed: ${[...counts.entries()].map(([k, c]) => `${c}× ${k}`).join(" | ") || "none"}`);
   });
-  presses.push(`Exposure: ${n}`);
+  presses.push(`part chip "Body": ${n}`);
+  await page.keyboard.press("Enter");
+  // Tab into the Colour rail (one stop; arrows move the selection, which applies the colour)
+  let toRail = 0;
+  for (; toRail < 30; toRail++) {
+    await page.keyboard.press("Tab");
+    const inRail = await page.evaluate(() => {
+      const list = document.activeElement?.closest('[role="listbox"]');
+      if (!list) return false;
+      const label = list.getAttribute("aria-label") ?? (list.getAttribute("aria-labelledby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+      return label.trim() === "Colour";
+    });
+    if (inRail) break;
+  }
+  expect(toRail, "the Colour rail is reachable by Tab after choosing a part").toBeLessThan(30);
+  presses.push(`Colour rail: ${toRail + 1}`);
   await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "Save version", exact: true }), "the arrow applied a colour (unsaved change)").toBeEnabled({ timeout: 5000 });
 
   // save with the documented shortcut, fill the note, confirm with the keyboard
   // the app picks ⌘ or Ctrl from the platform the browser reports (the desktop project emulates Windows Chrome)
@@ -117,7 +132,7 @@ test("the core demo path works with the keyboard alone", async ({ page }) => {
   await expect(dialog.getByLabel("Design note")).toBeFocused().catch(async () => {
     await tabTo(page, /Design note/, 20);
   });
-  await page.keyboard.type("Keyboard only: brighter exposure.");
+  await page.keyboard.type("Keyboard only: body colour.");
   const toSave = await tabTo(page, /^Save V\d+$/, 30);
   presses.push(`Save V…: ${toSave}`);
   await page.keyboard.press("Enter");

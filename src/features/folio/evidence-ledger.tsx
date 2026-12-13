@@ -63,12 +63,15 @@ export async function EvidenceLedger({
   handle,
   activeSkill,
   awaitingDecision = {},
+  pieceTitles = {},
 }: {
   evidence: EvidenceDTO[];
   handle: string;
   activeSkill: SkillId | null;
   /** Evidence id → the house and decision date its brief's IP terms wait for before the piece may be published. */
   awaitingDecision?: Record<string, { house: string; date: string }>;
+  /** Design id → the piece's title, for items the viewer may see: the row leads with the piece, then its project. */
+  pieceTitles?: Record<string, string>;
 }) {
   const [t, tw, format, roles, skills] = await Promise.all([
     getTranslations("folio.ledger"),
@@ -106,6 +109,7 @@ export async function EvidenceLedger({
         <ol>
           {evidence.map((e) => {
             const thumb = previewUrl(e);
+            const piece = !e.redacted && e.version ? pieceTitles[e.version.designId] : undefined;
             return (
               <li
                 key={e.id}
@@ -134,10 +138,13 @@ export async function EvidenceLedger({
                         <p className="font-display text-display-xs">{t("privateProject")}</p>
                         <p className="text-ui-md text-ink-2">{t("privateNote")}</p>
                       </>
+                    ) : piece ? (
+                      <p className="font-display text-display-xs">{piece}</p>
                     ) : e.project ? (
                       <p className="font-display text-display-xs">{e.project.title}</p>
                     ) : null}
                     <p className="mt-1 flex flex-wrap gap-x-3 text-ui-md text-ink-2">
+                      {piece && e.project ? <span>{e.project.title}</span> : null}
                       {e.version ? <span>{t("version", { number: e.version.number })}</span> : null}
                       <span>{t("as", { role: roles.name(e.role) })}</span>
                     </p>

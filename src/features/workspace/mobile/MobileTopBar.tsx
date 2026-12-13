@@ -73,7 +73,7 @@ export function MobileTopBar() {
           }}
           disabledKeys={baseId ? [] : ["review"]}
         >
-          {caps.has("review.request") &&
+          {(caps.has("review.request") || (pendingReview && caps.has("review.decide"))) &&
             (pendingReview ? (
               <MenuItem id="openReview" icon={<WsIcon name="signoff" />}>
                 {t("actions.signoffPending")}
@@ -88,7 +88,7 @@ export function MobileTopBar() {
               {t("mobile.discard")}
             </MenuItem>
           ) : null}
-          {caps.has("review.request") || (dirty && hasVersion) ? <MenuSeparator /> : null}
+          {caps.has("review.request") || (pendingReview && caps.has("review.decide")) || (dirty && hasVersion) ? <MenuSeparator /> : null}
           <MenuItem id="link" icon={<WsIcon name="externalLink" />}>
             {t("share.copyLink")}
           </MenuItem>

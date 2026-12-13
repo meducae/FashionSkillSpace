@@ -213,11 +213,20 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 bg-bg pr-3 pl-2">
       <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-md">
-        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="max-w-28 truncate px-2 text-ink-3 xl:max-w-56">
+        {/* Below 1280 px the piece's own name needs the room: the project becomes a back arrow (named for AT). */}
+        <Link
+          href={`/projects/${boot.project.id}`}
+          variant="quiet"
+          aria-label={t("mobile.back", { project: boot.project.title })}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 xl:hidden"
+        >
+          <WsIcon name="chevronLeft" />
+        </Link>
+        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="hidden max-w-56 truncate px-2 text-ink-3 xl:inline">
           {boot.project.title}
         </Link>
-        <span aria-hidden className="text-ink-3">/</span>
-        <h1 className="max-w-40 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
+        <span aria-hidden className="hidden text-ink-3 xl:inline">/</span>
+        <h1 className="max-w-48 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
         {boot.project.isSeed && (
           <span className="px-1 text-ui-sm text-ink-3">
             <DemoDataBadge />
@@ -234,7 +243,8 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
       <AiRun />
       <MoreMenu />
       <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-      {caps.has("review.request") &&
+      {/* A review in progress is a link for everyone involved (requesters and the people who decide). */}
+      {(caps.has("review.request") || (pendingReview && caps.has("review.decide"))) &&
         (pendingReview ? (
           <Link
             href={`/projects/${boot.project.id}/reviews/${pendingReview.id}`}

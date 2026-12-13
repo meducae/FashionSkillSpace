@@ -1010,3 +1010,26 @@ without pictures is captured once when an editor opens it, except in demo (seed)
 Why: brief §9 (a new user immediately understands rotate, select, colour, fabric, save, request review).
 Rejected: hiding advanced controls entirely (they are real work for professionals); an onboarding overlay (it explains
 complexity instead of removing it).
+
+**D-023 · Fashion Design System: parametric garment creation from a GarmentSpec** (lead, from the FDS brief, 13 Dec 22:10)
+Audit: "New" already offers the library builder (/create, D-022) and Import 3D (project upload). Nothing builds a
+garment without a 3D model. The library GLBs are split by MATERIAL, not by construction: the shirt's sleeves belong to its
+body mesh, the trousers are body + button, and the dress is body + trim. So they cannot be re-assembled from components
+(no attachment points, no shared topology), and morphing them would distort unrelated structure.
+Decision: a parametric generator, `src/garment` (pure TS, the same code in the browser and on the server), turns a
+`GarmentSpec` (`src/contracts/garment.ts`: type, body length/ease/flare/shoulder drop in cm, neckline, sleeve
+length/width/cuff, closure, hem, pockets, contrast panels) into named region meshes (body, sleeves, collar, hood,
+lapels, placket, pockets, cuffs, hem band, yoke, side panels, sleeve stripes, edge trim, lining, hardware). The meshes
+have pattern-like UVs in metres and are written as a GLB with one material per region in a fixed order. It is a hybrid
+modular-parametric construction: procedural modules (block, sleeve, collar variants, pockets) attached at known points
+of one body block. The server builds the GLB through the normal asset pipeline (`uploadAsset`), so a created garment is
+a real project asset like any upload. The spec lives in `DesignState.garment`; materials stay in `DesignState.parts`.
+Studio, versions, compare, review, AI and export therefore work unchanged, and part overrides follow a regenerated base by
+region name. The same spec draws the 2D flats (SVG, front/back, selectable regions), so the 2D, the 3D, versions and the
+spec sheet share one source of truth.
+Rejected: assembling library meshes (monolithic by construction, see above). Pattern-based 3D (GarmentCode) needs a
+Python cloth simulator on a GPU, which is too heavy and too slow for a browser MVP, so it stays the future path.
+Physically based drape, from any tool, would be beyond the MVP and would claim more than we measure. "AI 3D generation"
+would be untrue: we generate from parameters.
+Limits (say them in the product): one base block (unisex M), no grading, no physics. Folds are procedural, not
+simulated, and measurements are design measurements, not a production pattern.

@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { EvidenceDTO, ReviewDTO, VersionSummary } from "../src/contracts/domain";
 import { test, expect } from "./support/test";
+import { changePartColour } from "./support/studio";
 import { needs } from "./support/features";
 import { requiresMutations } from "./support/env";
 import { apiAs, findProject, json, listPersonas, newApi, signInContext, type Persona, type ProjectFixture } from "./support/api";
@@ -78,10 +79,7 @@ test("B1 · the designer edits the garment in the atelier and saves a version", 
   await page.goto(`/projects/${fx.project.id}/atelier/${fx.design.id}`);
   const api = await apiAs(designer.user.handle);
   const before = await json<VersionSummary[]>(await api.get(`/api/designs/${fx.design.id}/versions`));
-  const exposure = page.getByRole("slider", { name: "Exposure" });
-  await exposure.focus();
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
+  await changePartColour(page, "Body"); // the basic edit (UX v3); exposure is an advanced Scene control now
   await page.getByRole("button", { name: "Save version", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Design note").fill(`QA ${stamp}: brighter lookbook light`);

@@ -153,6 +153,10 @@ export async function listProjectDesigns(projectId: string): Promise<Result<Desi
 
 /** One version with its design state (memoised per request): public pieces' colour strips read their parts here. */
 export const getVersionDetail = cache(async (versionId: string) => attempt("getVersionDetail", () => q.getVersionDetail(versionId)));
+/** A piece's title, when the viewer may see it (null otherwise): evidence rows name what was judged (QA, UX v3). */
+export const getDesignTitle = cache(async (designId: string) =>
+  attempt("getDesign", async () => (await q.getDesign(designId))?.title ?? null),
+);
 /** The library garment ("shirt-classic") an asset is, so a styled preview can hand over to the builder (/create). */
 export const libraryGarmentId = cache(async (assetId: string) =>
   attempt("listLibraryAssets", async () => (await q.listLibraryAssets("garment")).find((a) => a.id === assetId)?.libraryId ?? null),

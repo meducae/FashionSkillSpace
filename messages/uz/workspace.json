@@ -392,8 +392,6 @@
     "inReview": "Tasdiqlashda",
     "work": "Shu yerda ishlash",
     "adopt": "Asosiy qilish…",
-    "workingShort": "Ishchi",
-    "unsaved": "saqlanmagan",
     "origin": {
       "ai_proposal": "AI taklifi qabul qilingan",
       "restore": "Tiklangan",
@@ -405,7 +403,8 @@
     "collapse": "Versiyalar shkalasini yigʻish",
     "expand": "Versiyalar shkalasini yoyish",
     "allAlternatives": "{count, plural, other {# ta variantni koʻrsatish}}",
-    "currentLaneOnly": "Faqat shuni koʻrsatish"
+    "currentLaneOnly": "Faqat shuni koʻrsatish",
+    "unsavedCard": "Saqlanmagan"
   },
   "changes": {
     "none": "Oʻzgarishlar yoʻq.",
