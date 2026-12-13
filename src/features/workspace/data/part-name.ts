@@ -1,6 +1,8 @@
 /**
  * How a garment part is named in the UI.
- * 1. A localised atelier term when the part is known (`workspace.partNames`, keyed by the manifest's part name).
+ * 1. A localised term when the part is known, keyed by the manifest's part name: for a created garment (its state has
+ *    a `garment`; each part's name is its region) the builder's glossary (`garment.regions`), so /create and the studio
+ *    use the same words; for library and imported garments the atelier terms (`workspace.partNames`).
  * 2. Otherwise identifier-like names ("front-panel", "button_detail") read as words ("Front panel").
  * 3. Names a designer typed ("Sleeve, left") are kept exactly. The raw id stays visible in the part's details.
  */
@@ -28,4 +30,16 @@ export function displayPartName(name: string | undefined | null, id: string, dic
 export function partNamesFrom(messages: unknown): PartNameDictionary {
   const ws = (messages as { workspace?: { partNames?: unknown } } | null)?.workspace?.partNames;
   return ws && typeof ws === "object" ? (ws as PartNameDictionary) : {};
+}
+
+/** The builder's names for a created garment's regions (`garment.regions`, product's glossary). */
+export function regionNamesFrom(messages: unknown): PartNameDictionary {
+  const g = (messages as { garment?: { regions?: unknown } } | null)?.garment?.regions;
+  return g && typeof g === "object" ? (g as PartNameDictionary) : {};
+}
+
+/** The dictionary for one design: `garment` when its state has a spec (a created garment). */
+export function partNamesFor(messages: unknown, garment: boolean): PartNameDictionary {
+  const atelier = partNamesFrom(messages);
+  return garment ? { ...atelier, ...regionNamesFrom(messages) } : atelier;
 }

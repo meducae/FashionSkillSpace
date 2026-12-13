@@ -1,6 +1,6 @@
 # Fashion Design System: technical report (FDS brief §24)
 
-Owner: `atelier-product` · 14 Dec 2026 · Decision D-023 · Status: **complete as of 14 Dec, ~03:30.** Only facts
+Owner: `atelier-product` · 14 Dec 2026 · Decision D-023 · Status: **complete as of 14 Dec, ~04:00.** Only facts
 checked in code, in a production build (QA's 14/14 run and product's rehearsal) or at a licence source appear here.
 
 ## 1. What existed before
@@ -85,7 +85,7 @@ garment is a normal piece in a project.
 - **UI, Studio:** the Design tab change → V2 → compare names the change ("Sleeve length: 62 cm · Long → 22 cm ·
   Short") → restore.
 - **Create menu:** the three ways to start lead where they should.
-- **AI proposal:** checked with a labelled test double.
+- **AI proposal (QA):** checked with the labelled test double.
 - **Phone performance:** server create (spec → GLB → V1) took 212 ms; Studio was ready in 724 ms; orbit frames p95
   18.0 ms; JS heap 17 MB.
 
@@ -105,16 +105,31 @@ and phone 390).
 
 No page errors, and no sideways scrolling on any phone screen.
 
+**Studio fixes after the rehearsal** (uiws, verified in the browser):
+- **Phone compare:** Versions sheet → Compare versions → pick two → the compare panel. At 390 px it showed "Collar and
+  neckline: Shirt collar → Stand collar".
+- **Own-colour fabrics:** chips for regions in such a fabric (adras) show the fabric itself, and the colour row is
+  hidden.
+- **Desktop compare:** the timeline has a visible "Compare…" with a hint for picking two versions. Shift-clicking two
+  still works.
+
+**AI garment proposal on the real model** (atelier-ai's server; `docs/ai-evaluation.md`):
+- From text: run `air_00mxm40xqqu8bw69q0r35y`, 15.0 s, 0 repairs.
+- From a sketch plus text: run `air_00mxm4aw7vjz918zys1c36`, 15.3 s. It read the hood, kangaroo pocket and rib cuffs
+  from the sketch.
+
+QA's end-to-end test of the same feature used the labelled test double.
+
+**The live presentation segment with the real AI** (lead; production build on a copy of the live data):
+- The 120 s slot ran in **111.8 s**.
+- The Creative Director review started at 14.7 s and was read at 59.2 s, while the chapan in adras was created
+  (Create 3D garment → Studio V1 in about 6 s).
+- Slide 5 then showed the live V3 → V6 record. No problems.
+
 ## 8. Still incomplete
 
-- **Phone:** the phone studio's version actions have no Compare (Open read-only, Restore, Try an alternative,
-  Request review). Compare works on desktop. *With uiws.*
-- **Studio clarity:**
-  - Regions in a fabric with its own colours (adras) show a white chip in the Edit panel.
-  - Desktop compare needs two versions Shift-selected, then Compare.
-  *With uiws.*
-- **AI garment proposal:** verified only with a labelled test double. A run on the live model waits for the shared
-  AI quota.
+- **Studio part names for generated garments** use workroom words rather than the garment vocabulary. Uzbek shows
+  "Sleeves" untranslated, and the edge trim reads «Hoshiya» where `garment.json` says «Jiyak». *With uiws.*
 - **By design (said in the product):**
   - One base size (unisex M), no grading, no cloth simulation; folds are procedural.
   - Measurements are design measurements, not a production pattern.
@@ -128,8 +143,8 @@ No page errors, and no sideways scrolling on any phone screen.
 1. `/signin` → **Enter as Nilufar** (demo access).
 2. **Create** (header; on a phone, the centre of the bottom bar) → **Create a design** (`/create`) → Jacket → Shape
    (zones and stops) → Fabric (Whole garment, then regions) → Save → **Create 3D garment** → Studio on V1.
-3. Studio **Design** tab → Body length → **Apply to the 3D garment** → **Save version**. Then Shift-select V1 and V2 →
-   **Compare** (desktop).
+3. Studio **Design** tab → Body length → **Apply to the 3D garment** → **Save version**. Then the timeline's **Compare…**
+   → pick V1 and V2 (or Shift-click two).
 4. Project Team → **Invite** an art director. In a second browser, sign in as **Akmal** → Projects → **Accept**.
 5. Back in Studio → **Request review**. As Akmal: Projects → the request → write a summary → **Approve**.
 6. `/u/nilufar`: the newest verified item quotes the approval.
@@ -137,4 +152,5 @@ No page errors, and no sideways scrolling on any phone screen.
    - `/create?template=1` (Use a template);
    - Create → **Import 3D** → pick a project → upload dialog;
    - `/create?brief=b-tashkent-modernism&project=p-concrete-clay` (from a brief, with its palette).
-8. Phone: repeat at 390 px. In the phone studio, Design is in the bottom bar and Request review is under More.
+8. Phone: repeat at 390 px. In the phone studio, Design is in the bottom bar, Compare is in Versions → **Compare
+   versions**, and Request review is under More.

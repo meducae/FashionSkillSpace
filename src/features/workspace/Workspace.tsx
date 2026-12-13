@@ -85,7 +85,9 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const [versions] = useState(() => new VersionCache());
   versions.seed(boot.head, boot.draftBase, ...(boot.versionDetails ?? []));
 
-  const partNames = usePartNames();
+  // A created garment's parts are its regions: they take the builder's names (garment.regions), as in /create.
+  const shownGarment = useStore(store, (s) => !!(s.viewing?.state ?? s.history.present).garment);
+  const partNames = usePartNames(shownGarment);
   // A created garment's base changes with its design (D-023): parts, names and bounds follow the base on screen.
   const shownAssetId = useStore(store, (s) => (s.viewing?.state ?? s.history.present).base.assetId);
   const extraAssets = useStore(store, (s) => s.extraAssets);

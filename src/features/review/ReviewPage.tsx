@@ -43,7 +43,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
 
   const { proposed, base, baseAsset } = data;
   const parts = useMemo(() => new Map(baseAsset.manifest.parts.map((p) => [p.id, p])), [baseAsset]);
-  const partNames = usePartNames();
+  const partNames = usePartNames(!!proposed.state.garment);
   const fabrics = useMemo(() => new Map(data.fabrics.map((f) => [f.id, f])), [data.fabrics]);
   const ctx: DescribeContext = useMemo(
     () => ({

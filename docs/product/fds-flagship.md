@@ -88,8 +88,8 @@ measurements. It is not AI generating a mesh, and it is not a production pattern
 ## Fallbacks
 
 - **3D fails on the stage machine:** reload Studio once. The flats, the spec and the parts list still tell the story.
-- **On a phone:** every step works except **compare (step 14)**. The phone's version actions have no Compare yet, so
-  compare on desktop.
+- **On a phone:** every step works. Compare is in Versions → **Compare versions** → pick two (added by uiws after the
+  rehearsal).
 - **No time for the invite:** in step 9, save into TOLA's **Concrete & Clay** project, where Akmal already reviews.
 
 ## Measured on 14 Dec (production build, desktop / phone, in seconds)
@@ -104,7 +104,7 @@ These are system response times; the presenter's talking time comes on top.
 | Studio load | 1.0 | 1.2 |
 | **Apply a design change (regenerate)** | **0.2** | **0.4** |
 | Save V2 | 1.0 | 0.9 |
-| Compare open | 0.3 | n/a |
+| Compare open | 0.3 | n/a (compare came to the phone after the rehearsal) |
 | Request review | 1.2 | 1.7 |
 | Approve | 0.9 | |
 
