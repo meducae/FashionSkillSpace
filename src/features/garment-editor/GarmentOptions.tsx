@@ -162,7 +162,7 @@ export function GarmentOptions({
           return {
             id: value,
             label: text.option(path, value),
-            thumbnail: thumb ? <FlatSvg variant="mini" drawing={thumb.drawing} focus={thumb.focus} focusBox={group.crop} look={look} /> : null,
+            thumbnail: thumb ? <FlatSvg variant="mini" drawing={thumb.drawing} focus={thumb.focus} focusBox={group.crop} marks={thumb.marks} look={look} /> : null,
             isDisabled: !!problem,
             disabledReason: problem ? t(`issues.${problem}` as never) : undefined,
           };

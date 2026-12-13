@@ -58,6 +58,11 @@ export interface FlatSvgProps {
   focus?: readonly GarmentRegion[];
   /** Mini: an explicit crop in drawing units [x, y, w, h] (e.g. the neckline of a collarless body). */
   focusBox?: readonly [number, number, number, number] | null;
+  /**
+   * Mini: the option's own construction lines (a side vent, its bar tack, the hem stitching), drawn over the regions at
+   * the mini outline weight so a slit can't merge into the silhouette (flats.md §6).
+   */
+  marks?: FlatDrawing["details"];
   label?: string;
   className?: string;
 }
@@ -138,7 +143,7 @@ function Detail({ kind, d, dark }: { kind: string; d: string; dark: boolean }) {
 
 /* ---------------- component ---------------- */
 
-export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect, onHover, look, focus = [], focusBox, label, className }: FlatSvgProps) {
+export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect, onHover, look, focus = [], focusBox, marks, label, className }: FlatSvgProps) {
   const t = useTranslations("garment");
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const interactive = variant === "canvas" && !!onSelect;
@@ -206,6 +211,20 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
               style={{ ...NS, strokeWidth: "var(--a-flat-w-outline-mini)" }}
             />
           ))}
+        {marks?.map((m, i) => (
+          <path
+            key={`m-${i}`}
+            d={m.d}
+            fill="none"
+            stroke={ink(dark(m.region))}
+            strokeLinecap={m.kind === "stitch" ? "butt" : "round"}
+            style={{
+              ...NS,
+              strokeWidth: "var(--a-flat-w-outline-mini)",
+              ...(m.kind === "stitch" ? { strokeDasharray: "var(--a-flat-dash-stitch)" } : {}),
+            }}
+          />
+        ))}
       </svg>
     );
   }

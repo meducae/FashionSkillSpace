@@ -28,6 +28,8 @@ function target(ctx: Ctx, step: DemoStepSlug): string {
       return "/presentation#1";
     case "brief":
       return `/briefs/${FLAGSHIP.briefId}`;
+    case "create":
+      return `/create?brief=${encodeURIComponent(FLAGSHIP.briefId)}&project=${encodeURIComponent(FLAGSHIP.projectId)}`;
     case "team":
       return project;
     case "studio":

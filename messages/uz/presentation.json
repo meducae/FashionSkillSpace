@@ -28,7 +28,8 @@
     "education": "Taʼlim",
     "creation": "Birgalikda yaratish",
     "verified": "Tasdiqlangan tajriba",
-    "employment": "Ish"
+    "employment": "Ish",
+    "creationFrom": "Gʻoyadan interaktiv 3D kiyimgacha. 3D model shart emas."
   },
   "s4": {
     "kicker": "Jonli",
@@ -128,6 +129,10 @@
       "brief": {
         "label": "Brend challenji",
         "what": "TOLA brifi: yoʻnalish, palitra, mezonlar."
+      },
+      "create": {
+        "label": "Dizayn yaratish",
+        "what": "3D modelsiz, kiyim turidan: shakl, har bir qismga mato, soʻng 3D kiyim."
       },
       "team": {
         "label": "Jamoa",

@@ -50,21 +50,11 @@ describe("solid or ghost, once per group", () => {
   });
 });
 
-describe("pocket rows", () => {
-  it("frame the chest or hip area of the body, not both pockets of the region", () => {
-    const shirt = presetFor("shirt");
-    const chest = groupThumbs("pockets.chest", ["none", "patch"].map((v) => withOption(shirt, "pockets.chest", v)), draw);
-    const hip = groupThumbs("pockets.hip", ["none", "patch"].map((v) => withOption(shirt, "pockets.hip", v)), draw);
-    expect(chest.crop![1]).toBeLessThan(hip.crop![1]); // the chest row sits higher on the garment
-    expect(chest.crop![3]).toBeLessThan(shirt.body.length * 0.5);
-  });
-});
-
 /** A stand-in drawFlat with mirrored pairs: one subpath per side for sleeves, cuffs and hip pockets; centre line x = 0. */
 function drawPairs(spec: GarmentSpec): FlatDrawing {
   const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} Z`;
   const regions: FlatDrawing["regions"] = [{ region: "body", d: rect(-30, 0, 60, spec.body.length) }];
-  regions.push({ region: "sleeves", d: `${rect(-50, 0, 20, 60)} ${rect(30, 0, 20, 60)}` });
+  if (spec.sleeve.length > 0) regions.push({ region: "sleeves", d: `${rect(-50, 0, 20, 60)} ${rect(30, 0, 20, 60)}` });
   if (spec.sleeve.cuff !== "none") regions.push({ region: "cuffs", d: `${rect(-50, 60, 20, 6)} ${rect(30, 60, 20, 6)}` });
   const pockets = [
     spec.pockets.chest !== "none" ? rect(8, 15, 12, 14) : "",
@@ -88,10 +78,60 @@ describe("mirrored pairs", () => {
     expect(crop).toEqual([-24, 50, 14, 16]);
   });
 
+  it("frame the armhole when the sleeves are taken off (every cuff option is disabled then)", () => {
+    const sleeveless = { ...shirt, sleeve: { ...shirt.sleeve, length: 0, cuff: "none" } } as GarmentSpec;
+    const { crop } = groupThumbs("sleeve.cuff", ["band", "none", "turn-up"].map((v) => withOption(sleeveless, "sleeve.cuff", v)), drawPairs);
+    expect(crop).toEqual([-30, 0, 30, sleeveless.body.length * 0.4]); // the body's top on the viewer's left
+  });
+
   it("keep the union for a single centred option (a kangaroo pocket) next to a pair", () => {
     const hoodie = withOption(shirt, "pockets.chest", "none");
     const specs = (["patch", "kangaroo"] as const).map((v) => ({ ...hoodie, pockets: { ...hoodie.pockets, hip: v } }));
     const { crop } = groupThumbs("pockets.hip", specs, drawPairs);
     expect(crop).toEqual([-24, 50, 39, 18]); // the left patch pocket and the whole kangaroo pocket
+  });
+});
+
+describe("pocket rows", () => {
+  it("crop the chest row to the chest pocket, the hip pockets of the shared region left out", () => {
+    const shirt = { ...presetFor("shirt"), pockets: { chest: "patch", hip: "patch" } } as GarmentSpec;
+    const chest = groupThumbs("pockets.chest", ["none", "patch", "welt"].map((v) => withOption(shirt, "pockets.chest", v)), drawPairs);
+    expect(chest.crop).toEqual([8, 15, 12, 14]); // "No chest pocket" shows the same spot, empty
+    const hip = groupThumbs("pockets.hip", ["none", "patch"].map((v) => withOption(shirt, "pockets.hip", v)), drawPairs);
+    expect(chest.crop![1]).toBeLessThan(hip.crop![1]); // the chest row sits higher on the garment
+  });
+});
+
+/** A stand-in drawFlat for hems: body, placket, the hem stitching (following the hem) and side vents when split. */
+function drawHem(spec: GarmentSpec): FlatDrawing {
+  const L = spec.body.length;
+  const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} Z`;
+  const curved = spec.hem === "curved";
+  const details: FlatDrawing["details"] = [
+    { kind: "stitch", region: "body", d: curved ? `M-30 ${L - 6} L0 ${L + 2} L30 ${L - 6}` : `M-30 ${L - 2} L30 ${L - 2}` },
+    { kind: "stitch", region: "placket", d: `M-1.5 10 L-1.5 ${curved ? L + 2 : L}` }, // changes too, but isn't the hem
+  ];
+  if (spec.hem === "split") {
+    details.push({ kind: "seam", region: "body", d: `M-29 ${L} L-29 ${L - 10}` }, { kind: "seam", region: "body", d: `M29 ${L} L29 ${L - 10}` });
+  }
+  return { viewBox: "-40 -5 80 100", regions: [{ region: "body", d: rect(-30, 0, 60, L) }, { region: "placket", d: rect(-1.5, 10, 3, L - 10) }], details };
+}
+
+describe("hem row", () => {
+  const shirt = presetFor("shirt"); // a curved hem; straight and side vents are the alternatives
+  const { crop, thumbs } = groupThumbs("hem", ["curved", "straight", "split"].map((v) => withOption(shirt, "hem", v)), drawHem);
+
+  it("frames the viewer's left lower corner: the side seam and the bottom 30 % of the body", () => {
+    const L = shirt.body.length;
+    const corner = [-30, L * 0.7, Math.min(30, L * 0.3), L * 0.3];
+    expect(crop).toHaveLength(4);
+    crop!.forEach((v, i) => expect(v).toBeCloseTo(corner[i]!, 6));
+  });
+
+  it("draws each option's own construction lines: the vent only on Side vents, never the placket", () => {
+    const [curved, straight, split] = thumbs;
+    expect(split!.marks!.filter((m) => m.kind === "seam")).toHaveLength(2); // a slit on each side seam
+    expect(straight!.marks!.some((m) => m.kind === "seam")).toBe(false);
+    expect([curved, straight, split].every((t) => t!.marks!.every((m) => m.region === "body"))).toBe(true);
   });
 });

@@ -189,6 +189,11 @@ export function SolutionSlide() {
               <Second className="mt-[0.3cqw] text-[1.3cqw]" delay={0.6 + i * 0.22}>
                 {r(`s3.${s}`)}
               </Second>
+              {s === "creation" ? (
+                <p className="mt-[0.6cqw] text-[1.1cqw] text-ink-2">
+                  {t("s3.creationFrom")} <span lang="ru" className="text-ink-3">· {r("s3.creationFrom")}</span>
+                </p>
+              ) : null}
             </div>
           </li>
         ))}

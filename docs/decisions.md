@@ -1173,3 +1173,11 @@ timestamps or random ids, folds seeded from the garment TYPE only (toggling a po
 same spec gives byte-identical bytes (the server reuses assets by hash). The last six builds are memoised, so
 drawFlat front/back and the GLB for one spec build once. Measured: 15–47 ms median per preset, 17.8k–43.4k triangles.
 Limits (say them in the product): one base block, no grading, no physics; folds are procedural, not simulated.
+
+**D-garment-7 · Hem "split" = real side vents** (atelier-garment)
+A slit at each side seam from the hem up (7.5 cm tshirt/shirt, 11 cm jackets/vests, ~15–20 cm coats/chapans scaled to
+length): the front and back side strips separate and open slightly towards the hem, both edges are turned like the
+hem (bound in the trim fabric when edge trim is on). Flats draw the slit inset from the silhouette with its edge
+stitching and a bar tack, front and back. A test guards that "split" never builds the same GLB or flat as "straight"
+(the option was briefly a dead control). Bindings run their warp ALONG the edge so striped atlas/adras trims read as a
+clean band.

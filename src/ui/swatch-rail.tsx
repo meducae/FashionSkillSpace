@@ -58,8 +58,10 @@ export interface SwatchRailProps {
 }
 
 const SIZE = { sm: "size-11", md: "size-14" } as const;
-// md 76 px: capitalised words are never auto-hyphenated, so at 68 px "Pomegranate" broke as "Pomegranat|e".
-const NAME_W = { sm: "w-14", md: "w-[76px]" } as const;
+// Names take the width of their longest unbreakable word, clamped: md 76–88 px, sm 56–64 px. Capitalised words are
+// never auto-hyphenated and Uzbek has no hyphenation dictionary, so a fixed column hard-split "Pomegranat|e" (68 px)
+// and "Choʻziluvcha|n" (76 px at 12 px type). Hyphenatable words (en/ru) still wrap with a hyphen at the minimum.
+const NAME_W = { sm: "w-min min-w-14 max-w-16", md: "w-min min-w-[76px] max-w-[88px]" } as const;
 const ARROW_TOP = { sm: "top-8", md: "top-[38px]" } as const;
 const NAME_LINES = {
   1: "truncate",

@@ -13,7 +13,7 @@ export const FLAGSHIP = {
   publicReviewId: "r-ke-polo-1",
 } as const;
 
-export type DemoStepSlug = "start" | "brief" | "team" | "studio" | "signoff" | "folio" | "talent" | "back";
+export type DemoStepSlug = "start" | "brief" | "create" | "team" | "studio" | "signoff" | "folio" | "talent" | "back";
 
 export interface DemoStep {
   slug: DemoStepSlug;
@@ -27,6 +27,8 @@ export interface DemoStep {
 export const DEMO_STEPS: readonly DemoStep[] = [
   { slug: "start", persona: "nilufar", inRail: false },
   { slug: "brief", persona: "nilufar", inRail: true },
+  // Create a design for the brief, in the flagship project: a garment from a type, no 3D model (D-023).
+  { slug: "create", persona: "nilufar", inRail: true },
   { slug: "team", persona: "nilufar", inRail: true },
   { slug: "studio", persona: "nilufar", inRail: true },
   { slug: "signoff", persona: "akmal", inRail: true },

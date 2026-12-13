@@ -276,8 +276,9 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
     await card.getByRole("button", { name: "Preview" }).click();
     await expect(card.getByRole("button", { name: "Previewing" })).toBeDisabled();
     await card.getByRole("button", { name: "Keep" }).click();
-    await expect(card.getByText("Applied")).toBeVisible();
     await expect(page.getByText("Design applied. Nothing is saved until you create the piece.")).toBeVisible();
+    // Keep applies the proposal and takes the builder on to its Design stage with that garment
+    await expect(page.getByRole("radiogroup", { name: "Design tools" })).toBeVisible({ timeout: 15_000 });
   });
 
   test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context, pageErrors }) => {
@@ -365,13 +366,18 @@ test.describe("FDS · Edit design in the studio (fdsEdit)", () => {
     // compare V1 ↔ V2 names the shape change
     const timeline = page.getByRole("region", { name: "Version timeline" });
     await timeline.getByRole("button", { name: /^V1 by / }).click({ modifiers: ["Shift"] });
-    await expect(page.getByText(/Sleeve length/).first(), "compare names the spec difference").toBeVisible({ timeout: 15_000 });
+    await timeline.getByRole("button", { name: /^V2 by / }).click({ modifiers: ["Shift"] });
+    await page.getByRole("button", { name: "Compare", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Comparing" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/Sleeve length: 62 cm · Long → 22 cm · Short/).first(), "compare names the spec difference").toBeVisible();
     // restore V1 through its card's actions
     await page.keyboard.press("Escape");
     await timeline.getByRole("button", { name: "Actions for V1" }).click();
-    await page.getByRole("menuitem", { name: /^Restore/ }).click();
-    const confirm = page.getByRole("dialog").getByRole("button", { name: /^Restore/ });
-    if (await confirm.isVisible().catch(() => false)) await confirm.click();
+    await page.getByRole("menuitem", { name: /^Restore as a new version/ }).click();
+    // the confirmation is an alertdialog ("Restore V1?"): restoring adds a version, history is never rewritten
+    const confirm = page.getByRole("alertdialog", { name: /^Restore V1/ });
+    await expect(confirm).toContainText("Nothing in the history is changed or removed.");
+    await confirm.getByRole("button", { name: "Restore", exact: true }).click();
     await expect.poll(async () => (await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`))).length, { timeout: 30_000 }).toBe(3);
     const after = await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`));
     const v3 = await versionDetail(api, after.find((v) => v.number === 3)!.id);
@@ -446,6 +452,7 @@ test.describe("FDS · performance (fdsPerf)", () => {
     const frames = ((await page.evaluate(() => (window as unknown as { __qaFrameTimes: number[] }).__qaFrameTimes)) ?? []).slice(1).sort((a, b) => a - b);
     const p95 = frames[Math.floor(frames.length * 0.95)] ?? 0;
     const cdp = await context.newCDPSession(page);
+    await cdp.send("Performance.enable").catch(() => {});
     const metrics = (await cdp.send("Performance.getMetrics").catch(() => ({ metrics: [] as { name: string; value: number }[] }))) as { metrics: { name: string; value: number }[] };
     const heap = metrics.metrics.find((m) => m.name === "JSHeapUsedSize")?.value ?? 0;
     test.info().annotations.push({

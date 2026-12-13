@@ -214,6 +214,18 @@ describe("garment engine", () => {
     }
   });
 
+  it("cuts side vents for hem \"split\" (3D and flats differ from a straight hem)", () => {
+    for (const type of ["tshirt", "shirt", "coat", "chapan"] as const) {
+      const split = normalizeGarmentSpec({ ...presetFor(type), hem: "split" });
+      const straight = normalizeGarmentSpec({ ...presetFor(type), hem: "straight" });
+      expect(split.hem).toBe("split");
+      expect(Buffer.from(buildGarmentGlb(split)).equals(Buffer.from(buildGarmentGlb(straight)))).toBe(false);
+      const seams = (spec: GarmentSpec) => drawFlat(spec, "front").details.filter((d) => d.kind === "seam").length;
+      expect(seams(split)).toBeGreaterThanOrEqual(seams(straight) + 2); // one slit per side seam
+      expect(drawFlat(split, "back").details.filter((d) => d.kind === "seam").length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("measures in centimetres from the same numbers", () => {
     const m = measurementsFor(presetFor("tshirt"));
     expect(m.chest).toBe(108);

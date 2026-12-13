@@ -76,6 +76,17 @@ export function registerTorsoFlat(scene: Scene, b: Block, t: TorsoPlan, hasLinin
         scene.shape("yoke", view, mirror(y), 2);
       }
     }
+    // Side vents: the slit on each side seam with its edge stitching and a bar tack at the top.
+    if (t.vent) {
+      const vent = colQ(strip, S[0].length - 1, t.vent.fromRow - 1);
+      const top = vent[0];
+      for (const m of [1, -1]) {
+        // The slit reads inside the silhouette stroke: the opening line, its edge stitching and a bar tack.
+        scene.line("seam", view, "body", vent.map(([x, y]) => [m * (x - 0.004), y] as V2));
+        scene.line("stitch", view, "body", vent.map(([x, y]) => [m * (x - 0.01), y] as V2));
+        scene.line("stitch", view, "body", [[m * (top[0] - 0.016), top[1] + 0.004], [m * (top[0] - 0.001), top[1] + 0.004]]);
+      }
+    }
     // Hem topstitch.
     if (!b.rib) {
       const line = [...S[S.length - 1], ...[...Q[last]].reverse().slice(1)].map(([x, yy]) => [x, yy + 0.02] as V2);

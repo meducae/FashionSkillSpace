@@ -40,11 +40,14 @@ describe("zone content", () => {
     expect(length.stops.map((s) => s.key)).toEqual(["knee", "midi"]);
   });
 
-  it("drops sleeve width, cuffs and the sleeve stripe once sleeves are gone", () => {
-    const sleeveless = applyMeasure(presetFor("tshirt"), "sleeve.length", 0);
+  it("keeps cuffs and the sleeve stripe once sleeves are gone, disabled with the reason; the width goes", () => {
+    const sleeveless = applyMeasure(presetFor("shirt"), "sleeve.length", 0);
     expect(zoneContent("sleeves", sleeveless).measures.map((m) => m.path)).toEqual(["sleeve.length"]);
-    expect(zoneContent("sleeves", sleeveless).choices).toEqual([]);
-    expect(zoneContent("panels", sleeveless).panels).not.toContain("sleeveStripe");
+    expect(zoneContent("sleeves", sleeveless).choices.map((c) => c.path)).toEqual(["sleeve.cuff"]);
+    expect(sleeveless.sleeve.cuff).toBe("none"); // the selection falls back to No cuff
+    expect(choiceProblem(sleeveless, "sleeve.cuff", "band")).toBe("cuff_without_sleeve");
+    expect(zoneContent("panels", sleeveless).panels).toContain("sleeveStripe");
+    expect(choiceProblem(sleeveless, "panels.sleeveStripe", true)).toBe("stripe_without_sleeve");
   });
 
   it("reads a stop under the thumb", () => {

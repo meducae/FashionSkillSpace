@@ -164,7 +164,8 @@ export function zoneContent(zone: Zone, spec: GarmentSpec): ZoneContent {
       if (hasSleeves(spec)) {
         out.measures.push(measure("sleeve.length", rule.sleeveLength));
         if (spec.sleeve.length > 0) out.measures.push(measure("sleeve.width", SPEC_RANGES.sleeveWidth));
-        if (spec.sleeve.length > 0) choice("sleeve.cuff", rule.cuffs);
+        // Cuffs stay when the sleeves are taken off: their options are disabled with the reason ("Cuffs need sleeves.").
+        choice("sleeve.cuff", rule.cuffs);
       }
       break;
     case "closure":
@@ -178,7 +179,8 @@ export function zoneContent(zone: Zone, spec: GarmentSpec): ZoneContent {
       choice("hem", rule.hems);
       break;
     case "panels":
-      out.panels = PANELS.filter((p) => rule.panels.includes(p) && (p !== "sleeveStripe" || spec.sleeve.length > 0));
+      // Likewise the sleeve stripe (disabled with its reason); only a type that never has sleeves drops it.
+      out.panels = PANELS.filter((p) => rule.panels.includes(p) && (p !== "sleeveStripe" || hasSleeves(spec)));
       break;
   }
   return out;

@@ -54,6 +54,15 @@ export function emitLiningAndEdges(c: Ctx) {
       roll(regionOfGrid(c, g), edgeSamples(rowOf(g, last), rowOf(g, last - 1), axisOut), 0.028, "shell");
     }
   }
+  // Side vents (hem "split"): both edges of each vent are turned like the hem.
+  if (t.vent) {
+    for (const g of [t.strips.frontL, t.strips.frontR, t.strips.backL, t.strips.backR]) {
+      const last = g.P[0].length - 1;
+      const from = Math.max(1, t.vent.fromRow - 1);
+      const edge = g.P.slice(from).map((r) => r[last]), inner = g.P.slice(from).map((r) => r[last - 1]);
+      roll(regionOfGrid(c, g), edgeSamples(edge, inner, axisOut), 0.022, "shell");
+    }
+  }
   // Front edges of openings.
   const neckCovered = s.neckline !== "collarless";
   if (t.opening === "wrap" || t.opening === "open") {

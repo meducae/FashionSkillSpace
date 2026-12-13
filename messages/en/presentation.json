@@ -28,7 +28,8 @@
     "education": "Education",
     "creation": "Collaborative creation",
     "verified": "Verified experience",
-    "employment": "Employment"
+    "employment": "Employment",
+    "creationFrom": "From an idea to an interactive 3D garment. No 3D model needed."
   },
   "s4": {
     "kicker": "Live",
@@ -128,6 +129,10 @@
       "brief": {
         "label": "The brand challenge",
         "what": "TOLA's brief: direction, palette, criteria."
+      },
+      "create": {
+        "label": "Create a design",
+        "what": "A garment from a type, without a 3D model: shape, fabrics per part, then the 3D garment."
       },
       "team": {
         "label": "The team",
