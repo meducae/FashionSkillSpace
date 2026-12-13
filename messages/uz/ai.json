@@ -18,7 +18,8 @@
     "talent_match": "Mutaxassis tanlovi",
     "change_note": "Versiya izohi",
     "brief_check": "Brif boʻyicha tekshiruv",
-    "colour_story": "Rang yechimi"
+    "colour_story": "Rang yechimi",
+    "garment_proposal": "Kiyim taklifi"
   },
   "status": {
     "queued": "Navbatda",
@@ -173,7 +174,9 @@
     "no_changes": "Bu taklif saqlangan versiyani oʻzgartirmaydi.",
     "origin_mismatch": "Soʻrov boshqa saytdan kelgani uchun rad etildi.",
     "tool_blocked": "SI ruxsat etilmagan amalni bajarmoqchi boʻldi. Ishga tushirish toʻxtatildi, hech narsa saqlanmadi.",
-    "queue_full": "SI navbati hozir toʻla. Bir necha daqiqadan keyin qayta urinib koʻring."
+    "queue_full": "SI navbati hozir toʻla. Bir necha daqiqadan keyin qayta urinib koʻring.",
+    "image_invalid": "Bu fayl yaroqli rasm emas. PNG, JPEG yoki WebP rasmdan foydalaning.",
+    "payload_too_large": "Rasm juda katta. 8 MB dan kichik faylni tanlang."
   },
   "dropped": {
     "title": "{count, plural, other {Tekshiruv # ta elementni olib tashladi}}",
@@ -207,7 +210,10 @@
       "kind_corrected": "Band turi brifdagi turga tuzatildi ({ref}).",
       "dress_form_unfitted": "Bu kiyimga mos kelmaydigan manekenni taklif qilgan.",
       "unknown_colour": "Konstruktor ranglari va brif palitrasidan tashqaridagi rangni ishlatgan ({ref}).",
-      "untintable_colour": "Oʻz ranglari bor naqshli matoga rang bergan ({ref})."
+      "untintable_colour": "Oʻz ranglari bor naqshli matoga rang bergan ({ref}).",
+      "spec_repaired": "{ref}: ATELIER qura oladigan variantga almashtirildi.",
+      "region_absent": "Bu kiyimda yoʻq qismga mato bergan ({ref}).",
+      "colour_invalid": "Rang boʻlmagan qiymat ishlatgan ({ref})."
     }
   },
   "cd": {
@@ -540,5 +546,27 @@
     "fromBrief": "{house} brifi palitrasi asosida",
     "none": "Yaroqli yechim kelmadi. Qayta urinish uchun «Yangi yechimlar»ni bosing.",
     "part": "{part}: {look}"
+  },
+  "proposal": {
+    "label": "Kiyimingizni tasvirlang",
+    "placeholder": "Tik yoqali keng kurtka, toʻq denim va kontrast yon boʻlaklar",
+    "submit": "Dizayn taklif qilish",
+    "again": "Qayta taklif qilish",
+    "live": "Dizayn tuzilmoqda",
+    "preview": "Sinab koʻrish",
+    "previewing": "Sinab koʻrilmoqda",
+    "keep": "Qoldirish",
+    "discard": "Rad etish",
+    "kept": "Qoʻllandi",
+    "keptToast": "Dizayn qoʻllandi. Kiyimni yaratmaguningizcha hech narsa saqlanmaydi.",
+    "repaired": "{count, plural, other {# ta tanlov ATELIER qura oladigan variantga almashtirildi}}",
+    "reference": "Namuna rasm",
+    "region": "{region}: {look}",
+    "original": "Asl holi",
+    "honesty": "ATELIER kiyim variantlaridan tuzilgan boshlangʻich nuqta: oʻtirishi va burmalari modellashtirilmaydi.",
+    "addReference": "Eskiz yoki rasm qoʻshish",
+    "removeReference": "Eskiz yoki rasmni olib tashlash",
+    "uploading": "Rasm qoʻshilmoqda…",
+    "referenceAttached": "Eskiz yoki rasm biriktirildi"
   }
 }

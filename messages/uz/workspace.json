@@ -18,7 +18,8 @@
     "library": "Kutubxona",
     "inspector": "Tahrirlash",
     "notes": "Izohlar",
-    "ai": "AI"
+    "ai": "AI",
+    "design": "Bichim"
   },
   "actions": {
     "undo": "Ortga qaytarish",
@@ -421,7 +422,8 @@
       "base": "3D model",
       "part": "Qism",
       "accessory": "Aksessuar",
-      "presentation": "Taqdimot"
+      "presentation": "Taqdimot",
+      "garment": "Bichim"
     },
     "field": {
       "material": "Mato",
@@ -441,8 +443,12 @@
       "exposure": "Yorugʻlik",
       "background": "Fon",
       "mannequin": "Maneken",
-      "camera": "Kamera"
-    }
+      "camera": "Kamera",
+      "spec": "Bichim"
+    },
+    "specType": "Kiyim turi",
+    "chestPocket": "Koʻkrak choʻntagi",
+    "hipPocket": "Pastki choʻntak"
   },
   "save": {
     "title": "V{number} ni saqlash",

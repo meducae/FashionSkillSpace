@@ -6,7 +6,7 @@
   "hero": {
     "headline": "Make it. Prove it.",
     "line": "Design garments together in 3D. Approved work is proof of your skill.",
-    "cta": "Create a garment"
+    "cta": "Create a design"
   },
   "garment": {
     "title": "Change the cloth.",
@@ -33,7 +33,7 @@
     "housesCta": "Write a brief"
   },
   "entry": {
-    "cta": "Create a garment"
+    "cta": "Create a design"
   },
   "live": {
     "briefsEmpty": "No briefs are open right now.",

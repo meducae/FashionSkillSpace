@@ -13,6 +13,7 @@ import {
   listDesignNotes,
   listDesignReviews,
   listDesignVersions,
+  listProjectAssets,
 } from "@/server/queries";
 import type { WorkspaceBootstrap } from "../data/types";
 import { DEV_FIXTURE_ID, devFixtureBootstrap } from "../dev/fixture";
@@ -76,6 +77,14 @@ export async function loadWorkspace(args: LoadWorkspaceArgs): Promise<LoadWorksp
   // design.baseAsset is the Line's current garment (platform), and `assets` holds every garment any version uses.
   const laneAssetId = head?.state.base.assetId;
   const baseAsset = (laneAssetId ? assets.find((a) => a.id === laneAssetId && a.kind === "garment") : undefined) ?? lineAsset;
+  // FDS (D-023): an unsaved "Edit design" lives in the draft on a newly generated base that no version uses yet.
+  // Send that asset too, so a reload shows the draft's own parts.
+  const garmentAssets = assets.filter((a) => a.kind === "garment");
+  const draftAssetId = draft?.state.base.assetId;
+  if (draftAssetId && !garmentAssets.some((a) => a.id === draftAssetId)) {
+    const draftAsset = (await listProjectAssets(args.projectId))?.find((a) => a.id === draftAssetId && a.kind === "garment");
+    if (draftAsset) garmentAssets.push(draftAsset);
+  }
   return {
     kind: "ok",
     boot: {
@@ -93,6 +102,7 @@ export async function loadWorkspace(args: LoadWorkspaceArgs): Promise<LoadWorksp
       reviews: reviews ?? [],
       library,
       assetNames: Object.fromEntries(assets.map((a) => [a.id, a.name])),
+      garmentAssets,
       versionDetails,
     },
   };

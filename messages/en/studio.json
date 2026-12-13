@@ -13,7 +13,8 @@
       "projects": "Projects",
       "briefs": "Briefs"
     },
-    "createGarment": "Create a garment"
+    "createGarment": "Create a design",
+    "useTemplate": "Use a template"
   },
   "attention": {
     "title": "Needs your attention",

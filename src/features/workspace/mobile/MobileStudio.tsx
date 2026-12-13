@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { BottomSheet, IconButton } from "@/ui";
+import { BottomSheet, IconButton, type SnapPoint } from "@/ui";
 import { canEditScope } from "../controller";
 import { shallowEqual, useStore } from "../state/store";
 import type { MobileSheet } from "../state/workspace";
@@ -22,8 +22,11 @@ import { AI_AVAILABLE } from "../integrations/ai";
 import { MobileTopBar } from "./MobileTopBar";
 import { MobileEdit } from "./MobileEdit";
 import { MobileVersions } from "./MobileVersions";
+import { DesignPanel } from "../panels/DesignPanel";
 
 const SNAPS = [0.42, 0.9];
+/** The Creative Director opens at its content (the composer, or the one card), and expands for the whole review. */
+const AI_SNAPS: SnapPoint[] = ["content", 0.9];
 const MODAL_FROM = 1;
 
 function SheetTitle({ sheet }: { sheet: MobileSheet }) {
@@ -33,6 +36,7 @@ function SheetTitle({ sheet }: { sheet: MobileSheet }) {
   if (sheet === "edit") return <>{partId ? (lookups.part(partId)?.name ?? t("mobile.editTitle")) : t("mobile.editTitle")}</>;
   if (sheet === "notes") return <>{t("tabs.notes")}</>;
   if (sheet === "versions") return <>{t("mobile.versions")}</>;
+  if (sheet === "design") return <>{t("tabs.design")}</>;
   return <>{t("mobile.aiTitle")}</>;
 }
 
@@ -64,6 +68,7 @@ function StageControls() {
 
 const TOOLS: { id: MobileSheet; icon: WsIconName }[] = [
   { id: "edit", icon: "fabric" },
+  { id: "design", icon: "garment" },
   { id: "notes", icon: "note" },
   { id: "versions", icon: "history" },
   { id: "ai", icon: "ai" },
@@ -74,8 +79,18 @@ function BottomBar({ vertical = false }: { vertical?: boolean }) {
   const { boot, store, actions } = useWorkspace();
   const { sheet, aiRunning } = useStore(store, (s) => ({ sheet: s.sheet, aiRunning: !!s.aiRunId }), shallowEqual);
   const openNotes = boot.notes.filter((n) => !n.parentId && !n.resolvedAt).length;
+  // Design (the garment's shape) is offered only for garments created in ATELIER 3D (D-023).
+  const hasDesign = useStore(store, (s) => !!(s.viewing?.state ?? s.history.present).garment);
   const label = (id: MobileSheet) =>
-    id === "edit" ? t("mobile.edit") : id === "notes" ? t("tabs.notes") : id === "versions" ? t("mobile.versions") : t("tabs.ai");
+    id === "edit"
+      ? t("mobile.edit")
+      : id === "design"
+        ? t("tabs.design")
+        : id === "notes"
+          ? t("tabs.notes")
+          : id === "versions"
+            ? t("mobile.versions")
+            : t("tabs.ai");
   return (
     <nav
       aria-label={t("mobile.tools")}
@@ -86,7 +101,7 @@ function BottomBar({ vertical = false }: { vertical?: boolean }) {
       }
     >
       <ul className={vertical ? "flex flex-col gap-1 rounded-toolbar bg-surface p-1 shadow-float" : "mx-auto flex max-w-md items-stretch gap-1 rounded-toolbar bg-surface p-1 shadow-float"}>
-        {TOOLS.filter((tool) => tool.id !== "ai" || AI_AVAILABLE).map((tool) => {
+        {TOOLS.filter((tool) => (tool.id !== "ai" || AI_AVAILABLE) && (tool.id !== "design" || hasDesign)).map((tool) => {
           const active = sheet === tool.id;
           return (
             <li key={tool.id} className="flex flex-1">
@@ -94,7 +109,7 @@ function BottomBar({ vertical = false }: { vertical?: boolean }) {
                 type="button"
                 aria-expanded={active}
                 // The Creative Director needs room for its card and composer; the others start at peek, garment in view.
-                onClick={() => actions.setSheet(active ? null : tool.id, tool.id === "ai" ? MODAL_FROM : 0)}
+                onClick={() => actions.setSheet(active ? null : tool.id, tool.id === "design" ? MODAL_FROM : 0)}
                 className={
                   "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-control px-1 py-1.5 text-ui-xs leading-none outline-none " +
                   "transition-colors duration-(--a-dur-1) focus-visible:ring-2 focus-visible:ring-focus " +
@@ -130,6 +145,7 @@ function SheetBody({ sheet }: { sheet: MobileSheet }) {
       </div>
     );
   if (sheet === "versions") return <MobileVersions />;
+  if (sheet === "design") return <DesignPanel layout="sheet" />;
   return AI_AVAILABLE ? <AiPanel embedded /> : null;
 }
 
@@ -239,7 +255,7 @@ export function MobileStudio() {
   // Desktop entry points that ask for the AI panel (the run indicator, "Ask AI") open the AI sheet here.
   const lastRightTab = useRef(rightTab);
   useEffect(() => {
-    if (rightTab === "ai" && lastRightTab.current !== "ai") actions.setSheet("ai", MODAL_FROM);
+    if (rightTab === "ai" && lastRightTab.current !== "ai") actions.setSheet("ai", 0);
     lastRightTab.current = rightTab;
   }, [rightTab, actions]);
 
@@ -282,7 +298,7 @@ export function MobileStudio() {
           onOpenChange={(open) => {
             if (!open) actions.setSheet(null);
           }}
-          snapPoints={SNAPS}
+          snapPoints={sheet === "ai" ? AI_SNAPS : SNAPS}
           snap={sheetSnap}
           onSnapChange={(i) => store.set({ sheetSnap: i })}
           modalFromSnap={MODAL_FROM}

@@ -220,9 +220,14 @@ export default async function StudioPage() {
                 <div className="flex flex-wrap items-center gap-4 py-6">
                   <p className="text-body-sm text-ink-2">{t("projects.empty")}</p>
                   {!isRep ? (
-                    <Link href={routes.create} className={buttonStyles({ size: "sm" })}>
-                      {t("header.createGarment")}
-                    </Link>
+                    <>
+                      <Link href={routes.create} className={buttonStyles({ size: "sm" })}>
+                        {t("header.createGarment")}
+                      </Link>
+                      <Link href={routes.createTemplate} className={buttonStyles({ variant: "quiet", size: "sm" })}>
+                        {t("header.useTemplate")}
+                      </Link>
+                    </>
                   ) : null}
                   <Link href={discoverHref({ view: "briefs" })} className={buttonStyles({ variant: "quiet", size: "sm" })}>
                     {t("projects.emptyAction")}

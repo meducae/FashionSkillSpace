@@ -3,6 +3,7 @@ import { Icon } from "@/icons";
 import { CreateMenu, Select, SelectItem, Toaster } from "@/ui";
 import { ActionsSection } from "./section-actions";
 import { FeedbackSection } from "./section-feedback";
+import { GarmentSection } from "./section-garment";
 import { InputsSection } from "./section-inputs";
 import { MobileSection } from "./section-mobile";
 import { OverlaysSection } from "./section-overlays";
@@ -14,6 +15,7 @@ const NAV = [
   ["tokens", "Tokens"],
   ["workspace", "Studio"],
   ["mobile", "Phones"],
+  ["garment", "Garment"],
   ["actions", "Actions"],
   ["inputs", "Inputs"],
   ["overlays", "Overlays"],
@@ -43,6 +45,7 @@ export function DesignGuide({ title, lede }: { title: string; lede: string }) {
       <TokensSection />
       <WorkspaceSection />
       <MobileSection />
+      <GarmentSection />
       <ActionsSection />
       <InputsSection />
       <OverlaysSection />

@@ -101,5 +101,11 @@
   "stepper": {
     "position": "Шаг {current} из {total}",
     "done": "готово"
+  },
+  "options": {
+    "unavailable": "Недоступно для этого изделия"
+  },
+  "measure": {
+    "presets": "быстрый выбор"
   }
 }

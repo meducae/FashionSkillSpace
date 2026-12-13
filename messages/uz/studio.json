@@ -13,7 +13,8 @@
       "projects": "Loyihalar",
       "briefs": "Briflar"
     },
-    "createGarment": "Kiyim yaratish"
+    "createGarment": "Dizayn yaratish",
+    "useTemplate": "Shablondan boshlash"
   },
   "attention": {
     "title": "Eʼtiboringizni kutmoqda",

@@ -101,5 +101,11 @@
   "stepper": {
     "position": "Step {current} of {total}",
     "done": "done"
+  },
+  "options": {
+    "unavailable": "Not available for this garment"
+  },
+  "measure": {
+    "presets": "quick picks"
   }
 }

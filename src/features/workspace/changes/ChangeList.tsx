@@ -9,11 +9,15 @@ import { useDates } from "../ui/dates";
 import { cx } from "@/ui/cx";
 import { Swatch } from "../ui/Swatch";
 import { countItems, noteFromChanges, summarizeChanges, type ChangeField, type ChangeGroup, type ValueView } from "./describe";
+import { useSpecText } from "@/features/garment-editor/text";
 
 function Value({ value, field }: { value: ValueView; field: ChangeField }) {
   const t = useTranslations("workspace");
   const dates = useDates();
+  const spec = useSpecText();
   switch (value.type) {
+    case "spec":
+      return <span>{spec.valueText(value.path, value.value)}</span>;
     case "colour":
       return (
         <span className="inline-flex items-center gap-1.5">
@@ -57,6 +61,11 @@ function Value({ value, field }: { value: ValueView; field: ChangeField }) {
   }
 }
 
+function SpecLabel({ path }: { path: string }) {
+  const spec = useSpecText();
+  return <>{spec.pathLabel(path)}</>;
+}
+
 export function ChangeList({
   groups,
   onSubject,
@@ -91,8 +100,14 @@ export function ChangeList({
               {g.items.map((item) => (
                 <div key={item.key} className="contents">
                   <dt className="truncate text-ink-3">
-                    {item.qualifier ? `${item.qualifier} · ` : ""}
-                    {t(`changes.field.${item.field}`)}
+                    {item.field === "spec" ? (
+                      <SpecLabel path={item.qualifier ?? ""} />
+                    ) : (
+                      <>
+                        {item.qualifier ? `${item.qualifier} · ` : ""}
+                        {t(`changes.field.${item.field}`)}
+                      </>
+                    )}
                   </dt>
                   <dd className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-ink-2">
                     {item.field === "added" || item.field === "removed" ? (
@@ -126,6 +141,7 @@ export function ChangeList({
 function useValueText() {
   const t = useTranslations("workspace");
   const dates = useDates();
+  const spec = useSpecText();
   return useCallback(
     (v: ValueView): string => {
       switch (v.type) {
@@ -152,17 +168,20 @@ function useValueText() {
           });
         case "unset":
           return t("changes.default");
+        case "spec":
+          return spec.valueText(v.path, v.value);
         default:
           return t("changes.adjusted");
       }
     },
-    [t, dates],
+    [t, dates, spec],
   );
 }
 
 export function useChangeSummary() {
   const t = useTranslations("workspace");
   const value = useValueText();
+  const spec = useSpecText();
   return useCallback(
     (groups: ChangeGroup[], max?: number) =>
       summarizeChanges(
@@ -171,13 +190,14 @@ export function useChangeSummary() {
           field: (f) => t(`changes.field.${f}`).toLocaleLowerCase(),
           scope: (s) => t(`changes.scope.${s}`),
           value: (v) => (v.type === "unset" || v.type === "placement" || v.type === "camera" ? value(v).toLocaleLowerCase() : value(v)),
+          specLabel: (path) => spec.pathLabel(path).toLocaleLowerCase(),
           join: (subject, parts) => `${subject}: ${parts.join(", ")}`,
           arrow: "→",
           separator: "; ",
         },
         max,
       ),
-    [t, value],
+    [t, value, spec],
   );
 }
 
@@ -185,17 +205,19 @@ export function useChangeSummary() {
 export function useNoteSummary() {
   const t = useTranslations("workspace");
   const value = useValueText();
+  const spec = useSpecText();
   return useCallback(
     (groups: ChangeGroup[]) =>
       noteFromChanges(groups, {
         subject: (g) => g.subjectName ?? t(`changes.scope.${g.scope}`),
+        specLabel: (path) => spec.pathLabel(path),
         field: (f) => t(`changes.field.${f}`),
         value,
         item: (part, from, to) => t("save.summaryItem", { part, from, to }),
         itemField: (part, field, from, to) => t("save.summaryItemField", { part, field, from, to }),
         more: (count) => t("save.summaryMore", { count }),
       }),
-    [t, value],
+    [t, value, spec],
   );
 }
 

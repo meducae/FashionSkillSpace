@@ -47,10 +47,13 @@ export function NewProjectDialog({
   defaultRole,
   isOpen,
   onOpenChange,
+  onCreated,
 }: {
   defaultRole: ProjectRole;
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Where to go once it exists (default: the project page). Import 3D goes on to the project's upload dialog. */
+  onCreated?: (projectId: string) => void;
 }) {
   const t = useTranslations("studio.newProject");
   const roles = useRoleLabels();
@@ -78,7 +81,8 @@ export function NewProjectDialog({
         setFailed(true);
         return;
       }
-      router.push(routes.project(res.data.id));
+      if (onCreated) onCreated(res.data.id);
+      else router.push(routes.project(res.data.id));
     });
   }
 

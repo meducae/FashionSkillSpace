@@ -43,6 +43,7 @@ const DEFAULT_TASK_SETTINGS: Record<AiRunKind, TaskSettings> = {
   change_note: { effort: "low", timeoutMs: 90_000 },
   brief_check: { effort: "low", timeoutMs: 150_000 },
   colour_story: { effort: "low", timeoutMs: 90_000 },
+  garment_proposal: { effort: "low", timeoutMs: 120_000 },
 };
 
 function isEffort(value: string | undefined): value is ReasoningEffort {

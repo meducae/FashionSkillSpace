@@ -188,3 +188,18 @@ Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, 
 - **components:** overlays outside a `<Surface>` stamp Mist because SurfaceContext defaults to "editorial" (Create popover and sheet light on obsidian, measured). Ruling: an overlay takes the scheme of the plane it opens from. Also asked for two-line names in SwatchRail, a wrapping CreateMenu description, and a Stepper that gets its own width. SwatchRail arrows (in flow because Button's `relative` beats `absolute`) were fixed by components before the report, verified.
 - **uiws:** mobile studio approved (dark sheets, garment reframes, clear bar, save state). Asked: put the AI sheet title in the header, wrap the Edit sheet part chips (the rail clipped 2 of 5 parts with no peek), and one selection style for the Versions sheet filter.
 - **uipub:** header and bottom bar approved (no blur, safe area, page ends clear the bar, rail edge fade). Asked: stack the Projects home buttons full-width on phones.
+- **UX v3 fixes verified (~22:05):**
+  - /create stepper, legends, flush ActionBar, scroll-to-top and the link button;
+  - components' dark overlays (rgb 29,32,36), wrapped CreateMenu and Stepper width;
+  - uiws' sheets (AI title, wrapped chips, segmented Versions).
+  - Asked components to drop `text-balance` on rail names. With hyphenation it breaks "her-ringbone" and "coat-ing"; plain wrap gives natural breaks at the same cut counts (en 0, ru 0, uz 1 of 14).
+- **Library thumbnails SIGNED OFF:**
+  - 21/21 RGBA, transparent corners, no fringe at 4×;
+  - dress thumbnail vs live viewer ΔE00 0.65 median, 0.2 lit;
+  - builder cards, studio picker and landing band OK.
+- **Phone type step shipped (D-identity-7):** ui-md 14, ui-lg 15 and body-sm 15 below 40rem. The one new ru 320 ellipsis was fixed by uipub (segments sized by label).
+- **FDS:**
+  - `docs/design/uzbek-textiles.md` for codex-assets. Facts verified with UNESCO and Smithsonian; grammar, colourways, scale and must-nots.
+  - `docs/design/flats.md` plus flat tokens: calico toile, graphite ink that turns inverse on dark cloth, 1×/2× weights, a glacier/cobalt halo and outline, mini-flat crop rule. Verified by a specimen at 1× and 2×.
+  - Briefed garment, uiws and components.
+- **Correction:** builder caps legends conflict with design-system §3 (no tracked caps in product UI). Asked the lead for sentence-case legends like SwatchRail's label row.

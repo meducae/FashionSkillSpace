@@ -62,5 +62,7 @@
   "asset_unsupported_extension": "The file uses an unsupported glTF extension or texture format.",
   "asset_kind_invalid": "Choose whether this is a garment, an accessory or a dress form.",
   "image_invalid": "Expected a PNG, WebP or JPEG image.",
-  "preview_exists": "This view already has a preview; previews cannot be replaced."
+  "preview_exists": "This view already has a preview; previews cannot be replaced.",
+  "garment_incompatible": "Some choices don't work together for this garment. Change the highlighted options.",
+  "garment_build_failed": "The garment couldn't be generated. Try again, or change an option."
 }

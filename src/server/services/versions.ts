@@ -162,6 +162,9 @@ function requiredForChanges(changes: ReturnType<typeof diffStates>): { scope: st
     else if (c.scope === "part") needs.set("part", ["design.edit"]);
     else if (c.scope === "accessory") needs.set("accessory", ["look.compose", "design.edit"]);
     else if (c.scope === "presentation") needs.set("presentation", ["scene.present", "design.edit"]);
+    // A generated garment's spec (cut, neckline, sleeves, pockets…) is design work; its regenerated base still
+    // counts as a base change (asset.import), so spec edits stay with designers and 3D artists (D-023).
+    else if (c.scope === "garment") needs.set("garment", ["design.edit"]);
   }
   return [...needs].map(([scope, anyOf]) => ({ scope, anyOf }));
 }

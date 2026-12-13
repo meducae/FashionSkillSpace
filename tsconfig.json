@@ -62,7 +62,9 @@
     ".next-atelier-product/types/**/*.ts",
     ".next-atelier-product/dev/types/**/*.ts",
     ".next-atelier-ai/types/**/*.ts",
-    ".next-atelier-ai/dev/types/**/*.ts"
+    ".next-atelier-ai/dev/types/**/*.ts",
+    ".next-garment/types/**/*.ts",
+    ".next-garment/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

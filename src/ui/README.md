@@ -106,6 +106,14 @@ Rules:
 - Tooltips don't exist on touch: controls on a phone carry visible labels.
 - Horizontal tab lists scroll instead of overflowing; a toast sits above the BottomNav and spans the phone's width.
 
+## Garment design (FDS, D-023)
+
+| Component | Use | Key props |
+|---|---|---|
+| `OptionTiles` | One choice among drawn alternatives (necklines, cuffs, pockets, panels on/off) | `label`, `items` { id, label, thumbnail (SVG flat), isDisabled, disabledReason }, `selectedKey`/`onSelectionChange`, `layout` auto (rail < 640 px, grid above) · grid · rail, `size` sm 88 · md 112. Radio semantics: arrows move and select, disabled options are skipped and show their reason under the tile (also the radio's aria-describedby) |
+| `MeasureSlider` | One measurement in cm with named stops | `label`, `minValue`/`maxValue`/`step`, `value`/`onChange`, `onChangeEnd` (release, keyboard step or stop press: push undo there), `stops` { value, label } (ticks + tappable names; chips when they'd collide), `formatOptions` (default cm, short), `isDisabled` + `disabledReason`. On a stop the thumb reads "Hip · 68 cm". 44 px thumb and stops on touch |
+| `ViewSwitch` | Front · Back · 3D over a canvas | `aria-label`, `items` { id, label, icon, isDisabled }, `selectedKey`/`onSelectionChange`, `appearance` floating (glass) · inline. 44 px tall on touch |
+
 ## Design-system alignment (docs/design-system.md v1)
 
 Radii are sm for controls and pill for segmented toggles. Control boundaries are line-strong (workspace fields: a

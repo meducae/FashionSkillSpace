@@ -4,7 +4,8 @@
  */
 import type { DesignState } from "@/contracts/design-state";
 import type { AnnotationAnchor, ViewportError, ViewportMode } from "@/contracts/viewport";
-import type { VersionDetail, VersionSummary } from "@/contracts/domain";
+import type { AssetDTO, VersionDetail, VersionSummary } from "@/contracts/domain";
+import type { GarmentSpec } from "@/contracts/garment";
 import { createInitialState } from "@/lib/design-state";
 import type { DraftStatus } from "./autosave";
 import { createHistory, statesEqual, type History } from "./history";
@@ -12,10 +13,10 @@ import type { RebaseResult } from "./rebase";
 import type { PendingSave } from "../controller";
 import type { GarmentReport, WorkspaceBootstrap } from "../data/types";
 
-export type LeftTab = "parts" | "look" | "library";
+export type LeftTab = "design" | "parts" | "look" | "library";
 export type RightTab = "inspector" | "notes" | "ai";
 /** Phones (the mobile studio): the bottom sheet that is open, if any. */
-export type MobileSheet = "edit" | "notes" | "versions" | "ai";
+export type MobileSheet = "edit" | "design" | "notes" | "versions" | "ai";
 
 export interface CompareState {
   /** Version id of the "before" side. */
@@ -91,6 +92,10 @@ export interface WorkspaceState {
   /** Mobile studio: the open bottom sheet and its snap (0 = peek, the garment stays visible above; 1 = full). */
   sheet: MobileSheet | null;
   sheetSnap: number;
+  /** Garment bases generated in this session by Edit design (D-023), by asset id, until a version references them. */
+  extraAssets: Record<string, AssetDTO>;
+  /** Edit design: shape changes not yet applied to the 3D garment (the flat shows them; the 3D view does not yet). */
+  garmentDraft: GarmentSpec | null;
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -130,6 +135,8 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     garmentReport: null,
     sheet: null,
     sheetSnap: 0,
+    extraAssets: {},
+    garmentDraft: null,
   };
 }
 

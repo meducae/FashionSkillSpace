@@ -35,7 +35,7 @@
       "all": "All pieces",
       "empty": "No approved pieces match these filters.",
       "error": "Pieces could not be loaded.",
-      "create": "Create a garment"
+      "create": "Create a design"
     },
     "people": {
       "title": "People by verified skill",

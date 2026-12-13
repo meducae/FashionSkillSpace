@@ -56,3 +56,17 @@ Append-only. One row per reference actually inspected. Do not list resources you
 | https://mobbin.com/ , https://savee.it/ (content) | Login required | atelier-identity |
 | https://www.figma.com/community | Figma MCP needs the founder's sign-in; nothing inspected | atelier-identity |
 | https://ui.aceternity.com/ | Licence not verified (no public LICENSE found); not used | atelier-identity |
+
+## FDS research (atelier-product, 13 Dec 2026)
+
+Licences were checked at the named source on 13 Dec 2026. Summary in `docs/product/fds-research.md`.
+
+| Reference URL | Component / interaction | Product location | Reason for selection | Source code | Licence | Performance notes | Required modifications | Status | Session |
+|---|---|---|---|---|---|---|---|---|---|
+| https://github.com/FashionFreedom/Seamly2D | Parametric 2D pattern CAD (measurements + formulas) | GarmentSpec design (reference only) | Open parametric pattern-making baseline | C++/Qt desktop | GPL-3.0 (repo licence) | n/a | None: not used as code (copyleft, desktop) | Reference | atelier-product |
+| https://codeberg.org/freesewing/freesewing | Parametric sewing patterns as JS code, SVG output | Possible later "export a sewing pattern" | MIT JS library for measurement-driven patterns | JS monorepo (`@freesewing/core` 4.10.2) | MIT (LICENSE, package.json) | Runs in Node and the browser | Not used in the MVP; the GitHub repo is archived and development moved to Codeberg | Reference | atelier-product |
+| https://github.com/maria-korosteleva/GarmentCode | Programmable parametric sewing patterns → simulated 3D (NVIDIA Warp) | Future pattern-based path (D-023) | State-of-the-art pattern-based garment programming | Python | MIT (repo licence) | Needs a GPU simulator; not for a browser MVP | Not used | Reference | atelier-product |
+| https://github.com/blender/blender | General 3D suite, cloth sim, GLB export | Import 3D source | Free tool for preparing GLB garments | C/C++/Python | GNU GPL, `GPL-2.0-or-later` SPDX headers (COPYING) | n/a | Not embedded | Reference | atelier-product |
+| https://www.clo3d.com/en/pricing · https://www.marvelousdesigner.com/pricing · https://browzwear.com · https://www.style3d.com | Pattern + cloth simulation authoring | Import 3D sources | Industry authoring tools our users already use | Closed | Proprietary: subscription or enterprise (vendor pages) | n/a | None: we import their GLB exports | Reference | atelier-product |
+| https://www.clo-set.com | Cloud review and sharing of CLO garments | Review and versions (reference) | Closest analogue to our collaboration layer | Closed | Proprietary SaaS (pricing page) | n/a | None | Reference | atelier-product |
+| https://www.adobe.com/products/substance3d/plans.html · https://spline.design/pricing | Procedural materials; browser 3D editing | Fabrics; in-browser editing (reference) | Material realism and browser editing patterns | Closed | Proprietary: Adobe plans; Spline free + paid | n/a | None | Reference | atelier-product |

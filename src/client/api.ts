@@ -40,6 +40,7 @@ import type {
   UpdateTaskInput,
 } from "@/contracts/api";
 import type { StateChange } from "@/contracts/design-state";
+import type { BuildGarmentAssetInput, CreateGarmentDesignInput, CreatedGarmentDesign, GarmentAssetDTO } from "@/contracts/garment-api";
 import type {
   ActivityDTO,
   AlternativeSummary,
@@ -168,6 +169,12 @@ export const api = {
     removeMember: (id: string, userId: string) => request<void>("DELETE", `/api/projects/${enc(id)}/members/${enc(userId)}`),
     designs: (id: string) => request<DesignSummary[]>("GET", `/api/projects/${enc(id)}/designs`),
     createDesign: (id: string, input: CreateDesignInput) => request<DesignDetail>("POST", `/api/projects/${enc(id)}/designs`, input),
+    /** "Create a design" (D-023): generate the garment from its spec and create the piece with V1 = spec + look. */
+    createGarment: (id: string, input: CreateGarmentDesignInput) =>
+      request<CreatedGarmentDesign>("POST", `/api/projects/${enc(id)}/garments`, input),
+    /** Studio "Edit design": the generated base for a changed spec (built once per spec per project). */
+    garmentAsset: (id: string, input: BuildGarmentAssetInput) =>
+      request<GarmentAssetDTO>("POST", `/api/projects/${enc(id)}/garment-assets`, input),
     assets: (id: string) => request<AssetDTO[]>("GET", `/api/projects/${enc(id)}/assets`),
     uploadAsset: (id: string, file: File, kind: AssetKind, name?: string, signal?: AbortSignal) => {
       const form = new FormData();

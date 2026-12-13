@@ -111,9 +111,16 @@ function measure(touch: boolean): Measure {
       if (!hit || hit === el || el.contains(hit) || hit.contains(el)) continue;
       // labels wrapping the control, and the control's own visual parts, are fine
       if (hit.closest("label")?.contains(el) || el.closest("label")?.contains(hit)) continue;
-      // content that scrolled under a top bar is fine (scroll back to reach it); a bottom bar or a panel over it is not
+      // A fixed or sticky bar over content is only a defect when scrolling cannot reveal the control: a top bar at the
+      // very top of the page, a bottom bar at the very bottom. Mid-page, content passes under bars by design.
       const bar = fixedAncestor(hit);
-      if (bar && !fixedAncestor(el) && bar.getBoundingClientRect().top < H / 3) continue;
+      if (bar && !fixedAncestor(el)) {
+        const br = bar.getBoundingClientRect();
+        const atTop = scrollY <= 1;
+        const atBottom = scrollY + H >= document.documentElement.scrollHeight - 2;
+        if (br.top < H / 3 && !atTop) continue;
+        if (br.bottom > (2 * H) / 3 && !atBottom) continue;
+      }
       // clipped away by a parent (a collapsed panel, a scroller's hidden part): not on screen, not "covered"
       let clippedByParent = false;
       for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {

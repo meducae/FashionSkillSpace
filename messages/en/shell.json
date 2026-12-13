@@ -13,12 +13,26 @@
   "create": {
     "label": "Create",
     "menu": "What do you want to create?",
-    "garment": "Garment",
-    "garmentHint": "Choose a garment, then its fabrics and colours",
-    "project": "Project",
+    "design": "Create a design",
+    "designHint": "Start from a garment type. No 3D model needed.",
+    "template": "Use a template",
+    "templateHint": "Start from a ready base garment and restyle it",
+    "import": "Import 3D",
+    "importHint": "Upload your own 3D garment (.glb) into a project",
+    "project": "New project",
     "projectHint": "A shared space for a team and its pieces",
-    "brief": "Brief",
-    "briefHint": "Ask designers to answer your house's brief"
+    "brief": "Write a brief",
+    "briefHint": "Ask designers to answer your house's brief",
+    "importPicker": {
+      "title": "Import 3D",
+      "lede": "Choose the project your 3D garment goes into. You upload the file on the next screen.",
+      "loading": "Loading your projects…",
+      "error": "Your projects could not be loaded.",
+      "retry": "Try again",
+      "empty": "You have no project to add a piece to yet. Start one first.",
+      "newProject": "New project",
+      "cancel": "Cancel"
+    }
   },
   "account": {
     "label": "Account menu",

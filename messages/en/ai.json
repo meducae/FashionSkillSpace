@@ -18,7 +18,8 @@
     "talent_match": "Talent ranking",
     "change_note": "Change note",
     "brief_check": "Brief check",
-    "colour_story": "Colour story"
+    "colour_story": "Colour story",
+    "garment_proposal": "Garment proposal"
   },
   "status": {
     "queued": "Waiting",
@@ -173,7 +174,9 @@
     "no_changes": "This proposal would not change the saved version.",
     "origin_mismatch": "The request came from another site and was refused.",
     "tool_blocked": "The AI tried to do something it is not allowed to. The run was stopped and nothing was kept.",
-    "queue_full": "The AI queue is full right now. Try again in a few minutes."
+    "queue_full": "The AI queue is full right now. Try again in a few minutes.",
+    "image_invalid": "This file is not a usable picture. Use a PNG, JPEG or WebP image.",
+    "payload_too_large": "This picture is too large. Use one under 8 MB."
   },
   "dropped": {
     "title": "{count, plural, one {# item removed by validation} other {# items removed by validation}}",
@@ -207,7 +210,10 @@
       "kind_corrected": "Item type corrected to the brief's own ({ref}).",
       "dress_form_unfitted": "Suggested the dress form, which does not fit this garment.",
       "unknown_colour": "Used a colour outside the builder's colours and the brief palette ({ref}).",
-      "untintable_colour": "Gave a colour to a printed fabric, which keeps its own colours ({ref})."
+      "untintable_colour": "Gave a colour to a printed fabric, which keeps its own colours ({ref}).",
+      "spec_repaired": "Changed {ref} to a choice ATELIER can build.",
+      "region_absent": "Gave a fabric to a part this design does not have ({ref}).",
+      "colour_invalid": "Used something that is not a colour value ({ref})."
     }
   },
   "cd": {
@@ -540,5 +546,27 @@
     "fromBrief": "From the {house} brief palette",
     "none": "No usable story came back. Suggest new stories to try again.",
     "part": "{part}: {look}"
+  },
+  "proposal": {
+    "label": "Describe your garment",
+    "placeholder": "An oversized jacket with a stand collar, dark denim and contrasting side panels",
+    "submit": "Propose a design",
+    "again": "Propose again",
+    "live": "Drafting your design",
+    "preview": "Preview",
+    "previewing": "Previewing",
+    "keep": "Keep",
+    "discard": "Discard",
+    "kept": "Applied",
+    "keptToast": "Design applied. Nothing is saved until you create the piece.",
+    "repaired": "{count, plural, one {# choice was changed to what ATELIER can build} other {# choices were changed to what ATELIER can build}}",
+    "reference": "Reference image",
+    "region": "{region}: {look}",
+    "original": "Original",
+    "honesty": "A starting point built from ATELIER’s garment options: no fit or drape is simulated.",
+    "addReference": "Add a sketch or photo",
+    "removeReference": "Remove the sketch or photo",
+    "uploading": "Adding the picture…",
+    "referenceAttached": "Sketch or photo attached"
   }
 }

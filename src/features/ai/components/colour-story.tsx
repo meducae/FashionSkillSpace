@@ -60,7 +60,7 @@ export function ColourStorySuggestions(props: ColourStorySuggestionsProps) {
   return props.signedIn ? <StoryPanel {...props} /> : <SignInLine className={props.className} />;
 }
 
-function SignInLine({ className }: { className?: string }) {
+export function SignInLine({ className }: { className?: string }) {
   const t = useTranslations("ai.story");
   const pathname = usePathname();
   const search = useSearchParams();

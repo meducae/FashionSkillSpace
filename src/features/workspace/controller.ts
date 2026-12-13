@@ -9,6 +9,8 @@ import type { Capability } from "@/contracts/roles";
 import type { AnnotationAnchor, ViewportApi, ViewportMode } from "@/contracts/viewport";
 import { changedPartIds, diffStates } from "@/lib/design-state";
 import { ApiRequestError, api } from "./data/api";
+import type { GarmentSpec } from "@/contracts/garment";
+import { carryByRegion, regionPartsOf } from "@/features/garment-editor/regions";
 import type { WorkspaceBootstrap } from "./data/types";
 import type { VersionCache } from "./data/version-cache";
 import type { DraftSaver } from "./state/autosave";
@@ -21,9 +23,11 @@ export type EditCapability = "design.edit" | "look.compose" | "scene.present";
 export const EDIT_CAPABILITIES: EditCapability[] = ["design.edit", "look.compose", "scene.present"];
 
 /** What an edit touches; mirrors the platform's per-field rule (services/versions.ts requiredForChanges). */
-export type EditScope = "part" | "accessory" | "presentation";
+export type EditScope = "part" | "accessory" | "presentation" | "design";
 export const SCOPE_CAPABILITIES: Record<EditScope, EditCapability[]> = {
   part: ["design.edit"],
+  /** The garment's construction (Edit design, D-023). */
+  design: ["design.edit"],
   accessory: ["look.compose", "design.edit"],
   presentation: ["scene.present", "design.edit"],
 };
@@ -202,6 +206,32 @@ export function createController(deps: ControllerDeps) {
     },
     toggleTimeline() {
       store.set((s) => ({ timelineOpen: !s.timelineOpen }));
+    },
+    /** Edit design: the shape changes waiting to be applied to the 3D garment (null = none). */
+    setGarmentDraft(spec: GarmentSpec | null) {
+      store.set({ garmentDraft: spec });
+    },
+    /**
+     * Edit design (D-023): the platform builds (or reuses) the base for the changed spec; the working copy then takes
+     * the new base, the spec and the looks carried over by region name, as ONE undoable change. Nothing is saved: the
+     * person saves a version as usual (or undoes it). Throws the API error so the panel can explain it.
+     */
+    async applyGarmentSpec(spec: GarmentSpec) {
+      const boot = deps.getBoot();
+      const from = regionPartsOf(boot.baseAsset.manifest);
+      const built = await api.buildGarmentAsset(boot.project.id, spec);
+      store.set((s) => ({ extraAssets: { ...s.extraAssets, [built.asset.id]: built.asset } }));
+      actions.edit(
+        (state) => ({
+          ...state,
+          base: { assetId: built.asset.id, blobHash: built.asset.blobHash },
+          garment: spec,
+          parts: carryByRegion(state.parts, from, built.regions),
+        }),
+        undefined,
+        "design",
+      );
+      store.set({ garmentDraft: null, selectedPartId: null, selectedAccessoryId: null });
     },
     /** Mobile studio: open a bottom sheet (or close it with null). */
     setSheet(sheet: MobileSheet | null, snap = 0) {

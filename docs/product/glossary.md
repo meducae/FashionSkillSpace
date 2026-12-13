@@ -27,7 +27,8 @@ engineering names (`design`, `alternative`, `review_request`, `evidence`, `/stud
 | Your projects (`/studio` home) | **Projects** | Проекты | Loyihalar | Replaces "Studio" as the name of the home page. |
 | The 3D workspace for one piece (`/projects/[id]/atelier/[designId]`) | **Studio** | Студия | Studiya | Replaces "atelier" as a noun: "Open in Studio". ATELIER stays only as the brand name. |
 | A person's public page (`/u/[handle]`) | **Profile** (nav) · **portfolio** (in text) | Профиль · портфолио | Profil · portfolio | Replaces "Folio" in en text: "View your portfolio". ru/uz already say портфолио/portfolio. |
-| Global create action | **Create** → Garment · Project · Brief | Создать → Изделие · Проект · Бриф | Yaratish → Kiyim · Loyiha · Brif | Brief only for house accounts. |
+| Global create action | **Create** → Create a design · Use a template · Import 3D · New project (houses: Write a brief) | Создать → Создать дизайн · Начать с шаблона · Импорт 3D · Новый проект (Написать бриф) | Yaratish → Dizayn yaratish · Shablondan boshlash · 3D import · Yangi loyiha (Brif yozish) | FDS (D-023): "Create a design" builds from a GarmentSpec; "Use a template" is the library builder (D-022). Either way the result is a piece. |
+| garment anatomy (types, necklines, closures, regions, measures) | see `messages/*/garment.json` | | | The FDS vocabulary, keyed by `src/contracts/garment.ts` ids. Owned by product. |
 | House home (houses only) | **Briefs** · **Talent** | Брифы · Таланты | Briflar · Isteʼdodlar | Houses see these instead of Projects. |
 
 ## 2. Things

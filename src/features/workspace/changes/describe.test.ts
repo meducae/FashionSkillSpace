@@ -101,6 +101,7 @@ describe("describeChanges", () => {
 describe("noteFromChanges (the default design note)", () => {
   const fmt: NoteFormat = {
     subject: (g) => g.subjectName ?? g.scope,
+    specLabel: (path) => ({ neckline: "Collar and neckline", "body.length": "Body length" })[path] ?? path,
     field: (f) => ({ roughness: "Matte", visible: "Visible", environment: "Scene", exposure: "Light" })[f as string] ?? String(f),
     value: (v) =>
       v.type === "colour" ? (v.name ?? v.hex.toUpperCase()) : v.type === "fabric" ? v.name : v.type === "percent" ? `${Math.round(v.value * 100)}%` : v.type === "unset" ? "Original" : v.type === "boolean" ? (v.value ? "on" : "off") : "…",
@@ -130,5 +131,32 @@ describe("noteFromChanges (the default design note)", () => {
 
   it("is empty when nothing changed", () => {
     expect(noteFromChanges([], fmt)).toBe("");
+  });
+});
+
+describe("spec changes (created garments)", () => {
+  it("describes a spec field by its own name and its values", () => {
+    const groups = describeChanges(
+      [
+        { scope: "garment", path: "neckline", from: "stand", to: "shirt-collar" },
+        { scope: "garment", path: "body.length", from: 68, to: 72 },
+      ],
+      ctx,
+    );
+    expect(groups.map((g) => g.scope)).toEqual(["garment"]);
+    expect(groups[0]!.items.map((i) => [i.field, i.qualifier])).toEqual([
+      ["spec", "neckline"],
+      ["spec", "body.length"],
+    ]);
+    const fmt: NoteFormat = {
+      subject: (g) => g.scope,
+      specLabel: (path) => ({ neckline: "Collar and neckline", "body.length": "Body length" })[path] ?? path,
+      field: (f) => String(f),
+      value: (v) => (v.type === "spec" ? String(v.value) : "…"),
+      item: (part, from, to) => `${part}: ${from} → ${to}`,
+      itemField: (part, field, from, to) => `${part}, ${field}: ${from} → ${to}`,
+      more: (n) => `and ${n} more`,
+    };
+    expect(noteFromChanges(groups, fmt)).toBe("Collar and neckline: stand → shirt-collar; Body length: 68 → 72");
   });
 });

@@ -104,6 +104,9 @@ function InviteDialogContent({ projectId, onOpenChange, defaultRole, onInvited }
     [],
   );
 
+  // Mouse and keyboard users land in the search field; on a phone, focusing it would raise the keyboard over half
+  // the dialog before anyone has read it (brief §13), so touch starts unfocused.
+  const [finePointer] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches);
   const [selected, setSelected] = useState<UserSummary | null>(null);
   const [role, setRole] = useState<InviteRole>(() => initialRole(defaultRole));
   const [message, setMessage] = useState("");
@@ -245,7 +248,7 @@ function InviteDialogContent({ projectId, onOpenChange, defaultRole, onInvited }
               placeholder={t("search.placeholder")}
               value={query}
               onChange={onQueryChange}
-              autoFocus
+              autoFocus={finePointer}
             />
             <p aria-live="polite" className="m-0 text-ui-sm text-ink-3">
               {searchLine}

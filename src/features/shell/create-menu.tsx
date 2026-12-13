@@ -1,11 +1,13 @@
 "use client";
 /**
- * The global Create action (D-022 §1): Garment (the builder), Project (makers), Brief (houses). OWNER: atelier-uipub.
- * Drawn by components' CreateMenu (header popover / phone action sheet). When there is only one thing to create
- * (signed out: the builder, which works without an account until the piece is created), Create goes straight there.
+ * The global Create action (D-022 §1, FDS D-023). OWNER: atelier-uipub. Create a design · Use a template · Import 3D ·
+ * New project (houses: Write a brief instead of the last two). Drawn by components' CreateMenu (header popover / phone
+ * action sheet). Signed out there is one thing to do, the design builder (it works until the design is saved), so
+ * Create goes straight there.
  */
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Icon } from "@/icons";
@@ -14,16 +16,22 @@ import { buttonStyles } from "@/ui/button-styles";
 import { cx } from "@/ui/cx";
 import { nativeFocusRing } from "@/ui/focus";
 import { createItems } from "./nav-model";
+import { routes } from "./routes";
 import type { ShellViewer } from "./types";
 
-// Loaded only when someone starts a project from here.
+// Loaded only when someone starts a project or an import from here.
 const NewProjectDialog = dynamic(() => import("@/features/studio/new-project").then((m) => m.NewProjectDialog), {
   ssr: false,
 });
+const ImportPicker = dynamic(() => import("./import-picker").then((m) => m.ImportPicker), { ssr: false });
+
+/** Which dialog Create opened: a plain new project, the Import 3D picker, or a new project made for an import. */
+type Open = null | "project" | "import" | "importProject";
 
 export function ShellCreate({ viewer, appearance }: { viewer: ShellViewer | null; appearance: "header" | "bottom-nav" }) {
   const t = useTranslations("shell.create");
-  const [projectOpen, setProjectOpen] = useState(false);
+  const router = useRouter();
+  const [open, setOpen] = useState<Open>(null);
   const items = createItems(viewer);
   const label = t("label");
 
@@ -66,11 +74,23 @@ export function ShellCreate({ viewer, appearance }: { viewer: ShellViewer | null
           icon: <Icon name={item.icon} size={20} />,
           href: item.href,
           // Runs after the menu has closed and focus is back on Create, so the dialog returns focus there.
-          onAction: item.id === "project" ? () => setProjectOpen(true) : undefined,
+          onAction: item.id === "project" || item.id === "import" ? () => setOpen(item.id as Open) : undefined,
         }))}
       />
-      {viewer && projectOpen ? (
-        <NewProjectDialog defaultRole={viewer.primaryRole} isOpen onOpenChange={setProjectOpen} />
+      {viewer && open === "import" ? (
+        <ImportPicker
+          onOpenChange={(o) => setOpen(o ? "import" : null)}
+          onNewProject={() => requestAnimationFrame(() => setOpen("importProject"))}
+        />
+      ) : null}
+      {viewer && (open === "project" || open === "importProject") ? (
+        <NewProjectDialog
+          defaultRole={viewer.primaryRole}
+          isOpen
+          onOpenChange={(o) => setOpen(o ? open : null)}
+          // Made for an import: go straight on to the project's upload dialog.
+          onCreated={open === "importProject" ? (id) => router.push(routes.projectUpload(id)) : undefined}
+        />
       ) : null}
     </>
   );

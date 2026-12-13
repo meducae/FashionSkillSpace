@@ -84,13 +84,21 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   versions.seed(boot.head, boot.draftBase, ...(boot.versionDetails ?? []));
 
   const partNames = usePartNames();
-  const lookups = useMemo(() => buildLookups(boot, locale, partNames), [boot, locale, partNames]);
+  // A created garment's base changes with its design (D-023): parts, names and bounds follow the base on screen.
+  const shownAssetId = useStore(store, (s) => (s.viewing?.state ?? s.history.present).base.assetId);
+  const extraAssets = useStore(store, (s) => s.extraAssets);
+  const shownBoot = useMemo<WorkspaceBootstrap>(() => {
+    if (shownAssetId === boot.baseAsset.id) return boot;
+    const asset = extraAssets[shownAssetId] ?? boot.garmentAssets?.find((a) => a.id === shownAssetId);
+    return asset ? { ...boot, baseAsset: asset } : boot;
+  }, [boot, extraAssets, shownAssetId]);
+  const lookups = useMemo(() => buildLookups(shownBoot, locale, partNames), [shownBoot, locale, partNames]);
   const caps = useMemo(() => new Set(boot.project.viewerCapabilities), [boot.project.viewerCapabilities]);
 
   // Latest values for the controller's callbacks (read only inside handlers, never during render).
   const [live] = useState(() => new LiveDeps(boot, caps, t));
   useEffect(() => {
-    live.update(boot, caps, t);
+    live.update(shownBoot, caps, t);
   });
   const viewportApiRef = live.viewportApiRef;
 
@@ -277,8 +285,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const showRight = rightOpen && !focus;
 
   const ctx = useMemo<WorkspaceContextValue>(
-    () => ({ store, boot, lookups, caps, versions, actions, viewportApiRef }),
-    [store, boot, lookups, caps, versions, actions, viewportApiRef],
+    () => ({ store, boot: shownBoot, lookups, caps, versions, actions, viewportApiRef }),
+    [store, shownBoot, lookups, caps, versions, actions, viewportApiRef],
   );
 
   return (

@@ -13,7 +13,7 @@ export const DEV_FIXTURE_ACCESSORY_ID = "dev-fixture-accessory";
 type Profile = [radius: number, height: number][];
 
 /** Lathe a 2D profile around the Y axis; returns positions, normals, uvs and indices. */
-function lathe(profile: Profile, segments: number, inward = false) {
+export function lathe(profile: Profile, segments: number, inward = false) {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
@@ -58,7 +58,7 @@ function lathe(profile: Profile, segments: number, inward = false) {
   return { positions, normals, uvs, indices };
 }
 
-function addPrimitive(
+export function addPrimitive(
   doc: Document,
   mesh: ReturnType<Document["createMesh"]>,
   geometry: ReturnType<typeof lathe>,

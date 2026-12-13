@@ -24,3 +24,7 @@ export { AiMark, AiUnavailable, RunTimeline } from "./components/parts";
 export { useAiHealth, useAiRun } from "./hooks";
 export type { AiHealthState } from "./hooks";
 export type { AiContextSummary, AiHealth, AiProposalView, AiRunDetail, AiRunRequest } from "./api-types";
+export { ColourStorySuggestions } from "./components/colour-story";
+export type { ColourStorySuggestionsProps } from "./components/colour-story";
+export { GarmentProposal, proposalToBuilder } from "./components/garment-proposal";
+export type { GarmentLookParts, GarmentProposalProps } from "./components/garment-proposal";

@@ -62,5 +62,7 @@
   "asset_unsupported_extension": "Fayl qoʻllab-quvvatlanmaydigan glTF kengaytmasi yoki tekstura formatidan foydalanadi.",
   "asset_kind_invalid": "Bu kiyimmi, aksessuarmi yoki maneken ekanini tanlang.",
   "image_invalid": "PNG, WebP yoki JPEG rasm kutilmoqda.",
-  "preview_exists": "Bu koʻrinish uchun prevyu allaqachon bor; prevyularni almashtirib boʻlmaydi."
+  "preview_exists": "Bu koʻrinish uchun prevyu allaqachon bor; prevyularni almashtirib boʻlmaydi.",
+  "garment_incompatible": "Bu kiyim uchun baʼzi tanlovlar bir-biriga mos kelmaydi. Belgilangan variantlarni oʻzgartiring.",
+  "garment_build_failed": "Kiyimni yaratib boʻlmadi. Qayta urinib koʻring yoki variantni oʻzgartiring."
 }

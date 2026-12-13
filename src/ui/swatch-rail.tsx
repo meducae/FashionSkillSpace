@@ -49,7 +49,7 @@ export interface SwatchRailProps {
   /** Names under the swatches. */
   showNames?: boolean;
   /**
-   * Lines a name may take under its swatch before it is cut (centred, balanced, hyphenated). Default 2. Fabric names
+   * Lines a name may take under its swatch before it is cut (centred, hyphenated). Default 2. Fabric names
    * are long in ru/uz: 3 fits every library fabric in all three locales; 2 still cuts a few three-word names. The label
    * row always shows the selected name in full.
    */
@@ -62,8 +62,8 @@ const NAME_W = { sm: "w-14", md: "w-[68px]" } as const;
 const ARROW_TOP = { sm: "top-8", md: "top-[38px]" } as const;
 const NAME_LINES = {
   1: "truncate",
-  2: "line-clamp-2 leading-tight text-balance hyphens-auto break-words",
-  3: "line-clamp-3 leading-tight text-balance hyphens-auto break-words",
+  2: "line-clamp-2 leading-tight hyphens-auto break-words",
+  3: "line-clamp-3 leading-tight hyphens-auto break-words",
 } as const;
 
 function firstKey(selection: Selection): string | null {
@@ -148,7 +148,7 @@ export function SwatchRail({
       : undefined;
 
   return (
-    <div className={cx("flex min-w-0 flex-col gap-2", className)}>
+    <div className={cx("flex w-full min-w-0 flex-col gap-2", className)}>
       {/* The listbox is named by the label alone; the selected name beside it is for sighted users. */}
       <p className={cx("m-0 min-w-0 truncate text-(length:--ui-fs-sm)", labelHidden && "sr-only")}>
         <span id={labelId} className="font-medium text-ink-2">

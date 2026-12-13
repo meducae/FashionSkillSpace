@@ -689,3 +689,95 @@ describe("colour story (garment builder, D-022)", () => {
     ).rejects.toMatchObject({ code: "not_found" });
   });
 });
+
+describe("garment proposal (FDS, D-023)", () => {
+  it("makes the proposed spec buildable, keeps only real regions and library fabrics, and lists every repair", async () => {
+    await answer({
+      spec: {
+        type: "coat",
+        body: { length: 140, ease: 32, flare: 10, shoulderDrop: 2 },
+        neckline: "crew",
+        sleeve: { length: 63, width: 10, cuff: "none" },
+        closure: "buttons",
+        hem: "split",
+        pockets: { chest: "welt", hip: "welt" },
+        panels: { yoke: false, side: true, sleeveStripe: false, edgeTrim: false },
+      },
+      look: [
+        { region: "body", fabricId: "silk-satin", colour: "#253455" },
+        { region: "side-panels", fabricId: "adras-silk", colour: "#a5533b" },
+        { region: "hood", fabricId: "silk-satin", colour: null },
+      ],
+      notes: ["Adras is not in the library yet: the side panels use a colour from the adras palette."],
+    });
+    const started = await startRun(ctx, designer, { kind: "garment_proposal", description: "A long denim coat with adras side panels", briefId: "br_1" }, () => ctx);
+    expect(started.run.projectId).toBeNull();
+    const run = await finished(started.run.id);
+    expect(run.run.status).toBe("succeeded");
+    const out = run.run.output as { spec: { body: { length: number }; neckline: string }; look: { region: string; fabricId: string | null }[] };
+    expect(out.spec.body.length).toBe(125);
+    expect(out.spec.neckline).toBe("lapel");
+    expect(out.look).toEqual([
+      { region: "body", fabricId: "silk-satin", colour: "#253455" },
+      { region: "side-panels", fabricId: null, colour: "#a5533b" },
+    ]);
+    expect(run.run.dropped.map((d) => d.reason)).toEqual(
+      expect.arrayContaining(["spec_repaired:body.length", "spec_repaired:neckline", "unknown_fabric:adras-silk", "region_absent:hood"]),
+    );
+    expect(run.context).toMatchObject({ kind: "garment_proposal", description: "A long denim coat with adras side panels", brief: { id: "br_1" } });
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.args).toContain('model_reasoning_effort="low"');
+    expect(call.prompt).toContain('"chapan"');
+    expect(call.prompt).not.toContain("fabricInfo");
+    expect(() => getRunDetail(ctx, director, run.run.id)).toThrow(/not found/);
+  });
+
+  it("the e2e test double proposes a buildable jacket from the real context", async () => {
+    process.env.FAKE_CODEX_SCENARIO = "auto";
+    const run = await finished((await startRun(ctx, designer, { kind: "garment_proposal", description: "A jacket" }, () => ctx)).run.id);
+    expect(run.run.status).toBe("succeeded");
+    expect(run.run.dropped).toEqual([]);
+    const out = run.run.output as { spec: { type: string; panels: { side: boolean } }; look: { region: string }[]; notes: string[] };
+    expect(out.spec.type).toBe("jacket");
+    expect(out.spec.panels.side).toBe(true);
+    expect(out.look.map((l) => l.region)).toEqual(["body", "side-panels"]);
+    expect(out.notes[0].startsWith("[Test double]")).toBe(true);
+  });
+});
+
+describe("reference images (garment proposal)", () => {
+  it("re-encodes without metadata, caps the size, and only the uploader can use it", async () => {
+    const { default: sharp } = await import("sharp");
+    const { storeReferenceImage, ownsReference } = await import("./references");
+    // A 2000×1000 JPEG carrying EXIF (as a phone photo would).
+    const jpeg = new Uint8Array(
+      await sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#253455" } })
+        .jpeg()
+        .withMetadata({ exif: { IFD0: { Copyright: "secret-camera-owner" } } })
+        .toBuffer(),
+    );
+    expect((await sharp(jpeg).metadata()).exif).toBeDefined();
+    const ref = await storeReferenceImage(ctx, designer, jpeg);
+    expect([ref.width, ref.height]).toEqual([1024, 512]);
+    const stored = await sharp(await ctx.blobs.read(ref.hash)).metadata();
+    expect(stored.format).toBe("png");
+    expect(stored.exif).toBeUndefined();
+    expect(ownsReference(ctx, designer.id, ref.hash)).toBe(true);
+    expect(ownsReference(ctx, director.id, ref.hash)).toBe(false);
+    await expect(storeReferenceImage(ctx, designer, new TextEncoder().encode("not an image"))).rejects.toMatchObject({ code: "image_invalid" });
+
+    // The run attaches it as the model's image; someone else cannot use it.
+    process.env.FAKE_CODEX_SCENARIO = "auto";
+    await expect(
+      startRun(ctx, director, { kind: "garment_proposal", description: "A jacket like my sketch", referenceHash: ref.hash }, () => ctx),
+    ).rejects.toMatchObject({ code: "not_found" });
+    const run = await finished((await startRun(ctx, designer, { kind: "garment_proposal", description: "A jacket like my sketch", referenceHash: ref.hash }, () => ctx)).run.id);
+    expect(run.run.status).toBe("succeeded");
+    expect(run.context).toMatchObject({ kind: "garment_proposal", reference: true });
+    expect(run.run.steps.find((s) => s.key === "views")?.detail).toContain('"count":1');
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.images.map((i: { file: string }) => i.file.split("/").at(-1))).toEqual(["reference.png"]);
+  });
+});

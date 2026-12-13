@@ -29,7 +29,7 @@ import { fabricIndex, fabricName, loadLibraryCatalog } from "../catalog";
 import type { CodexImage } from "../codex/runner";
 import { describeOverride, humanizeChanges, type NameLookup } from "../humanize";
 import { buildCreativeReviewPrompt } from "../prompts/creative-review";
-import { aiProposals, type AiContextImage } from "../schema";
+import { aiProposals, isRenderedView, type AiContextImage } from "../schema";
 import { validateCreativeReview, type ValidatedProposal } from "../validate/creative-review";
 import type { TaskDefinition, TaskEnv } from "./types";
 
@@ -331,7 +331,7 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
     void _refs;
     return buildCreativeReviewPrompt({
       context,
-      views: built.views.map((v) => v.view),
+      views: built.views.filter(isRenderedView).map((v) => v.view),
       focusQuestion: input.focus || null,
       locale,
     });
@@ -410,7 +410,7 @@ export const creativeReviewTask: TaskDefinition<CreativeReviewRequest, CreativeR
       notes: c.openNotes.length,
       decisions: c.previousDecisions.length,
       otherPieces: c.otherPieces.length,
-      views: views.map((v) => ({ view: v.view, url: blobUrl(v.blobHash) })),
+      views: views.filter(isRenderedView).map((v) => ({ view: v.view, url: blobUrl(v.blobHash) })),
       focus: c.focusQuestion,
       focusPart: c.focusPart,
       partNames: Object.fromEntries(c.parts.map((p) => [p.id, p.name])),

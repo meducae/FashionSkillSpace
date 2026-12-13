@@ -32,11 +32,17 @@ export interface AiRunUsage {
 
 /** A rendered view that was attached to the model call (blob = version preview or a captured view). */
 export interface AiContextImage {
-  view: StandardView;
+  /** A standard 3D view, or "reference": a designer's own sketch/photo (garment proposal). */
+  view: StandardView | "reference";
   blobHash: string;
   width: number;
   height: number;
-  source: "version_preview" | "captured";
+  source: "version_preview" | "captured" | "reference";
+}
+
+/** Rendered views only (a reference image is the designer's, not a render of a version). */
+export function isRenderedView(v: AiContextImage): v is AiContextImage & { view: StandardView } {
+  return v.view !== "reference";
 }
 
 export const aiRuns = sqliteTable(

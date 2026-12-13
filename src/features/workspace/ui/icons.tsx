@@ -13,6 +13,7 @@ export const WS_ICONS = {
   compareToggle: "compare-toggle",
   parts: "parts",
   look: "hanger",
+  garment: "garment",
   library: "library",
   fabric: "fabric",
   eye: "visible",

@@ -220,8 +220,24 @@ function autoColourStory(context) {
   };
 }
 
+function autoGarmentProposal(context) {
+  // The jacket preset from the engine's own rules, side panels on, styled with the first library fabrics.
+  const preset = context?.types?.jacket?.preset;
+  const fabrics = (context?.fabrics ?? []).filter((f) => f.tintable);
+  const spec = preset ? { ...preset, panels: { ...preset.panels, side: true } } : null;
+  return {
+    spec,
+    look: [
+      { region: "body", fabricId: fabrics[0]?.id ?? null, colour: "#253455" },
+      { region: "side-panels", fabricId: fabrics[1]?.id ?? fabrics[0]?.id ?? null, colour: "#a5533b" },
+    ],
+    notes: [`${TD} Fixed proposal for automated tests.`],
+  };
+}
+
 function autoAnswer(text, schema) {
   const keys = Object.keys(schema?.properties ?? {});
+  if (keys.includes("spec") && keys.includes("look")) return autoGarmentProposal(jsonSection(text, "CONTEXT"));
   if (keys.length === 1 && keys[0] === "options") return autoColourStory(jsonSection(text, "CONTEXT"));
   if (keys.includes("missing") && keys.includes("items")) return autoBriefCheck(jsonSection(text, "CONTEXT"));
   if (keys.includes("observations")) return autoReview(jsonSection(text, "CONTEXT"));

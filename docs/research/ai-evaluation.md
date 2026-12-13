@@ -114,3 +114,10 @@ Two real runs of the three allowed, as `nilufar`, clicked in the real `/create` 
 | `air_00mxm27k4lvuu5ywox85y2` | shirt-classic + brief `b-tashkent-modernism` (TOLA) | low | 14.8 s | 11.4 s | 11 352 / 371 | 0 | 0 | 15.1 s | Both stories built only from the brief's palette ("Concrete sand", "Brick terracotta", "Mosaic teal", "Indigo night") on library fabrics (herringbone, poplin, linen). |
 Takeaway: about 14–15 s at low effort. Most of the input is the CLI's own instructions; our context is ~1.5k tokens. The
 answer is tiny (~350 tokens), so the time is mostly reasoning. Both runs: first-time strict-schema acceptance, nothing dropped.
+
+## Garment proposal (Fashion Design System, 13 Dec 22:20, MY server :3004 + .data/atelier-ai)
+One real run through `POST /api/ai/runs` as `nilufar`, with the brief's own example: "An oversized contemporary Uzbek
+streetwear jacket with a stand collar, long sleeves, dark denim and contrasting adras textile panels."
+| run id | effort | start→finish | reasoning | tokens in / out | schema adj. | dropped / repaired | outcome |
+|---|---|---|---|---|---|---|---|
+| `air_00mxm40xqqu8bw69q0r35y` | low | 15.0 s (wall 16.3 s) | 11.8 s | 13 485 / 383 | 0 | 0 / 0 | jacket · ease 32 (oversized) · stand collar · 62 cm sleeves, band cuffs · zip · welt hip pockets · side panels on; denim #192941 on body, sleeves, collar, cuffs, placket and pockets; floral jacquard #c69536 on the side panels. Two notes: the measurements, and "Adras is unavailable in the library…" naming the substitute. No fit or physics claims. |

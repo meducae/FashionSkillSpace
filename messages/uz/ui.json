@@ -101,5 +101,11 @@
   "stepper": {
     "position": "{current}-qadam, jami {total} ta",
     "done": "bajarildi"
+  },
+  "options": {
+    "unavailable": "Bu kiyim uchun mavjud emas"
+  },
+  "measure": {
+    "presets": "tez tanlash"
   }
 }

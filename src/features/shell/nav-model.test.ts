@@ -44,17 +44,26 @@ describe("navItems", () => {
 });
 
 describe("createItems", () => {
-  it("offers the builder to everyone, a project to makers and a brief to houses", () => {
-    expect(createItems(null).map((i) => i.id)).toEqual(["garment"]);
-    expect(createItems(maker).map((i) => i.id)).toEqual(["garment", "project"]);
-    expect(createItems(house).map((i) => i.id)).toEqual(["garment", "brief"]);
+  it("gives signed-out visitors the design builder alone", () => {
+    expect(createItems(null)).toEqual([{ id: "design", icon: "garment", href: routes.create }]);
   });
 
-  it("navigates for garment and brief, and leaves project to the dialog", () => {
-    const items = createItems(house);
-    expect(items.find((i) => i.id === "garment")?.href).toBe(routes.create);
-    expect(items.find((i) => i.id === "brief")?.href).toBe(routes.studioNewBrief);
-    expect(createItems(maker).find((i) => i.id === "project")?.href).toBeUndefined();
+  it("offers makers the three ways in plus a project, and houses a brief instead of import and project", () => {
+    expect(createItems(maker).map((i) => i.id)).toEqual(["design", "template", "import", "project"]);
+    expect(createItems(house).map((i) => i.id)).toEqual(["design", "template", "brief"]);
+  });
+
+  it("navigates for design, template and brief; import and project are dialogs", () => {
+    const m = createItems(maker);
+    expect(m.find((i) => i.id === "design")?.href).toBe("/create");
+    expect(m.find((i) => i.id === "template")?.href).toBe("/create?template=1");
+    expect(m.find((i) => i.id === "import")?.href).toBeUndefined();
+    expect(m.find((i) => i.id === "project")?.href).toBeUndefined();
+    expect(createItems(house).find((i) => i.id === "brief")?.href).toBe(routes.studioNewBrief);
+  });
+
+  it("opens a project's upload dialog for Import 3D", () => {
+    expect(routes.projectUpload("p 1")).toBe("/projects/p%201?upload=1");
   });
 });
 

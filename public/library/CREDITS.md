@@ -170,6 +170,30 @@ Attribution is optional under CC0.
 
 Converted the four 1k scan maps to WebP. Rendered a draped swatch.
 
+## Adras · Madder & saffron (adras-madder-saffron)
+
+ATELIER 3D. Original. [Source](https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts).
+
+Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.
+
+## Adras · Indigo night (adras-indigo-night)
+
+ATELIER 3D. Original. [Source](https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts).
+
+Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.
+
+## Atlas · Pomegranate (atlas-pomegranate)
+
+ATELIER 3D. Original. [Source](https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts).
+
+Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.
+
+## Atlas · Khan festive (atlas-khan-festive)
+
+ATELIER 3D. Original. [Source](https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts).
+
+Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.
+
 ## Studio Small 09 (studio-small-09)
 
 Sergej Majboroda. [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Source](https://polyhaven.com/a/studio_small_09).

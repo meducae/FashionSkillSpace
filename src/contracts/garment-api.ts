@@ -11,12 +11,14 @@
  *   For "Edit design" in the studio: builds (or reuses, same spec in the same project) the base for a changed spec.
  *   The client then sets state.base + state.garment, carries part overrides over BY REGION NAME, and saves a version.
  *
- * Errors: 422 garment_incompatible { issues: GarmentIssue[] } · 422 invalid_input · 403 forbidden · 404 not_found.
+ * Errors: 422 garment_incompatible { issues: GarmentIssue[] } · 400 invalid_input (as every endpoint) · 422 reference_invalid
+ * (unknown fabric) · 403 forbidden · 404 not_found · 500 garment_build_failed.
  *
  * OWNER: lead. Other sessions import; request changes from the lead.
  */
 import { z } from "zod";
 import { accessoryPlacementSchema, partOverrideSchema, presentationSchema } from "./design-state";
+import type { AssetDTO } from "./domain";
 import { GARMENT_REGIONS, garmentSpecSchema, type GarmentIssue } from "./garment";
 
 /** Materials and colours per region (by name, not part id: ids are assigned when the base is generated). */
@@ -49,9 +51,9 @@ export const buildGarmentAssetInput = z.object({ spec: garmentSpecSchema }).stri
 export type BuildGarmentAssetInput = z.input<typeof buildGarmentAssetInput>;
 
 export interface GarmentAssetDTO {
-  assetId: string;
-  blobHash: string;
-  /** Generated part id per region present in this base, e.g. { body: "p0-body", sleeves: "p1-sleeves" }. */
+  /** The generated base as a normal asset (id, blobHash, manifest with part ids/names/bounds). */
+  asset: AssetDTO;
+  /** Part id per region present in this base, read from the processed manifest BY PART NAME (never by index). */
   regions: Partial<Record<(typeof GARMENT_REGIONS)[number], string>>;
 }
 

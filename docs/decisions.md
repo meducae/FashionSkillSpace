@@ -1033,3 +1033,70 @@ Physically based drape, from any tool, would be beyond the MVP and would claim m
 would be untrue: we generate from parameters.
 Limits (say them in the product): one base block (unisex M), no grading, no physics. Folds are procedural, not
 simulated, and measurements are design measurements, not a production pattern.
+
+**D-uipub-11 · FDS: three ways in, one Create** (uipub, 13 Dec 2026, with D-023)
+- **Create menu (makers):** Create a design (/create, no 3D model needed) · Use a template (/create?template=1) ·
+  Import 3D · New project.
+  - Houses get Create a design · Use a template · Write a brief.
+  - Signed out it is one direct link to /create.
+- **Import 3D:** a small picker of your projects, from GET /api/projects?can=design.create,asset.import.
+  - Choosing one opens /projects/<id>?upload=1 (uiws's upload dialog).
+  - "New project" creates one and continues straight to its upload dialog (NewProjectDialog.onCreated).
+  - There is no upload outside a project: every import becomes a piece with versions, review and credits.
+- **CTAs:** "Create a design" on the landing, Discover, Projects, an empty portfolio and the brief page
+  (/create?brief=[&project=]).
+  - "Use a template" appears where a quick start fits (the empty Projects page).
+  - The landing's cloth preview stays the template hand-off (?garment=&fabric=&colour=).
+- **Rejected:**
+  - Import 3D as its own page (a second upload flow beside the project's);
+  - hiding Import 3D from phones (the picker and the project's dialog work there).
+
+**D-product-12 · FDS garment vocabulary in Uzbek and Russian fashion words (atelier-product, 13 Dec ~22:40)**
+`messages/*/garment.json` (new namespace, owned by product) names every `src/contracts/garment.ts` id in en/ru/uz:
+129 keys per locale, with key parity and ids checked against the contract.
+- It uses the words a Tashkent fashion student uses: uz chopon, nimcha (vest), tik yoqa (stand collar), agʻdarma yoqa
+  (shirt collar), koketka, jiyak (the chopon's edging), astar (lining), kesma choʻntak (welt pocket), qomatbop (fitted);
+  ru кокетка, планка, фурнитура, отворот, запах с поясом, посадка.
+- Named measurement stops follow uiws's cm positions.
+- Two honest lines ship with it: "One base size (unisex M). Measurements are design measurements, not a production
+  pattern.", and the shape/look labels that say which controls change geometry and which change appearance.
+*Rejected:*
+- uz «Jilet» (a Russian loan) for vest.
+- «rang hikoyasi» / «цветовая история» (calques) for colour story.
+- A single «koʻylak» for both shirt and dress.
+
+**D-ai-18 · Garment proposal: description → a buildable GarmentSpec + a library look, repaired and listed** (atelier-ai, 13 Dec; D-023, FDS brief §13)
+A new kind, `garment_proposal` (contract + schema approved by the lead), runs at LOW effort (120 s timeout). Its context
+is the engine's REAL options per type (from GARMENT_RULES, with presets), measurement guides in cm (ease: fitted ≈ 6 …
+oversized ≈ 32), which choices create which regions, the 14 library fabrics and the brief palette when given. The
+output numbers are plain on purpose: the validator adds `v`, runs normalizeGarmentSpec, parses with garmentSpecSchema,
+asserts garmentIssues = [], and lists every changed leaf as `spec_repaired:<path>`. So an impossible request is turned
+into the nearest buildable garment, and the person is told how many choices changed. The look keeps only regions the
+normalised spec has (`region_absent`), library fabrics (`unknown_fabric` → null), #rrggbb colours (`colour_invalid`), and no
+colour on a printed fabric. Notes: ≤ 4 short lines in the requester's language that say what was mapped and what is
+not supported. The prompt forbids fit, drape and physics claims, and the card always says "no fit or drape is
+simulated". UI `<GarmentProposal>`: a one-line description, chips (type, fit word, collar, sleeves, fastening, hem,
+pockets, panels) worded by product's garment glossary, region swatches, Preview / Keep / Discard. Signed-out visitors get
+only the sign-in line (no AI request). Private to the requester; the reference image is the next step.
+*Rejected:* the model emitting a full GarmentSpec with ranges in the schema (one out-of-range number would fail the
+whole run); letting the model name regions freely (it would style parts the engine does not build).
+
+**D-identity-7 · A phone step for reading text** (atelier-identity, approved by the lead, 13 Dec ~22:40)
+Below 40rem, `text-ui-md` is 14 px (was 13), `text-ui-lg` 15 (was 14) and `text-body-sm` 15 (was 14), in one
+unlayered media block in `globals.css`. Why: measured at 390, 70 % of the characters on phone screens sat at 13–14 px
+(tabs, meta lines, notes, descriptions), and before/after shots in en/ru/uz read clearly better. Checked with the CSS
+injected on 7 pages (builder, Discover, Projects, portfolio, briefs, studio, project) at 320 and 390. 0 horizontal
+overflow and 0 spills; one new ellipsis, ru 320 in the /briefs segmented control, sent to uipub. Unchanged:
+`text-ui-sm`/`ui-xs`/`label` (`--ui-label-fs` feeds the 68 px swatch names, which would cut 1–2 per locale at 13 px),
+`body-md/lg` and the fluid display steps.
+*Rejected:* scaling the whole UI scale on touch (tablets and touch laptops don't need it, and it moves control text
+inside fixed 44 px targets); a per-component patch (disconnected CSS, brief §14).
+*D-ai-18 addendum (13 Dec 22:26): the reference image.* `POST /api/ai/references` (same-origin, signed-in, 12/min/person,
+≤ the platform's image limit) accepts PNG/JPEG/WebP only. It re-encodes to a ≤ 1024 px PNG (EXIF orientation applied;
+EXIF/GPS/XMP dropped, verified in a test) and stores it through the platform's `storeBlob` + `addBlobRef(scope "user",
+userId)`. A run accepts `referenceHash` only if the requester owns it (else 404), attaches it to the model as
+`reference.png` (flattened onto grey if transparent), and the "views" step counts it. Verified on :3004: anonymous and
+another person get 404 for the blob, the uploader 200; a cross-origin upload gets 403; a non-image gets 422. The UI
+uses React Aria's `FileTrigger` (a real button) with a thumbnail chip and remove. *Rejected:* project-scoped upload
+(no project exists in /create); base64 in the run input (it would bloat every run row); keeping the original bytes
+(camera and GPS metadata).

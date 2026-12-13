@@ -23,7 +23,9 @@ export type ValueView =
   | { type: "environment"; preset: EnvironmentPreset | string }
   | { type: "asset"; id: string; name: string }
   | { type: "placement" }
-  | { type: "camera" };
+  | { type: "camera" }
+  /** A created garment's spec value at `path` ("neckline", "body.length", "panels.yoke"; "" = the whole spec). */
+  | { type: "spec"; path: string; value: unknown };
 
 /** i18n key suffix under `workspace.changes.field.*`. */
 export type ChangeField =
@@ -36,7 +38,9 @@ export type ChangeField =
   | "exposure"
   | "background"
   | "mannequin"
-  | "camera";
+  | "camera"
+  /** A spec field of a created garment; the item's `qualifier` holds its path. */
+  | "spec";
 
 export interface ChangeItem {
   key: string;
@@ -162,7 +166,7 @@ function accessoryPartItems(
   return items;
 }
 
-const SCOPE_ORDER: Record<ChangeScope, number> = { base: 0, part: 1, accessory: 2, presentation: 3 };
+const SCOPE_ORDER: Record<ChangeScope, number> = { base: 0, garment: 1, part: 2, accessory: 3, presentation: 4 };
 
 /** Group deterministic changes by garment part / accessory / presentation, in garment order. */
 export function describeChanges(changes: readonly StateChange[], ctx: DescribeContext): ChangeGroup[] {
@@ -250,6 +254,16 @@ export function describeChanges(changes: readonly StateChange[], ctx: DescribeCo
         }
         break;
       }
+      case "garment": {
+        group("garment", () => ({ scope: "garment", subjectId: null, subjectName: null })).items.push({
+          key: `garment:${change.path}`,
+          field: "spec",
+          qualifier: change.path,
+          from: { type: "spec", path: change.path, value: change.from },
+          to: { type: "spec", path: change.path, value: change.to },
+        });
+        break;
+      }
       case "presentation": {
         group("presentation", () => ({ scope: "presentation", subjectId: null, subjectName: null })).items.push({
           key: `presentation:${change.field}`,
@@ -292,6 +306,8 @@ export interface SummaryFormat {
   /** Label of a scope without subject name, e.g. "Presentation". */
   scope(scope: ChangeScope): string;
   value(value: ValueView): string;
+  /** A spec path's name for created garments (optional: without it the path itself is shown). */
+  specLabel?(path: string): string;
   /** e.g. (subject, "fabric → Silk satin") => "Shell: fabric → Silk satin" */
   join(subject: string, parts: string[]): string;
   arrow: string;
@@ -303,7 +319,8 @@ export function summarizeChanges(groups: readonly ChangeGroup[], fmt: SummaryFor
   const lines = groups.map((g) => {
     const subject = g.subjectName ?? fmt.scope(g.scope);
     const parts = g.items.map((item) => {
-      const label = item.qualifier ? `${item.qualifier} ${fmt.field(item.field)}` : fmt.field(item.field);
+      const label =
+        item.field === "spec" ? (fmt.specLabel?.(item.qualifier ?? "") ?? item.qualifier ?? "") : item.qualifier ? `${item.qualifier} ${fmt.field(item.field)}` : fmt.field(item.field);
       if (item.field === "added" || item.field === "removed" || item.field === "placement" || item.field === "camera")
         return label;
       return `${label} ${fmt.arrow} ${fmt.value(item.to)}`;
@@ -317,6 +334,8 @@ export function summarizeChanges(groups: readonly ChangeGroup[], fmt: SummaryFor
 export interface NoteFormat {
   /** The group's display name (part, accessory or scope label). */
   subject(group: ChangeGroup): string;
+  /** A spec path's name ("Neckline", "Body length") for created garments. */
+  specLabel(path: string): string;
   /** A field's label as shown in the change list ("Matte"). */
   field(field: ChangeField): string;
   value(view: ValueView): string;
@@ -340,6 +359,7 @@ const EVENTS = new Set<ChangeField>(["added", "removed", "placement", "camera"])
 export function noteFromChanges(groups: readonly ChangeGroup[], fmt: NoteFormat, max = 3): string {
   const items = groups.flatMap((g) => g.items.map((item) => ({ g, item })));
   const shown = items.slice(0, max).map(({ g, item }) => {
+    if (item.field === "spec") return fmt.item(fmt.specLabel(item.qualifier ?? ""), fmt.value(item.from), fmt.value(item.to));
     const subject = item.qualifier ? `${fmt.subject(g)} ${item.qualifier}` : fmt.subject(g);
     if (EVENTS.has(item.field)) return `${subject}: ${fmt.field(item.field).toLocaleLowerCase()}`;
     const from = fmt.value(item.from);

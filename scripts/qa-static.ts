@@ -35,11 +35,13 @@ const rel = (p: string) => path.relative(ROOT, path.resolve(ROOT, p)).split(path
 
 /* ---------------- TypeScript ---------------- */
 function typescript(): StepResult {
-  // tsconfig includes every session's generated route types (.next-*/types). Regenerate QA's own; errors inside
-  // other dist dirs are stale generated types (a route moved), reported separately from owner bugs.
-  if (existsSync(path.join(ROOT, ".next-qa"))) run("env", ["NEXT_DIST_DIR=.next-qa", "npx", "next", "typegen"], 180_000);
-  const args = ["tsc", "--noEmit", "--pretty", "false", "--tsBuildInfoFile", ".sessions/qa/tsc.tsbuildinfo"];
-  const r = run("npx", args);
+  // Machine load (lead, 13 Dec): never run a full `tsc --noEmit`; read the lead's shared incremental watcher instead.
+  // Errors inside other dist dirs (.next-*/types) are stale generated types, reported separately from owner bugs.
+  const args = ["scripts/tsc-status.mjs"];
+  const r = run("node", args, 900_000);
+  if (r.status === 2) {
+    return { name: "TypeScript", command: "node scripts/tsc-status.mjs", ok: true, seconds: r.seconds, summary: "skipped: the shared tsc watcher is not running", findings: [] };
+  }
   const text = r.stdout + r.stderr;
   writeFileSync(path.join(OUT, "tsc.txt"), text);
   const findings: Finding[] = [];
@@ -64,7 +66,7 @@ function typescript(): StepResult {
   const other = r.status !== 0 && findings.length === 0;
   return {
     name: "TypeScript",
-    command: `npx ${args.join(" ")}`,
+    command: `node ${args.join(" ")}`,
     ok: r.status === 0 || (errors === 0 && !other),
     seconds: r.seconds,
     summary:

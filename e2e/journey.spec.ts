@@ -420,7 +420,8 @@ async function journey(page: Page, context: BrowserContext, browserNew: () => Pr
     }
     if (!request) throw new Error("no Request review control on this screen");
     await j.click(request);
-    const dialog = page.getByRole("dialog");
+    // the request dialog by name ("Request review of V{n}"): on phones a closing sheet or menu may still be in the page
+    const dialog = page.getByRole("dialog", { name: /^Request (review|sign-off)/ });
     await expect(dialog).toBeVisible();
     const reviewer = await firstVisible([dialog.getByRole("checkbox", { name: /Akmal/ }), dialog.getByRole("radio", { name: /Akmal/ }), dialog.getByRole("option", { name: /Akmal/ })], 3000);
     if (reviewer && !(await reviewer.isChecked().catch(() => false))) await j.click(reviewer);

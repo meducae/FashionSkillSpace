@@ -3,14 +3,15 @@
  * Pure, so the header, the phone bottom bar and the tests share one definition:
  *  - everyone: Discover; signed in: Projects (the /studio home) and Profile (their own portfolio);
  *  - houses see Briefs (their /studio home leads with the house's briefs) and Talent instead of Projects;
- *  - Create offers Garment (the builder at /create), Project (signed-in makers) and Brief (houses).
+ *  - Create (FDS, D-023): Create a design (/create, no 3D model needed), Use a template (a library base garment),
+ *    Import 3D (pick a project, then upload) and New project for makers; houses write a brief instead of the last two.
  */
 import type { IconName } from "@/icons";
 import { routes } from "./routes";
 import type { ShellViewer } from "./types";
 
 export type NavKey = "discover" | "projects" | "briefs" | "talent" | "profile";
-export type CreateKey = "garment" | "project" | "brief";
+export type CreateKey = "design" | "template" | "import" | "project" | "brief";
 
 export interface NavItem {
   key: NavKey;
@@ -22,7 +23,7 @@ export interface NavItem {
 export interface CreateItem {
   id: CreateKey;
   icon: IconName;
-  /** Navigates; items without an href are actions the caller handles (the New project dialog). */
+  /** Navigates; items without an href are actions the caller handles (the Import 3D picker, the New project dialog). */
   href?: string;
 }
 
@@ -74,12 +75,15 @@ export function navItems(viewer: Viewer | null, pathname: string): NavItem[] {
 }
 
 /**
- * What Create offers. Signed out it is the builder alone (anyone can style a garment; creating the piece asks them to
- * sign in); makers can also start a project, houses a brief.
+ * What Create offers. Signed out it is the design builder alone (it works without an account until the design is saved).
+ * Signed in: a design or a template; makers can also import their own 3D garment into a project or start a project;
+ * houses write a brief (they have no projects of their own to import into).
  */
 export function createItems(viewer: Viewer | null): CreateItem[] {
-  const items: CreateItem[] = [{ id: "garment", icon: "garment", href: routes.create }];
-  if (viewer && !viewer.isBrandRep) items.push({ id: "project", icon: "layers" });
-  if (viewer?.isBrandRep) items.push({ id: "brief", icon: "brief", href: routes.studioNewBrief });
+  const design: CreateItem = { id: "design", icon: "garment", href: routes.create };
+  if (!viewer) return [design];
+  const items: CreateItem[] = [design, { id: "template", icon: "hanger", href: routes.createTemplate }];
+  if (viewer.isBrandRep) items.push({ id: "brief", icon: "brief", href: routes.studioNewBrief });
+  else items.push({ id: "import", icon: "upload" }, { id: "project", icon: "layers" });
   return items;
 }

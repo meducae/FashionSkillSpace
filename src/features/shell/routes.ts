@@ -22,6 +22,10 @@ export const routes = {
   /** The garment builder (lead, D-022 §2): ?brief= leads with its palette, ?project= preselects the project, and
    *  ?garment=<library id>&fabric=<fabric id>&colour=<hex without #> hand over a garment styled elsewhere. */
   create: "/create",
+  /** Start from a library base garment and style it (FDS: "Use a template"). */
+  createTemplate: "/create?template=1",
+  /** A project page with its upload dialog open (FDS: "Import 3D"; uiws's UploadPieceDialog opens on ?upload=1). */
+  projectUpload: (projectId: string) => `/projects/${seg(projectId)}?upload=1`,
   createFrom: (from: { brief?: string; project?: string; garment?: string; fabric?: string; colour?: string }) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(from)) if (value) query.set(key, value);

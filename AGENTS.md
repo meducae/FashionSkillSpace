@@ -38,7 +38,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   `NEXT_DIST_DIR=.next-<you> PORT=<port> ATELIER_DATA_DIR=.data/<you> npm run dev`
   Ports: lead 3000 · uiws 3001 · uipub 3002 · platform 3003 · ai 3004 · identity 3005 · codex (run by lead) 3006 · landing 3007 · components 3008 · qa 3009 · render service 3099.
   Never run `next build` without `NEXT_DIST_DIR=.next-<you>`.
-- Typecheck with `npx tsc --noEmit`; fix errors in your own paths only and tell owners about theirs.
+- Typecheck with `node scripts/tsc-status.mjs <your path prefixes>`: it reads the lead's shared incremental
+  `tsc --watch` (one watcher instead of a full `tsc` per session; the machine is shared). Run a full `npx tsc --noEmit`
+  only if it reports no watcher. Fix errors in your own paths only and tell owners about theirs.
 - Decisions: append to `docs/decisions.md` as `D-<session>-<n>` (decision, why, alternatives rejected).
   Research: append rows to `docs/reference-map.md`.
 - At each milestone, report to the lead: what is done, how to verify it, files touched, open issues, requests.

@@ -563,3 +563,59 @@ export function storyDetail(): AiRunDetail {
     people: [],
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Garment proposal (Create a design)                                  */
+/* ------------------------------------------------------------------ */
+
+export function proposalDetail(): AiRunDetail {
+  const fabric = (id: string, name: string) => [id, { name, thumbnail: `/library/materials/${id}/thumbnail.webp`, color: "#ffffff", tintable: true }] as const;
+  const context: AiContextSummary = {
+    kind: "garment_proposal",
+    description: "An oversized contemporary Uzbek streetwear jacket with a stand collar, long sleeves, dark denim and contrasting adras textile panels.",
+    brief: null,
+    fabrics: 14,
+    fabricInfo: Object.fromEntries([fabric("denim", "Denim"), fabric("floral-jacquard", "Floral jacquard")]),
+    reference: false,
+  };
+  const output = {
+    spec: {
+      type: "jacket" as const,
+      body: { length: 66, ease: 32, flare: 0, shoulderDrop: 6 },
+      neckline: "stand" as const,
+      sleeve: { length: 62, width: 12, cuff: "band" as const },
+      closure: "zip" as const,
+      hem: "straight" as const,
+      pockets: { chest: "none" as const, hip: "welt" as const },
+      panels: { yoke: false, side: true, sleeveStripe: false, edgeTrim: false },
+    },
+    look: [
+      { region: "body" as const, fabricId: "denim", colour: "#192941" },
+      { region: "sleeves" as const, fabricId: "denim", colour: "#192941" },
+      { region: "collar" as const, fabricId: "denim", colour: "#192941" },
+      { region: "side-panels" as const, fabricId: "floral-jacquard", colour: "#c69536" },
+    ],
+    notes: [
+      "The oversized jacket has 32 cm of chest ease, a stand collar and 62 cm sleeves.",
+      "Adras is unavailable in the library. Saffron floral jacquard gives the side panels contrast against dark indigo denim.",
+    ],
+  };
+  return {
+    run: runBase({
+      id: "specimen-proposal-run",
+      kind: "garment_proposal",
+      projectId: null,
+      designId: null,
+      versionId: null,
+      steps: steps(8).map((x) => (x.key === "views" ? { ...x, detail: '{"count":0}' } : x.key === "dispatch" ? { ...x, detail: '{"effort":"low"}' } : x)),
+      output,
+      finishedAt: at(15),
+    }),
+    queuePosition: null,
+    context,
+    proposals: [],
+    pinned: [],
+    retryAt: null,
+    people: [],
+  };
+}

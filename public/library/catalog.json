@@ -1775,6 +1775,162 @@
         "attribution": null,
         "modifications": "Converted the four 1k scan maps to WebP. Rendered a draped swatch."
       }
+    },
+    {
+      "id": "adras-madder-saffron",
+      "name": {
+        "en": "Adras · Madder & saffron",
+        "uz": "Adras · Roʻyan va zaʼfaron",
+        "ru": "Адрас · Марена и шафран"
+      },
+      "category": "silk",
+      "description": {
+        "en": "A digital adras. We drew this warp ikat in code after the half-silk cloth of the Fergana Valley. A visual material with fine weft ribs.",
+        "uz": "Raqamli adras. Tanda ikati naqshini Fargʻona vodiysining yarim ipak matolaridan ilhomlanib kodda chizdik. Mayda arqoq yoʻllari koʻrinadi.",
+        "ru": "Цифровой адрас. Рисунок иката по основе создан программно по мотивам полушёлковых тканей Ферганской долины. На поверхности виден тонкий поперечный рубчик."
+      },
+      "maps": {
+        "baseColor": "/library/materials/adras-madder-saffron/baseColor.webp",
+        "normal": "/library/materials/adras-madder-saffron/normal.webp",
+        "roughness": "/library/materials/adras-madder-saffron/roughness.webp",
+        "ao": null
+      },
+      "tileSizeCm": 40,
+      "defaults": {
+        "color": "#FFFFFF",
+        "roughness": 0.7,
+        "metalness": 0,
+        "sheen": 0.3,
+        "sheenColor": "#F2EFE9",
+        "sheenRoughness": 0.5
+      },
+      "tintable": false,
+      "thumbnail": "/library/materials/adras-madder-saffron/thumbnail.webp",
+      "license": {
+        "license": "Original",
+        "title": "Adras · Madder & saffron",
+        "author": "ATELIER 3D",
+        "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+        "attribution": null,
+        "modifications": null
+      }
+    },
+    {
+      "id": "adras-indigo-night",
+      "name": {
+        "en": "Adras · Indigo night",
+        "uz": "Adras · Indigo tun",
+        "ru": "Адрас · Ночь индиго"
+      },
+      "category": "silk",
+      "description": {
+        "en": "A digital adras. We drew this warp ikat in code after the half-silk cloth of the Fergana Valley. A visual material with fine weft ribs.",
+        "uz": "Raqamli adras. Tanda ikati naqshini Fargʻona vodiysining yarim ipak matolaridan ilhomlanib kodda chizdik. Mayda arqoq yoʻllari koʻrinadi.",
+        "ru": "Цифровой адрас. Рисунок иката по основе создан программно по мотивам полушёлковых тканей Ферганской долины. На поверхности виден тонкий поперечный рубчик."
+      },
+      "maps": {
+        "baseColor": "/library/materials/adras-indigo-night/baseColor.webp",
+        "normal": "/library/materials/adras-indigo-night/normal.webp",
+        "roughness": "/library/materials/adras-indigo-night/roughness.webp",
+        "ao": null
+      },
+      "tileSizeCm": 40,
+      "defaults": {
+        "color": "#FFFFFF",
+        "roughness": 0.7,
+        "metalness": 0,
+        "sheen": 0.3,
+        "sheenColor": "#F2EFE9",
+        "sheenRoughness": 0.5
+      },
+      "tintable": false,
+      "thumbnail": "/library/materials/adras-indigo-night/thumbnail.webp",
+      "license": {
+        "license": "Original",
+        "title": "Adras · Indigo night",
+        "author": "ATELIER 3D",
+        "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+        "attribution": null,
+        "modifications": null
+      }
+    },
+    {
+      "id": "atlas-pomegranate",
+      "name": {
+        "en": "Atlas · Pomegranate",
+        "uz": "Atlas · Anor",
+        "ru": "Хан-атлас · Гранат"
+      },
+      "category": "silk",
+      "description": {
+        "en": "A digital atlas. We drew this warp ikat in code after the silk satin of the Fergana Valley. A visual material with a soft lengthwise lustre.",
+        "uz": "Raqamli atlas. Tanda ikati naqshini Fargʻona vodiysining ipak atlasidan ilhomlanib kodda chizdik. Tanda boʻylab mayin jilo koʻrinadi.",
+        "ru": "Цифровой хан-атлас. Рисунок иката по основе создан программно по мотивам шёлкового атласа Ферганской долины. Вдоль основы виден мягкий блеск."
+      },
+      "maps": {
+        "baseColor": "/library/materials/atlas-pomegranate/baseColor.webp",
+        "normal": "/library/materials/atlas-pomegranate/normal.webp",
+        "roughness": "/library/materials/atlas-pomegranate/roughness.webp",
+        "ao": null
+      },
+      "tileSizeCm": 40,
+      "defaults": {
+        "color": "#FFFFFF",
+        "roughness": 0.4,
+        "metalness": 0,
+        "sheen": 0.15,
+        "sheenColor": "#F2EFE9",
+        "sheenRoughness": 0.3
+      },
+      "tintable": false,
+      "thumbnail": "/library/materials/atlas-pomegranate/thumbnail.webp",
+      "license": {
+        "license": "Original",
+        "title": "Atlas · Pomegranate",
+        "author": "ATELIER 3D",
+        "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+        "attribution": null,
+        "modifications": null
+      }
+    },
+    {
+      "id": "atlas-khan-festive",
+      "name": {
+        "en": "Atlas · Khan festive",
+        "uz": "Atlas · Bayramona xonatlas",
+        "ru": "Хан-атлас · Праздничный"
+      },
+      "category": "silk",
+      "description": {
+        "en": "A digital atlas. We drew this warp ikat in code after the silk satin of the Fergana Valley. A visual material with a soft lengthwise lustre.",
+        "uz": "Raqamli atlas. Tanda ikati naqshini Fargʻona vodiysining ipak atlasidan ilhomlanib kodda chizdik. Tanda boʻylab mayin jilo koʻrinadi.",
+        "ru": "Цифровой хан-атлас. Рисунок иката по основе создан программно по мотивам шёлкового атласа Ферганской долины. Вдоль основы виден мягкий блеск."
+      },
+      "maps": {
+        "baseColor": "/library/materials/atlas-khan-festive/baseColor.webp",
+        "normal": "/library/materials/atlas-khan-festive/normal.webp",
+        "roughness": "/library/materials/atlas-khan-festive/roughness.webp",
+        "ao": null
+      },
+      "tileSizeCm": 40,
+      "defaults": {
+        "color": "#FFFFFF",
+        "roughness": 0.4,
+        "metalness": 0,
+        "sheen": 0.15,
+        "sheenColor": "#F2EFE9",
+        "sheenRoughness": 0.3
+      },
+      "tintable": false,
+      "thumbnail": "/library/materials/atlas-khan-festive/thumbnail.webp",
+      "license": {
+        "license": "Original",
+        "title": "Atlas · Khan festive",
+        "author": "ATELIER 3D",
+        "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+        "attribution": null,
+        "modifications": null
+      }
     }
   ],
   "environments": [

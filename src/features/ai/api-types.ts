@@ -80,6 +80,17 @@ export const colourStoryRequestSchema = z
   })
   .strict();
 
+/** "Create a design" (/create): the designer's description (+ a brief). The proposal is shown, never saved by the AI. */
+export const garmentProposalRequestSchema = z
+  .object({
+    kind: z.literal("garment_proposal"),
+    description: z.string().trim().min(3).max(600),
+    briefId: id.optional(),
+    /** A reference image the requester uploaded (POST /api/ai/references). */
+    referenceHash: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+  })
+  .strict();
+
 export const aiRunRequestSchema = z.discriminatedUnion("kind", [
   creativeReviewRequestSchema,
   projectPlanRequestSchema,
@@ -87,6 +98,7 @@ export const aiRunRequestSchema = z.discriminatedUnion("kind", [
   changeNoteRequestSchema,
   briefCheckRequestSchema,
   colourStoryRequestSchema,
+  garmentProposalRequestSchema,
 ]);
 export type AiRunRequest = z.infer<typeof aiRunRequestSchema>;
 export type CreativeReviewRequest = z.infer<typeof creativeReviewRequestSchema>;
@@ -95,6 +107,7 @@ export type TalentMatchRequest = z.infer<typeof talentMatchRequestSchema>;
 export type ChangeNoteRequest = z.infer<typeof changeNoteRequestSchema>;
 export type BriefCheckRequest = z.infer<typeof briefCheckRequestSchema>;
 export type ColourStoryRequest = z.infer<typeof colourStoryRequestSchema>;
+export type GarmentProposalRequest = z.infer<typeof garmentProposalRequestSchema>;
 
 export const acceptProposalSchema = z.object({ note: z.string().trim().min(1).max(600).optional() }).strict();
 export const rejectProposalSchema = z.object({ reason: z.string().trim().max(400).optional() }).strict();
@@ -201,6 +214,16 @@ export type AiContextSummary =
       fabricInfo: Record<string, { name: string; thumbnail: string; color: string; tintable: boolean }>;
       /** Colour id → hex: the builder's set ("sand"; name from create.colours) and the brief's palette ("brief-1"). */
       colourInfo: Record<string, { hex: string; source: "builder" | "brief"; name: string | null }>;
+    }
+  | {
+      kind: "garment_proposal";
+      /** The designer's words, as sent. */
+      description: string;
+      brief: { id: string; title: string; house: string } | null;
+      fabrics: number;
+      fabricInfo: Record<string, { name: string; thumbnail: string; color: string; tintable: boolean }>;
+      /** A reference image was attached. */
+      reference: boolean;
     };
 
 export interface AiEvidenceRef {

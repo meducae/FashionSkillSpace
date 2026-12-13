@@ -78,9 +78,51 @@
     "project": "My first collection"
   },
   "credit": "Started in the garment builder",
+  "creditDesign": "Created in the design builder",
   "types": {
     "shirt": "Shirt",
     "trousers": "Trousers",
     "dress": "Dress"
+  },
+  "design": {
+    "title": "New design",
+    "steps": {
+      "label": "Design steps",
+      "garment": "Garment",
+      "design": "Design",
+      "save": "Save"
+    },
+    "type": {
+      "title": "What are you designing?",
+      "hint": "Pick a garment type, then shape it. No 3D model needed.",
+      "template": "Start from a library garment",
+      "import": "Upload your own 3D garment"
+    },
+    "shape": "Shape",
+    "fabric": "Fabric",
+    "tabs": "Design tools",
+    "views": "View",
+    "whole": "Whole garment",
+    "regionsLabel": "Region",
+    "regionHint": "Select a region on the garment, or pick it here.",
+    "printed": "This fabric has its own colours.",
+    "save": {
+      "title": "Save it",
+      "honesty": "ATELIER builds this garment from your design: a parametric 3D garment on one base size (unisex M), with folds drawn, not simulated. The studio opens on this exact garment as its first version.",
+      "create": "Create 3D garment"
+    },
+    "phase": {
+      "project": "Creating the project…",
+      "garment": "Building the 3D garment…",
+      "open": "Opening the studio…"
+    },
+    "errors": {
+      "incompatible": "Some choices don't go together. Check the sections marked on the Shape tab.",
+      "build": "The 3D garment could not be built. Your design is kept; try again."
+    },
+    "viewer": {
+      "hint": "Drag to turn · Select a region to design it",
+      "failed": "The 3D preview could not be built for this design. The flats still work."
+    }
   }
 }

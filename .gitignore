@@ -57,3 +57,4 @@ next-env.d.ts
 
 # Presentation deliverables (PDF backup, demo recording): large media, kept out of git (D-021)
 /deliverables
+.metadata_never_index

@@ -103,3 +103,11 @@ export { ActionBar } from "./action-bar";
 export type { ActionBarProps } from "./action-bar";
 export { useKeyboardOpen, useVisualViewport } from "./use-visual-viewport";
 export type { ViewportBox } from "./use-visual-viewport";
+
+// fashion design system (FDS, D-023)
+export { OptionTiles } from "./option-tiles";
+export type { OptionTile, OptionTilesProps } from "./option-tiles";
+export { MeasureSlider } from "./measure-slider";
+export type { MeasureSliderProps, MeasureStop } from "./measure-slider";
+export { ViewSwitch } from "./view-switch";
+export type { ViewSwitchItem, ViewSwitchProps } from "./view-switch";

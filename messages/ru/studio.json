@@ -13,7 +13,8 @@
       "projects": "Проекты",
       "briefs": "Брифы"
     },
-    "createGarment": "Создать изделие"
+    "createGarment": "Создать дизайн",
+    "useTemplate": "Начать с шаблона"
   },
   "attention": {
     "title": "Требует вашего внимания",

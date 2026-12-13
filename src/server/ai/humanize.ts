@@ -6,6 +6,8 @@
 import type { FabricMaterial } from "@/contracts/asset";
 import type { Locale } from "@/contracts/domain";
 import type { PartOverride, PatternTransform, StateChange } from "@/contracts/design-state";
+// The model reads English context (it answers in the requester's language); labels follow product's garment glossary.
+import garmentEn from "../../../messages/en/garment.json";
 
 export interface NameLookup {
   part: (partId: string) => string;
@@ -64,8 +66,45 @@ export function humanizeChanges(changes: readonly StateChange[], names: NameLook
           from: describeValue(c.field, c.from, names),
           to: describeValue(c.field, c.to, names),
         };
+      case "garment":
+        return describeGarmentChange(c.path, c.from, c.to);
     }
   });
+}
+
+type Labels = Record<string, string>;
+const G = garmentEn as unknown as Record<string, Labels> & { unit: string };
+
+/** Spec path → [field label, the glossary group its values come from]. Measures are in cm. */
+const GARMENT_FIELDS: Record<string, [string, string | null]> = {
+  type: ["Garment type", "types"],
+  neckline: [G.zones?.neckline ?? "Collar and neckline", "necklines"],
+  closure: [G.zones?.closure ?? "Fastening", "closures"],
+  hem: [G.zones?.hem ?? "Hem", "hems"],
+  "sleeve.cuff": ["Cuffs", "cuffs"],
+  "pockets.chest": ["Chest pocket", "chestPockets"],
+  "pockets.hip": ["Hip pockets", "hipPockets"],
+  "body.length": [G.measures?.length ?? "Body length", null],
+  "body.ease": [G.measures?.ease ?? "Fit", null],
+  "body.flare": [G.measures?.flare ?? "Flare", null],
+  "body.shoulderDrop": [G.measures?.shoulderDrop ?? "Shoulder drop", null],
+  "sleeve.length": [G.measures?.sleeveLength ?? "Sleeve length", null],
+  "sleeve.width": [G.measures?.sleeveWidth ?? "Sleeve width", null],
+};
+
+/** A construction change of a created garment ("Collar and neckline: Stand collar → Shirt collar"). */
+export function describeGarmentChange(path: string, from: unknown, to: unknown): HumanChange {
+  const target = "garment construction";
+  if (path.startsWith("panels.")) {
+    const key = path.slice("panels.".length);
+    return { target, field: G.panels?.[key] ?? key, from: from ? "yes" : "none", to: to ? "yes" : "none" };
+  }
+  const known = GARMENT_FIELDS[path];
+  if (!known) return { target, field: path, from: JSON.stringify(from ?? null), to: JSON.stringify(to ?? null) };
+  const [field, group] = known;
+  const value = (v: unknown) =>
+    typeof v === "number" ? (G.unit ?? "{value} cm").replace("{value}", String(Math.round(v * 10) / 10)) : typeof v === "string" ? (group ? (G[group]?.[v] ?? v) : v) : JSON.stringify(v ?? null);
+  return { target, field, from: value(from), to: value(to) };
 }
 
 /** The current look of one part, for the Creative Director context. */

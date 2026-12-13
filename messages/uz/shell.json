@@ -13,12 +13,26 @@
   "create": {
     "label": "Yaratish",
     "menu": "Nima yaratmoqchisiz?",
-    "garment": "Kiyim",
-    "garmentHint": "Kiyimni tanlang, soʻng mato va ranglarini",
-    "project": "Loyiha",
+    "design": "Dizayn yaratish",
+    "designHint": "Kiyim turidan boshlang. 3D model shart emas.",
+    "template": "Shablondan boshlash",
+    "templateHint": "Tayyor bazaviy modeldan boshlab, uni oʻzgartiring",
+    "import": "3D import",
+    "importHint": "Oʻz 3D kiyim faylingizni (.glb) loyihaga yuklang",
+    "project": "Yangi loyiha",
     "projectHint": "Jamoa va uning kiyimlari uchun umumiy joy",
-    "brief": "Brif",
-    "briefHint": "Dizaynerlarni moda uyingiz brifiga javob berishga chorlang"
+    "brief": "Brif yozish",
+    "briefHint": "Dizaynerlarni moda uyingiz brifiga javob berishga chorlang",
+    "importPicker": {
+      "title": "3D import",
+      "lede": "3D kiyimingiz qaysi loyihaga tushishini tanlang. Faylni keyingi qadamda yuklaysiz.",
+      "loading": "Loyihalaringiz yuklanmoqda…",
+      "error": "Loyihalaringizni yuklab boʻlmadi.",
+      "retry": "Qayta urinish",
+      "empty": "Hali kiyim qoʻshish mumkin boʻlgan loyihangiz yoʻq. Avval loyiha yarating.",
+      "newProject": "Yangi loyiha",
+      "cancel": "Bekor qilish"
+    }
   },
   "account": {
     "label": "Hisob menyusi",

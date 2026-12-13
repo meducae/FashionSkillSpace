@@ -164,4 +164,9 @@ export type StateChange =
       from: unknown;
       to: unknown;
     }
-  | { scope: "presentation"; field: keyof Presentation; from: unknown; to: unknown };
+  | { scope: "presentation"; field: keyof Presentation; from: unknown; to: unknown }
+  /**
+   * A garment spec change (created garments), one per leaf: "type", "body.length", "neckline", "sleeve.cuff",
+   * "pockets.hip", "panels.yoke"… path "" when a state gains or loses its spec as a whole.
+   */
+  | { scope: "garment"; path: string; from: unknown; to: unknown };

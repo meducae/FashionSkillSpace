@@ -18,7 +18,8 @@
     "library": "Library",
     "inspector": "Edit",
     "notes": "Notes",
-    "ai": "AI"
+    "ai": "AI",
+    "design": "Design"
   },
   "actions": {
     "undo": "Undo",
@@ -421,7 +422,8 @@
       "base": "3D garment",
       "part": "Part",
       "accessory": "Accessory",
-      "presentation": "Presentation"
+      "presentation": "Presentation",
+      "garment": "Design"
     },
     "field": {
       "material": "Fabric",
@@ -441,8 +443,12 @@
       "exposure": "Light",
       "background": "Background",
       "mannequin": "Dress form",
-      "camera": "Camera"
-    }
+      "camera": "Camera",
+      "spec": "Design"
+    },
+    "specType": "Garment",
+    "chestPocket": "Chest pocket",
+    "hipPocket": "Hip pocket"
   },
   "save": {
     "title": "Save V{number}",

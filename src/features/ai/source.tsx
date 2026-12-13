@@ -40,6 +40,8 @@ export interface AiSource {
   /** Undo an applied suggestion (restores the reviewed version as a new version on the same line). */
   undo(proposalId: string, note: string): Promise<{ proposal: AiProposalView; version: VersionSummary }>;
   pin(runId: string, observationId: string, anchor: AnnotationAnchor | null): Promise<{ noteId: string; noteNumber: number; created: boolean }>;
+  /** Upload a reference image (sketch/photo) for a garment proposal; person-scoped, re-encoded on the server. */
+  uploadReference(image: Blob): Promise<{ hash: string; width: number; height: number }>;
   /** Live updates for one run. Returns an unsubscribe function. `onError` → callers fall back to polling. */
   subscribe(runId: string, onUpdate: (update: RunStreamUpdate) => void, onError: () => void): () => void;
 }
@@ -70,6 +72,8 @@ async function request<T>(url: string, init?: RequestInit & { json?: unknown }):
 }
 
 export const networkSource: AiSource = {
+  uploadReference: (image) =>
+    request(`/api/ai/references`, { method: "POST", headers: { "content-type": image.type || "application/octet-stream" }, body: image }),
   health: (refresh) => request<AiHealth>(`/api/ai/health${refresh ? "?refresh=1" : ""}`, { cache: "no-store" }),
   start: (body) => request<AiRunDetail>("/api/ai/runs", { method: "POST", json: body }),
   get: (runId) => request<AiRunDetail>(`/api/ai/runs/${encodeURIComponent(runId)}`, { cache: "no-store" }),

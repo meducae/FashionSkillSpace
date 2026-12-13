@@ -238,7 +238,8 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
     [3, t("steps.save")],
   ];
   const next = stage < 3 ? stages[stage][1] : null;
-  const signinHref = `/signin?next=${encodeURIComponent("/create")}`;
+  // /create is the design builder; the template flow lives at /create?template=1 (come back to it after signing in).
+  const signinHref = `/signin?next=${encodeURIComponent("/create?template=1")}`;
 
   const primary =
     stage < 3 ? (
@@ -364,7 +365,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
               </div>
 
               <fieldset className="flex min-w-0 flex-col gap-3">
-                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">{t("style.parts")}</legend>
+                <legend className="mb-3 text-ui-md font-medium text-ink-2">{t("style.parts")}</legend>
                 <p className="-mt-1 text-ui-sm text-ink-3">{t("style.hint")}</p>
                 <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible">
                   {(["all", ...garment.manifest.parts.map((p) => p.id)] as PartTarget[]).map((id) => (
@@ -398,9 +399,9 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
               />
 
               <fieldset className="flex min-w-0 flex-col gap-3">
-                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">
+                <legend className="mb-3 text-ui-md font-medium text-ink-2">
                   {t("style.fabric")}
-                  {fabricLabel ? <span className="tracking-normal text-ink-2 normal-case"> · {fabricLabel}</span> : null}
+                  {fabricLabel ? <span className="font-normal text-ink"> · {fabricLabel}</span> : null}
                 </legend>
                 <SwatchRail
                   label={t("style.fabric")}
@@ -427,9 +428,9 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
               </fieldset>
 
               <fieldset className="flex min-w-0 flex-col gap-3" disabled={!tintable}>
-                <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">
+                <legend className="mb-3 text-ui-md font-medium text-ink-2">
                   {t("style.colour")}
-                  {colour ? <span className="tracking-normal text-ink-2 normal-case"> · {colourName(colour)}</span> : null}
+                  {colour ? <span className="font-normal text-ink"> · {colourName(colour)}</span> : null}
                 </legend>
                 {plainNote && tintable ? <p className="text-ui-sm text-ink-2">{t("style.plain")}</p> : null}
                 {!tintable ? <p className="text-ui-sm text-ink-3">{t("style.printed")}</p> : null}
@@ -463,7 +464,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
 
               {data.accessories.length > 0 ? (
                 <fieldset className="flex min-w-0 flex-col gap-3">
-                  <legend className="mb-3 text-label tracking-caps text-ink-3 uppercase">{t("style.accessories")}</legend>
+                  <legend className="mb-3 text-ui-md font-medium text-ink-2">{t("style.accessories")}</legend>
                   <div className="grid grid-cols-3 gap-3">
                     {data.accessories.map((a) => {
                       const on = hasAccessory(state, a);

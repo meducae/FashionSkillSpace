@@ -9,15 +9,16 @@ import sharp from "sharp";
 import { z } from "zod";
 import {
   ASSET_KINDS, assetLicenseSchema, fabricMaterialSchema, libraryCatalogSchema, localizedTextSchema,
-  type LibraryCatalog, type FabricMaterial,
+  type LibraryCatalog, type FabricMaterial, type AssetLicense,
 } from "../src/contracts/asset";
+import { textiles, writeTextileInputs } from "./textiles-ikat";
 import { processAsset } from "../src/three/server/process-asset";
 
 const inbox = "assets-lab";
 const publicRoot = "public/library";
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const file = z.object({ filename: z.string().regex(/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/),
-  url: z.url().startsWith("https://"), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
+  url: z.url().startsWith("https://").optional(), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
 const base = z.object({ id, license: assetLicenseSchema, files: z.record(z.string(), file) });
 const model = base.extend({ kind: z.enum(ASSET_KINDS), category: z.string(), name: localizedTextSchema,
   curate: z.object({ height: z.number().positive(), hem: z.number(), yaw: z.number().optional(),
@@ -44,11 +45,19 @@ async function sourceBytes(sourceId: string, spec: z.infer<typeof file>, downloa
   let bytes: Buffer;
   try { bytes = await readFile(path); }
   catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT" || !download) throw error;
-    const res = await fetch(spec.url, { headers: { "User-Agent": "ATELIER-3D asset catalog" } });
-    if (!res.ok) throw new Error(`Download ${res.status}: ${spec.url}`);
-    bytes = Buffer.from(await res.arrayBuffer());
-    if (digest(bytes) === spec.sha256) await save(path, bytes);
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!download) throw error;
+    if (spec.url) {
+      const res = await fetch(spec.url, { headers: { "User-Agent": "ATELIER-3D asset catalog" } });
+      if (!res.ok) throw new Error(`Download ${res.status}: ${spec.url}`);
+      bytes = Buffer.from(await res.arrayBuffer());
+      if (digest(bytes) === spec.sha256) await save(path, bytes);
+    } else {
+      const recipe = textiles.find(textile => textile.id === sourceId);
+      if (!recipe) throw new Error("No generator for " + sourceId);
+      await writeTextileInputs(recipe);
+      bytes = await readFile(path);
+    }
   }
   if (digest(bytes) !== spec.sha256) throw new Error("Source checksum mismatch: " + path);
   return bytes;
@@ -157,8 +166,11 @@ async function prepare(download: boolean, only?: Set<string>) {
   const merged = only ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(publicRoot,"catalog.json"),"utf8"))) : catalog;
   if (only) {
     const published = new Set([...merged.garments,...merged.accessories,...merged.mannequins,...merged.materials,...merged.environments].map(item=>item.id));
-    for (const id of only) if (!published.has(id) || !entries.some(item=>item.id===id))
-      throw new Error("Unknown published source: "+id);
+    for (const id of only) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry || (!published.has(id) && !(entry.kind === "fabric" && entry.license.license === "Original")))
+        throw new Error("Unknown published source: " + id);
+    }
   }
   for (const r of entries) {
     const { id, license } = r;
@@ -187,7 +199,8 @@ async function prepare(download: boolean, only?: Set<string>) {
             [tile, horizontal, vertical, both].map((input, i) => ({ input, left: (i%2)*512, top: Math.floor(i/2)*512 })));
         }
         maps[slot] = prefix + "/" + slot + ".webp";
-        let encoded = await img.webp({ quality: slot === "normal" ? 95 : 89,
+        // Generated inputs are final lossless data maps. Preserve the yarns and numeric PBR channels.
+        let encoded = !r.files[slot].url && !r.crop && !r.tintable ? bytes : await img.webp({ quality: slot === "normal" ? 95 : 89,
           nearLossless: slot === "normal", effort: 4 }).toBuffer();
         if (slot === "baseColor" && r.tintable) {
           const neutral = await neutralAlbedo(encoded);
@@ -226,8 +239,8 @@ async function prepare(download: boolean, only?: Set<string>) {
     const refresh = <T extends {id:string}>(current:T[], updates:T[]) => {
       for (const item of updates) {
         const index=current.findIndex(entry=>entry.id===item.id);
-        if (index<0) throw new Error("Unknown published id: "+item.id);
-        current[index]=item;
+        if (index < 0) current.push(item);
+        else current[index] = item;
       }
     };
     refresh(merged.garments,catalog.garments); refresh(merged.accessories,catalog.accessories);
@@ -246,6 +259,17 @@ async function validThumbnail(input: Buffer | string) {
   const corners = [0, width - 1, width * (height - 1), width * height - 1];
   return corners.every((index) => alpha[index] === 0) && alpha.some((value) => value > 0);
 }
+
+const licenseUrls: Record<AssetLicense["license"], string | null> = {
+  "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  MIT: "https://opensource.org/license/mit",
+  "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0",
+  "OFL-1.1": "https://openfontlicense.org/open-font-license-official-text/",
+  Unsplash: "https://unsplash.com/license",
+  Pexels: "https://www.pexels.com/license/",
+  Original: null,
+};
 
 async function publish(catalog: LibraryCatalog, only?: Set<string>) {
   const items = [...catalog.garments, ...catalog.accessories, ...catalog.mannequins, ...catalog.materials];
@@ -277,9 +301,15 @@ async function publish(catalog: LibraryCatalog, only?: Set<string>) {
   }
   const credits = ["# ATELIER 3D library credits", "", "Each record identifies the source work and its studio derivative.", ""];
   for (const { id, license: l } of [...items, ...catalog.environments]) {
-    const licenseUrl = l.license === "CC0-1.0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "https://creativecommons.org/licenses/by/4.0/";
-    credits.push("## " + l.title + " (" + id + ")", "", l.author + ". [" + l.license + "](" + licenseUrl + "). [Source](" + l.sourceUrl + ").",
-      "", l.attribution ?? "Attribution is optional under CC0.", "", l.modifications ?? "Distributed as downloaded.", "");
+    const url = licenseUrls[l.license];
+    const label = url ? `[${l.license}](${url})` : l.license;
+    credits.push("## " + l.title + " (" + id + ")", "", `${l.author}. ${label}. [Source](${l.sourceUrl}).`, "");
+    if (l.attribution) credits.push(l.attribution, "");
+    else if (l.license === "CC0-1.0") credits.push("Attribution is optional under CC0.", "");
+    if (l.modifications) credits.push(l.modifications, "");
+    else if (l.license === "Original" && l.sourceUrl.endsWith("/scripts/textiles-ikat.ts"))
+      credits.push("Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.", "");
+    else if (l.license !== "Original") credits.push("Distributed as downloaded.", "");
   }
   await save(join(publicRoot, "CREDITS.md"), credits.join("\n"));
   await save(join(publicRoot, "catalog.json"), json(libraryCatalogSchema.parse(catalog)));

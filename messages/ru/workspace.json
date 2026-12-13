@@ -18,7 +18,8 @@
     "library": "Библиотека",
     "inspector": "Изменить",
     "notes": "Заметки",
-    "ai": "ИИ"
+    "ai": "ИИ",
+    "design": "Конструкция"
   },
   "actions": {
     "undo": "Отменить",
@@ -421,7 +422,8 @@
       "base": "3D-модель",
       "part": "Деталь",
       "accessory": "Аксессуар",
-      "presentation": "Подача"
+      "presentation": "Подача",
+      "garment": "Конструкция"
     },
     "field": {
       "material": "Ткань",
@@ -441,8 +443,12 @@
       "exposure": "Свет",
       "background": "Фон",
       "mannequin": "Манекен",
-      "camera": "Камера"
-    }
+      "camera": "Камера",
+      "spec": "Конструкция"
+    },
+    "specType": "Вид одежды",
+    "chestPocket": "Нагрудный карман",
+    "hipPocket": "Нижний карман"
   },
   "save": {
     "title": "Сохранить V{number}",

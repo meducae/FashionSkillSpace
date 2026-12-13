@@ -242,6 +242,21 @@ export function ContextChips({ context, className }: { context: AiContextSummary
           <Chip icon="color">{t("stats.colours", { n: context.colours })}</Chip>
         </ul>
       );
+    case "garment_proposal":
+      return (
+        <ul className={cx("m-0 flex list-none flex-wrap gap-1 p-0", className)}>
+          <Chip icon="comment" title={context.description}>
+            {t("context.focus", { text: context.description })}
+          </Chip>
+          {context.brief ? (
+            <Chip icon="brief" title={context.brief.house}>
+              {t("context.brief", { title: context.brief.title })}
+            </Chip>
+          ) : null}
+          <Chip icon="fabric">{t("stats.fabrics", { n: context.fabrics })}</Chip>
+          {context.reference ? <Chip icon="image">{t("proposal.reference")}</Chip> : null}
+        </ul>
+      );
   }
 }
 

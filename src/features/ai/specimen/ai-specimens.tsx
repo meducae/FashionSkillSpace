@@ -15,6 +15,7 @@ import { ProjectArchitectPlan } from "../components/project-architect-plan";
 import { ChangeNoteSuggestion } from "../components/change-note-suggestion";
 import { BriefChecklist } from "../components/brief-checklist";
 import { ColourStorySuggestions } from "../components/colour-story";
+import { GarmentProposal } from "../components/garment-proposal";
 import { AiSourceProvider } from "../source";
 import { fixtureSource } from "./fixture-source";
 import {
@@ -25,6 +26,7 @@ import {
   checkContext,
   checkDetail,
   storyDetail,
+  proposalDetail,
   storyGarment,
   storyState,
   healthFixture,
@@ -79,7 +81,7 @@ function Frame({
   );
 }
 
-export type SpecimenGroup = "cd" | "talent" | "plan" | "note" | "check" | "story";
+export type SpecimenGroup = "cd" | "talent" | "plan" | "note" | "check" | "story" | "proposal";
 
 export function AiSpecimens({ only = null }: { only?: SpecimenGroup | null }) {
   const show = (group: SpecimenGroup) => only === null || only === group;
@@ -99,6 +101,7 @@ export function AiSpecimens({ only = null }: { only?: SpecimenGroup | null }) {
       note: noteDetail(),
       check: checkDetail(),
       story: storyDetail(),
+      proposal: proposalDetail(),
     }),
     [],
   );
@@ -440,6 +443,35 @@ export function AiSpecimens({ only = null }: { only?: SpecimenGroup | null }) {
                     onPreview={() => undefined}
                     onKeep={() => undefined}
                   />
+                </Fixture>
+              </div>
+            </Frame>
+          </div>
+        </section>
+      ) : null}
+
+      {show("proposal") ? (
+        <section className="flex flex-col gap-4">
+          <h2 className="m-0 text-(length:--ui-fs-md) font-semibold text-ink">{t("editorial")} · Garment proposal (Create a design)</h2>
+          <div className="flex flex-wrap items-start gap-6">
+            <Frame title={states("idle")} width={420}>
+              <div className="p-4">
+                <Fixture health={available} detail={fixtures.proposal}>
+                  <GarmentProposal signedIn onPreview={() => undefined} onKeep={() => undefined} onDiscard={() => undefined} />
+                </Fixture>
+              </div>
+            </Frame>
+            <Frame title={states("signedOut")} width={420}>
+              <div className="p-4">
+                <Fixture health={available} detail={null}>
+                  <GarmentProposal signedIn={false} onPreview={() => undefined} onKeep={() => undefined} onDiscard={() => undefined} />
+                </Fixture>
+              </div>
+            </Frame>
+            <Frame title={states("succeeded")} width={420}>
+              <div className="p-4">
+                <Fixture health={available} detail={fixtures.proposal}>
+                  <GarmentProposal signedIn initialRunId="specimen-proposal-run" onPreview={() => undefined} onKeep={() => undefined} onDiscard={() => undefined} />
                 </Fixture>
               </div>
             </Frame>

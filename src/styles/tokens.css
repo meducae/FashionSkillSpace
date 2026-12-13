@@ -184,3 +184,49 @@
   --a-glass: rgb(23 26 30 / 0.7);
   --a-glass-line: rgb(255 255 255 / 0.08);
 }
+
+/* ---------- technical flats (Fashion Design System; docs/design/flats.md) ----------
+ * The flat is a drawing, not a render: calico toile, graphite ink, no shading; the 3D view carries the cloth.
+ * Material colours and line weights are the same on every surface (a toile is calico on any table). State colours
+ * derive from each surface's selection and ink, so they are re-declared on every surface element below.
+ * Stroke widths are screen px for `vector-effect: non-scaling-stroke`, so they hold at any zoom.
+ */
+:root {
+  --a-flat-toile: #e2daca; /* unbleached calico: an unstyled garment region */
+  --a-flat-toile-shade: #cfc6b4; /* lining and inside views */
+  --a-flat-line: #24272b; /* graphite ink on light fills */
+  --a-flat-line-inverse: #e9e4da; /* calico ink on dark fills (fill relative luminance < 0.18) */
+  --a-flat-hardware: #3a3d42; /* buttons, zip teeth before a hardware material is chosen */
+
+  --a-flat-w-outline: 1.5px; /* silhouette */
+  --a-flat-w-seam: 1px; /* region boundaries, construction seams */
+  --a-flat-w-stitch: 1px; /* topstitching, dashed */
+  --a-flat-w-fold: 1px; /* drape and fold lines, at --a-flat-fold-opacity */
+  --a-flat-w-detail: 1px; /* button rims, zip rails and teeth */
+  --a-flat-w-selected: 2px; /* glacier/cobalt core … */
+  --a-flat-w-frame: 4px; /* … over a graphite frame, so the selection reads on light and dark cloth alike */
+  --a-flat-w-halo: 6px;
+  --a-flat-w-focus: 3px;
+  --a-flat-w-outline-mini: 1.25px; /* mini flats in option tiles */
+  --a-flat-w-seam-mini: 0.75px;
+  --a-flat-dash-stitch: 3 2.5;
+  --a-flat-fold-opacity: 0.4;
+}
+/* 2× screens draw true hairlines for the secondary lines; 1× keeps them at 1 px (sub-pixel lines smear to grey). */
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  :root {
+    --a-flat-w-seam: 0.75px;
+    --a-flat-w-stitch: 0.75px;
+    --a-flat-w-fold: 0.75px;
+    --a-flat-w-detail: 0.75px;
+    --a-flat-dash-stitch: 2.5 2;
+    --a-flat-fold-opacity: 0.5;
+  }
+}
+:root,
+[data-surface] {
+  --a-flat-hover: color-mix(in srgb, var(--a-selection) 60%, transparent);
+  --a-flat-selected: var(--a-selection);
+  --a-flat-halo: color-mix(in srgb, var(--a-selection) 28%, transparent);
+  --a-flat-ghost: color-mix(in srgb, var(--a-ink) 36%, transparent); /* context lines in mini flats */
+}

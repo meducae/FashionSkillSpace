@@ -78,6 +78,11 @@ export interface WorkspaceBootstrap {
   library: LibraryData;
   /** Accessory assets referenced by any state we show, for names in change lists. */
   assetNames: Record<string, string>;
+  /**
+   * Every garment base any version (or the viewer's draft) uses, with its manifest: a created garment's base changes
+   * when its design is edited (D-023), so parts and names follow the base of the state on screen.
+   */
+  garmentAssets?: AssetDTO[];
   /** Recent version details sent with the page (states are small), so compare/browse need no round trip. */
   versionDetails?: VersionDetail[];
   /** Dev fixture: no backend behind it (realtime off). */

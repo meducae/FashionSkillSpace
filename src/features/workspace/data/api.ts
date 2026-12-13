@@ -6,6 +6,8 @@
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { AnnotationAnchor } from "@/contracts/viewport";
 import type { ReviewerOptionDTO } from "@/contracts/api";
+import type { GarmentAssetDTO } from "@/contracts/garment-api";
+import type { GarmentSpec } from "@/contracts/garment";
 import type {
   AlternativeKind,
   AlternativeSummary,
@@ -127,6 +129,12 @@ export const api = {
   reopenNote: (noteId: string) => request<NoteDTO>("POST", `/api/notes/${enc(noteId)}/reopen`),
 
   /* sign-off */
+  /**
+   * Edit design (D-023): build — or reuse, for the same spec in this project — the generated base for a changed spec.
+   * 422 garment_incompatible { issues } when the spec cannot be built.
+   */
+  buildGarmentAsset: (projectId: string, spec: GarmentSpec) =>
+    request<GarmentAssetDTO>("POST", `/api/projects/${enc(projectId)}/garment-assets`, { spec }),
   /** Who may decide a review of this project's work: members with review.decide and, for brief projects, the house. */
   reviewers: (projectId: string) => request<ReviewerOptionDTO[]>("GET", `/api/projects/${enc(projectId)}/reviewers`),
   requestReview: (
