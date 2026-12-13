@@ -7,6 +7,7 @@
  * and removes itself if the scene reports an error — so there are never dead swatches and nothing flashes.
  */
 import Link from "next/link";
+import { routes } from "@/features/shell/routes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Radio, RadioGroup, Label } from "react-aria-components";
 import type { DesignState } from "@/contracts/design-state";
@@ -52,7 +53,7 @@ export function GarmentBand({
   fabricLabel,
   colourLabel,
   openLabel,
-  openHref,
+  garmentId,
   viewerLabel,
 }: {
   versionId: string;
@@ -62,7 +63,8 @@ export function GarmentBand({
   fabricLabel: string;
   colourLabel: string;
   openLabel: string;
-  openHref: string;
+  /** The library garment under the piece: the builder opens on it with the fabric and colour chosen here. */
+  garmentId: string | null;
   viewerLabel: string;
 }) {
   const [supported, setSupported] = useState<boolean | null>(null);
@@ -250,7 +252,15 @@ export function GarmentBand({
             ) : null}
             <div>
               <Link
-                href={openHref}
+                href={
+                  garmentId
+                    ? routes.createFrom({
+                        garment: garmentId,
+                        fabric: fabric ?? undefined,
+                        colour: colour ? colour.replace(/^#/, "") : undefined,
+                      })
+                    : routes.create
+                }
                 className={buttonStyles({ variant: "secondary", size: "lg" })}
               >
                 {openLabel}

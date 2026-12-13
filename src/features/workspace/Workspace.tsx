@@ -1,8 +1,8 @@
 "use client";
 /**
- * The Atelier — professional 3D workspace for one piece.
- * Layout: top bar · tool rail · [Parts|Look|Library] · viewport over the version timeline · [Inspector|Notes|AI].
- * The 3D viewport is the largest area; side panels are resizable and collapsible ([ and ]).
+ * Studio — the 3D workspace for one piece.
+ * 1024 px and wider: top bar · [Parts|Look|Library] · the garment over the versions dock · [Inspector|Notes|AI].
+ * Narrower (phones, small tablets): the mobile studio — the garment full-bleed, sheets for edit, notes, versions, AI.
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -33,12 +33,13 @@ import { RightPanel } from "./panels/RightPanel";
 import { ViewportStage } from "./viewport/ViewportStage";
 import { VersionTimeline } from "./timeline/VersionTimeline";
 import { WorkspaceDialogs } from "./dialogs/WorkspaceDialogs";
-import { NarrowWorkspace } from "./NarrowWorkspace";
+import { MobileStudio } from "./mobile/MobileStudio";
 import { usePartNames } from "./data/usePartNames";
 
 const WIDE_QUERY = "(min-width: 1024px)";
 
-function useIsWide(): boolean {
+/** null until the browser says (server render and hydration), so a phone never mounts the desktop studio first. */
+function useIsWide(): boolean | null {
   return useSyncExternalStore(
     (cb) => {
       const mq = window.matchMedia(WIDE_QUERY);
@@ -46,7 +47,7 @@ function useIsWide(): boolean {
       return () => mq.removeEventListener("change", cb);
     },
     () => window.matchMedia(WIDE_QUERY).matches,
-    () => true,
+    () => null,
   );
 }
 
@@ -264,7 +265,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         if (command.startsWith("view.")) return actions.setView(command.slice(5) as never);
         return false;
     }
-  }, isWide && !dialogOpen);
+  }, isWide === true && !dialogOpen);
 
   /* ---- panels ---- */
   const { leftOpen, rightOpen, focus } = useStore(
@@ -283,7 +284,10 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   return (
     <WorkspaceContext.Provider value={ctx}>
       <Surface kind="atelier" className="flex h-dvh min-h-0 flex-col overflow-hidden">
-        {isWide ? (
+        {isWide === null ? (
+          // One frame before the layout is known: the stage colour, no chrome (the route's loading.tsx looks the same).
+          <div aria-busy className="min-h-0 flex-1 bg-viewport" />
+        ) : isWide ? (
           <>
             <TopBar presence={presence} />
             {/* The stage: soft panels either side of the garment; the 3D view and the version dock share the middle.
@@ -327,7 +331,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
             <WorkspaceDialogs />
           </>
         ) : (
-          <NarrowWorkspace />
+          <MobileStudio />
         )}
       </Surface>
     </WorkspaceContext.Provider>

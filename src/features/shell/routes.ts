@@ -19,6 +19,15 @@ export const routes = {
   signin: "/signin",
   signup: "/signup",
   credits: "/credits",
+  /** The garment builder (lead, D-022 §2): ?brief= leads with its palette, ?project= preselects the project, and
+   *  ?garment=<library id>&fabric=<fabric id>&colour=<hex without #> hand over a garment styled elsewhere. */
+  create: "/create",
+  createFrom: (from: { brief?: string; project?: string; garment?: string; fabric?: string; colour?: string }) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(from)) if (value) query.set(key, value);
+    const qs = query.toString();
+    return qs ? `/create?${qs}` : "/create";
+  },
   project: (projectId: string) => `/projects/${seg(projectId)}`,
   atelier: (projectId: string, designId: string) => `/projects/${seg(projectId)}/atelier/${seg(designId)}`,
   review: (projectId: string, reviewId: string) => `/projects/${seg(projectId)}/reviews/${seg(reviewId)}`,

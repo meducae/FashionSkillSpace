@@ -56,7 +56,9 @@ export function TabList<T extends object>({ className, variant = "segmented", ..
       <div
         className={cx(
           "relative isolate shrink-0",
-          vertical ? "flex" : "block",
+          vertical
+            ? "flex"
+            : "block max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           // The track lives on the stacking root, so the measured thumb paints between track and labels.
           v === "segmented" && "w-fit max-w-full rounded-pill bg-(color:--ui-seg-track) p-[3px]",
         )}

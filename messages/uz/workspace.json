@@ -26,14 +26,14 @@
     "exportGlb": "GLB eksport (CLO 3D, Blender, Browzwear uchun)",
     "shortcuts": "Tezkor tugmalar",
     "requestSignoff": "Tasdiqlashga yuborish",
-    "signoffPending": "Tasdiqlash kutilmoqda · ochish",
+    "signoffPending": "Tasdiqlashda · ochish",
     "saveVersion": "Versiyani saqlash",
     "share": "Ulashish",
     "saveWhileViewing": "Oldingi versiya ochiq"
   },
   "saveState": {
     "viewOnly": "Faqat koʻrish",
-    "clean": "V{number} bilan bir xil",
+    "clean": "V{number} sifatida saqlangan",
     "cleanNoVersion": "Hali versiya yoʻq",
     "unsaved": "Saqlanmagan oʻzgarishlar",
     "saving": "Qoralama saqlanmoqda…",
@@ -44,11 +44,11 @@
     "discard": "Bekor qilish…"
   },
   "alternatives": {
-    "line": "Asosiy liniya",
-    "switch": "Muqobilni almashtirish",
-    "new": "Shu versiyadan yangi muqobil…",
+    "line": "Asosiy variant",
+    "switch": "Variantni almashtirish",
+    "new": "Shu versiyadan variant sinash…",
     "kind": {
-      "main": "Asosiy liniya",
+      "main": "Asosiy",
       "colourway": "Rang varianti",
       "fabrication": "Mato varianti",
       "silhouette": "Siluet",
@@ -62,7 +62,7 @@
     },
     "status": {
       "open": "Ochiq",
-      "adopted": "Liniyaga qabul qilingan",
+      "adopted": "Asosiy qilingan",
       "archived": "Arxivda"
     }
   },
@@ -78,7 +78,7 @@
   "capability": {
     "design_edit": "Kiyim qismlarining matosi, rangi va sirtini oʻzgartirish",
     "design_version": "Versiyalarni saqlash",
-    "design_alternative": "Muqobillar yaratish",
+    "design_alternative": "Variantlar yaratish",
     "look_compose": "Obrazni aksessuarlar bilan tuzish",
     "scene_present": "Yorugʻlik, fon va kamerani sozlash",
     "note_create": "Izoh yozish va uni kiyimga qadash",
@@ -86,7 +86,7 @@
     "note_resolve": "Izohlarni yopish",
     "review_request": "Tasdiqlashga yuborish",
     "review_decide": "Tasdiqlash yoki qayta ishlashga qaytarish",
-    "alternative_adopt": "Muqobilni liniyaga qabul qilish",
+    "alternative_adopt": "Variantni asosiy qilish",
     "ai_use": "AI kreativ direktorni ishga tushirish"
   },
   "tools": {
@@ -94,7 +94,7 @@
     "modes": "Koʻrinish rejimi",
     "navigate": "Navigatsiya",
     "annotate": "Izoh qadash",
-    "pattern": "Andoza koʻrinishi",
+    "pattern": "Andozalar",
     "compare": "Versiyalarni solishtirish",
     "compareStop": "Solishtirishni tugatish",
     "frame": "Tanlanganni koʻrsatish",
@@ -113,8 +113,8 @@
     "detail": "Detal"
   },
   "environment": {
-    "atelier": "Atelye",
-    "studio": "Studiya",
+    "atelier": "Ustaxona",
+    "studio": "Fotostudiya",
     "daylight": "Kunduzgi yorugʻlik",
     "evening": "Kechki"
   },
@@ -128,7 +128,7 @@
       "description": "WebGL 2 oʻchirilgan yoki qoʻllab-quvvatlanmaydi. Izohlar, versiyalar va tasdiqlash ishlaydi."
     },
     "asset_load_failed": {
-      "title": "Kiyim fayli yuklanmadi",
+      "title": "3D model yuklanmadi",
       "description": "Ulanishni tekshirib, qayta urinib koʻring. Xato takrorlansa, faylni qayta import qilish kerak."
     },
     "texture_load_failed": {
@@ -147,7 +147,7 @@
   },
   "compare": {
     "nothing": "Hozircha solishtirish uchun oldingi versiya yoʻq.",
-    "working": "Ishchi nusxa",
+    "working": "Saqlanmagan oʻzgarishlaringiz",
     "mode": "Solishtirish rejimi",
     "split": "Boʻlish",
     "toggle": "Almashtirish",
@@ -162,8 +162,8 @@
     "readOnly": "faqat koʻrish",
     "compareWithCurrent": "Joriy bilan solishtirish",
     "restore": "Tiklash…",
-    "newAlternative": "Yangi muqobil…",
-    "back": "Ishchi nusxaga qaytish"
+    "newAlternative": "Variant sinash…",
+    "back": "Oʻzgarishlaringizga qaytish"
   },
   "preview": {
     "label": "AI taklifining oldindan koʻrinishi:",
@@ -176,11 +176,11 @@
   },
   "working": {
     "basedOn": "V{number}",
-    "basedOnDirty": "Ishchi nusxa · V{number} asosida",
+    "basedOnDirty": "Saqlanmagan oʻzgarishlar · V{number} dan",
     "approved": "tasdiqlangan"
   },
   "lineMoved": {
-    "text": "{name} bu liniyada V{number} ni saqladi. Sizning oʻzgarishlaringiz V{base} asosida.",
+    "text": "Siz ishlayotganingizda {name} V{number} ni saqladi. Oʻzgarishlaringiz V{base} dan boshlangan.",
     "compare": "Solishtirish",
     "bring": "Oʻzgarishlarimni V{number} ga oʻtkazish…"
   },
@@ -190,17 +190,17 @@
   "parts": {
     "title": "Qismlar",
     "count": "{count, plural, one {# qism} other {# qism}}",
-    "empty": "Bu kiyim faylida tahrirlanadigan qismlar yoʻq.",
-    "authored": "Fayldagidek",
+    "empty": "Bu 3D modelda tahrirlanadigan qismlar yoʻq.",
+    "authored": "Asl holi",
     "unknownFabric": "Mato kutubxonada yoʻq",
     "modified": "Bu versiyaga nisbatan oʻzgargan",
     "hide": "{name} ni yashirish",
     "show": "{name} ni koʻrsatish",
-    "asset": "Kiyim fayli",
+    "asset": "3D model",
     "file": "Fayl",
     "dimensions": "Oʻlcham (E × B × Ch)",
     "triangles": "Uchburchaklar",
-    "uv": "Andoza joylashuvi (UV)",
+    "uv": "Andozalar",
     "validation": "Tekshiruv",
     "validationValue": "{errors, plural, =0 {Xato yoʻq} one {# xato} other {# xato}} · {warnings, plural, =0 {ogohlantirish yoʻq} one {# ogohlantirish} other {# ogohlantirish}}",
     "licence": "Litsenziya"
@@ -266,21 +266,21 @@
     "missingFabric": "Bu versiyada «{id}» matosi ishlatilgan, u endi kutubxonada yoʻq.",
     "colour": "Rang",
     "resetToFabric": "Matoning rangi",
-    "resetToAuthored": "Fayldagi rang",
+    "resetToAuthored": "Asl rang",
     "authoredColour": "Rang kiyimning oʻz teksturasidan olinadi",
     "addTint": "Boʻyash",
     "palette": "Namunalar: {brand} brifi palitrasi",
     "notTintable": "Bu mato bosma naqshli yoki metallik — uni boʻyab boʻlmaydi.",
     "finish": "Sirt",
     "roughness": "Xiralik",
-    "sheen": "Jilo",
-    "sheenColour": "Jilo rangi",
-    "authoredSheenColour": "Jilo rangi fayldagidek",
+    "sheen": "Tovlanish",
+    "sheenColour": "Tovlanish rangi",
+    "authoredSheenColour": "Asl tovlanish rangi",
     "metalness": "Metallik",
-    "asAuthored": "fayldagidek",
-    "asAuthoredHint": "Kiyim faylidagidek",
+    "asAuthored": "asl holi",
+    "asAuthoredHint": "3D modeldagidek",
     "reset": "Tiklash",
-    "pattern": "Naqsh joylashuvi",
+    "pattern": "Naqsh: oʻlcham va joylashuv",
     "patternScale": "Masshtab",
     "patternRotation": "Burilish",
     "offsetU": "U siljishi",
@@ -305,7 +305,7 @@
     "selectHint": "Mato va rangini oʻzgartirish uchun qismni tanlang.",
     "light": "Yorugʻlik",
     "environment": "Muhit",
-    "exposure": "Ekspozitsiya",
+    "exposure": "Yorugʻlik",
     "set": "Sahna",
     "background": "Fon",
     "dressForm": "Maneken",
@@ -316,7 +316,9 @@
     "cameraGo": "Saqlangan kameraga oʻtish",
     "more": "Yana",
     "allFabrics": "Barcha matolar ({count})",
-    "fewerFabrics": "Kamroq"
+    "fewerFabrics": "Kamroq",
+    "finishGlossy": "Yaltiroq",
+    "finishMatte": "Xira"
   },
   "notes": {
     "filter": "Izohlarni koʻrsatish",
@@ -376,26 +378,26 @@
     "open": "Koʻrish uchun ochish",
     "pick": "Solishtirish uchun tanlash",
     "unpick": "Solishtirishdan olib tashlash",
-    "compareWorking": "Ishchi nusxa bilan solishtirish",
+    "compareWorking": "Saqlanmagan oʻzgarishlar bilan solishtirish",
     "restore": "Yangi versiya sifatida tiklash…",
-    "alternative": "Shu yerdan yangi muqobil…",
+    "alternative": "Shu yerdan variant sinash…",
     "signoff": "Tasdiqlashga yuborish…",
     "openReview": "Tasdiqlashni ochish",
     "approved": "Tasdiqlangan",
     "approvedParallel": "Tasdiqlangan",
-    "inReview": "Tasdiqlash kutilmoqda",
+    "inReview": "Tasdiqlashda",
     "work": "Shu yerda ishlash",
-    "adopt": "Liniyaga qabul qilish…",
+    "adopt": "Asosiy qilish…",
     "workingShort": "Ishchi",
     "unsaved": "saqlanmagan",
     "origin": {
       "ai_proposal": "AI taklifi qabul qilingan",
       "restore": "Tiklangan",
-      "adopt": "Liniyaga qabul qilingan",
+      "adopt": "Asosiy qilingan",
       "import": "Import qilingan"
     },
-    "approvedParallelHelp": "Parallel variant sifatida tasdiqlangan. Qabul qilish liniyani almashtiradi.",
-    "noPreviewHelp": "Prevyular versiya atelyeda saqlanganda olinadi.",
+    "approvedParallelHelp": "Parallel variant sifatida tasdiqlangan. Uni asosiy qilsangiz, joriy asosiy variant almashadi.",
+    "noPreviewHelp": "Prevyular versiya studiyada saqlanganda olinadi.",
     "collapse": "Versiyalar shkalasini yigʻish",
     "expand": "Versiyalar shkalasini yoyish"
   },
@@ -406,12 +408,12 @@
     "hidden": "yashirin",
     "on": "yoq.",
     "off": "oʻch.",
-    "default": "Fayldagidek",
-    "authoredFabric": "Fayldagidek",
+    "default": "Asl holi",
+    "authoredFabric": "Asl holi",
     "adjusted": "oʻzgartirildi",
     "patternValue": "masshtab {scale} · {rotation}° · siljish {u}, {v}",
     "scope": {
-      "base": "Kiyim fayli",
+      "base": "3D model",
       "part": "Qism",
       "accessory": "Aksessuar",
       "presentation": "Taqdimot"
@@ -421,24 +423,25 @@
       "color": "Rang",
       "roughness": "Xiralik",
       "metalness": "Metallik",
-      "sheen": "Jilo",
-      "sheenColor": "Jilo rangi",
-      "sheenRoughness": "Jilo yumshoqligi",
+      "sheen": "Tovlanish",
+      "sheenColor": "Tovlanish rangi",
+      "sheenRoughness": "Tovlanish mayinligi",
       "pattern": "Naqsh",
       "visible": "Koʻrinish",
-      "asset": "Kiyim fayli",
+      "asset": "3D model",
       "added": "Qoʻshildi",
       "removed": "Olib tashlandi",
       "placement": "Joylashuv",
       "environment": "Yorugʻlik",
-      "exposure": "Ekspozitsiya",
+      "exposure": "Yorugʻlik",
       "background": "Fon",
       "mannequin": "Maneken",
       "camera": "Kamera"
     }
   },
   "save": {
-    "title": "V{number} ni saqlash · {lane}",
+    "title": "V{number} ni saqlash",
+    "titleAlternative": "V{number} ni saqlash · {lane}",
     "whatChanged": "Nima oʻzgardi",
     "changeCount": "{count, plural, one {# oʻzgarish} other {# oʻzgarish}} · {parts, plural, one {# hudud} other {# hudud}}",
     "firstVersion": "Kiyimning birinchi versiyasi: uning toʻliq holati yoziladi.",
@@ -450,7 +453,7 @@
     "contribution": "Hissa",
     "addCoAuthor": "Hammuallif qoʻshish…",
     "removeCredit": "{name} ni mualliflardan olib tashlash",
-    "previews": "Old, orqa va uchdan toʻrt koʻrinishlar koʻrinish oynasidan qatʼiy kadrda olinadi, shunda versiyalar solishtirishda mos tushadi.",
+    "previews": "Versiyalar mos tushishi uchun old, orqa va uchdan toʻrt koʻrinishlarni saqlaymiz.",
     "previewsFailed": "Prevyularni olib boʻlmadi; versiya ularsiz saqlandi.",
     "parent": "V{number} ustidan",
     "first": "Birinchi versiya",
@@ -467,29 +470,29 @@
     "noteNeeded": "Saqlash uchun dizayn izohini yozing"
   },
   "conflict": {
-    "title": "Siz ishlayotganingizda liniya oʻzgardi",
-    "explain": "{name} bu liniyada V{number} ni saqladi. Sizning oʻzgarishlaringiz V{base} asosida.",
+    "title": "Siz ishlayotganingizda yangi versiya saqlandi",
+    "explain": "Siz ishlayotganingizda {name} V{number} ni saqladi. Oʻzgarishlaringiz V{base} dan boshlangan.",
     "theirs": "V{number} dagi oʻzgarishlar",
     "mine": "Sizning oʻzgarishlaringiz",
     "choose": "Qanday davom etish",
     "combine": "Oʻzgarishlarimni V{number} ga oʻtkazish",
     "combineClean": "Kesishma yoʻq: oʻzgarishlaringiz toza qoʻllanadi. Saqlashdan oldin ularni tekshirasiz.",
     "combineConflicts": "{count, plural, one {# maydonni ikkalangiz oʻzgartirgansiz — u yerda V{number} qiymati qoladi.} other {# maydonni ikkalangiz oʻzgartirgansiz — u yerda V{number} qiymatlari qoladi.}}",
-    "alternative": "Versiyamni muqobil sifatida saqlash",
+    "alternative": "Versiyamni variant sifatida saqlash",
     "alternativeHelp": "V{base} dan boshlanadi: ikkala yoʻnalish art-direktor uchun yonma-yon turadi.",
     "compare": "Avval solishtirish",
     "combineSubmit": "V{number} da davom etish",
-    "alternativeSubmit": "Muqobil sifatida saqlash"
+    "alternativeSubmit": "Variant sifatida saqlash"
   },
   "alternative": {
-    "title": "V{number} dan yangi muqobil",
-    "explain": "Muqobil liniya yonida yangi yoʻnalishni sinab koʻradi. Art-direktor uni parallel variant sifatida tasdiqlashi yoki liniyaga qabul qilishi mumkin.",
+    "title": "V{number} dan yangi variant",
+    "explain": "Variant asosiy variant bilan yonma-yon boshqa yoʻnalishni sinaydi. Art-direktor uni parallel variant sifatida tasdiqlashi yoki asosiy qilishi mumkin.",
     "name": "Nomi",
     "namePlaceholder": "masalan, «Siyoh va toʻq qizil»",
     "kind": "Turi",
-    "submit": "Muqobil yaratish",
-    "created": "«{name}» muqobili yaratildi",
-    "failed": "Muqobil yaratilmadi."
+    "submit": "Variant yaratish",
+    "created": "«{name}» varianti yaratildi",
+    "failed": "Variant yaratilmadi."
   },
   "restore": {
     "title": "V{number} tiklansinmi?",
@@ -497,20 +500,20 @@
     "dirty": "Saqlanmagan oʻzgarishlar bor. Tiklashdan oldin ularni saqlang yoki bekor qiling.",
     "confirm": "Tiklash",
     "done": "V{number} sifatida tiklandi",
-    "conflict": "Liniya oldinga ketdi. Eng yangi versiyani koʻrib chiqing va qayta tiklang.",
+    "conflict": "Yangiroq versiya saqlandi. Uni koʻrib chiqing va qayta tiklang.",
     "failed": "Versiya tiklanmadi.",
     "saveFirst": "Avval oʻzgarishlarni saqlash"
   },
   "adopt": {
-    "title": "«{name}» liniyaga qabul qilinsinmi?",
-    "explain": "«{name}»ning V{number} versiyasi mualliflari saqlangan holda yangi versiya sifatida liniyaga aylanadi. Uni parallel variant sifatida qoldirish uchun tasdiqlash orqali maʼqullang.",
-    "confirm": "Liniyaga qabul qilish",
-    "done": "Liniyaga V{number} sifatida qabul qilindi",
-    "failed": "Muqobil qabul qilinmadi."
+    "title": "«{name}» asosiy variant qilinsinmi?",
+    "explain": "«{name}»ning V{number} versiyasi asosiy variantning keyingi versiyasi boʻladi. Mualliflar saqlanadi. Uni parallel variant sifatida qoldirish uchun tasdiqlashga yuboring.",
+    "confirm": "Asosiy qilish",
+    "done": "Endi asosiy variant — V{number}",
+    "failed": "Variant asosiy qilinmadi."
   },
   "discard": {
     "title": "Saqlanmagan oʻzgarishlar bekor qilinsinmi?",
-    "explain": "Ishchi nusxa asos boʻlgan versiyaga qaytadi. Buni ortga qaytarish mumkin.",
+    "explain": "Saqlanmagan oʻzgarishlar boshlangan versiyasiga qaytadi. Buni bekor qilish mumkin.",
     "confirm": "Oʻzgarishlarni bekor qilish"
   },
   "export": {
@@ -532,7 +535,7 @@
     "commands": {
       "tool_navigate": "Navigatsiya",
       "tool_annotate": "Izoh qadash",
-      "tool_pattern": "Andoza koʻrinishi",
+      "tool_pattern": "Andozalar",
       "tool_compare": "Versiyalarni solishtirish",
       "edit_undo": "Ortga qaytarish",
       "edit_redo": "Qayta bajarish",
@@ -558,10 +561,6 @@
     "generic": "Nimadir notoʻgʻri ketdi. Qayta urinib koʻring.",
     "versionLoad": "Versiyani yuklab boʻlmadi."
   },
-  "narrow": {
-    "message": "Atelye katta ekranlar uchun moʻljallangan (1024 px va undan keng). Bu yerda kiyimni koʻrish va izohlarni oʻqish mumkin.",
-    "notes": "{count, plural, one {# ochiq izoh} other {# ochiq izoh}}"
-  },
   "signoff": {
     "title": "V{number} ni tasdiqlashga yuborish",
     "defaultTitle": "V{number} · {piece}",
@@ -572,7 +571,7 @@
     "compareWith": "Nima bilan solishtirish",
     "noBase": "Hech narsa (versiyani alohida baholash)",
     "reviewers": "Taqrizchilar",
-    "noReviewers": "Loyihada hali tasdiqlay oladigan hech kim yoʻq. Art-direktor yoki brendni taklif qiling.",
+    "noReviewers": "Loyihada hali tasdiqlay oladigan hech kim yoʻq. Art-direktor yoki moda uyini taklif qiling.",
     "criteria": "Brif mezonlari boʻyicha baholanadi",
     "submit": "Tasdiqlashga yuborish",
     "sent": "V{number} tasdiqlashga yuborildi",
@@ -581,7 +580,7 @@
     "exists": "Bu versiya boʻyicha tasdiqlash allaqachon ochiq."
   },
   "pageError": {
-    "title": "Atelye ochilmadi",
+    "title": "Studiya ochilmadi",
     "description": "Kiyimni yuklashda xatolik yuz berdi. Saqlangan versiyalar va qoralamalar xavfsiz.",
     "back": "Studiyaga qaytish"
   },
@@ -591,7 +590,7 @@
     "whoWhy": "Kim oʻzgartirdi va nega",
     "noNote": "Dizayn izohi yoʻq.",
     "workingNote": "Saqlanmagan oʻzgarishlaringiz — hali versiya emas.",
-    "differentLines": "Bu versiyalar turli liniyalarda; roʻyxat ular orasidagi farqni koʻrsatadi, bir kishining tahririni emas."
+    "differentLines": "Bu versiyalar turli variantlarda; roʻyxat ular orasidagi farqni koʻrsatadi, bir kishining tahririni emas."
   },
   "dates": {
     "date": "{day}-{month}, {year}",
@@ -645,23 +644,45 @@
     "waistband": "Belbogʻ"
   },
   "garment": {
-    "open": "Kiyim faylini yangilash…",
-    "title": "Kiyim faylini yangilash",
+    "open": "3D modelni almashtirish…",
+    "title": "3D modelni almashtirish",
     "explain": "Yangi fayl ushbu kiyimning keyingi versiyasi boʻladi. Ranglar va matolar nomi saqlangan qismlarga oʻtadi; yoʻqolgan qismlardagi izohlar qayta biriktirish uchun belgilanadi.",
     "dirty": "Avval oʻzgarishlarni saqlang yoki bekor qiling, shunda yangi kiyim saqlangan versiyadan boshlanadi.",
     "note": "Faylda nima oʻzgardi (ixtiyoriy)",
     "notePlaceholder": "masalan, yeng topologiyasi tuzatildi",
-    "submit": "Kiyim faylini yangilash",
+    "submit": "3D modelni almashtirish",
     "updating": "Yangilanmoqda…",
-    "updated": "Kiyim fayli V{number} da yangilandi",
+    "updated": "3D model V{number} da almashtirildi",
     "kept": "{count} ta qism saqlandi",
     "added": "{count} ta yangi",
     "removed": "{count} ta olib tashlandi",
     "addedNames": "Yangi: {names}",
     "removedNames": "Olib tashlangan: {names}",
     "repin": "{count} ta izohni qayta biriktirish kerak",
-    "conflict": "Bu liniyada yangiroq versiya saqlandi. Studiya uni yukladi — qaytadan urinib koʻring.",
-    "failed": "Kiyim faylini yangilab boʻlmadi. Hech narsa oʻzgarmadi.",
+    "conflict": "Yangiroq versiya saqlandi. Studiya uni yukladi — qaytadan urinib koʻring.",
+    "failed": "3D modelni almashtirib boʻlmadi. Hech narsa oʻzgarmadi.",
     "dismiss": "Yopish"
+  },
+  "mobile": {
+    "tools": "Studiya vositalari",
+    "edit": "Tahrirlash",
+    "versions": "Versiyalar",
+    "aiTitle": "Kreativ direktor",
+    "editTitle": "Rang va mato",
+    "pickPart": "Kiyimning qismiga bosing yoki yuqoridan tanlang.",
+    "pieceColours": "Shu kiyimda",
+    "anyColour": "Istalgan rang",
+    "desktopOnly": "Naqsh joylashuvi, andozalar va 3D modelni almashtirish katta ekranda mavjud.",
+    "resetView": "Koʻrinishni tiklash",
+    "viewingReadOnly": "Oldingi versiya ochiq. Tahrirlash uchun oʻzgarishlaringizga qayting.",
+    "current": "Joriy",
+    "changesAsked": "Oʻzgartirish soʻralgan",
+    "annotateHint": "Izoh kerak boʻlgan joyda kiyimga bosing",
+    "back": "Orqaga: {project}",
+    "more": "Yana",
+    "discard": "Oʻzgarishlarni bekor qilish",
+    "sheetExpand": "Kengaytirish",
+    "sheetCollapse": "Yigʻish",
+    "sheetClose": "Yopish"
   }
 }

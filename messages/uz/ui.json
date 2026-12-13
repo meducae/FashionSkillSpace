@@ -86,5 +86,20 @@
   "design": {
     "title": "ATELIER komponentlar tizimi",
     "lede": "Har bir komponent barcha holatlarda, ikkala sirtda. Ichki sahifa — mahsulotning qismi emas."
+  },
+  "sheet": {
+    "expand": "Panelni yoyish",
+    "collapse": "Panelni yigʻish"
+  },
+  "create": {
+    "label": "Yaratish"
+  },
+  "rail": {
+    "previous": "Oldingilarini koʻrsatish",
+    "next": "Keyingilarini koʻrsatish"
+  },
+  "stepper": {
+    "position": "{current}-qadam, jami {total} ta",
+    "done": "bajarildi"
   }
 }

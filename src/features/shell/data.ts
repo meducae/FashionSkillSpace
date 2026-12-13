@@ -153,3 +153,7 @@ export async function listProjectDesigns(projectId: string): Promise<Result<Desi
 
 /** One version with its design state (memoised per request): public pieces' colour strips read their parts here. */
 export const getVersionDetail = cache(async (versionId: string) => attempt("getVersionDetail", () => q.getVersionDetail(versionId)));
+/** The library garment ("shirt-classic") an asset is, so a styled preview can hand over to the builder (/create). */
+export const libraryGarmentId = cache(async (assetId: string) =>
+  attempt("listLibraryAssets", async () => (await q.listLibraryAssets("garment")).find((a) => a.id === assetId)?.libraryId ?? null),
+);

@@ -43,3 +43,21 @@
     opacity: 1;
   }
 }
+
+/* The phone action sheet (Create): rises from the bar, falls back on close. */
+.riseSheet[data-entering] {
+  animation: shell-sheet-up var(--a-dur-3) var(--a-ease-out);
+}
+
+.riseSheet[data-exiting] {
+  animation: shell-sheet-up var(--a-dur-2) var(--a-ease-in-out) reverse;
+}
+
+@keyframes shell-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}

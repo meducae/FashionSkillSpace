@@ -354,3 +354,82 @@ html[data-ui-scrubbing] {
 html[data-ui-scrubbing] * {
   cursor: ew-resize !important;
 }
+
+/* ---------------------------------------------------------------- touch & phones (UX v3, brief §13–§14)
+ * Coarse pointers (phones, tablets) get comfortable targets on both densities: medium controls and list rows reach
+ * 44 px, small ones never drop under 32 px (editorial) / 28 px (workspace). Declared after the density blocks, in the
+ * same order (surface, then explicit densities), so an explicit data-density still wins.
+ * Text inputs are at least 16 px on touch so iOS does not zoom the page when one takes focus.
+ */
+@media (pointer: coarse) {
+  [data-surface="atelier"] {
+    --ui-h-xs: 28px;
+    --ui-h-sm: 36px;
+    --ui-h-md: 44px;
+    --ui-h-lg: 48px;
+    --ui-row-h: 40px;
+    --ui-check: 18px;
+  }
+  :root,
+  [data-density="editorial"] {
+    --ui-h-xs: 32px;
+    --ui-h-sm: 40px;
+    --ui-h-md: 44px;
+    --ui-h-lg: 52px;
+    --ui-row-h: 44px;
+    --ui-check: 20px;
+  }
+  [data-density="workspace"] {
+    --ui-h-xs: 28px;
+    --ui-h-sm: 36px;
+    --ui-h-md: 44px;
+    --ui-h-lg: 48px;
+    --ui-row-h: 40px;
+    --ui-check: 18px;
+  }
+  .ui-input {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Bottom navigation (BottomNav): its constant footprint, for page padding and sticky-bottom offsets. */
+:root {
+  --ui-bottom-nav-h: calc(4rem + max(0.5rem, env(safe-area-inset-bottom)) + 0.5rem);
+  /* How far sticky-bottom UI (ActionBar, toasts) must sit above the bottom edge: the nav while it is shown. */
+  --ui-action-bar-offset: 0px;
+}
+@media (width < 48rem) {
+  :root:has([data-ui-bottom-nav]:not([data-keyboard])) {
+    --ui-action-bar-offset: var(--ui-bottom-nav-h);
+  }
+}
+@media (48rem <= width < 64rem) {
+  :root:has([data-ui-bottom-nav]:is([data-hide-from="lg"], [data-hide-from="never"]):not([data-keyboard])) {
+    --ui-action-bar-offset: var(--ui-bottom-nav-h);
+  }
+}
+@media (width >= 64rem) {
+  :root:has([data-ui-bottom-nav][data-hide-from="never"]:not([data-keyboard])) {
+    --ui-action-bar-offset: var(--ui-bottom-nav-h);
+  }
+}
+
+/* Toasts: above the bottom nav when it is shown; full width (minus margins) and clear of the home indicator on phones. */
+.ui-toaster:is([data-placement="bottom-end"], [data-placement="bottom"]) {
+  bottom: calc(1rem + var(--ui-action-bar-offset));
+}
+@media (width < 40rem) {
+  .ui-toaster:is([data-placement="bottom-end"], [data-placement="bottom"]) {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    translate: none;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--ui-action-bar-offset));
+  }
+  .ui-toaster[data-placement="top-end"] {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    top: max(12px, env(safe-area-inset-top));
+  }
+}

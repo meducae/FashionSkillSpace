@@ -5,7 +5,20 @@
     "discover": "Kashf etish",
     "briefs": "Briflar",
     "houses": "Moda uylari",
-    "studio": "Studiya"
+    "studio": "Studiya",
+    "projects": "Loyihalar",
+    "profile": "Profil",
+    "talent": "Isteʼdodlar"
+  },
+  "create": {
+    "label": "Yaratish",
+    "menu": "Nima yaratmoqchisiz?",
+    "garment": "Kiyim",
+    "garmentHint": "Kiyimni tanlang, soʻng mato va ranglarini",
+    "project": "Loyiha",
+    "projectHint": "Jamoa va uning kiyimlari uchun umumiy joy",
+    "brief": "Brif",
+    "briefHint": "Dizaynerlarni moda uyingiz brifiga javob berishga chorlang"
   },
   "menu": {
     "open": "Menyu",
@@ -52,7 +65,7 @@
   "credits": {
     "metaTitle": "Mualliflar va litsenziyalar",
     "title": "Mualliflar va litsenziyalar",
-    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D aktivlar va dasturlar hamda ularning litsenziyalari.",
+    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D modellar va dasturlar hamda ularning litsenziyalari.",
     "typefaces": "Shriftlar",
     "icons": "Ikonkalar",
     "images": "Fotosuratlar",

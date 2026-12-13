@@ -27,7 +27,7 @@
   },
   "work": {
     "title": "Tanlangan ishlar",
-    "empty": "Bu portfolioda hali hech narsa eʼlon qilinmagan.",
+    "empty": "Bu portfolioga hali hech narsa qoʻshilmagan.",
     "emptyOwn": "Mualliflar qatorida turgan tasdiqlangan ishlaringizni studiyadan eʼlon qilishingiz mumkin.",
     "project": "Loyiha",
     "version": "{number}-versiya",
@@ -113,6 +113,6 @@
     },
     "empty": "Hali briflarga topshirilgan ish yoʻq."
   },
-  "error": "Portfolioni yuklab boʻlmadi.",
+  "error": "Portfolioni yuklab boʻlmadi. Birozdan soʻng qayta urinib koʻring.",
   "retry": "Qayta urinish"
 }

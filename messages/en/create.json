@@ -1,0 +1,77 @@
+{
+  "metaTitle": "Create a garment — ATELIER 3D",
+  "title": "New garment",
+  "close": "Close",
+  "steps": {
+    "label": "Steps",
+    "garment": "Garment",
+    "style": "Style",
+    "save": "Save"
+  },
+  "garment": {
+    "title": "Choose a garment",
+    "parts": "{count, plural, one {# part to style} other {# parts to style}}",
+    "own": "Have your own 3D garment? Upload a .glb from CLO 3D, Marvelous Designer or Blender to a project.",
+    "empty": "The garment library isn't available on this server right now."
+  },
+  "style": {
+    "title": "Style it",
+    "hint": "Tap a part on the garment, or choose it here.",
+    "parts": "Part",
+    "whole": "Whole garment",
+    "fabric": "Fabric",
+    "colour": "Colour",
+    "custom": "Custom colour",
+    "printed": "This fabric is printed: its colours are part of the cloth.",
+    "palette": "{house} palette",
+    "accessories": "Accessories",
+    "add": "Add {name}",
+    "remove": "Remove {name}",
+    "startOver": "Start over"
+  },
+  "save": {
+    "title": "Save it",
+    "name": "Name",
+    "project": "Project",
+    "newProject": "New project",
+    "projectName": "Project name",
+    "honesty": "Built on an ATELIER 3D base garment: your fabrics and colours applied. The studio opens on this exact piece as its first version.",
+    "create": "Create the 3D piece",
+    "signin": "Sign in to save",
+    "signinHint": "Your garment stays here while you sign in."
+  },
+  "next": "Next: {step}",
+  "back": "Back",
+  "phase": {
+    "project": "Creating the project…",
+    "piece": "Saving the first version…",
+    "open": "Opening the studio…"
+  },
+  "errors": {
+    "network": "No connection. Your garment is still here; try again.",
+    "forbidden": "You can't add pieces to that project. Choose another one.",
+    "invalid": "This garment could not be saved as styled. Try again, or start over.",
+    "unknown": "Something went wrong. Your garment is still here; try again."
+  },
+  "viewer": {
+    "hint": "Drag to turn · Tap a part to style it",
+    "loading": "Loading the 3D garment…",
+    "unavailable": "3D isn't available in this browser. You can still choose fabrics and colours."
+  },
+  "colours": {
+    "chalk": "Chalk",
+    "sand": "Sand",
+    "ochre": "Ochre",
+    "terracotta": "Terracotta",
+    "burgundy": "Burgundy",
+    "olive": "Olive",
+    "teal": "Teal",
+    "indigo": "Indigo",
+    "charcoal": "Charcoal",
+    "black": "Black"
+  },
+  "defaults": {
+    "project": "My first collection"
+  },
+  "credit": "Started in the garment builder"
+}

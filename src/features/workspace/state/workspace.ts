@@ -14,6 +14,8 @@ import type { GarmentReport, WorkspaceBootstrap } from "../data/types";
 
 export type LeftTab = "parts" | "look" | "library";
 export type RightTab = "inspector" | "notes" | "ai";
+/** Phones (the mobile studio): the bottom sheet that is open, if any. */
+export type MobileSheet = "edit" | "notes" | "versions" | "ai";
 
 export interface CompareState {
   /** Version id of the "before" side. */
@@ -86,6 +88,9 @@ export interface WorkspaceState {
   aiRunId: string | null;
   /** The last "Update garment file" result, shown once in the parts panel (session only). */
   garmentReport: GarmentReport | null;
+  /** Mobile studio: the open bottom sheet and its snap (0 = peek, the garment stays visible above; 1 = full). */
+  sheet: MobileSheet | null;
+  sheetSnap: number;
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -123,6 +128,8 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     mannequinFits: false,
     aiRunId: null,
     garmentReport: null,
+    sheet: null,
+    sheetSnap: 0,
   };
 }
 

@@ -139,7 +139,7 @@ export function fieldShell(
 
 /** Text styling for inputs. Add `inputBare` when the input sits inside a Group that draws the box. */
 export const inputText =
-  "min-w-0 font-text text-ink outline-hidden placeholder:text-ink-3 placeholder:opacity-100 disabled:cursor-default";
+  "ui-input min-w-0 font-text text-ink outline-hidden placeholder:text-ink-3 placeholder:opacity-100 disabled:cursor-default";
 
 /** An input with no box of its own (inside a fieldShell Group). */
 export const inputBare = "bg-transparent";

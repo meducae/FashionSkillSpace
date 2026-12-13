@@ -55,7 +55,7 @@
     },
     "roleCount": "{count, plural, one {# person} other {# people}}",
     "weight": "{weight}%",
-    "criteriaNote": "Every sign-off scores these criteria.",
+    "criteriaNote": "Every review scores these criteria.",
     "plan": {
       "title": "How the work is organised",
       "attribution": "Drafted with the AI Project Architect, then edited and approved by {name}.",
@@ -161,7 +161,7 @@
       "lede": "The house sees exactly the versions you choose.",
       "project": "Project",
       "versions": "Versions to submit",
-      "noVersions": "This project has no saved versions yet. Save a version in the atelier first.",
+      "noVersions": "This project has no saved versions yet. Save a version in Studio first.",
       "approved": "Approved",
       "statement": "Statement",
       "statementHint": "What you made, for whom, and how it answers the brief’s criteria.",

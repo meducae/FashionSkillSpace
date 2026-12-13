@@ -83,10 +83,10 @@
       "brief": "Brief",
       "project": "Project",
       "house": "House",
-      "approval": "Sign-off",
+      "approval": "Approval",
       "versionNote": "Design note",
       "interact": "Drag to turn · scroll or pinch to zoom",
-      "folio": "Folio"
+      "folio": "Portfolio"
     },
     "openPlain": "Open {title}"
   },
@@ -94,7 +94,7 @@
     "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
     "noEvidence": "No verified evidence yet",
     "latest": "Latest evidence {date}",
-    "folio": "View Folio",
+    "folio": "View portfolio",
     "skills": "Verified skills"
   },
   "house": {

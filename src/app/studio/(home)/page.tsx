@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import type { EvidenceDTO } from "@/contracts/domain";
+import { discoverHref } from "@/features/discover/params";
 import { getAttention, getBrief, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
 import { DemoDataMark, Frame } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
@@ -16,15 +17,34 @@ import { NewProject } from "@/features/studio/new-project";
 import { buttonStyles } from "@/ui/button-styles";
 import { StatusTag } from "@/ui/status";
 
-function Block({ id, title, children, aside }: { id: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+function Block({
+  id,
+  title,
+  children,
+  aside,
+  titleHidden = false,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+  /** The page title already names it ("Projects" over "Your projects"): keep the heading for screen readers only. */
+  titleHidden?: boolean;
+}) {
   return (
-    <section aria-labelledby={`${id}-title`} className="py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
-        <h2 id={`${id}-title`} className="font-display text-display-sm font-bold">
+    <section aria-labelledby={`${id}-title`} className={titleHidden ? "pb-8" : "py-8"}>
+      {titleHidden ? (
+        <h2 id={`${id}-title`} className="sr-only">
           {title}
         </h2>
-        {aside}
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+          <h2 id={`${id}-title`} className="font-display text-display-sm font-bold">
+            {title}
+          </h2>
+          {aside}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -107,38 +127,28 @@ export default async function StudioPage() {
         : isRep && STUDIO_TOOLS.newBrief
           ? { href: routes.studioNewBrief, label: t("briefs.write") }
           : !isRep
-            ? { href: routes.briefs, label: t("header.findBrief") }
+            ? { href: routes.create, label: t("header.createGarment") }
             : null;
-  const secondary =
-    isRep && STUDIO_TOOLS.talent
-      ? { href: routes.studioTalent, label: t("briefs.talent") }
-      : !isRep
-        ? { href: routes.folio(viewer.handle), label: t("publish.viewFolio") }
-        : null;
 
   return (
     <>
       <LiveRefresh />
-      <Frame className="grid grid-cols-1 gap-6 border-b border-line pt-10 pb-10 lg:grid-cols-12 lg:items-end lg:pt-14">
-        <div className="flex items-center gap-5 lg:col-span-7">
-          <Monogram name={viewer.name} avatarUrl={viewer.avatarUrl} size={72} className="text-display-xs" />
-          <div className="min-w-0">
-            <h1 className="mt-1 font-display text-display-md font-bold text-balance sm:text-display-lg">{viewer.name}</h1>
-            <p className="mt-1 text-body-md text-ink-2">
-              {roles.name(viewer.primaryRole)}
-              {houseNames.length > 0 ? <span> · {t("header.house", { house: houseNames.join(", ") })}</span> : null}
-            </p>
-          </div>
+      {/* The page is the place the nav names (Projects; houses: Briefs). Who you are is one quiet line, not the title:
+          your portfolio is Profile. Talent and Create live in the nav, so the actions here are only what is next. */}
+      <Frame className="grid grid-cols-1 gap-6 pt-10 pb-8 lg:grid-cols-12 lg:items-end lg:pt-14">
+        <div className="min-w-0 lg:col-span-7">
+          <h1 className="font-display text-display-lg font-bold text-balance hyphens-manual">
+            {t(isRep ? "header.title.briefs" : "header.title.projects")}
+          </h1>
+          <p className="mt-2 text-body-md text-ink-2">
+            {viewer.name} · {roles.name(viewer.primaryRole)}
+            {houseNames.length > 0 ? <span> · {t("header.house", { house: houseNames.join(", ") })}</span> : null}
+          </p>
         </div>
         <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
           {primary ? (
             <Link href={primary.href} className={buttonStyles({ variant: "primary", size: "lg" })}>
               {primary.label}
-            </Link>
-          ) : null}
-          {secondary ? (
-            <Link href={secondary.href} className={buttonStyles({ variant: "secondary", size: "lg" })}>
-              {secondary.label}
             </Link>
           ) : null}
           {!isRep ? <NewProject defaultRole={viewer.primaryRole} /> : null}
@@ -148,7 +158,7 @@ export default async function StudioPage() {
       <Frame className="grid grid-cols-1 gap-x-12 pb-16 lg:grid-cols-12">
         <div className="lg:col-span-7">
           {isRep && houseBriefs ? (
-            <Block id="house-briefs" title={t("briefs.title")}>
+            <Block id="house-briefs" title={t("briefs.title")} titleHidden>
               <Failed result={houseBriefs} />
               {houseBriefs.ok ? (
                 houseBriefs.data.length === 0 ? (
@@ -203,16 +213,20 @@ export default async function StudioPage() {
             </Block>
           ) : null}
 
-          <Block id="projects" title={t("projects.title")}>
+          <Block id="projects" title={t("projects.title")} titleHidden={!isRep}>
             <Failed result={projects} />
             {projects.ok ? (
               projects.data.length === 0 ? (
                 <div className="flex flex-wrap items-center gap-4 py-6">
                   <p className="text-body-sm text-ink-2">{t("projects.empty")}</p>
-                  <Link href={routes.briefs} className={buttonStyles({ size: "sm" })}>
+                  {!isRep ? (
+                    <Link href={routes.create} className={buttonStyles({ size: "sm" })}>
+                      {t("header.createGarment")}
+                    </Link>
+                  ) : null}
+                  <Link href={discoverHref({ view: "briefs" })} className={buttonStyles({ variant: "quiet", size: "sm" })}>
                     {t("projects.emptyAction")}
                   </Link>
-                  {!isRep ? <NewProject defaultRole={viewer.primaryRole} size="md" /> : null}
                 </div>
               ) : (
                 <ul>

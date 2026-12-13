@@ -10,7 +10,8 @@ import { ComparePanel } from "./ComparePanel";
 import { Inspector } from "./Inspector";
 import { NotesPanel } from "./NotesPanel";
 
-function AiTab() {
+/** The Creative Director for this piece (right panel on desktop, a sheet on phones). */
+export function AiPanel() {
   const { boot, store, actions, versions } = useWorkspace();
   const { base, dirty, selectedPartId, mannequinFits } = useStore(
     store,
@@ -85,7 +86,7 @@ export function RightPanel() {
         </TabPanel>
         {AI_AVAILABLE && (
           <TabPanel id="ai" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <AiTab />
+            <AiPanel />
           </TabPanel>
         )}
       </Tabs>

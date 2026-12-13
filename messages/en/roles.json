@@ -3,14 +3,14 @@
     "designer": {
       "name": "Fashion designer",
       "short": "Designer",
-      "responsibility": "Sets silhouette, colour and material direction; develops pieces and alternatives and asks for sign-off.",
+      "responsibility": "Sets silhouette, colour and material direction; develops pieces and alternatives and asks for review.",
       "contribution": "Versions you author or co-author: fabric, colour and styling decisions, with a design note that says why."
     },
     "art_director": {
       "name": "Art director",
       "short": "Art director",
-      "responsibility": "Holds the creative direction, scores work against the brief's criteria, signs off and adopts the strongest alternative.",
-      "contribution": "Sign-off decisions with criteria scores, and the alternatives you adopt into the line."
+      "responsibility": "Holds the creative direction, scores work against the brief's criteria, approves it and makes the strongest alternative the main design.",
+      "contribution": "Review decisions with criteria scores, and the alternatives you make the main design."
     },
     "textile_specialist": {
       "name": "Textile specialist",
@@ -21,8 +21,8 @@
     "3d_artist": {
       "name": "3D artist",
       "short": "3D artist",
-      "responsibility": "Imports and prepares garment files, checks geometry and materials, and sets up light and cameras for presentation.",
-      "contribution": "Imported or replaced garment files, material realism and presentation set-ups in versions that credit you."
+      "responsibility": "Imports and prepares 3D garments, checks geometry and materials, and sets up light and views for presentation.",
+      "contribution": "Imported or replaced 3D garments, material realism and presentation set-ups in versions that credit you."
     },
     "stylist": {
       "name": "Stylist",
@@ -33,7 +33,7 @@
     "photographer": {
       "name": "Photographer",
       "short": "Photographer",
-      "responsibility": "Lights and frames the piece: environment, exposure, camera views and the renders used for the lookbook.",
+      "responsibility": "Lights and frames the piece: scene, light, views and the renders used for the lookbook.",
       "contribution": "Light set-ups and camera views saved in versions that credit you."
     },
     "model": {
@@ -46,13 +46,13 @@
       "name": "Brand representative",
       "short": "Brand rep",
       "responsibility": "Publishes the house's briefs, reviews submissions, shortlists and selects, and finds people through verified work.",
-      "contribution": "Brief selections and sign-offs given on behalf of the house."
+      "contribution": "Brief selections and approvals given on behalf of the house."
     },
     "mentor": {
       "name": "Mentor",
       "short": "Mentor",
       "responsibility": "Verifies a learner's skills from their work and gives educational feedback.",
-      "contribution": "Verifications you give appear with your name on the learner's Folio."
+      "contribution": "Verifications you give appear with your name on the learner's portfolio."
     }
   },
   "capabilities": {
@@ -65,12 +65,12 @@
     },
     "design": {
       "create": "Start a new piece from the library or from an imported garment",
-      "edit": "Change fabrics, colours and finishes in the atelier",
+      "edit": "Change fabrics, colours and finishes in Studio",
       "version": "Save a version with a design note",
       "alternative": "Start an alternative from any version"
     },
     "asset": {
-      "import": "Upload or replace 3D garment files (GLB, glTF)"
+      "import": "Upload or replace 3D garments"
     },
     "material": {
       "manage": "Curate the project's fabric library"
@@ -87,11 +87,11 @@
       "resolve": "Mark notes as resolved"
     },
     "review": {
-      "request": "Ask for sign-off on a version",
+      "request": "Request a review of a version",
       "decide": "Approve or request changes, scoring the brief's criteria"
     },
     "alternative": {
-      "adopt": "Adopt an alternative into the line"
+      "adopt": "Make an alternative the main design"
     },
     "ai": {
       "use": "Run AI reviews and drafts; a person decides what is kept"

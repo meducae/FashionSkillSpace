@@ -30,3 +30,13 @@ describe("?next= redirect paths", () => {
     expect(safeNextPath(undefined, "/discover")).toBe("/discover");
   });
 });
+
+describe("myProjectsQuery", () => {
+  it("splits a comma list of capabilities and rejects unknown ones", async () => {
+    const { myProjectsQuery } = await import("./api");
+    expect(myProjectsQuery.parse({ can: "design.create, design.edit" })).toEqual({ can: ["design.create", "design.edit"] });
+    expect(myProjectsQuery.parse({})).toEqual({});
+    expect(myProjectsQuery.safeParse({ can: "design.create,root" }).success).toBe(false);
+    expect(myProjectsQuery.safeParse({ can: "design.create", other: "1" }).success).toBe(false);
+  });
+});

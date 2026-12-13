@@ -18,7 +18,7 @@ export async function SiteFooter({ viewer }: { viewer: ShellViewer | null }) {
     { href: routes.houses, label: t("nav.houses") },
     ...(viewer
       ? [
-          { href: routes.studio, label: t("footer.studio") },
+          { href: routes.studio, label: viewer.isBrandRep ? t("nav.briefs") : t("nav.projects") },
           { href: routes.folio(viewer.handle), label: t("account.folio") },
         ]
       : [

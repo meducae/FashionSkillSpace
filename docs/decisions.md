@@ -824,3 +824,57 @@ live demo just created (labelled as the seeded example if that step didn't run).
 second fallback, labelled "Recording". Rejected: Reveal.js (a second visual system and an extra dependency for what a
 small deck shell does), GSAP (licence, D-015), a separate deck tool (breaks the product ↔ presentation continuity the
 brief asks for), three persona windows (window juggling on stage, fullscreen breaks).
+
+**D-022 · UX v3: Create is first-class, a real garment builder, a real mobile studio** (lead, from the UX brief)
+Audit: the "configure → create a 3D garment" flow never existed as one flow (no deleted builder in git history). Its
+parts were disconnected: New piece (project page only, no configuration), the landing's fabric preview (saves nothing),
+and per-part fabric and colour only inside the atelier. Phones could only view the atelier. Decisions:
+- A global **Create** action leads to `/create`, the garment builder. It goes from type to anatomy (per-region fabric
+  and colour, accessories) with a live 3D preview, then creates the piece with its configured state as V1 (no default
+  V1 followed by a fixed-up V2), then opens the same piece in the studio.
+- The builder is honest about what it does: it applies fabrics and colours to library patterns; it does not generate
+  geometry.
+- Navigation: Discover · Projects · Profile + Create (houses: Briefs · Talent); a mobile bottom bar.
+- The studio shows basic tools first and advanced ones in context.
+- Phones get a real mobile studio with bottom sheets.
+- The UI speaks in fashion terms (glossary).
+Rejected: a new page per feature (more navigation, same confusion); exposing silhouette, fit or sleeve controls the
+fixed meshes cannot honour; a v2 that only shrinks the desktop studio onto phones.
+
+**D-platform-12 · A configured V1 for the garment builder** (atelier-platform, implements D-022)
+`POST /api/projects/:id/designs` takes an optional `state`, and V1 is exactly that state.
+- It keeps the existing origin `import`, so the contract and hash chain don't change. The creator is credited as `designer`,
+  else their own role, with `create.credit` resolved from the request locale. Credits are free text, so the text is stored
+  in the creator's language.
+- It goes through the same validation as every version (contract, 256 KB, garment parts, library fabrics, accessories,
+  blobs). `base` must be the chosen garment with its current file.
+- Changes over the template default need the same role capabilities as an edit (`capability_field`), so the builder
+  can't be used to bypass roles.
+- The route parses `state` loosely, so a malformed garment answers 422 `state_invalid` with issue paths rather than a
+  generic 400. Reference errors carry `details.field` (`base` · `parts` · `fabrics` · `accessories`) so the UI can say
+  what failed.
+- `GET /api/projects?can=` lists only projects where the viewer holds every listed capability, which is the builder's
+  "add to project" list.
+Rejected: a new `builder` origin (a contract change with no reader that needs it); a default V1 followed by a fixed-up V2
+(D-022); silently swapping a stale garment file for the current one (the user saw the old one); one endpoint that creates
+the project and the piece together (two existing calls, and the builder reuses the project on retry).
+
+**D-product-9 · UI glossary for UX v3: fashion words, one per concept (atelier-product, 13 Dec ~20:45)**
+`docs/product/glossary.md` (signed off by the lead) fixes the visible words in en/ru/uz:
+- Studio is the 3D workspace, not "atelier". Projects is the home. Profile goes in the nav, and en text says
+  "portfolio" instead of "Folio".
+- Main design and alternative replace "the Line" and "line head" (ru основной вариант / вариант, uz asosiy variant /
+  variant). "Use as main design" replaces "Adopt".
+- Review, Request review, Approve and Ask for changes replace en "sign-off". ru/uz keep утверждение / tasdiqlash.
+- "Base garment" names the library template, and "your own 3D garment" names an upload.
+- Matte (value = roughness), Metallic and Light replace roughness, metalness and exposure. "Pattern pieces" replaces
+  UVs, and "Original" replaces "as authored". The scene presets are Workroom and Photo studio.
+Code, routes and API names keep their engineering terms. `docs/product/ux-v3-copy.md` lists every key per owner.
+*Rejected:*
+- "Line" for the main sequence: fashion users read it as a product line.
+- "Pattern" for the library template, or "Bring your own pattern" for a GLB: both promise a sewing pattern we don't
+  have.
+- An inverted "Matte–Glossy" roughness slider: "Matte" with the raw value needs no inversion and reads right in change
+  lists.
+- Keeping "sign-off" in en: it is fashion-native, but "review" is clearer to a student, and ru/uz already use
+  approval words.

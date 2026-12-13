@@ -1,5 +1,5 @@
 /** The Atelier — the professional 3D workspace for one piece. OWNER: atelier-uiws. */
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Workspace } from "@/features/workspace/Workspace";
 import { loadWorkspace } from "@/features/workspace/server/load";
@@ -9,6 +9,12 @@ interface Props {
   params: Promise<{ projectId: string; designId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
+
+/**
+ * Phones: the studio is full-bleed, so it extends under the notch and home indicator (its bars pad with the safe-area
+ * insets), and the on-screen keyboard resizes the layout so a note being written stays above it.
+ */
+export const viewport: Viewport = { viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" && v.length > 0 && v.length < 128 ? v : null);
 

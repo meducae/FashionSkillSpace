@@ -25,6 +25,7 @@ import type {
   RepinNoteInput,
   RequestReviewInput,
   RestoreVersionInput,
+  ReviewerOptionDTO,
   SaveDraftInput,
   ShortlistAddInput,
   SignInInput,
@@ -63,7 +64,7 @@ import type {
   VersionSummary,
   Viewer,
 } from "@/contracts/domain";
-import type { ProjectRole } from "@/contracts/roles";
+import type { Capability, ProjectRole } from "@/contracts/roles";
 import type { AttentionDTO, BrandListItem, DesignDetail, DraftDTO, GarmentUpdateDTO, LibraryAssetDTO } from "@/contracts/domain";
 
 export type { DesignDetail, LibraryAssetDTO, BrandListItem, DraftDTO, AttentionDTO };
@@ -149,9 +150,13 @@ export const api = {
     updateProfile: (input: UpdateProfileInput) => request<{ viewer: Viewer }>("PATCH", "/api/me", input),
   },
   projects: {
-    mine: () => request<ProjectSummary[]>("GET", "/api/projects"),
+    /** My projects; `can` keeps only those where I hold every capability (builder: ["design.create", "design.edit"]). */
+    mine: (opts: { can?: Capability[] } = {}) =>
+      request<ProjectSummary[]>("GET", `/api/projects${qs({ can: opts.can?.length ? opts.can.join(",") : undefined })}`),
     create: (input: CreateProjectInput) => request<ProjectDetail>("POST", "/api/projects", input),
     get: (id: string) => request<ProjectDetail>("GET", `/api/projects/${enc(id)}`),
+    /** Who I can ask for a review here (same rule as requesting one): members who approve, the brief's house staff. */
+    reviewers: (id: string) => request<ReviewerOptionDTO[]>("GET", `/api/projects/${enc(id)}/reviewers`),
     update: (id: string, input: UpdateProjectInput) => request<ProjectDetail>("PATCH", `/api/projects/${enc(id)}`, input),
     activity: (id: string, limit = 50) => request<ActivityDTO[]>("GET", `/api/projects/${enc(id)}/activity${qs({ limit })}`),
     /** Line heads of every piece with states (line board). */

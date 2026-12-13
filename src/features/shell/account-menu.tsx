@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover, Separator } from "react-aria-components";
+import { overlayShape, overlaySurface, popMotion } from "@/ui/overlay-styles";
 import { cx } from "./editorial";
 import { Monogram } from "./monogram";
 import { routes } from "./routes";
@@ -10,7 +11,7 @@ import { signOut } from "./session-client";
 import type { ShellViewer } from "./types";
 
 const itemClass =
-  "flex cursor-default items-center justify-between gap-6 px-3 py-2 text-ui-md text-ink outline-none data-focused:bg-surface-2 data-pressed:bg-surface-2";
+  "flex cursor-default items-center justify-between gap-6 rounded-(--ui-r-row) px-2.5 py-2 text-ui-md text-ink outline-none data-focused:bg-(color:--ui-tone-2) data-pressed:bg-(color:--ui-tone-3)";
 
 export function AccountMenu({ viewer }: { viewer: ShellViewer }) {
   const t = useTranslations("shell.account");
@@ -48,7 +49,7 @@ export function AccountMenu({ viewer }: { viewer: ShellViewer }) {
         <Popover
           placement="bottom end"
           offset={10}
-          className="min-w-60 border border-line bg-surface py-1 shadow-overlay outline-none"
+          className={cx(overlaySurface, overlayShape.menu, popMotion, "min-w-60 p-1.5")}
         >
           <Menu
             aria-label={t("label")}
@@ -58,16 +59,10 @@ export function AccountMenu({ viewer }: { viewer: ShellViewer }) {
             }}
           >
             <MenuSection>
-              <Header className="px-3 pt-2 pb-2.5">
+              <Header className="px-2.5 pt-1.5 pb-2">
                 <span className="block text-ui-md text-ink">{viewer.name}</span>
                 <span className="block font-mono text-label text-ink-3">@{viewer.handle}</span>
               </Header>
-              <MenuItem id="studio" href={routes.studio} className={itemClass}>
-                {t("studio")}
-              </MenuItem>
-              <MenuItem id="folio" href={routes.folio(viewer.handle)} className={itemClass}>
-                {t("folio")}
-              </MenuItem>
             </MenuSection>
             <Separator className="my-1 h-px bg-line" />
             <MenuItem id="signout" className={cx(itemClass, pending && "text-ink-3")} isDisabled={pending}>

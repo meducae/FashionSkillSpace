@@ -6,21 +6,20 @@
   "hero": {
     "headline": "Make it. Prove it.",
     "line": "Design garments together in 3D. Approved work is proof of your skill.",
-    "cta": "Enter Studio",
-    "ctaSignedIn": "Open Studio"
+    "cta": "Create a garment"
   },
   "garment": {
     "title": "Change the cloth.",
     "fabricLabel": "Fabric",
     "colourLabel": "Colour",
-    "open": "Open in Studio",
+    "open": "Make this garment",
     "viewerLabel": "3D garment — drag to turn",
     "unavailable": "3D preview unavailable on this device."
   },
   "now": {
     "title": "In the studio now",
     "briefs": "Open briefs",
-    "pieces": "Signed off",
+    "pieces": "Approved",
     "all": "See all"
   },
   "together": {
@@ -34,7 +33,7 @@
     "housesCta": "Write a brief"
   },
   "entry": {
-    "cta": "Enter Studio"
+    "cta": "Create a garment"
   },
   "live": {
     "briefsEmpty": "No briefs are open right now.",
@@ -50,7 +49,7 @@
       "manual": "Edited",
       "ai_proposal": "AI proposal, accepted by a person",
       "restore": "Restored",
-      "adopt": "Adopted into the Line",
+      "adopt": "Made the main design",
       "import": "Imported"
     }
   },

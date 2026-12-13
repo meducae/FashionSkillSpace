@@ -48,7 +48,7 @@ of `weight` (D-011/D-012/D-016), for explaining every number in the UI.
 ## Projects & people
 | | | |
 |---|---|---|
-| GET `/api/projects` | — | `ProjectSummary[]` (mine) |
+| GET `/api/projects?can=` | `myProjectsQuery` (`can` = comma list of capabilities) | `ProjectSummary[]` (mine; with `can`, only projects where I hold every listed capability right now: the garment builder uses `can=design.create,design.edit`, which drops archived projects and ones I can't configure pieces in) · 400 unknown capability |
 | POST `/api/projects` | `createProjectInput` | 201 `ProjectDetail` (brief projects get the brief's plan as milestones/tasks) · 422 `role_restricted` (brand_rep needs a house, mentor an education partner) |
 | GET · PATCH `/api/projects/:id` | `updateProjectInput` | `ProjectDetail` |
 | GET `/api/projects/:id/activity?limit=` | — | `ActivityDTO[]` (`summary` = user content; compose sentences from `verb`) |
@@ -62,7 +62,7 @@ of `weight` (D-011/D-012/D-016), for explaining every number in the UI.
 ## Designs, versions, alternatives, drafts
 | | | |
 |---|---|---|
-| GET · POST `/api/projects/:id/designs` | `createDesignInput` | `DesignSummary[]` · 201 `DesignDetail` (V1 origin `import`) |
+| GET · POST `/api/projects/:id/designs` | `createDesignInput` (+ optional `state`: the garment builder's configured garment, D-022) | `DesignSummary[]` · 201 `DesignDetail`: V1 origin `import`, either the template default or exactly `state`, crediting the creator (`designer`, else their own role) with `create.credit` in their language · 422 `state_invalid` (contract issues with `path`, or `details.field: "base"` for another garment) · 422 `reference_invalid` (`details.field`: `base` stale file · `parts` + `partIds` · `fabrics` + `materials` · `accessories` + `assetId`) · 413 `state_too_large` · 403 `capability_field` (changes over the template need the same role capabilities as an edit) · nothing is written when refused |
 | GET `/api/designs/:id` | — | `DesignDetail` |
 | GET · POST `/api/designs/:id/versions` | `createVersionInput` | `VersionSummary[]` · 201 `VersionSummary` · **409 `version_conflict` `{details:{headVersionId, head}}`** · 403 `capability_field` `{details:{scope,capability}}` · 422 `note_required` / `no_changes` / `reference_invalid` / `state_invalid` / `credit_invalid` |
 | GET `/api/versions/:id` | — | `VersionDetail` (`changes` vs parent, `integrity` re-verified) |

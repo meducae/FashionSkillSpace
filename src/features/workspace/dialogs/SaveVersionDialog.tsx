@@ -108,7 +108,11 @@ export function SaveVersionDialog({ prefill = null }: { prefill?: PendingSave | 
   return (
     <Modal size="lg" isOpen isDismissable={!busy} onOpenChange={(open) => !open && !busy && actions.closeDialog()}>
       <Dialog
-        title={t("save.title", { number: nextNumber, lane: laneName })}
+        title={
+          alt && alt.kind !== "main"
+            ? t("save.titleAlternative", { number: nextNumber, lane: laneName })
+            : t("save.title", { number: nextNumber })
+        }
         footer={
           <div className="flex w-full items-center gap-3">
             <span className="min-w-0 flex-1 truncate text-ui-xs text-ink-3" role="status" aria-live="polite">

@@ -12,7 +12,8 @@ import { useWorkspace } from "../WorkspaceContext";
 import { RoleSummary } from "./RoleSummary";
 import { AI_AVAILABLE, AiRunIndicator } from "../integrations/ai";
 
-function SaveState() {
+/** Save state, always visible. `compact` (phones) leaves "Discard" to the menu. */
+function SaveState({ compact = false }: { compact?: boolean } = {}) {
   const t = useTranslations("workspace");
   const format = useFormatter();
   const { store, caps, actions } = useWorkspace();
@@ -67,7 +68,7 @@ function SaveState() {
           {t("saveState.retry")}
         </Button>
       )}
-      {dirty && base !== null && (
+      {dirty && base !== null && !compact && (
         <Button variant="quiet" size="xs" onPress={() => actions.openDialog({ kind: "discard" })}>
           {t("saveState.discard")}
         </Button>

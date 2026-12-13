@@ -15,7 +15,7 @@ import type { DraftSaver } from "./state/autosave";
 import { push, redo as redoHistory, reset, seal, statesEqual, undo as undoHistory } from "./state/history";
 import { rebaseOnto } from "./state/rebase";
 import type { Store } from "./state/store";
-import type { CompareState, DialogState, LeftTab, RightTab, WorkspaceState } from "./state/workspace";
+import type { CompareState, DialogState, LeftTab, MobileSheet, RightTab, WorkspaceState } from "./state/workspace";
 
 export type EditCapability = "design.edit" | "look.compose" | "scene.present";
 export const EDIT_CAPABILITIES: EditCapability[] = ["design.edit", "look.compose", "scene.present"];
@@ -200,6 +200,10 @@ export function createController(deps: ControllerDeps) {
     },
     toggleTimeline() {
       store.set((s) => ({ timelineOpen: !s.timelineOpen }));
+    },
+    /** Mobile studio: open a bottom sheet (or close it with null). */
+    setSheet(sheet: MobileSheet | null, snap = 0) {
+      store.set({ sheet, sheetSnap: sheet ? snap : 0 });
     },
     openDialog(dialog: DialogState) {
       store.set({ dialog });

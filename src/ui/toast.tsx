@@ -126,8 +126,9 @@ export function Toaster({ placement = "bottom-end" }: ToasterProps) {
       aria-label={t("region")}
       data-surface="atelier"
       data-density="workspace"
+      data-placement={placement}
       className={cx(
-        "fixed z-[60] flex w-[min(380px,calc(100vw-32px))] flex-col gap-2 outline-hidden",
+        "ui-toaster fixed z-[60] flex w-[min(380px,calc(100vw-32px))] flex-col gap-2 outline-hidden",
         placement === "bottom-end" && "right-4 bottom-4",
         placement === "bottom" && "bottom-4 left-1/2 -translate-x-1/2",
         placement === "top-end" && "top-4 right-4",

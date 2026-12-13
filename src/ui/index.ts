@@ -87,3 +87,19 @@ export type { MaterialTileProps } from "./material-tile";
 export { ContextualToolbar, FloatingToolbar } from "./floating-toolbar";
 export type { ContextualToolbarProps, FloatingToolbarProps } from "./floating-toolbar";
 export { LocaleSwitcher } from "./locale-switcher";
+
+// phones & staged flows (UX v3, D-022)
+export { BottomSheet } from "./bottom-sheet";
+export type { BottomSheetProps, BottomSheetRenderProps, SnapPoint } from "./bottom-sheet";
+export { BottomNav, BottomNavItem } from "./bottom-nav";
+export type { BottomNavItemProps, BottomNavProps } from "./bottom-nav";
+export { CreateMenu } from "./create-menu";
+export type { CreateMenuItem, CreateMenuProps } from "./create-menu";
+export { SwatchRail } from "./swatch-rail";
+export type { SwatchItem, SwatchRailProps } from "./swatch-rail";
+export { Stepper } from "./stepper";
+export type { StepperProps, StepperStep } from "./stepper";
+export { ActionBar } from "./action-bar";
+export type { ActionBarProps } from "./action-bar";
+export { useKeyboardOpen, useVisualViewport } from "./use-visual-viewport";
+export type { ViewportBox } from "./use-visual-viewport";

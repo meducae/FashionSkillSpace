@@ -2,7 +2,7 @@
   "crumbs": {
     "studio": "Studio"
   },
-  "aside": "Sign-off, credits and team",
+  "aside": "Reviews, credits and team",
   "visibility": {
     "private": "Private",
     "brief": "Shared with the brand",
@@ -38,28 +38,28 @@
     "submit": "Submit to the brief →"
   },
   "line": {
-    "title": "The line",
+    "title": "Main design",
     "count": "{count, plural, one {# piece} other {# pieces}}",
     "emptyTitle": "No pieces yet",
-    "emptyBody": "Start a piece from the library or import a garment file.",
-    "open": "Open {title} in the atelier",
-    "openAtelier": "Open in the atelier →",
+    "emptyBody": "Create the first piece: choose a garment, then its fabrics and colours.",
+    "open": "Open {title} in Studio",
+    "openAtelier": "Open in Studio →",
     "noPreview": "No preview yet",
     "noVersion": "No version yet",
     "palette": "Dominant colours: {colours}",
-    "headApproved": "Line head approved",
-    "headNotApproved": "Line head not yet signed off",
+    "headApproved": "Main design approved",
+    "headNotApproved": "Main design not yet approved",
     "alternatives": "Alternatives of {title}",
     "approvedParallel": "Approved",
-    "adopt": "Adopt",
+    "adopt": "Use as main",
     "archive": "Close",
-    "adoptTitle": "Adopt “{name}” into the line?",
-    "adoptBody": "Its latest version becomes the line of {piece} as a new version, with credits carried over.",
-    "adoptConfirm": "Adopt into the line",
+    "adoptTitle": "Use “{name}” as the main design?",
+    "adoptBody": "Its latest version becomes the next version of {piece}. Credits are kept.",
+    "adoptConfirm": "Use as main design",
     "archiveTitle": "Close “{name}”?",
     "archiveBody": "The alternative is archived. Its versions stay in the history and can still be opened.",
     "archiveConfirm": "Close alternative",
-    "adopted": "“{name}” adopted as V{number}",
+    "adopted": "“{name}” is now the main design (V{number})",
     "archived": "“{name}” closed",
     "actionFailed": "That did not work. Try again."
   },
@@ -79,10 +79,10 @@
     }
   },
   "signoff": {
-    "title": "Sign-off",
+    "title": "Reviews",
     "openCount": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
-    "empty": "No sign-off requests yet",
-    "emptyHelp": "Designers request sign-off on a version from the atelier.",
+    "empty": "No review requests yet",
+    "emptyHelp": "Designers request a review of a version from Studio.",
     "requested": "Requested by {name} {when}",
     "reviewers": "for {names}",
     "yourTurn": "Waiting for your decision →"
@@ -91,7 +91,7 @@
     "title": "Credits",
     "noCredits": "No credited versions yet",
     "approved": "{count, plural, one {# approved contribution} other {# approved contributions}}",
-    "credited": "Credited — not yet signed off"
+    "credited": "Credited — not yet approved"
   },
   "members": {
     "title": "Team",
@@ -125,8 +125,8 @@
       "design_created": "started",
       "version_created": "saved",
       "alternative_created": "started an alternative:",
-      "alternative_adopted": "adopted",
-      "review_requested": "requested sign-off on",
+      "alternative_adopted": "chose as main design:",
+      "review_requested": "requested a review of",
       "review_decided": "decided on",
       "note_created": "wrote a note:",
       "ai_run_completed": "ran an AI review on",
