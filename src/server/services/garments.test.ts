@@ -130,6 +130,20 @@ describe("POST /api/projects/:id/garment-assets", () => {
     expect((await buildGarmentAsset(w.ctx, { id: "u-des" }, other, shirt(), { build })).asset.id).not.toBe(a.asset.id);
   });
 
+  it("names a new base after the piece and the version it is for; a reused base keeps its first name", async () => {
+    const made = await createGarmentDesign(w.ctx, { id: "u-des" }, projectId, { title: "Oxblood wrap coat", spec: shirt(), look: { parts: {} } }, { build });
+    expect(made.asset.asset.name).toBe("Oxblood wrap coat");
+    const longer = { ...shirt(), body: { ...shirt().body, length: 84 } };
+    const v2base = await buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, longer, { build, designId: made.designId });
+    expect(v2base.asset.name).toBe("Oxblood wrap coat · V2");
+    // Back to the original spec: the V1 base is reused with its own name.
+    expect((await buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, shirt(), { build, designId: made.designId })).asset.name).toBe("Oxblood wrap coat");
+    // Without a piece the type stays the name; a piece from another project is not found.
+    expect((await buildGarmentAsset(w.ctx, { id: "u-des" }, projectId, { ...shirt(), body: { ...shirt().body, length: 70 } }, { build })).asset.name).toBe("shirt");
+    const other = w.project("u-des");
+    expect((await refused(buildGarmentAsset(w.ctx, { id: "u-des" }, other, longer, { build, designId: made.designId }))).code).toBe("not_found");
+  });
+
   it("needs design.edit (a textile specialist may build, a model may not)", async () => {
     await expect(buildGarmentAsset(w.ctx, { id: "u-tex" }, projectId, shirt(), { build })).resolves.toMatchObject({ regions: expect.any(Object) });
     expect((await refused(buildGarmentAsset(w.ctx, { id: "u-model" }, projectId, shirt(), { build }))).code).toBe("forbidden");

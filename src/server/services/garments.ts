@@ -9,7 +9,7 @@
  * authorised exactly like any other piece.
  */
 import { createHash } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import type { AssetManifest } from "@/contracts/asset";
 import { DESIGN_STATE_SCHEMA, type DesignState } from "@/contracts/design-state";
 import { GARMENT_REGIONS, garmentIssues, regionsFor, type GarmentRegion, type GarmentSpec } from "@/contracts/garment";
@@ -18,7 +18,7 @@ import { DEFAULT_PRESENTATION } from "@/lib/design-state";
 import { hitRateLimit, peekRateLimit } from "../auth/rate-limit";
 import { loadSubject, requireProject } from "../authz";
 import type { Actor, Ctx } from "../context";
-import { assets } from "../db/schema";
+import { assets, designs, versions } from "../db/schema";
 import { assetDTOs } from "../dto/versions";
 import { AppError } from "../errors";
 import { knownFabricIds } from "../library";
@@ -112,16 +112,27 @@ async function garmentBase(
   }
 }
 
-/** POST /api/projects/:id/garment-assets: the base for a changed spec (studio "Edit design"). design.edit. */
+/**
+ * POST /api/projects/:id/garment-assets: the base for a changed spec (studio "Edit design"). design.edit.
+ * With `designId`, a new base is named after the piece and the version it is built for ("Oxblood wrap coat · V3"),
+ * which is what the studio shows under "3D garment"; a reused base keeps its first name.
+ */
 export async function buildGarmentAsset(
   ctx: Ctx,
   actor: Actor,
   projectId: string,
   spec: GarmentSpec,
-  opts: { build: GarmentGlbBuilder },
+  opts: { build: GarmentGlbBuilder; designId?: string },
 ): Promise<GarmentAssetDTO> {
   requireProject(ctx.db, loadSubject(ctx.db, actor), projectId, "design.edit");
-  return garmentBase(ctx, actor, projectId, spec, { name: spec.type, build: opts.build });
+  let name: string = spec.type;
+  if (opts.designId) {
+    const design = ctx.db.select({ title: designs.title, projectId: designs.projectId }).from(designs).where(eq(designs.id, opts.designId)).get();
+    if (!design || design.projectId !== projectId) throw new AppError("not_found", "piece not found in this project");
+    const last = ctx.db.select({ n: max(versions.number) }).from(versions).where(eq(versions.designId, opts.designId)).get()?.n ?? 0;
+    name = `${design.title} · V${last + 1}`;
+  }
+  return garmentBase(ctx, actor, projectId, spec, { name, build: opts.build });
 }
 
 /** POST /api/projects/:id/garments: a new piece whose V1 is the generated garment with its look. design.create. */

@@ -502,8 +502,10 @@ function lapels(c: Ctx) {
   scene.line("fold", "front", "lapels", roll.map(([x, y]) => [-x, y] as V2));
   scene.line("stitch", "front", "lapels", resample2(outer, 30).map(([x, y]) => [x - 0.004, y] as V2));
   scene.line("stitch", "front", "lapels", resample2(outer, 30).map(([x, y]) => [-x + 0.004, y] as V2));
-  // The inside back seen in the V between the lapels.
-  const vInside: V2[] = [...[...roll].reverse(), ...roll.map(([x, y]) => [-x, y] as V2)];
+  // The inside back seen in the V between the lapels, up the whole roll line to the back neckline.
+  const fullRoll = [...fn].reverse(); // break → HPS (left)
+  const bk = t.neckBack; // HPS → CB (left)
+  const vInside: V2[] = [...fullRoll, ...bk.slice(1), ...[...bk].reverse().slice(1).map(([x, y]) => [-x, y] as V2), ...[...fullRoll].reverse().slice(1).map(([x, y]) => [-x, y] as V2)];
   const region: GarmentRegion = c.regions.has("lining") ? "lining" : "body";
   scene.inside(region, "front", vInside, region === "lining");
 }

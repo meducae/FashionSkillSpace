@@ -220,7 +220,7 @@ export function createController(deps: ControllerDeps) {
     async applyGarmentSpec(spec: GarmentSpec) {
       const boot = deps.getBoot();
       const from = regionPartsOf(boot.baseAsset.manifest);
-      const built = await api.buildGarmentAsset(boot.project.id, spec);
+      const built = await api.buildGarmentAsset(boot.project.id, spec, boot.design.id);
       store.set((s) => ({ extraAssets: { ...s.extraAssets, [built.asset.id]: built.asset } }));
       actions.edit(
         (state) => ({

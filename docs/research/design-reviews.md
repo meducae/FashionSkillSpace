@@ -239,3 +239,9 @@ Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, 
   - the "Pockets" chip at the top-left should be hidden if it's the off-region hover chip, or moved bottom-left if it's the selection chip.
 - **uiws measure overlay approved** (line outside the silhouette, pill at the midpoint). Found: the hover outline was on the left sleeve while the chip said "Body" (stage-hover-1440). Asked for one hit-test feeding both. The flats in these shots already show clean armholes and a proper shirt collar (garment M2 partly in); the inside neck still shows the stage.
 - **Hover mismatch fixed by uiws.** Causes: a stale closure in the move handler, and no per-region leave. The chip and outline now share the region's own pointerenter/leave. Verified with 7 edge points against elementFromPoint: 6/6 match, and the gap clears both.
+- **Garment M2 flats: 4 of 6 clean** (`garment-m2-flats.png`, `-2x`, `z-m2-zoom.png`, rendered with `insides`).
+  - Clean: armhole joins, back-only back views, the classic shirt collar, and the chapan's tie and trim with no waist band. The hood hull and its shaded lining are good.
+  - Leftovers sent:
+    - neck openings still show the stage (a crescent below the shirt's top button, a strip under the coat collar); the insides must fill to the collar edge;
+    - underarm spurs on the chapan and the hoodie.
+- **uiws grain and insides approved:** bouclé runs along each sleeve, mirrored; the shaded inside neck sits behind the collar. Rule added (flats §6): mirrored pairs crop to one side, because the cuff tiles showed the whole shirt.

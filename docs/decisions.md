@@ -1120,3 +1120,56 @@ rather than `asset.import`, because generating is design work, not an import.
 Rejected: a builder origin or a spec-hash column (content addressing already identifies the base); mapping regions by
 material index (the pipeline may reorder or dedup); counting every call against the limit (Edit design re-applies the
 same spec often).
+
+**D-garment-1 · The torso is a lift of front-view curves** (atelier-garment, implements D-023)
+One body block (unisex M, metres, y-up, front +z): high point shoulder 1.45 m, shoulder point x 0.22 m (+0.22 × drop),
+armhole depth from ease and drop, girth per height from chest (96 + ease), waist suppression for small ease, flare
+towards the hem, and a body-clearance floor. The front and back surfaces are depth fields over the FRONT VIEW:
+superellipse sections (flatter front, deeper back) below the shoulders, rounding over a cap into the shoulder seam.
+Pattern pieces (front, or two fronts for openings, back, a strip on each side seam) are structured grids whose rows
+run from the inner edge (neckline, centre front or front edge) to the outer edge (armhole, then the side-panel seam),
+resampled by 3D arc length, with exact rows at the underarm, the neckline corner and key seams (yoke). Shared seams use
+identical points, so the shell is watertight; the 2D flats and the 3D share the same outlines.
+Rejected: lofting horizontal rings only (no clean neckline, armhole or yoke seams); a hand-made template mesh (cannot
+follow ease, length or necklines without distortion); implicit surfaces + marching cubes (no pattern UVs, unstable).
+
+**D-garment-2 · Sleeves are swept from the armhole ring; a dropped shoulder moves the seam, not the arm** (atelier-garment)
+A tube follows a gently bent arm axis (17°–31° from the body, wider for short sleeves, slightly forward at the
+forearm). Its first ring IS the torso's armhole ring (no gap), the next rings blend into circles. Where the sleeve's
+inner side would pass inside the body near the armpit it is pushed onto the body's surface. A dropped shoulder keeps
+that geometry and assigns the first `drop` cm of the tube to the body region (the seam ring is an exact row). Extra
+sleeve length beyond the arm (hoodies) is compressed into deterministic folds above the cuff.
+Rejected: tubes starting inside the body (visible intrusion inside open garments); widening the torso for dropped
+shoulders (boxy, breaks the armhole).
+
+**D-garment-3 · Every region the spec lists always has real geometry** (atelier-garment)
+Modules attach at known curves: the neck ring (rib bands that lean in to the neck, stand collar, shirt collar = stand
++ fall with points, hood = Coons patch fanned to the forehead and fitted to a head ellipsoid, lined, fronts
+overlapping; notched lapels + upper collar), the front edge (placket and bevelled buttons, zip tapes + teeth + pull,
+wrap tie), the hem (rolled edge with facing, rib band with blousing, shirt-tail curve), sleeve ends (band, rib,
+turn-up cuffs) and the armhole (sleeveless). Free edges are rolled; with a lining the roll joins shell and lining.
+"lining" is a full lining for jackets, coats, chapans and vests with a closure, else facings and the hood lining;
+"trim" binds free edges and falls back to piping when every edge is covered. Each region's material has unique toile
+factors so the asset pipeline never merges two regions.
+
+**D-garment-4 · UVs in metres, laid out like pattern pieces** (atelier-garment)
+u = arc length across the piece from its centre line (CF for fronts, CB for backs, the shoulder line for sleeves), v =
+arc length along the grain (up from the hem on the body, down the arm on sleeves), so the engine's metresPerUV is ≈ 1
+and fabrics land at true scale with the warp along the body and along each sleeve. A pullover front is one island (no
+UV seam at the centre front); mirrored halves keep u continuous so prints never mirror; each piece is its own island
+for the pattern view.
+
+**D-garment-5 · Flats are drawn from the same curves, with additive extras** (atelier-garment)
+drawFlat returns the contract's `{ viewBox, regions, details }` in cm (y down, absolute M/L/Z), regions back-to-front,
+every region in the front view, only visible regions in the back view. Additive extras requested by uiws/identity:
+`details[].region`, `silhouette`, `bbox` per region, `insides` (inside back neck / inside of a V / hood lining, painted
+after the regions as depth) and `regions[].pieces` with an SVG grain `transform` (sleeves, cuffs, stripes); `d` stays
+the union of the pieces. Sleeve and body share the armhole points; a dropped-shoulder stub is part of the body outline.
+
+**D-garment-6 · A hand-written, deterministic GLB writer; memoised builds** (atelier-garment)
+~120 lines, no glTF-Transform in the client: one mesh, one primitive and one doubleSided material per region in
+GARMENT_REGIONS order, POSITION/NORMAL/TEXCOORD_0 + 16-bit indices when possible, no extensions or textures. No
+timestamps or random ids, folds seeded from the garment TYPE only (toggling a pocket never reshuffles folds), so the
+same spec gives byte-identical bytes (the server reuses assets by hash). The last six builds are memoised, so
+drawFlat front/back and the GLB for one spec build once. Measured: 15–47 ms median per preset, 17.8k–43.4k triangles.
+Limits (say them in the product): one base block, no grading, no physics; folds are procedural, not simulated.

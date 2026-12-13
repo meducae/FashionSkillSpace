@@ -167,6 +167,35 @@ async function viewportReady(page: Page) {
   return viewport;
 }
 
+/** Phones: the builder's sticky canvas covers the top of the page; tap a control in the band below it (lead's harness). */
+async function tap(page: Page, target: import("@playwright/test").Locator) {
+  const phone = (page.viewportSize()?.width ?? 1440) < 600;
+  if (!phone) return target.click();
+  await target.evaluate((el) => {
+    el.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
+    const canvas = document.querySelector("main section.sticky");
+    const below = canvas ? canvas.getBoundingClientRect().bottom : 0;
+    window.scrollBy({ top: el.getBoundingClientRect().top - below - 24, behavior: "instant" });
+  });
+  await page.waitForTimeout(400);
+  const box = (await target.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/** /create → a garment type → the Design stage (retry: a click before hydration does nothing). */
+async function toDesignStage(page: Page, type: RegExp) {
+  await page.waitForLoadState("networkidle");
+  await tap(page, page.getByRole("button", { name: type }).first());
+  const tools = page.getByRole("radiogroup", { name: "Design tools" });
+  for (let i = 0; i < 20 && !(await tools.isVisible().catch(() => false)); i++) {
+    await tap(page, page.getByRole("button", { name: "Next: Design", exact: true })).catch(() => {});
+    await page.waitForTimeout(700);
+  }
+  await expect(tools).toBeVisible();
+}
+
+const part = (page: Page, name: string) => page.getByRole("radiogroup", { name: "Parts" }).getByRole("radio", { name, exact: true });
+
 test.describe("FDS · Create a design (fdsCreate)", () => {
   test.beforeEach(() => {
     needs("fdsCreate");
@@ -174,43 +203,50 @@ test.describe("FDS · Create a design (fdsCreate)", () => {
   });
 
   for (const device of ["desktop", "phone"] as const) {
-    test(`(a) /create → a shirt designed region by region opens in the studio as that garment (${device})${device === "phone" ? " @mobile" : ""}`, async ({ page, context }) => {
+    test(`(a) /create → a shirt designed by region opens in the studio as exactly that garment (${device})${device === "phone" ? " @mobile" : ""}`, async ({ page, context }) => {
       await signInContext(context, DESIGNER);
+      const t0 = Date.now();
       await page.goto(`/create?project=${PROJECT}`);
-      await page.getByRole("button", { name: /^Create a design/ }).first().click();
-      await page.getByRole("radio", { name: /^Shirt\b/ }).or(page.getByRole("button", { name: /^Shirt\b/ })).first().click();
-      // design choices: a short sleeve, then a patch pocket
-      await page.getByRole("radio", { name: /^Short\b/ }).or(page.getByRole("button", { name: /^Short sleeve/ })).first().click();
-      await page.getByRole("radio", { name: /^Patch\b/ }).first().click();
-      // materials per region
-      await page.getByRole("button", { name: /^Body$/ }).first().click();
-      await page.getByRole("listbox", { name: "Fabric" }).getByRole("option").nth(1).click();
-      const name = `QA FDS ui ${device} ${Date.now().toString(36)}`;
+      await toDesignStage(page, /^Shirt\b/);
+      // Shape: short sleeves
+      await tap(page, part(page, "Sleeves"));
+      await tap(page, page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Short\b/ }));
+      // Fabric: the whole garment in light indigo denim, indigo
+      await tap(page, page.getByRole("radiogroup", { name: "Design tools" }).getByRole("radio", { name: "Fabric" }));
+      await tap(page, page.getByRole("group", { name: "Region" }).getByRole("button", { name: "Whole garment" }));
+      await tap(page, page.getByRole("listbox", { name: "Fabric" }).getByRole("option", { name: "Light indigo denim" }));
+      await tap(page, page.getByRole("listbox", { name: "Colour" }).getByRole("option", { name: "Indigo", exact: true }));
+      await tap(page, page.getByRole("button", { name: "Next: Save", exact: true }));
+      const name = `QA FDS ${device} ${Date.now().toString(36)}`;
       await page.getByRole("textbox", { name: "Name" }).fill(name);
-      await page.getByRole("button", { name: /^Create the 3D (garment|piece)$/ }).click();
+      await expect(page.getByRole("button", { name: /Project$/ }), "the project from the link is chosen").toContainText("Concrete & Clay");
+      await tap(page, page.getByRole("button", { name: "Create 3D garment", exact: true }));
       await page.waitForURL(/\/atelier\//, { timeout: 90_000 });
       await viewportReady(page);
+      const ms = Date.now() - t0;
       const designId = /\/atelier\/([^/?#]+)/.exec(page.url())![1];
       const api = await apiAs(DESIGNER);
       const versions = await json<VersionSummary[]>(await api.get(`/api/designs/${designId}/versions`));
+      expect(versions, "exactly V1").toHaveLength(1);
       const v1 = await versionDetail(api, versions[0].id);
       await api.dispose();
-      expect(v1.state.garment, "V1 carries the configured spec").toBeTruthy();
-      expect(v1.state.garment!.sleeve.length, "the short sleeve was built").toBeLessThan(presetFor("shirt").sleeve.length);
-      expect(v1.state.garment!.pockets.chest).toBe("patch");
+      expect(v1.state.garment?.type).toBe("shirt");
+      expect(v1.state.garment?.sleeve.length, "the short sleeve was built").toBe(22);
+      const dressed = Object.entries(v1.state.parts).filter(([id, o]) => /-(body|sleeves)$/.test(id) && o.material === "denim" && o.color === "#253455");
+      expect(dressed.length, "body and sleeves carry the chosen fabric and colour").toBeGreaterThanOrEqual(2);
+      test.info().annotations.push({ type: "fds create", description: `${device}: /create → studio ready in ${(ms / 1000).toFixed(1)} s; V1 sleeve ${v1.state.garment?.sleeve.length} cm; ${dressed.length} regions in denim · indigo` });
     });
   }
 
   test("(e) an incompatible choice is disabled with its reason", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
     await page.goto("/create");
-    await page.getByRole("button", { name: /^Create a design/ }).first().click();
-    await page.getByRole("radio", { name: /^Shirt\b/ }).or(page.getByRole("button", { name: /^Shirt\b/ })).first().click();
-    await page.getByRole("radio", { name: /^Sleeveless\b/ }).first().click();
-    const cuff = page.getByRole("radio", { name: /^Band\b/ }).first();
-    await expect(cuff, "a cuff needs a sleeve").toBeDisabled();
-    const reason = await cuff.getAttribute("aria-describedby");
-    expect(reason, "the disabled option says why").toBeTruthy();
+    await toDesignStage(page, /^Shirt\b/);
+    await tap(page, part(page, "Sleeves"));
+    await tap(page, page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Sleeveless\b/ }));
+    const band = page.getByRole("radiogroup", { name: "Cuffs" }).getByRole("radio", { name: "Band cuff" });
+    await expect(band, "a cuff needs a sleeve").toBeDisabled();
+    await expect(page.getByText("Cuffs need sleeves.").first(), "the disabled option says why").toBeVisible();
   });
 });
 
@@ -220,11 +256,10 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   test("a described garment comes back as a labelled proposal; Preview changes nothing saved; Keep applies it", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
     await page.goto("/create");
-    await page.getByRole("button", { name: /^Create a design/ }).first().click();
+    await page.waitForLoadState("networkidle");
     const describe = page.getByRole("region", { name: "Describe your garment" });
     await describe.getByRole("textbox", { name: "Describe your garment" }).fill("A boxy cotton jacket with contrast side panels for a Tashkent spring evening.");
     await describe.getByRole("button", { name: "Propose a design" }).click();
-    await expect(describe.getByText(/Drafting your design/)).toBeVisible();
     const card = describe.getByRole("article").first();
     await expect(card).toBeVisible({ timeout: 60_000 });
     await expect(card.getByText(/\[Test double\]/), "the double is labelled, never passed off as a real answer").toBeVisible();
@@ -239,7 +274,7 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
     await page.goto("/create");
-    await page.getByRole("button", { name: /^Create a design/ }).first().click();
+    await page.waitForLoadState("networkidle");
     const describe = page.getByRole("region", { name: "Describe your garment" });
     const png = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#a5533b" } }).png().toBuffer();
     // React Aria's FileTrigger renders a hidden file input next to its button
@@ -249,7 +284,6 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
     await describe.getByRole("textbox", { name: "Describe your garment" }).fill("A jacket like this sketch.");
     await describe.getByRole("button", { name: "Propose a design" }).click();
     await expect(describe.getByRole("article").first()).toBeVisible({ timeout: 60_000 });
-    // a text file named .png
     await describe.getByRole("button", { name: "Remove the sketch or photo" }).click();
     await describe.locator('input[type="file"]').setInputFiles({ name: "not-a-picture.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
     await expect(describe.getByText("This file is not a usable picture. Use a PNG, JPEG or WebP image.")).toBeVisible({ timeout: 20_000 });
@@ -278,7 +312,7 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
       if (r.url().includes("/api/ai/")) aiCalls.push(r.url());
     });
     await page.goto("/create");
-    await page.getByRole("button", { name: /^Create a design/ }).first().click();
+    await page.waitForLoadState("networkidle");
     await expect(page.getByRole("link", { name: "Sign in to get AI suggestions" }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Propose a design" })).toHaveCount(0);
     expect(aiCalls).toEqual([]);
@@ -291,42 +325,73 @@ test.describe("FDS · Edit design in the studio (fdsEdit)", () => {
     requiresMutations();
   });
 
-  test("(b) Edit design → V2 with a changed spec; reload keeps it; compare shows the spec difference; restore V1", async ({ page, context }) => {
+  test("(b) Edit design → Apply → V2 with the changed spec; reload keeps it; compare names it; restore V1", async ({ page, context }) => {
     const api = await apiAs(DESIGNER);
     const { body } = await createFromSpec(api, `QA FDS studio ${Date.now().toString(36)}`, presetFor("shirt"));
-    await api.dispose();
+    const created = body!;
+    const v1 = await versionDetail(api, created.versionId);
     await signInContext(context, DESIGNER);
-    await page.goto(`/projects/${PROJECT}/atelier/${body!.designId}`);
+    await page.goto(`/projects/${PROJECT}/atelier/${created.designId}`);
     await viewportReady(page);
-    await page.getByRole("button", { name: /^Edit design$/ }).click();
-    await page.getByRole("radio", { name: /^Short\b/ }).first().click();
-    await page.getByRole("button", { name: /^(Apply|Done|Use this design)$/ }).first().click();
+    await page.getByRole("button", { name: "Edit design" }).first().click();
+    await part(page, "Sleeves").click();
+    await page.getByRole("group", { name: "Sleeve length: quick picks" }).getByRole("button", { name: /^Short\b/ }).click();
+    await page.getByRole("button", { name: "Apply to the 3D garment" }).click();
+    await expect(page.getByText("Updating the 3D garment…")).toHaveCount(0, { timeout: 60_000 });
     await page.getByRole("button", { name: "Save version", exact: true }).click();
-    await page.getByRole("dialog", { name: /^Save V\d+/ }).getByRole("button", { name: /^Save V\d+$/ }).click();
+    const dialog = page.getByRole("dialog", { name: /^Save V\d+/ });
+    await dialog.getByRole("button", { name: /^Save V\d+$/ }).click();
+    await expect(dialog).toBeHidden({ timeout: 60_000 });
     await page.reload();
     await viewportReady(page);
-    await expect(page.getByText(/Saved as V2/).first()).toBeVisible();
-    // compare V1 ↔ V2 names the spec change
+    await expect(page.getByText(/Saved as V2/).first(), "V2 persists after reload").toBeVisible();
+    const versions = await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`));
+    const v2 = await versionDetail(api, versions.find((v) => v.number === 2)!.id);
+    expect(v2.state.garment?.sleeve.length).toBe(22);
+    expect(v2.state.base.assetId, "a new base for the new shape").not.toBe(v1.state.base.assetId);
+    // compare V1 ↔ V2 names the shape change
     const timeline = page.getByRole("region", { name: "Version timeline" });
     await timeline.getByRole("button", { name: /^V1 by / }).click({ modifiers: ["Shift"] });
-    await expect(page.getByText(/sleeve/i).first()).toBeVisible();
+    await expect(page.getByText(/Sleeve length/).first(), "compare names the spec difference").toBeVisible({ timeout: 15_000 });
+    // restore V1 through its card's actions
+    await page.keyboard.press("Escape");
+    await timeline.getByRole("button", { name: "Actions for V1" }).click();
+    await page.getByRole("menuitem", { name: /^Restore/ }).click();
+    const confirm = page.getByRole("dialog").getByRole("button", { name: /^Restore/ });
+    if (await confirm.isVisible().catch(() => false)) await confirm.click();
+    await expect.poll(async () => (await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`))).length, { timeout: 30_000 }).toBe(3);
+    const after = await json<VersionSummary[]>(await api.get(`/api/designs/${created.designId}/versions`));
+    const v3 = await versionDetail(api, after.find((v) => v.number === 3)!.id);
+    expect(v3.state.garment, "restoring V1 brings back its shape").toEqual(v1.state.garment);
+    await api.dispose();
   });
 });
 
 test.describe("FDS · the Create menu (fdsMenu)", () => {
   test.beforeEach(() => needs("fdsMenu"));
 
-  test("(c)(d) Use a template and Import 3D are reachable from Create", async ({ page, context }) => {
+  test("(c)(d) Create offers Create a design, Use a template and Import 3D, and each leads somewhere real", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
     await page.goto("/studio");
-    await page.getByRole("button", { name: /^Create$/ }).first().click();
-    await expect(page.getByRole("menuitem", { name: /Create a design/ })).toBeVisible();
-    await page.getByRole("menuitem", { name: /Use a template/ }).click();
+    const open = async () => {
+      await page.getByRole("button", { name: /^Create$/ }).first().click();
+      await expect(page.getByRole("menuitem", { name: /^Create a design/ })).toBeVisible();
+    };
+    await open();
+    await page.getByRole("menuitem", { name: /^Create a design/ }).click();
+    await expect(page).toHaveURL(/\/create(\?|$)/);
+    await page.goto("/studio");
+    await open();
+    await page.getByRole("menuitem", { name: /^Use a template/ }).click();
     await expect(page).toHaveURL(/\/create\?(.*&)?template=1/);
-    await page.goBack();
-    await page.getByRole("button", { name: /^Create$/ }).first().click();
-    await page.getByRole("menuitem", { name: /Import 3D/ }).click();
-    await expect(page.getByRole("dialog").or(page.getByRole("heading", { name: /Import|Upload/ })).first()).toBeVisible();
+    await page.goto("/studio");
+    await open();
+    await page.getByRole("menuitem", { name: /^Import 3D/ }).click();
+    const picker = page.getByRole("dialog", { name: "Import 3D" });
+    await expect(picker).toBeVisible();
+    await picker.getByRole("button", { name: /Concrete & Clay/ }).or(picker.getByRole("link", { name: /Concrete & Clay/ })).or(picker.getByRole("radio", { name: /Concrete & Clay/ })).first().click();
+    await expect(page).toHaveURL(/\/projects\/[^/?]+\?(.*&)?upload=1/, { timeout: 30_000 });
+    await expect(page.getByRole("dialog", { name: "Upload your own 3D garment" })).toBeVisible();
   });
 });
 

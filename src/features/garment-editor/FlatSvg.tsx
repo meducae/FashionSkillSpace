@@ -19,8 +19,17 @@ import { GARMENT_REGIONS, type GarmentRegion } from "@/contracts/garment";
 /** drawFlat's output (src/garment, D-023). Units are cm. */
 export interface FlatDrawing {
   viewBox: string;
-  /** Closed paths, back to front (paint in order); paired parts are subpaths of one entry. */
-  regions: { region: GarmentRegion; d: string; /** Fabric grain for this region (e.g. a sleeve's axis). */ transform?: string }[];
+  /** Closed paths, back to front (paint in order); paired parts are subpaths of one entry (`d` is their union). */
+  regions: {
+    region: GarmentRegion;
+    d: string;
+    /** The pieces of the region, each with its fabric grain (an SVG transform) when it isn't vertical (sleeves, cuffs). */
+    pieces?: { d: string; transform?: string }[];
+    /** Legacy single grain for the whole region. */
+    transform?: string;
+  }[];
+  /** Depth shapes (inside back neck, inside of a V, hood lining), painted after the regions. */
+  insides?: { region: GarmentRegion; d: string }[];
   details: { kind: string; d: string; /** The region the detail sits in (its ink follows that cloth). */ region?: GarmentRegion }[];
   /** The outer outline; without it each region's boundary is the outline. */
   silhouette?: string;
@@ -170,7 +179,7 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
   const fillOf = (region: GarmentRegion) => {
     const l = look?.[region];
     if (variant === "mini") return l?.pattern?.tint ?? l?.color ?? (region === "lining" ? "var(--a-flat-toile-shade)" : "var(--a-flat-toile)");
-    if (l?.pattern) return `url(#${uid}-p-${region})`;
+    if (l?.pattern) return `url(#${uid}-p-${region}-0)`;
     if (l?.color) return l.color;
     if (region === "hardware") return "var(--a-flat-hardware)";
     return region === "lining" ? "var(--a-flat-toile-shade)" : "var(--a-flat-toile)";
@@ -214,24 +223,46 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
       }}
     >
       <defs>
-        {drawing.regions.map(({ region, transform }) => {
+        {drawing.regions.flatMap(({ region, transform, pieces }) => {
           const p = look?.[region]?.pattern;
-          if (!p) return null;
-          return (
-            <pattern key={region} id={`${uid}-p-${region}`} patternUnits="userSpaceOnUse" width={p.sizeCm} height={p.sizeCm} patternTransform={transform}>
+          if (!p) return [];
+          const grains = pieces?.length ? pieces.map((piece) => piece.transform) : [transform];
+          return grains.map((grain, i) => (
+            <pattern key={`${region}-${i}`} id={`${uid}-p-${region}-${i}`} patternUnits="userSpaceOnUse" width={p.sizeCm} height={p.sizeCm} patternTransform={grain}>
               <image href={p.href} width={p.sizeCm} height={p.sizeCm} preserveAspectRatio="none" />
             </pattern>
-          );
+          ));
         })}
       </defs>
 
-      {/* Fills (and the dye over tintable fabric maps). */}
-      {drawing.regions.map(({ region, d }) => (
-        <path key={`fill-${region}`} d={d} fill={fillOf(region)} stroke="none" />
-      ))}
+      {/* Fills: per piece when the fabric's grain follows each piece (a sleeve's axis), then the dye over the maps. */}
+      {drawing.regions.map(({ region, d, pieces }) =>
+        look?.[region]?.pattern && pieces?.length ? (
+          <g key={`fill-${region}`}>
+            {pieces.map((piece, i) => (
+              <path key={i} d={piece.d} fill={`url(#${uid}-p-${region}-${i})`} stroke="none" />
+            ))}
+          </g>
+        ) : (
+          <path key={`fill-${region}`} d={d} fill={fillOf(region)} stroke="none" />
+        ),
+      )}
       {drawing.regions.map(({ region, d }) => {
         const tint = look?.[region]?.pattern?.tint;
         return tint ? <path key={`tint-${region}`} d={d} fill={tint} style={{ mixBlendMode: "multiply" }} /> : null;
+      })}
+
+      {/* Insides (depth): toile-shade on toile, else the region's cloth under a 12 % ink veil; seam-weight edge in its ink. */}
+      {drawing.insides?.map(({ region, d }, i) => {
+        const l = look?.[region];
+        const cloth = l?.pattern || l?.color;
+        return (
+          <g key={`inside-${region}-${i}`} className="pointer-events-none">
+            <path d={d} fill={cloth ? fillOf(region) : "var(--a-flat-toile-shade)"} stroke="none" />
+            {cloth && <path d={d} fill="var(--a-flat-line)" fillOpacity={0.12} stroke="none" />}
+            <path d={d} fill="none" stroke={ink(dark(region))} style={{ ...NS, strokeWidth: "var(--a-flat-w-seam)" }} />
+          </g>
+        );
       })}
 
       {/* Construction, in the draw order of the spec; ink follows the region each detail sits in. */}

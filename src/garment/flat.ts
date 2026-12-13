@@ -126,6 +126,13 @@ export function registerSleeveFlat(scene: Scene, b: Block, sp: SleevePlan): ArmP
     return { inner: il, outer: ih };
   };
   const U = q(rings[0][sp.under]);
+  /** The dropped seam's visible half, cut where it comes closest to the underarm point and ending exactly there. */
+  const seamHalf = (view: FlatView): V2[] => {
+    const h = half(k0, view);
+    let best = h.length - 1, bd = Infinity;
+    h.forEach((p, i) => { const d = Math.hypot(p[0] - U[0], p[1] - U[1]); if (i > 0 && d < bd) { bd = d; best = i; } });
+    return [...h.slice(0, best), U];
+  };
   // Grain along the sleeve (left sleeve; the right one mirrors): SVG rotate in degrees, y down.
   const axisDir = sp.axis(Math.min(0.2, sp.end * 0.5)).a;
   const grain = -(Math.atan2(axisDir[0], -axisDir[1]) * 180) / Math.PI;
@@ -143,7 +150,7 @@ export function registerSleeveFlat(scene: Scene, b: Block, sp: SleevePlan): ArmP
   for (const view of ["front", "back"] as const) {
     if (k0 > 0) {
       const top = rings.slice(0, k0 + 1).map((r) => q(r[sp.top]));
-      arm![view] = [...top, ...half(k0, view).slice(1), U];
+      arm![view] = [...top, ...seamHalf(view).slice(1)];
     }
     if (s.sleeve.length === 0) continue;
     const outer: V2[] = [], inner: V2[] = [];
@@ -156,8 +163,10 @@ export function registerSleeveFlat(scene: Scene, b: Block, sp: SleevePlan): ArmP
       pi[0] = Math.max(pi[0], bodyEdgeX(pi[1], view));
       inner.push(pi);
     }
-    const top = k0 > 0 ? [...half(k0, view), U] : half(0, view); // top → underarm
-    const poly = [top[0], ...outer, ...inner.reverse(), ...[...top].reverse().slice(0, -1)];
+    const top = k0 > 0 ? seamHalf(view) : half(0, view); // top → underarm (ends exactly at U)
+    // The inner edge starts at the underarm point and only goes down from there (no spur above it).
+    const innerDown = inner.filter((p) => p[1] < U[1] - 0.003);
+    const poly = [top[0], ...outer, ...innerDown.reverse(), ...[...top].reverse().slice(0, -1)];
     scene.shape("sleeves", view, poly, 4, grain);
     scene.shape("sleeves", view, mirror(poly), 4, -grain);
     if (k0 > 0) scene.line("seam", view, "sleeves", top);
@@ -193,8 +202,19 @@ const fmt = (n: number) => {
 function pathOf(points: V2[], view: FlatView, closed: boolean, top: number) {
   const X = (x: number) => fmt((view === "back" ? -x : x) * 100);
   const Y = (y: number) => fmt((top - y) * 100);
+  let pts = points;
+  if (closed) {
+    // One winding for every closed subpath, so a nonzero fill unions overlapping parts of a region (no holes).
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+      const s0 = view === "back" ? -1 : 1;
+      a += (s0 * x0) * (-y1) - (s0 * x1) * (-y0);
+    }
+    if (a < 0) pts = [...pts].reverse();
+  }
   let d = "";
-  points.forEach(([x, y], i) => { d += (i === 0 ? "M" : "L") + X(x) + " " + Y(y) + " "; });
+  pts.forEach(([x, y], i) => { d += (i === 0 ? "M" : "L") + X(x) + " " + Y(y) + " "; });
   return (closed ? d + "Z" : d.trim());
 }
 

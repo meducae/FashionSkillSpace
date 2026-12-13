@@ -405,7 +405,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
           ) : null}
         </section>
 
-        <section className="flex min-w-0 flex-col gap-8 px-(--a-page-margin) pt-6">
+        <section className="flex min-w-0 flex-col gap-8 px-(--a-page-margin) pt-6 [--options-bleed:var(--a-page-margin)]">
           {stage === 1 ? (
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">

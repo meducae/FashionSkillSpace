@@ -47,7 +47,13 @@ export interface CreatedGarmentDesign {
   asset: GarmentAssetDTO;
 }
 
-export const buildGarmentAssetInput = z.object({ spec: garmentSpecSchema }).strict();
+export const buildGarmentAssetInput = z
+  .object({
+    spec: garmentSpecSchema,
+    /** The piece being edited (optional): the new base is named "<piece title> · V<next>" instead of the type. */
+    designId: z.string().min(1).max(64).optional(),
+  })
+  .strict();
 export type BuildGarmentAssetInput = z.input<typeof buildGarmentAssetInput>;
 
 export interface GarmentAssetDTO {

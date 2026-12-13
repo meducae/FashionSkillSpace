@@ -121,7 +121,8 @@ export function GarmentOptions({
       <MeasureSlider
         key={m.path}
         label={t(`measures.${key}` as never)}
-        description={t(`measureHints.${key}` as never)}
+        // Phones: the label and the named stops say what the measure is; the hint line would cost a row per slider.
+        description={layout === "sheet" ? undefined : t(`measureHints.${key}` as never)}
         minValue={m.min}
         maxValue={m.max}
         step={m.step}
@@ -190,7 +191,7 @@ export function GarmentOptions({
   };
 
   return (
-    <div className={cx("flex flex-col gap-4", className)}>
+    <div className={cx("flex flex-col", layout === "sheet" ? "gap-3" : "gap-4", className)}>
       <div className={cx(layout === "sheet" && "-mx-5 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none]")}>
         <ToggleButtonGroup
           aria-label={tw("tabs.parts")}

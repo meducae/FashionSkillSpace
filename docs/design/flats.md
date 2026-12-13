@@ -86,6 +86,8 @@ white ink have equal contrast.
   scale and framing, so a difference reads as a difference in the garment, not in the zoom. A collar row shows the
   neck and shoulders. Whole-garment collar tiles are unreadable at 88 px (specimen, row D), and per-tile crops zoom
   each option differently (notched lapel vs crew).
+  For mirrored pairs (cuffs, sleeve stripes, a pair of hip pockets), build the crop from one side only, the viewer's
+  left piece. The union of both sides spans the whole garment, and the cuffs vanish.
 - **Context:** `--a-flat-ghost` lines, unfilled, at seam-mini weight.
 - **One convention per group.** If any option in the group changes the body's own outline instead of a separate region
   (crew, V-neck, collarless; hems), draw the body solid in every tile of that group, with collar, hood or lapels solid on
