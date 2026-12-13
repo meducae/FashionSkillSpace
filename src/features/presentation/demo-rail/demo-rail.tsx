@@ -9,11 +9,24 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { CHANNEL, parseMessage } from "../deck/channel";
-import { DEMO_PATH_COOKIE, DEMO_STEPS, type DemoStepSlug } from "../flagship";
+import { cx } from "@/ui/cx";
+import { DEMO_PATH_COOKIE, DEMO_STEP_COOKIE, DEMO_STEPS, isDemoStep, type DemoStepSlug } from "../flagship";
 
 const RAIL = DEMO_STEPS.filter((s) => s.inRail);
 
+const ATELIER = /^\/projects\/[^/]+\/atelier\//;
+
+/** Whether the step last taken still describes this page (studio and result share it; create ends in a studio). */
+function stillOn(step: DemoStepSlug, path: string): boolean {
+  if (step === "create") return path.startsWith("/create") || ATELIER.test(path);
+  if (step === "studio" || step === "result") return ATELIER.test(path);
+  return stepFor(path) === step;
+}
+
+const lastStep = (): string => document.cookie.split("; ").find((c) => c.startsWith(`${DEMO_STEP_COOKIE}=`))?.split("=")[1] ?? "";
+
 function stepFor(path: string): DemoStepSlug | null {
+  if (path.startsWith("/create")) return "create";
   if (path.startsWith("/briefs/")) return "brief";
   if (/^\/projects\/[^/]+\/atelier\//.test(path)) return "studio";
   if (/^\/projects\/[^/]+\/reviews\//.test(path)) return "signoff";
@@ -47,7 +60,8 @@ export function DemoRail() {
   }, []);
 
   if (!active) return null;
-  const current = stepFor(path);
+  const taken = lastStep();
+  const current = isDemoStep(taken) && stillOn(taken, path) ? taken : stepFor(path);
   const at = current ? RAIL.findIndex((s) => s.slug === current) : -1;
   const next = RAIL[at + 1];
   const label = (s: DemoStepSlug) => t(`demo.steps.${s}.label`);
@@ -55,7 +69,11 @@ export function DemoRail() {
   return (
     <nav
       aria-label={t("rail.label")}
-      className="fixed right-4 bottom-4 z-[60] hidden flex-col items-end gap-2 text-ui-md lg:flex"
+      // The design builder keeps its actions bottom-right: the rail moves over the canvas, bottom-left, there.
+      className={cx(
+        "fixed bottom-4 z-[60] hidden flex-col gap-2 text-ui-md lg:flex",
+        path.startsWith("/create") ? "left-4 items-start" : "right-4 items-end",
+      )}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}

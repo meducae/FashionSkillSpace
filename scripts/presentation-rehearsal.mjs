@@ -61,7 +61,13 @@ const pause = (ms) => page.waitForTimeout(ms);
 const rail = (name) => page.getByRole("navigation", { name: L("presentation:rail.label") }).getByRole("link", { name });
 const railNext = (slug) => rail(RX("presentation:rail.next", { step: step(slug) }));
 
+// SKIP_AI=1: a dry run of the choreography without the two real AI steps (e.g. while the AI quota is out).
+const SKIP_AI = process.env.SKIP_AI === "1";
 async function stage(label, fn) {
+  if (SKIP_AI && /AI review/.test(label)) {
+    mark(`${label} — skipped (SKIP_AI)`);
+    return;
+  }
   try {
     await fn();
     mark(label);
@@ -181,7 +187,11 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 3 }) }).click({ modifiers: ["Shift"] });
     await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click({ modifiers: ["Shift"] });
-    await pause(5000);
+    await pause(800);
+    // Newer builds confirm the pair with a Compare button; older ones compare at once.
+    const compare = page.getByRole("button", { name: L("workspace:timeline.compare"), exact: true });
+    if (await compare.isVisible({ timeout: 1500 }).catch(() => false)) await compare.click();
+    await pause(4500);
   });
   await stage("11 · request sign-off", async () => {
     await page.keyboard.press("Escape");

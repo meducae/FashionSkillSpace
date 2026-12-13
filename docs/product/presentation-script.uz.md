@@ -65,23 +65,23 @@ haqiqatan saqlanadi.
 |---|---|---|---|---|
 | 0:00 | Brend challenji | 4-slayd → **«Brifni ochish»** · Nilufar | | «Endi oʻz kiyimini tikayotgan Toshkent brendi TOLA shu brifni eʼlon qilgan.» |
 | 0:08 | Brif | brif sahifasi | palitra va mezonlargacha aylantiring | «Ularning palitrasi, ularning mezonlari. Baho aynan shular boʻyicha qoʻyiladi.» |
-| 0:14 | AI tahlil (boshlanishi) | panel **«3D studiya»** → AI → **«V3 ni tahlil qilish»** | bosing va davom eting | «Avval AI kreativ direktordan overshirtni brif boʻyicha tahlil qilishni soʻrayman. Bu haqiqiy ishga tushirish, yarim daqiqacha oladi va biz yangi narsa yaratayotganimizda ham davom etadi.» |
-| 0:18 | Dizayn yaratish | panel **«Dizayn yaratish»** (brifdan) → **«Chopon»** → **«Keyingi: Dizayn»** | | «Shu brif uchun yangi kiyim, 3D model shart emas. Chopon.» |
+| 0:14 | AI tahlil (boshlanishi) | panel **«Keyingi: 3D studiya»** → AI → **«V3 ni tahlil qilish»** | bosing va davom eting | «Avval AI kreativ direktordan overshirtni brif boʻyicha tahlil qilishni soʻrayman. Bu haqiqiy ishga tushirish, yarim daqiqacha oladi va biz yangi narsa yaratayotganimizda ham davom etadi.» |
+| 0:18 | Dizayn yaratish | panel **«Keyingi: Dizayn yaratish»** (brifdan) → **«Chopon»** → **«Keyingi: Dizayn»** | | «Shu brif uchun yangi kiyim, 3D model shart emas. Chopon.» |
 | 0:22 | Shakl | Shakl → Siluet → Kiyim uzunligi **«Tizzagacha»** | | «Har bir tanlov 3D kiyimni ham, chizmalarni ham birga oʻzgartiradi.» |
 | 0:26 | Qismlar boʻyicha mato | Mato → **«Butun kiyim»** → **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** → **Mosaic teal** | | «Asosiy qism — adras, jiyak — brif palitrasidagi feruza.» |
 | 0:34 | 3D kiyim yaratish | **«Keyingi: Saqlash»** → **«3D kiyim yaratish»** | taxminan 4 s | — |
 | 0:40 | Studiyada | uning choponi, V1; bir marta aylantiring | | «Parametrik: bitta bazaviy oʻlcham, uning qarorlaridan qurilgan. Bu tayyor model ham, ishlab chiqarish andozasi ham emas.» |
-| 0:46 | AI javobi | panel **«3D studiya»** (overshirt) → AI paneli | birinchi taklifni oʻqing | «Biz ishlayotganimizda AI tugatdi. Birinchi taklifi — tonli yoqa, aynan art-direktor soʻragan narsa.» |
+| 0:46 | AI javobi | panel **«Keyingi: AI javobi»** (overshirt, AI paneli ochiq) | birinchi taklifni oʻqing | «Biz ishlayotganimizda AI tugatdi. Birinchi taklifi — tonli yoqa, aynan art-direktor soʻragan narsa.» |
 | 0:56 | Kiyimni oʻzgartirish | Izohlar → Akmalning yoqa izohi; **Yoqa** → **Brick terracotta**; **Tugmalar** → **Mosaic teal** | | «Art-direktor yoqaga izoh qoldirgan. Brif palitrasi shu yerda.» |
 | 1:08 | Versiyani saqlash | **«Versiyani saqlash»** (izoh oʻzgarishlar roʻyxatidan toʻldirilgan) → **«V6 ni saqlash»** | | «Oʻzgarishlar roʻyxati aniq, izoh shundan tuziladi.» |
 | 1:14 | Versiyalarni solishtirish | Versiyalar: **V3** va **V6** ni Shift bilan bosing → **«Solishtirish»** | | «V3 va V6: yoqa qumrangdan terrakotaga, tugmalar ochradan feruzaga.» |
 | 1:19 | Tasdiq soʻrash | **«Tasdiqlashga yuborish»** → **«Tasdiqlashga yuborish»** | | «Endi qarorni mutaxassis qiladi.» |
-| 1:22 | Baholash va tasdiqlash | panel **«Tasdiq»** · Akmal | baholar, xulosa *«Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal TOLA mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
-| 1:39 | Portfolio dalili | panel **«Folio»** | eng yangi dalilni koʻrsating | «Uning portfoliosi u oʻzi yigʻgan galereya emas. Bu tasdiq endi dalil, Akmalning soʻzlari bilan.» |
-| 1:46 | Isteʼdod qidiruvi | panel **«Isteʼdod qidiruvi»** · Freja | Nilufarni koʻrsating | «Rang yoʻnalishi boʻyicha mutaxassis qidirayotgan boshqa moda uyi uni tasdiqlangan ish orqali topadi.» |
+| 1:22 | Baholash va tasdiqlash | panel **«Keyingi: Tasdiq»** · Akmal | baholar, xulosa *«Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal TOLA mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
+| 1:39 | Portfolio dalili | panel **«Keyingi: Portfolio»** | eng yangi dalilni koʻrsating | «Uning portfoliosi u oʻzi yigʻgan galereya emas. Bu tasdiq endi dalil, Akmalning soʻzlari bilan.» |
+| 1:46 | Isteʼdod qidiruvi | panel **«Keyingi: Isteʼdod qidiruvi»** · Freja | Nilufarni koʻrsating | «Rang yoʻnalishi boʻyicha mutaxassis qidirayotgan boshqa moda uyi uni tasdiqlangan ish orqali topadi.» |
 | 1:52 | Qaytish | panel **«Taqdimot»** | | — |
 
-Paneldagi nomli qadamlar «Barcha qadamlar» orqali ochiladi.
+Har bir oʻtish — paneldagi «Keyingi»: brif → 3D studiya → Dizayn yaratish → AI javobi → Tasdiq → Portfolio → Isteʼdod qidiruvi.
 
 14-dekabr repetitsiyalaridan:
 - AI tahlil 13-dekabrda jonli oʻlchanganda 35–38 soniya oldi. Bu yerda u 0:14 da boshlanadi va chopon yaratilayotganda

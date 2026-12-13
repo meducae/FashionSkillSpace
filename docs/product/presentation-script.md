@@ -63,23 +63,23 @@ running product and every write is saved for real.
 |---|---|---|---|---|
 | 0:00 | Brand challenge | slide 4 → **Open the brief** · Nilufar | click | "TOLA, a Tashkent label that now makes its own clothes, published this brief." |
 | 0:08 | Inspect the brief | brief page | scroll to palette + criteria | "Their palette, their criteria. They will score against exactly these." |
-| 0:14 | Real AI feedback (starts) | rail **The 3D studio** → AI → **Get suggestions for V3** | click, move on | "First I ask the AI creative director to review our overshirt against the brief. It's a real run, about half a minute, and it keeps going while we design something new." |
-| 0:18 | Create a design | rail **Create a design** (from the brief) → **Chapan** → **Next: Design** | | "A new piece for the same brief, and no 3D model needed. A chapan." |
+| 0:14 | Real AI feedback (starts) | rail **Next: The 3D studio** → AI → **Get suggestions for V3** | click, move on | "First I ask the AI creative director to review our overshirt against the brief. It's a real run, about half a minute, and it keeps going while we design something new." |
+| 0:18 | Create a design | rail **Next: Create a design** (from the brief) → **Chapan** → **Next: Design** | | "A new piece for the same brief, and no 3D model needed. A chapan." |
 | 0:22 | Shape it | Shape → Body → Body length **Knee** | | "Every choice changes the 3D garment and its flats together." |
 | 0:26 | Materials by region | Fabric → **Whole garment** → **Adras · Madder & saffron**; **Edge trim** → **Mosaic teal** | | "Adras for the body, the brief's teal on the edge trim." |
 | 0:34 | Create the 3D garment | **Next: Save** → **Create 3D garment** | about 4 s | — |
 | 0:40 | In the studio | her chapan, V1; drag once | | "Parametric: one base size, built from her choices. It's not a stock model, and it's not a production pattern." |
-| 0:46 | Real AI feedback (result) | rail **The 3D studio** (the overshirt) → AI tab | read the first proposal | "The AI finished while we worked. Its first proposal is the tonal collar, exactly what the art director asked for." |
+| 0:46 | Real AI feedback (result) | rail **Next: The AI result** (the overshirt, AI tab open) | read the first proposal | "The AI finished while we worked. Its first proposal is the tonal collar, exactly what the art director asked for." |
 | 0:56 | Modify the garment | Notes → Akmal's collar note; *Collar* → **Brick terracotta**; *Buttons* → **Mosaic teal** | | "The art director pinned a note on the collar. The brief's palette is right here." |
 | 1:08 | Save a version | **Save version** (the note is prefilled from the change list) → **Save V6** | | "The change list is exact, and it becomes the note." |
 | 1:14 | Compare versions | timeline: Shift-click **V3** and **V6** → **Compare** | | "V3 against V6: collar sand to terracotta, buttons ochre to teal." |
 | 1:19 | Request review | **Request review** → **Request review** | | "Now a professional decides." |
-| 1:22 | Review & approve | rail **The sign-off** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
-| 1:39 | Portfolio evidence | rail **The Folio** | point at the newest item | "Her portfolio isn't a gallery she curated. This approval is now evidence, in his words." |
-| 1:46 | Talent discovery | rail **Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
+| 1:22 | Review & approve | rail **Next: The approval** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
+| 1:39 | Portfolio evidence | rail **Next: The portfolio** | point at the newest item | "Her portfolio isn't a gallery she curated. This approval is now evidence, in his words." |
+| 1:46 | Talent discovery | rail **Next: Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
 | 1:52 | Back | rail **Presentation** | | — |
 
-The rail's named steps are reached from **All steps**.
+Every move is the rail's **Next**: brief → The 3D studio → Create a design → The AI result → The approval → The portfolio → Talent discovery.
 
 Timings from the 14 Dec rehearsals:
 - The review measured 35–38 s live on 13 Dec. Here it starts at 0:14 and runs on the server while the chapan is made,

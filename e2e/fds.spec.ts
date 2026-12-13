@@ -19,7 +19,7 @@ import type { VersionDetail, VersionSummary } from "../src/contracts/domain";
 import { DEMO } from "../src/seed/content";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
-import { ORIGIN_HEADERS, requiresMutations } from "./support/env";
+import { ORIGIN_HEADERS, requiresMutations, IS_QA_SERVER } from "./support/env";
 import { apiAs, json, signInContext } from "./support/api";
 import { installRenderProbe } from "./support/render-probe";
 import { FRESH, apiFor, inviteAndAccept, signUp, type FreshUser } from "./support/fresh";
@@ -44,8 +44,8 @@ async function signInUi(context: import("@playwright/test").BrowserContext) {
   const res = await context.request.post("/api/auth/signin", { data: { email: ctx.designer.email, password: ctx.designer.password }, headers: ORIGIN_HEADERS });
   expect(res.ok(), `sign in ${ctx.designer.handle}`).toBe(true);
 }
-/** The live demo uses the real AI (quota); QA's server uses the labelled test double. */
-const LIVE_AI_SKIP = process.env.QA_ALLOW_LIVE_DEMO === "1" && !process.env.QA_LIVE_AI;
+/** Only QA's server (:3009) runs the labelled AI test double; anywhere else the AI is real and its quota is shared. */
+const LIVE_AI_SKIP = !IS_QA_SERVER && !process.env.QA_LIVE_AI;
 
 test.beforeAll(async () => {
   if (!FRESH || ctx.designer) return;
@@ -297,7 +297,7 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   test.beforeEach(() => needs("fdsCreate", "fdsAiProposal", "ai"));
 
   test("a described garment comes back as a labelled proposal; Preview changes nothing saved; Keep applies it", async ({ page, context }) => {
-    test.skip(LIVE_AI_SKIP, "AI quota: the live demo uses the real AI (out of quota until ~03:20); QA_LIVE_AI=1 to run");
+    test.skip(LIVE_AI_SKIP, "AI quota: this server uses the real AI (shared with the product); QA_LIVE_AI=1 to run");
     await signInUi(context);
     await page.goto("/create");
     await page.waitForLoadState("networkidle");
@@ -317,7 +317,7 @@ test.describe("FDS · AI garment proposal (fdsAiProposal)", () => {
   });
 
   test("a sketch or photo can be attached (and removed); a fake picture is refused with its reason", async ({ page, context, pageErrors }) => {
-    test.skip(LIVE_AI_SKIP, "AI quota: the live demo uses the real AI (out of quota until ~03:20); QA_LIVE_AI=1 to run");
+    test.skip(LIVE_AI_SKIP, "AI quota: this server uses the real AI (shared with the product); QA_LIVE_AI=1 to run");
     pageErrors.allow(/status of 4\d\d/); // the refused picture is a 4xx by design
     await signInUi(context);
     await page.goto("/create");

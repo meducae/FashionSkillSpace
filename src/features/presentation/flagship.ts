@@ -45,3 +45,5 @@ export const isDemoStep = (s: string): s is DemoStepSlug => DEMO_STEPS.some((d) 
 
 /** Non-HttpOnly marker cookie: the demo rail shows only on the guided path. Carries no identity. */
 export const DEMO_PATH_COOKIE = "atelier_demo_path";
+/** Non-HttpOnly: the demo step last taken (a slug), so the rail can tell steps that share a page apart. */
+export const DEMO_STEP_COOKIE = "atelier_demo_step";

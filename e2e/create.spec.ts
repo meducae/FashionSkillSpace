@@ -1,5 +1,5 @@
 /**
- * The garment builder at /create (D-022, ux brief §07–§08, §13 "Mobile Garment Builder"). What the journey spec does not
+ * The template builder at /create?template=1 (D-022; since D-023 /create itself is the design builder, see fds.spec.ts; ux brief §07–§08, §13 "Mobile Garment Builder"). What the journey spec does not
  * prove on its own:
  *   - V1 of the new piece is EXACTLY the state the builder showed (no default V1 fixed up later);
  *   - nothing styled is lost across the sign-in round trip;
@@ -13,7 +13,7 @@ import type { VersionDetail, VersionSummary } from "../src/contracts/domain";
 import { DEMO } from "../src/seed/content";
 import { test, expect } from "./support/test";
 import { needs } from "./support/features";
-import { requiresMutations } from "./support/env";
+import { IS_QA_SERVER, requiresMutations } from "./support/env";
 import { apiAs, json, signInContext } from "./support/api";
 
 const DESIGNER = DEMO.designer.replace(/^u-/, "");
@@ -60,7 +60,7 @@ async function style(page: Page, region: string, skipFabric = 0) {
   return chosen;
 }
 
-test.describe("garment builder (/create)", () => {
+test.describe("template builder (/create?template=1)", () => {
   test.beforeEach(() => {
     needs("demoLogin", "workspace");
     requiresMutations();
@@ -68,7 +68,7 @@ test.describe("garment builder (/create)", () => {
 
   test("V1 of the new piece is exactly what the builder showed, and it opens in the studio", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
-    await page.goto("/create");
+    await page.goto("/create?template=1");
     await pickShirt(page);
     const collar = await style(page, "Collar");
     const body = await style(page, "Body", 1);
@@ -102,7 +102,7 @@ test.describe("garment builder (/create)", () => {
   });
 
   test("nothing styled is lost across the sign-in round trip", async ({ page }) => {
-    await page.goto("/create");
+    await page.goto("/create?template=1");
     await pickShirt(page);
     await style(page, "Collar");
     await page.getByRole("button", { name: "Next: Save" }).click();
@@ -130,8 +130,9 @@ test.describe("garment builder (/create)", () => {
 
   test("an AI colour story previews without saving, applies on Keep, and Undo restores", async ({ page, context }) => {
     needs("ai");
+    test.skip(!IS_QA_SERVER && !process.env.QA_LIVE_AI, "AI quota: this server uses the real AI (shared with the product); QA_LIVE_AI=1 to run");
     await signInContext(context, DESIGNER);
-    await page.goto("/create");
+    await page.goto("/create?template=1");
     await pickShirt(page);
     const stories = page.getByRole("region", { name: "Colour stories" });
     await expect(stories).toBeVisible();
@@ -151,7 +152,7 @@ test.describe("garment builder (/create)", () => {
 
   test("on a phone: large targets, the stage's action on screen, and the piece opens in the studio @mobile", async ({ page, context }) => {
     await signInContext(context, DESIGNER);
-    await page.goto("/create");
+    await page.goto("/create?template=1");
     const vh = page.viewportSize()!.height;
     const onScreen = async (name: string) => {
       const b = (await page.getByRole("button", { name }).boundingBox())!;

@@ -1181,3 +1181,20 @@ hem (bound in the trim fabric when edge trim is on). Flats draw the slit inset f
 stitching and a bar tack, front and back. A test guards that "split" never builds the same GLB or flat as "straight"
 (the option was briefly a dead control). Bindings run their warp ALONG the edge so striped atlas/adras trims read as a
 clean band.
+
+**D-uiws-15 · Studio Design mode, option tiles and Compare everywhere (FDS, D-023)** (atelier-uiws, 14 Dec ~03:00)
+Decision: (a) While the Design tab is open on desktop, the garment flat takes the main stage (Front · Back · 3D,
+default Front, last choice remembered); shape options sit on the left and look on the right; one DesignSessionProvider
+feeds the desktop stage and the phone Design sheet. (b) Option tiles: one crop per row. Rows of parts that come in
+mirrored pairs (cuffs, sleeve stripes, hip pockets) crop to the viewer's left piece. Pocket rows crop to the pocket
+(pieces every option shares are context). The hem row crops to the left lower corner and draws each option's own
+construction lines, because a side vent exists only as lines. Options a spec can't take stay visible, disabled, with the
+reason; a sleeveless spec keeps Cuffs and the sleeve stripe. (c) Compare: a visible "Compare…" (desktop timeline) and
+"Compare versions" (phone Versions sheet) start picking. While picking, a plain click or tap selects instead of opening,
+and the hint stays until the comparison starts. The comparison clears the picks, so a click opens a version again. The
+phone shows the desktop's comparison panel in the sheet under the split stage. ⌘/Shift-click still picks.
+Why: founder brief §21 step 14 on phones; product's rehearsal (Compare hidden behind Shift-click); identity's tile
+reviews (whole-garment crops hid the part that changes); QA's sleeveless finding.
+Rejected: starting the comparison on the second pick (it would break the explicit Compare that e2e and power users
+use); hiding options a spec can't take (it reads as a bug); drawing all construction lines in every tile (heavy collar
+topstitching at tile size).

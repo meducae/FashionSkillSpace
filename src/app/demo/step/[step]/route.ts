@@ -11,7 +11,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { DEMO_PATH_COOKIE, DEMO_STEPS, FLAGSHIP, isDemoStep, type DemoStepSlug } from "@/features/presentation/flagship";
+import { DEMO_PATH_COOKIE, DEMO_STEP_COOKIE, DEMO_STEPS, FLAGSHIP, isDemoStep, type DemoStepSlug } from "@/features/presentation/flagship";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { clientAddress } from "@/server/auth/rate-limit";
 import { setSessionCookie } from "@/server/auth/viewer";
@@ -85,5 +85,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ step: st
     httpOnly: false,
     maxAge: onPath ? 4 * 60 * 60 : 0,
   });
+  // The step last taken, so the rail knows "studio" from "result" (same page) and that a piece created in the
+  // create step is still that step. A plain slug, no identity.
+  jar.set(DEMO_STEP_COOKIE, onPath ? step : "", { path: "/", sameSite: "lax", httpOnly: false, maxAge: onPath ? 4 * 60 * 60 : 0 });
   redirect(target(ctx, step));
 }
