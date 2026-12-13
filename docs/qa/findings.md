@@ -44,16 +44,17 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-027 | S2 | atelier-uipub (+ platform) | verified | Studio "Needs your attention" never updates live: a new sign-off request appears only after a reload (demo scene 2) |
 | QA-028 | S2 | atelier-uiws (+ lead: i18n `now`) | verified | Hydration mismatch on the project page: relative times computed with `new Date()` during render |
 | QA-029 | S3 | atelier-uiws (+ codex-assets) | verified | New piece dialog renders `<img src="">` for library garments without a thumbnail |
-| QA-030 | S1 (release) | codex-engine (via lead) | open | Production build fails type-check: `src/app/internal/3d-lab/fixture/route.ts:27` TS2345 |
+| QA-030 | S1 (release) | codex-engine (via lead) | verified | Production build fails type-check: `src/app/internal/3d-lab/fixture/route.ts:27` TS2345 |
 | QA-031 | S3 | atelier-uipub | open | `shadow-sm` produces no CSS in the v2 theme (briefs index, Discover filter bar) |
 | QA-032 | S2 | atelier-ai | fixed | Composer send button ("Review V{n}") shows no visible keyboard focus |
-| QA-033 | S2 | codex-engine (via lead) | open | 3D stage v2 `src/three/stage.tsx:29,67`: React hooks errors (mutating a local after render, reading refs during render) |
+| QA-033 | S2 | codex-engine (via lead) | verified | 3D stage v2 `src/three/stage.tsx:29,67`: React hooks errors (mutating a local after render, reading refs during render) |
 | QA-034 | S2 | atelier-uiws | verified | Version timeline card: name "V1 by …" while the visible text is "No preview yet" (WCAG 2.5.3) |
-| QA-035 | S1 (demo) | codex-engine (via lead) | open | Engine reports `webgl_unavailable` where WebGL2 works: no 3D in any automated browser; the landing band silently disappears |
-| QA-036 | S1 (release) | atelier-uiws + lead | open | The atelier's 3D viewport is the dev stub by default (flat colour rectangles, "Dev viewport stub · engine pending"); the engine loads only with `?engine` |
+| QA-035 | S1 (demo) | codex-engine (via lead) | verified | Engine reports `webgl_unavailable` where WebGL2 works: no 3D in any automated browser; the landing band silently disappears |
+| QA-036 | S1 (release) | atelier-uiws + lead | verified | The atelier's 3D viewport is the dev stub by default (flat colour rectangles, "Dev viewport stub · engine pending"); the engine loads only with `?engine` |
 | QA-037 | S2 | atelier-uiws | verified | Review page header at 390: breadcrumb collapses to "C… / L… / L…" and "Open in the atelier →" wraps onto 4 lines under the site header |
 | QA-038 | S3 | atelier-uipub | verified | Phone: Discover tabs and Briefs role filters are clipped at the edge ("H…", "Stylis…") with no cue that the row scrolls |
 | QA-039 | S3 | atelier-components | verified | `src/ui/kbd.tsx:55` uses an arbitrary radius `rounded-[0.45em]`, the only raw radius in src (new scan rule ui/raw-radius) |
+| QA-040 | S2 (was S1; demo path mitigated) | codex-engine (via lead) | open | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
 
 ---
 
@@ -585,3 +586,47 @@ ai 5 (cd-composer, cd-feedback). Arbitrary radii: 1 (QA-039, `ui/kbd.tsx`).
 and 0 warnings across `src`. QA-039 is verified: `kbd.tsx` uses `rounded-mark`. Visible radii per public page (1440, :3006):
 landing 2, Discover 2, Briefs 1, brief detail 2, sign-in 2, sign-up 2, Folio 2, all from none/control/field/pill. Public
 regression run after uipub's pass (a11y, smoke, i18n, links): 40/40 passed.
+
+**Engine verification (13 Dec, after codex-engine's fixes, relayed by the lead):**
+- QA-030 **verified**: `npx tsc --noEmit` reports 0 errors (production build gate still running, see below).
+- QA-033 **verified**: `npx eslint src/three` is clean.
+- QA-035 **verified**: on this Mac's GPU (headless Chrome, `ANGLE Metal Renderer: Apple M3 Pro`) `/internal/3d-lab` renders a
+  shaded garment with no console errors, and the landing's "Change the cloth." band opens (canvas, no status, height > 200 px)
+  with a clean console. Shots: `.sessions/shots/qa/engine-3dlab.png`, `engine-band.png`. Probe: `.sessions/qa/engine-probe.mjs`.
+- QA-036 remains open until uiws makes `AtelierViewport` the default.
+
+### QA-040 · S1 for the demo · codex-engine (via lead) · open — the dress form cuts through the garment
+- **Repro:** landing, scroll to "Change the cloth." (`v-ux-shirt-3`, `shirt-classic`, `presentation.mannequin: true`) with a
+  GPU. The cream dress form (seam lines, wooden knob) is drawn through the shirt: the whole front of the torso shows the form,
+  and only the sleeves and a strip of plaid on one side are visible. Shot: `.sessions/shots/qa/engine-band-crop.png`.
+- **Cause (by reading):** `src/three/look.ts:54-56` adds `catalog.mannequins[0]` at its native transform. Nothing fits the
+  form to the garment's bounds or to a shared body, so any garment not authored on that exact form intersects it.
+- **Effect:** the landing's signature 3D moment shows a broken garment. The atelier has the same "Dress form" toggle (on in
+  the seed states), so it will show the same intersection once the engine is the default (QA-036).
+- **Fix options:** fit the form inside the garment (scale it to the garment's inner bounds with a margin, align the neck
+  points); or author library garments on the dress form's body and validate that in the assets pipeline. Immediate
+  mitigation: the landing preview sets `presentation.mannequin = false` until the fit lands.
+
+**QA-040 update (13 Dec):** platform reseeded shared with `presentation.mannequin: false` in all 131 seeded versions. On the
+GPU the landing band now shows the overshirt alone, correctly shaded (slate-blue check, saffron buttons), with a clean
+console. Shot: `.sessions/shots/qa/engine-band-crop2.png`. The demo path is clear, so this is downgraded to S2. It stays open: the
+engine still places the form at its native transform (`src/three/look.ts:54-56`), so turning on the atelier's visible
+"Dress form" toggle would reproduce the clipping. Either fit the form or hide the toggle until it fits ("every visible
+control works").
+
+**13 Dec, engine and build:** QA-030 (production `next build` succeeds; gate 1 ran 135 tests on it), QA-033, QA-035 and
+QA-036 are **verified**. uiws made `AtelierViewport` the unconditional default, deleted the `?engine` switch and
+`DevViewportStub`, and hid the "Dress form" switch (the viewport never draws the form, display-only). `LANDED_FLAGS.engine`
+is now `true`. Playwright's desktop and mobile projects launch Chrome with the Metal GPU on macOS, because headless
+Chrome falls back to software WebGL, which the engine refuses.
+
+**Production gate 1 (QA_SERVER=prod, built before the engine swap):** 124 passed, 5 failed, 2 skipped. Four failures were
+the internal dev boards returning 404 in production, which is correct, so the specs now skip them in production and
+`smoke.spec.ts` asserts the 404. One was order-dependent: the rehearsal expected the model's fit note to be credited by its
+own approval, but an earlier spec had already approved the same piece, and the note is credited once (D-014). The spec
+now accepts an earlier credit by the art director. Gate 2 (with the real engine) is running.
+
+**Production gate 2 (13 Dec, real engine, Metal GPU):** `QA_SERVER=prod npx playwright test` gave **132 passed, 0 failed, 0 flaky,
+5 skipped**: the first fully green release gate. A targeted production run confirmed renderer "ANGLE Metal Renderer: Apple M3 Pro",
+0 idle draw calls, and rehearsal step 7a on a production build: poll 9,520 ms (≤ 10 s cycle) and window focus 89 ms (QA-027
+closed on production).

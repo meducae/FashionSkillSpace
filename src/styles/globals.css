@@ -116,6 +116,9 @@
   --radius-media: 16px;
   --radius-mark: 6px; /* elements under 28 px: keycaps, mini thumbnails (larger radii collapse them into circles) */
   --shadow-float: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px -8px rgb(0 0 0 / 0.22);
+  /* small raised knobs and thumbs (switch, slider, segmented indicator). Dark-surface value here; the Mist value is
+     re-declared per surface in tokens.css (light-dark() inside a custom property resolves where it is declared). */
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
@@ -165,9 +168,6 @@
   --radius-pill: 9999px;
 
   --shadow-overlay: 0 1px 0 rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.28);
-  /* small raised knobs and thumbs (switch, slider, segmented indicator); light-dark() follows each surface's color-scheme */
-  --shadow-raise: 0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5)),
-    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
 
   --ease-atelier-out: var(--a-ease-out);
   --ease-atelier-in-out: var(--a-ease-in-out);

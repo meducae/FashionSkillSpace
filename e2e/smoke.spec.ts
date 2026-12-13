@@ -52,3 +52,11 @@ test.describe("missing detail pages are real 404s", () => {
     });
   }
 });
+
+test("internal dev boards are not served by a production build", async ({ request }) => {
+  test.skip(process.env.QA_SERVER !== "prod", "production build only (dev serves them on purpose)");
+  for (const path of ["/internal/design", "/internal/ai", "/internal/3d-lab", "/internal/library"]) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(404);
+  }
+});

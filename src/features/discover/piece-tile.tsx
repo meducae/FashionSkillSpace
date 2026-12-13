@@ -257,7 +257,7 @@ function PieceViewer({ piece }: { piece: PublicPieceDTO }) {
                           {" "}
                           · {roles.name(piece.approval.reviewerRole)}
                         </span>
-                        <span className="block font-mono text-ui-sm text-ink-3">
+                        <span className="block text-ui-sm text-ink-3">
                           {format.dateTime(new Date(piece.approval.decidedAt), {
                             dateStyle: "medium",
                           })}

@@ -3,6 +3,8 @@
  * plus keyboard reachability with a visible focus indicator. Routes are gated by docs: e2e/support/features.ts.
  */
 import { test, expect } from "./support/test";
+
+const IS_PROD = process.env.QA_SERVER === "prod";
 import { expectAccessible, tabThrough } from "./support/a11y";
 import { needs, type Feature } from "./support/features";
 
@@ -31,6 +33,7 @@ for (const route of PUBLIC_ROUTES) {
   test.describe(`a11y · ${route.name} (${route.path})`, () => {
     test.beforeEach(({ pageErrors }) => {
       if (route.feature) needs(route.feature);
+      test.skip(IS_PROD && route.path.startsWith("/internal/"), "internal boards are dev-only: 404 in production (checked in smoke)");
       if (route.status === 404) pageErrors.allow(/status of 404/);
     });
 

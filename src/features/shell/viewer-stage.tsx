@@ -5,7 +5,7 @@
  */
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { ViewportError } from "@/contracts/viewport";
 import { cx } from "./editorial";
@@ -60,13 +60,19 @@ export function ViewerStage({
   onError?: (error: ViewportError) => void;
 }) {
   const [error, setError] = useState<ViewportError | null>(null);
+  // Public viewing shows the garment itself: the engine places the dress form at its native size, so it covers the
+  // front of fitted pieces (QA-040). Display only — the piece's design state is never changed.
+  const display = useMemo(
+    () => (state.presentation.mannequin ? { ...state, presentation: { ...state.presentation, mannequin: false } } : state),
+    [state],
+  );
   return (
     <div className={cx("relative h-full w-full overflow-hidden", className)}>
       {error ? (
         (fallback ?? <StageMessage kind={error.code === "webgl_unavailable" ? "unavailable" : "error"} />)
       ) : (
         <AtelierViewer
-          state={state}
+          state={display}
           resolveBlobUrl={blobUrl}
           initialView={initialView}
           interactive={interactive}

@@ -68,6 +68,10 @@ export function ReviewCompare({ proposed, base, manifest }: { proposed: VersionD
           resolveBlobUrl={resolveBlobUrl}
           mode="navigate"
           compare={base ? { before: base.state, mode, split, showing } : null}
+          // Same signal as the studio, for screenshot/e2e tooling (render service `wait=ready`, QA idle-render probe).
+          onReady={() => {
+            (window as Window & { __ATELIER_READY__?: boolean }).__ATELIER_READY__ = true;
+          }}
           className="h-full w-full"
         />
         {base && mode === "split" && (

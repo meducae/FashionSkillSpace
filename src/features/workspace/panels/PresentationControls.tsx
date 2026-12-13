@@ -8,6 +8,7 @@ import { ENVIRONMENT_PRESETS, type EnvironmentPreset } from "@/contracts/design-
 import { Button, ColorSwatchButton, Disclosure, Slider, Switch, ToggleButton, ToggleButtonGroup } from "@/ui";
 import { cx } from "@/ui/cx";
 import { canEditScope } from "../controller";
+import { DRESS_FORM_AVAILABLE } from "../viewport/display";
 import { setPresentation } from "../state/edits";
 import { useStore } from "../state/store";
 import { useWorkspace } from "../WorkspaceContext";
@@ -81,9 +82,11 @@ export function PresentationControls({ compact = false }: { compact?: boolean })
           onChange={(hex: string) => set({ background: hex }, "presentation:background")}
         />
       </div>
-      <Switch isSelected={p.mannequin} isDisabled={!editable} onChange={(on: boolean) => set({ mannequin: on })}>
-        {t("inspector.dressForm")}
-      </Switch>
+      {DRESS_FORM_AVAILABLE && (
+        <Switch isSelected={p.mannequin} isDisabled={!editable} onChange={(on: boolean) => set({ mannequin: on })}>
+          {t("inspector.dressForm")}
+        </Switch>
+      )}
       {!compact && (
         <Disclosure title={t("inspector.camera")}>
           <div className="flex flex-col gap-2 pt-1">

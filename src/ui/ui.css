@@ -217,8 +217,7 @@
   --ui-knob: light-dark(var(--a-surface), var(--a-ink));
   /* soft elevation: identity's --shadow-float for floating UI; a small raise for thumbs and knobs */
   --ui-shadow-float: var(--shadow-float);
-  --ui-shadow-raise: 0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5)),
-    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35));
+  --ui-shadow-raise: var(--shadow-raise);
   /* skeleton */
   --ui-skeleton: color-mix(in srgb, var(--a-ink) 7%, transparent);
   --ui-skeleton-hi: color-mix(in srgb, var(--a-ink) 3%, transparent);

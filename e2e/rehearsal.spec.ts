@@ -164,8 +164,19 @@ test("steps 5–9a · a colour change is saved, signed off at 4/5 and recorded a
   expect(forDesigner, "the designer's evidence").toContain("colour_direction");
   test.info().annotations.push({ type: "designer skills", description: [...new Set(forDesigner)].join(", ") });
 
+  // The model's resolved fit note is credited once (D-014): by this approval, or by an earlier approval on the same piece
+  // when other specs in the run signed it off first. Never twice.
   const forModel = evidence.filter((e) => e.user.id === DEMO.model).flatMap((e) => e.skills);
-  expect(forModel, "the model's resolved fit note gives fit assessment (D-014)").toContain("fit_assessment");
+  if (!forModel.includes("fit_assessment")) {
+    const model = await apiAs(DEMO.model.replace(/^u-/, ""));
+    const folio = await json<{ evidence: EvidenceDTO[] }>(await model.get(`/api/users/${DEMO.model.replace(/^u-/, "")}/folio`));
+    await model.dispose();
+    const earlier = folio.evidence.filter(
+      (e) => e.kind === "approved_version" && e.project?.id === DEMO.project && e.skills.includes("fit_assessment") && e.verifier?.id === DEMO.artDirector,
+    );
+    test.info().annotations.push({ type: "model evidence", description: `credited earlier in this run: ${earlier.length} item(s)` });
+    expect(earlier.length, "the model's resolved fit note gives fit assessment (D-014)").toBeGreaterThanOrEqual(1);
+  }
   test.info().annotations.push({
     type: "evidence recorded",
     description: evidence.map((e) => `${e.user.handle}:${e.kind}[${e.skills.join("+")}] by ${e.verifier?.handle ?? "—"}`).join(" | "),

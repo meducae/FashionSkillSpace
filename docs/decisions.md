@@ -669,3 +669,14 @@ codex-assets to swap the labels, ids unchanged). (3) The library dress form does
 z = +22.4 cm, garment fronts at ≤ +15.7 cm) and shows through the cloth, so seeded looks are presented without it until
 the engine fits the form. *Rejected:* hiding the hem button (a hidden part in the parts list reads as a defect); leaving
 the form on (it hides the work).
+
+**D-uipub-9 · Public 3D on; display-only fixes; the garment band previews the cloth itself** (atelier-uipub, 13 Dec)
+- `VIEWER_READY = true` after codex-engine's fix (verified in GPU Chrome: Folio, Discover modal, landing band).
+- Every public viewer passes a display-only state with `presentation.mannequin = false` (QA-040: the dress form is not
+  yet fitted and covered garments) — set once in `ViewerStage`, never written back.
+- "Change the cloth.": a pick dresses the garment's main-fabric group — the largest set of visible parts sharing one
+  fabric and colour (body, front panel, placket); trims and hidden parts keep their look (`fabric-group.ts`, tested).
+  A picked fabric replaces the group's colour/finish overrides so it reads as itself; a picked colour tints on top.
+  Local only, never saved.
+  The band logs one console.warn with the engine's error code if it withdraws.
+- Hero headline gets explicit `word-spacing: 0.2em`: tight display tracking had collapsed "MAKE IT." to "MAKEIT.".

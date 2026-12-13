@@ -3,6 +3,7 @@ import type { DesignState } from "@/contracts/design-state";
 import type { ViewportError } from "@/contracts/viewport";
 import { Asset, Part, readAsset, TextureFailure } from "./asset";
 import { loadCatalog } from "./catalog";
+import { fitMannequin, supportsTorsoForm, type FormFit } from "./mannequin";
 import { clampUnit, ease } from "./math";
 import { ContactShadow, cuttingTable, Environments, LightRig } from "./studio";
 
@@ -25,6 +26,8 @@ export class Look {
   private dimensions = new Vector3();
   private flat = 0;
   private patternInput = 0;
+  private fitted?: {base: Asset; form: Asset; fit: FormFit | null};
+  get hasFittedMannequin() { return !!this.fitted?.fit; }
   ready = false;
   exposure = 1;
   state?: DesignState;
@@ -34,6 +37,10 @@ export class Look {
     this.scene.background = new Color();
   }
   private remove(key: string, slot: Slot) {
+    if (key === "base" || key === "form") {
+      this.fitted?.form.root.removeFromParent();
+      this.fitted = undefined;
+    }
     this.slots.delete(key); slot.controller.abort(); slot.asset?.dispose();
   }
   async update(state: DesignState, resolve: (hash: string) => string, instant: boolean,
@@ -51,13 +58,14 @@ export class Look {
     }
     const wanted = new Map([["base", resolve(state.base.blobHash)]]);
     for (const a of state.accessories) if (a.visible) wanted.set("acc/" + a.id, resolve(a.blobHash));
-    if (p.mannequin) {
-      const mannequin = (await loadCatalog().catch(() => null))?.mannequins[0];
-      if (mannequin) wanted.set("form", mannequin.file);
-    }
+    const catalog = await loadCatalog().catch(() => null);
+    const garment = catalog?.garments.find(a => a.id === state.base.assetId);
+    const category = garment?.category;
+    const mannequin = catalog?.mannequins[0];
+    if (mannequin && (!category || supportsTorsoForm(category))) wanted.set("form", mannequin.file);
     if (!active()) return;
     for (const [key, slot] of this.slots) if (wanted.get(key) !== slot.url) this.remove(key, slot);
-    const assets = await Promise.all([...wanted].map(async ([key, url]) => {
+    const loaded = await Promise.all([...wanted].map(async ([key, url]) => {
       let slot = this.slots.get(key);
       if (!slot) {
         const controller = new AbortController();
@@ -68,14 +76,28 @@ export class Look {
         slot = entry; this.slots.set(key, entry);
         entry.promise = entry.promise.then(asset => {
           if (controller.signal.aborted) { asset.dispose(); throw new DOMException("Aborted", "AbortError"); }
-          entry.asset = asset; this.content.add(asset.root); this.shadowDirty = true;
+          entry.asset = asset; if (key !== "form") this.content.add(asset.root); this.shadowDirty = true;
           return asset;
         }).catch(e => { if (this.slots.get(key) === entry) this.remove(key, entry); throw e; });
       }
-      return [key, await slot.promise] as const;
+      try { return [key, await slot.promise] as const; }
+      catch (error) { if (key === "form") return null; throw error; }
     }));
     if (!active()) return;
+    const assets = loaded.filter(entry => entry !== null);
     this.hits.clear(); const base = this.base!;
+    const form = this.slots.get("form")?.asset;
+    if (!form) this.fitted = undefined;
+    else {
+      if (this.fitted?.base !== base || this.fitted.form !== form) {
+        this.fitted = {base,form,fit:fitMannequin(base,form,category)};
+      }
+      const fit = this.fitted.fit;
+      if (fit && p.mannequin) {
+        form.root.scale.setScalar(fit.scale); form.root.position.copy(fit.position);
+        this.content.add(form.root); form.root.updateMatrixWorld(true);
+      } else form.root.removeFromParent();
+    }
     this.bounds.copy(base.bounds); this.bounds.getCenter(this.centre); this.bounds.getSize(this.dimensions);
     await Promise.all(assets.map(async ([key, asset]) => {
       const accId = key.startsWith("acc/") ? key.slice(4) : null;
@@ -91,7 +113,7 @@ export class Look {
     }));
     await this.environmentJob;
     if (!active()) return;
-    const shadowKey = JSON.stringify([state.base.blobHash, assets.map(([k, a]) => [k, a.parts.map(p => p.mesh.visible)]),
+    const shadowKey = JSON.stringify([state.base.blobHash, p.mannequin, assets.map(([k, a]) => [k, a.parts.map(p => p.mesh.visible)]),
       state.accessories.map(a => [a.id, a.transform])]);
     this.shadowDirty ||= shadowKey !== this.shadowKey; this.shadowKey = shadowKey;
     this.ready = true; this.pattern(this.patternInput); this.invalidate();

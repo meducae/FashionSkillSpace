@@ -85,6 +85,7 @@ export class Engine implements ViewportApi {
     this.io=new IntersectionObserver(entries => { this.visible=entries[0].isIntersecting; host.frame(); });
     this.io.observe(canvas);
   }
+  get hasFittedMannequin() { return this.after.hasFittedMannequin; }
   get hasPatternLayout() { return this.after.base?.hasUVs ?? false; }
   get settled() { return this.after.ready && (!this.before || this.before.ready) && this.transitions === 0; }
   get display() { return this.props.compare?.mode==="toggle" && this.props.compare.showing==="before" && this.before ? this.before : this.after; }

@@ -8,6 +8,7 @@ import {
   ACCESSORY,
   ACCESSORY_PLACEMENT,
   GARMENT,
+  GARMENT_FRAME,
   LINKED_PARTS,
   PART,
   type AccessorySlot,
@@ -36,6 +37,8 @@ export interface GarmentBuilder<G extends GarmentSlot> {
   start(edit?: StateEdit<G>): SeedDesignState;
   /** A new state = previous state + edit. Never mutates `prev`. */
   next(prev: SeedDesignState, edit: StateEdit<G>): SeedDesignState;
+  /** A camera pose that frames this garment from the given side. */
+  camera(view: CameraView): CameraPose;
 }
 
 function apply<G extends GarmentSlot>(slot: G, prev: SeedDesignState, edit: StateEdit<G>): SeedDesignState {
@@ -94,15 +97,35 @@ export function garment<G extends GarmentSlot>(slot: G): GarmentBuilder<G> {
     },
     start: (edit) => (edit ? apply(slot, initial, edit) : structuredClone(initial)),
     next: (prev, edit) => apply(slot, prev, edit),
+    camera: (view) => cameraFor(slot, view),
   };
 }
 
-/** Camera poses used by photographers in seeded presentations (garment space, metres). */
-export const CAMERA = {
-  threeQuarterLeft: { position: [-1.7, 1.35, 2.3], target: [0, 1.05, 0], fov: 32 },
-  threeQuarterRight: { position: [1.7, 1.35, 2.3], target: [0, 1.05, 0], fov: 32 },
-  front: { position: [0, 1.2, 3.1], target: [0, 1.0, 0], fov: 30 },
-} as const satisfies Record<string, CameraPose>;
+export type CameraView = "threeQuarterLeft" | "threeQuarterRight" | "front";
+const VIEW_DIRECTION: Record<CameraView, [number, number, number]> = {
+  threeQuarterLeft: [-0.59, 0.1, 0.8],
+  threeQuarterRight: [0.59, 0.1, 0.8],
+  front: [0, 0.08, 1],
+};
+
+/**
+ * A photographer's camera pose that frames the whole garment (garment space, metres): fov 32°, 35 % margin, aimed a
+ * little below the centre so the viewport toolbar never covers the hem.
+ */
+export function cameraFor(slot: GarmentSlot, view: CameraView): CameraPose {
+  const { centreY, height } = GARMENT_FRAME[slot];
+  const fov = 32;
+  const distance = (height * 1.35) / 2 / Math.tan(((fov / 2) * Math.PI) / 180);
+  const [dx, dy, dz] = VIEW_DIRECTION[view];
+  const len = Math.hypot(dx, dy, dz);
+  const targetY = centreY - 0.05 * height;
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  return {
+    position: [r((dx / len) * distance), r(targetY + (dy / len) * distance), r((dz / len) * distance)],
+    target: [0, r(targetY), 0],
+    fov,
+  };
+}
 
 /** The palettes the content uses, named the way the teams talk about them. */
 export const COLOUR = {

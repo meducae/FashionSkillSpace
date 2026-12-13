@@ -214,6 +214,22 @@ soft UI: Phosphor's round caps and joins already read soft, which a hard-cornere
   soft contact shadow. The atmosphere lives in the backdrop, not in the light colour.
 - **Acceptance check (unchanged):** a flat swatch of #7A2E2A at roughness 0.62 must sample within ΔE00 ≈ 5 on the
   lit face.
+  - Measure it with `/internal/3d-lab?fixture=swatch&action=swatch&view=front[&env=…]`. The page logs
+    `ATELIER calibration {…}`, and the render service returns that line in `console`.
+  - **The default work light (`atelier`) and `studio` must pass.** Captures and previews use the `atelier` rig too
+    (output.ts `studioLight()`), so a failing default light also miscolours every version thumbnail.
+  - `daylight` and `evening` are *look* presets. They may shift colour (evening is warm on purpose), but they must
+    stay within ΔE00 10 and must never clip the garment.
+  - First GPU measurement (13 Dec, render service on ANGLE Metal):
+
+    | Preset | Rendered rgb | ΔE00 | Result |
+    |---|---|---|---|
+    | atelier | 152 61 56 | 7.06 | fail: diffuse gain 1.6 |
+    | studio | 120 32 26 | 3.93 | pass |
+    | daylight | 167 84 85 | 13.9 | fail: over-exposed, cool cast |
+    | evening | 94 23 3 | 9.40 | within the look budget |
+  - Fix sent to the engine owner: scale the `atelier` rig (key, fill, env) by about 0.675, keeping the ratios. A
+    tone-mapping model fitted to the measurement predicts ΔE00 about 1.5.
 - **Selection:** a 2 px screen-space outline in glacier #8AB4FF.
 - **Pins:** the author's presence colour, a mono number, and a 1 px bg ring; the label sits on a glass chip.
 - **Paper/editorial contexts** (Folio, discovery on mist): `<AtelierViewer background="#D3D9E0" />`, display-only.

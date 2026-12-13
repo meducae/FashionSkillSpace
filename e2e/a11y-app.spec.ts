@@ -84,6 +84,7 @@ for (const route of ROUTES) {
       }
       const url = await route.url(page);
       test.skip(!url, `nothing in the seed to open for ${route.name}`);
+      test.skip(process.env.QA_SERVER === "prod" && url!.startsWith("/internal/"), "internal boards are dev-only: 404 in production (checked in smoke)");
       const res = await page.goto(url!);
       expect(res?.status(), `${route.name} ${url}`).toBe(200);
       await page.waitForLoadState("networkidle");

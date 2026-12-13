@@ -22,6 +22,10 @@ const baseURL = externalBaseUrl ?? `http://127.0.0.1:${QA_PORT}`;
 const runId = (process.env.QA_RUN_ID ??= new Date().toISOString().replace(/[:.]/g, "-"));
 const qaDataDir = (process.env.QA_DATA_DIR ??= `.data/qa/run-${runId}`);
 
+// Headless Chrome on macOS falls back to software WebGL unless told to use the GPU: the 3D engine refuses that
+// (QA-035), so engine tests run on the real Metal GPU here (verified: "ANGLE Metal Renderer: Apple M3 Pro").
+const GPU = process.platform === "darwin" ? { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] } : {};
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
@@ -54,7 +58,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: "chrome",
+        viewport: { width: 1440, height: 900 },
+        launchOptions: GPU,
+      },
       grepInvert: /@mobile/,
     },
     {
@@ -67,6 +76,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
         userAgent: devices["Pixel 7"].userAgent,
+        launchOptions: GPU,
       },
       grep: /@mobile/,
     },

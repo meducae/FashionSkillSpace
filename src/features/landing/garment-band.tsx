@@ -14,6 +14,7 @@ import { fetchVersionDetail } from "@/features/shell/api-client";
 import { cx, Frame } from "@/features/shell/editorial";
 import { ViewerStage } from "@/features/shell/viewer-stage";
 import { buttonStyles } from "@/ui/button-styles";
+import { mainFabricGroup, previewWithFabric } from "./fabric-group";
 
 export interface BandFabric {
   id: string;
@@ -111,22 +112,9 @@ export function GarmentBand({
   }, [supported, versionId]);
 
   // The main part: the first one the designer styled (e.g. "p0-shell"); the preview changes that part only.
-  const partId = state ? (Object.keys(state.parts)[0] ?? null) : null;
-  const preview = useMemo(() => {
-    if (!state || !partId) return state;
-    const part = state.parts[partId] ?? {};
-    return {
-      ...state,
-      parts: {
-        ...state.parts,
-        [partId]: {
-          ...part,
-          ...(fabric ? { material: fabric } : {}),
-          ...(colour ? { color: colour } : {}),
-        },
-      },
-    };
-  }, [state, partId, fabric, colour]);
+  // The garment's main fabric (body, front panel… in one cloth): a pick dresses the whole group, trims stay.
+  const group = useMemo(() => (state ? mainFabricGroup(state.parts) : []), [state]);
+  const preview = useMemo(() => (state ? previewWithFabric(state, group, fabric, colour) : null), [state, group, fabric, colour]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -144,7 +132,7 @@ export function GarmentBand({
     return () => observer.disconnect();
   }, [preview, ready]);
 
-  if (!supported || failed || !preview || !partId) return null;
+  if (!supported || failed || !preview || group.length === 0) return null;
 
   return (
     <section

@@ -408,7 +408,7 @@
         "parts": [
           {
             "id": "p0-body",
-            "name": "body",
+            "name": "trim",
             "materialIndex": 0,
             "meshNames": [
               "Object_0"
@@ -434,7 +434,7 @@
           },
           {
             "id": "p1-trim",
-            "name": "trim",
+            "name": "body",
             "materialIndex": 1,
             "meshNames": [
               "Object_2"
@@ -1251,7 +1251,7 @@
       },
       "tileSizeCm": 27.008,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#97938d",
         "roughness": 0.88,
         "metalness": 0,
         "sheen": 0.38,
@@ -1290,7 +1290,7 @@
       },
       "tileSizeCm": 31.478,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#938879",
         "roughness": 0.95,
         "metalness": 0,
         "sheen": 0.52,
@@ -1329,7 +1329,7 @@
       },
       "tileSizeCm": 27.399,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#ff7f06",
         "roughness": 0.94,
         "metalness": 0,
         "sheen": 0.56,
@@ -1368,7 +1368,7 @@
       },
       "tileSizeCm": 26.32,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#ffd893",
         "roughness": 0.52,
         "metalness": 0,
         "sheen": 0.67,
@@ -1407,7 +1407,7 @@
       },
       "tileSizeCm": 26.119,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#a8fffb",
         "roughness": 0.85,
         "metalness": 0,
         "sheen": 0.28,
@@ -1446,7 +1446,7 @@
       },
       "tileSizeCm": 29.102,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#e4ff7c",
         "roughness": 0.85,
         "metalness": 0,
         "sheen": 0.2,
@@ -1485,7 +1485,7 @@
       },
       "tileSizeCm": 27.071,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#b5d6ff",
         "roughness": 0.92,
         "metalness": 0,
         "sheen": 0.24,
@@ -1524,7 +1524,7 @@
       },
       "tileSizeCm": 27.143,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#486e95",
         "roughness": 0.92,
         "metalness": 0,
         "sheen": 0.18,
@@ -1563,7 +1563,7 @@
       },
       "tileSizeCm": 40,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#653914",
         "roughness": 0.78,
         "metalness": 0,
         "sheen": 0.08,
@@ -1602,7 +1602,7 @@
       },
       "tileSizeCm": 28.522,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#177786",
         "roughness": 0.93,
         "metalness": 0,
         "sheen": 0.53,
@@ -1641,7 +1641,7 @@
       },
       "tileSizeCm": 28.423,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#d93859",
         "roughness": 0.85,
         "metalness": 0,
         "sheen": 0.82,
@@ -1680,7 +1680,7 @@
       },
       "tileSizeCm": 26.36,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#f2d6c4",
         "roughness": 0.91,
         "metalness": 0,
         "sheen": 0.29,
@@ -1719,7 +1719,7 @@
       },
       "tileSizeCm": 26.456,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#ffd732",
         "roughness": 0.84,
         "metalness": 0,
         "sheen": 0.24,
@@ -1758,7 +1758,7 @@
       },
       "tileSizeCm": 25.295,
       "defaults": {
-        "color": "#ffffff",
+        "color": "#515056",
         "roughness": 0.79,
         "metalness": 0,
         "sheen": 0.49,

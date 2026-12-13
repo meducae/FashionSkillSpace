@@ -21,7 +21,7 @@ const LANDED_FLAGS = {
   realtime: true, // GET /api/projects/:id/events SSE (platform)
   projectPage: true, // /projects/[projectId] (uiws)
   workspace: true, // /projects/[projectId]/atelier/[designId] (uiws; viewport may still be the dev stub)
-  engine: false, // the real AtelierViewport (codex-engine) inside the workspace
+  engine: true, // the real AtelierViewport (codex-engine) is the workspace default since 13 Dec (QA-036)
   review: true, // /projects/[projectId]/reviews/[reviewId] (uiws)
   discover: true, // /discover (uipub)
   brief: true, // /briefs/[briefId] (uipub)

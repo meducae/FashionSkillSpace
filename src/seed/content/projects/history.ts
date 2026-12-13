@@ -9,7 +9,7 @@
 import { BRIEFS, SCHOOL_CRITERIA, STUDIO_CRITERIA } from "../briefs";
 import { FABRIC } from "../library-ids";
 import { P } from "../people";
-import { CAMERA, COLOUR, garment } from "../state";
+import { COLOUR, garment } from "../state";
 import type { SeedProject } from "../types";
 
 const dress = garment("dress");
@@ -29,7 +29,7 @@ const slDress2 = dress.next(slDress1, {
 });
 const slDress3 = dress.next(slDress2, { parts: { body: { sheen: 0.7, sheenColor: "#5a3f5c", roughness: 0.6 } } });
 const slDress4 = dress.next(slDress3, {
-  presentation: { environment: "evening", exposure: 0.85, background: COLOUR.eveningGround, camera: CAMERA.threeQuarterRight },
+  presentation: { environment: "evening", exposure: 0.85, background: COLOUR.eveningGround, camera: dress.camera("threeQuarterRight") },
 });
 
 const slTrousers1 = trousers.start();
@@ -731,7 +731,7 @@ const arShirt2 = shirt.next(arShirt1, {
 });
 const arShirt3 = shirt.next(arShirt2, { parts: { collar: { material: FABRIC.velvet, color: COLOUR.black } } });
 const arShirt4 = shirt.next(arShirt3, {
-  presentation: { environment: "evening", exposure: 0.9, background: COLOUR.black, camera: CAMERA.threeQuarterLeft },
+  presentation: { environment: "evening", exposure: 0.9, background: COLOUR.black, camera: shirt.camera("threeQuarterLeft") },
 });
 
 export const atlasRecut: SeedProject = {

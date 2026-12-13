@@ -90,6 +90,16 @@ export const LINKED_PARTS: { [G in GarmentSlot]?: Record<string, (keyof (typeof 
   shirt: { body: ["frontPanel", "buttonDetail"] },
 };
 
+/**
+ * Vertical extent of each garment (metres, garment space, from the catalog bounds) so seeded camera poses frame the
+ * garment itself: trousers sit far lower than a shirt, and no dress form sets the height any more.
+ */
+export const GARMENT_FRAME: Record<GarmentSlot, { centreY: number; height: number }> = {
+  dress: { centreY: 0.995, height: 1.11 },
+  shirt: { centreY: 1.19, height: 0.72 },
+  trousers: { centreY: 0.623, height: 1.135 },
+};
+
 /** Default placement of accessories next to a garment on the dress form (metres, garment space). */
 export const ACCESSORY_PLACEMENT: Record<AccessorySlot, { position: Vec3; rotation: Vec3; scale: number }> = {
   shoe: { position: [0.12, 0, 0.08], rotation: [0, -15, 0], scale: FIXTURE ? 0.25 : 1 },

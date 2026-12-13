@@ -142,12 +142,37 @@ test.describe("workspace", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  /** The real viewport shows a role=status ("Loading garment…") until the garment is on screen (src/three/stage.tsx). */
+  async function openWithEngine(page: import("@playwright/test").Page) {
+    // `?engine` selects AtelierViewport while the dev stub is still the default (QA-036); ignored once the engine is.
+    await page.goto(`${url}?engine`);
+    const viewport = page.getByRole("region", { name: ws.viewport.label });
+    await expect(viewport.locator("canvas")).toBeVisible({ timeout: 60_000 });
+    await expect(viewport.getByRole("status"), "the garment finished loading").toHaveCount(0, { timeout: 60_000 });
+    return viewport;
+  }
+
+  test("the atelier renders the garment with the real 3D engine", async ({ page, context }) => {
+    needs("engine");
+    await signInContext(context, designer.user.handle);
+    const viewport = await openWithEngine(page);
+    await expect(page.getByText("Dev viewport stub")).toHaveCount(0);
+    await expect(viewport.getByRole("alert"), "no viewport error").toHaveCount(0);
+    const gpu = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "none";
+    });
+    test.info().annotations.push({ type: "renderer", description: gpu });
+    const box = (await viewport.locator("canvas").boundingBox())!;
+    expect(box.width * box.height, "the canvas fills the viewport").toBeGreaterThan(200_000);
+  });
+
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {
     needs("engine");
     await installRenderProbe(page);
     await signInContext(context, designer.user.handle);
-    await page.goto(url);
-    await page.waitForFunction(() => (window as unknown as { __ATELIER_READY__?: boolean }).__ATELIER_READY__ === true, null, { timeout: 60_000 });
+    await openWithEngine(page);
     await page.waitForTimeout(1500); // let the first frames and any intro settle
     const idle = await sampleIdle(page, 3000);
     expect(idle.draws, `WebGL draw calls during 3 s of idle (rAF callbacks: ${idle.frames})`).toBe(0);

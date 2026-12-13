@@ -16,7 +16,7 @@
 import { BRIEFS } from "../briefs";
 import { FABRIC } from "../library-ids";
 import { P } from "../people";
-import { CAMERA, COLOUR, garment } from "../state";
+import { COLOUR, garment } from "../state";
 import type { SeedDesign, SeedNote, SeedProject, SeedReview } from "../types";
 
 const shirt = garment("shirt");
@@ -155,7 +155,7 @@ const trousersV3 = trousers.next(trousersV2, {
   parts: { button: { color: COLOUR.brickTerracotta } },
 });
 const trousersV4 = trousers.next(trousersV3, {
-  presentation: { environment: "studio", exposure: 1.1, camera: CAMERA.threeQuarterLeft },
+  presentation: { environment: "studio", exposure: 1.1, camera: trousers.camera("threeQuarterLeft") },
 });
 
 const trousersDesign: SeedDesign = {

@@ -117,6 +117,7 @@
 /* ---------- mist: the light, cool island ---------- */
 [data-surface="editorial"] {
   color-scheme: light;
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 0.5px rgb(0 0 0 / 0.06);
   --a-bg: #e7eaee;
   --a-surface: #f5f6f8;
   --a-surface-2: #d8dde3;
@@ -152,6 +153,7 @@
 /* An obsidian or carbon island nested inside mist must win over the mist block above. */
 [data-surface="editorial"] [data-surface="atelier"] {
   color-scheme: dark;
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.5), 0 0 0 0.5px rgb(0 0 0 / 0.35);
   --a-bg: #101215;
   --a-surface: #171a1e;
   --a-surface-2: #20242a;

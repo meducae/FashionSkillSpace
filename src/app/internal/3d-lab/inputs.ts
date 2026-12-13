@@ -10,7 +10,7 @@ const options = z.object({
   compare:z.enum(["split","before","after"]).optional(), preview:z.enum(["1"]).optional(), pins:z.enum(["1"]).optional(),
   selected:z.string().optional(), env:z.enum(["atelier","studio","daylight","evening"]).optional(),
   material:z.string().max(64).optional(), action:z.enum(["capture","export","swatch","bench","roundtrip","interaction","recovery"]).optional(),
-  clean:z.enum(["1"]).optional(),
+  mannequin:z.enum(["0","1"]).optional(), clean:z.enum(["1"]).optional(),
 });
 export type LabInput=Awaited<ReturnType<typeof labInput>>;
 export async function labInput(search:string) {
@@ -36,6 +36,7 @@ export async function labInput(search:string) {
       if(fixture==="MaterialsVariantsShoe") partId="p0-phong1sg";
     }
   }
+  if(q.mannequin!==undefined) state.presentation.mannequin=q.mannequin==="1";
   if(q.env) state.presentation.environment=q.env;
   if(q.material) state.parts[partId]={...state.parts[partId],material:q.material};
   return {q,state,partId,resolve:(hash:string)=>blobs.get(hash) ?? "/api/blobs/"+hash};

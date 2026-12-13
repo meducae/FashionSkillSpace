@@ -16,7 +16,7 @@ requirements) and §16 (final quality standard). Status: ☐ open · ☑ verifie
 | A6 | Contrast | `npx tsx scripts/qa-contrast.ts` shows no text token under 4.5:1 that is used for small text | ☐ | |
 | A7 | E2E green | `npx playwright test` on the QA server: 0 failures; no landed feature left skipped | ☐ | |
 | A8 | Accessibility | `e2e/a11y.spec.ts`: no serious or critical axe violations on every page, desktop and phone | ☐ | |
-| A9 | Production build | `NEXT_DIST_DIR=.next-qa-build npx next build` succeeds; the demo runs on `next start` | ☐ | |
+| A9 | Production build | `NEXT_DIST_DIR=.next-qa-build npx next build` succeeds; the demo runs on `next start` | ☑ | 13 Dec: `QA_SERVER=prod npx playwright test` builds (`.next-qa-prod`) and runs the whole suite on `next start`: **132 passed, 0 failed, 0 flaky, 5 skipped** (internal dev boards 404 in production by design, asserted in `smoke.spec.ts`; the AI-missing case runs only with `QA_AI=missing`). Build warnings (S3): dynamic fs tracing at `credits/page.tsx` and `ai/codex/runner.ts`. |
 
 ## B. Brief §13 — quality and functional requirements
 
@@ -61,7 +61,7 @@ requirements) and §16 (final quality standard). Status: ☐ open · ☑ verifie
 
 | # | Check | Target | Status | Evidence |
 |---|---|---|---|---|
-| D1 | Workspace idle rendering | 0 WebGL draw calls during 3 s idle after load (`e2e/workspace-perf.spec.ts`) | ☐ | |
+| D1 | Workspace idle rendering | 0 WebGL draw calls during 3 s idle after load (`e2e/workspace-perf.spec.ts`) | ☑ | 13 Dec, production build, real engine on the Metal GPU ("ANGLE Metal Renderer: Apple M3 Pro"): `workspace.spec.ts` "does not keep rendering when nothing changes": 0 draw calls in 3 s idle, and an orbit drag renders (the probe is live). |
 | D2 | Viewport responsive during AI runs | interaction still renders while an AI run is active | ☐ | |
 | D3 | Asset weight | each library GLB optimised (manifest `bytes`), textures ≤ 2048 px | ☐ | |
 | D4 | No console errors on the demo path | the e2e page-error guard is clean on every demo step | ☐ | |

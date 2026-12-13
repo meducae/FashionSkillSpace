@@ -95,7 +95,7 @@ export function Hero({
         <motion.h1
           id="hero-title"
           className="relative z-20 font-display text-(length:--hero-fs) font-extrabold text-ink uppercase [text-shadow:0_2px_28px_rgb(11_12_14/0.35)] lg:text-(length:--hero-fs-lg)"
-          style={{ ...fit(beats, !!subject), lineHeight: 0.84, letterSpacing: "-0.035em", fontStretch: "118%", y: typeY }}
+          style={{ ...fit(beats, !!subject), lineHeight: 0.84, letterSpacing: "-0.035em", wordSpacing: "0.2em", fontStretch: "118%", y: typeY }}
         >
           <span className={cx("block", subject && "whitespace-nowrap")}>{first}</span>
           {rest.length > 0 ? <span className={cx("block", subject ? "whitespace-nowrap" : "text-right")}>{rest.join(" ")}</span> : null}

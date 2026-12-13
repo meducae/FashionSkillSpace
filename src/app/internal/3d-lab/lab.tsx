@@ -71,7 +71,7 @@ function Harness({input,renderOnly}:{input:LabInput;renderOnly:boolean}) {
       const {measure}=await import("./measure"); window.__ATELIER_RESULT__=await measure(q.action,e);
     }
     await nextFrame();await nextFrame();
-    if(id===job.current){console.info("ATELIER result",JSON.stringify(window.__ATELIER_RESULT__ ?? {triangles:e.triangles}));window.__ATELIER_READY__=true;}
+    if(id===job.current){console.info("ATELIER result",JSON.stringify(window.__ATELIER_RESULT__ ?? {triangles:e.triangles,hasFittedMannequin:e.hasFittedMannequin}));window.__ATELIER_READY__=true;}
   };
   const actions=!renderOnly && !q.clean;
   return <main ref={studio} data-surface="atelier" style={{position:"fixed",inset:0,background:"var(--a-viewport)"}}>
