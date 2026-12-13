@@ -57,6 +57,8 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-040 | S2 (was S1) | codex-engine + uiws | verified | The dress form is placed at its native size and position, so it cuts through the garment: on the landing band the cream form covers the shirt's front |
 | QA-041 | S3 | lead (`next.config.ts`) | verified | No Content-Security-Policy header; a minimal policy costs nothing and hardens injection and framing |
 | QA-042 | S2 | atelier-uipub | verified | Display headings overflow on phones in ru/uz: /studio/talent and /studio/briefs/new scroll sideways (ru +88 px at 360) |
+| QA-043 | S3 | atelier-uiws | fixed (uiws) | The timeline card of the version on screen (the line's base) is marked only visually; to assistive tech it is an unpressed button that does nothing |
+| QA-044 | S2 | atelier-uipub | verified | House page: the giant h1 covers the header's "Demo" marker, so clicking it does nothing (pointer users can't open the explanation) |
 
 ---
 
@@ -681,3 +683,37 @@ flow, new piece and submission all pass under it on the production build (37/37)
 
 **QA-042 verified 13 Dec:** `e2e/locale-layout.spec.ts` (new, permanent) checks ru and uz at 360 and 390 over 14 public and
 signed-in pages: no page scrolls sideways and no English UI chrome is left (4/4).
+
+### QA-043 · S3 · atelier-uiws · open — the current version card doesn't say it is current
+- **Evidence:** click-through audit (`QA_AUDIT=1 e2e/clickthrough.spec.ts`, production build). On a fresh atelier load the
+  line's base version card (`V3 by Nilufar Ergasheva…` on the overshirt) produces no effect when clicked. That's correct:
+  `VersionTimeline.tsx:80` calls `backToWorking()` when nothing else is viewed. But the only "current" cue is the accent underline at
+  `:120`, which is `aria-hidden`, and the card reports `aria-pressed="false"`.
+- **Fix:** add `aria-current="true"` to the base card when nothing else is being viewed (or include "current" in its
+  accessible name). The audit treats `aria-current` as already selected.
+
+**B1 click-through audit (13 Dec, production build):** 12 demo-path pages × personas. 451 controls clicked, 42 already
+selected and listed, none destructive. 11 of 12 pages have 0 dead controls; the atelier's one is QA-043 (an a11y cue, not
+a dead control). Dedicated test: every older version card selects that version.
+
+**Update garment file (§16 C10) verified 13 Dec:** `e2e/garment-file.spec.ts` 3/3 on the production build: the
+unsaved-changes guard, a non-glTF file refused with nothing created, and a new file (midi dress over the shirt) as verified V6
+`origin: import` with "1 part kept · 1 new · 4 removed — New: Trim · Removed: Collar, Buttons, Front panel, Button detail".
+No notes needed re-pinning on that design, so the re-pin path is covered by uiws's manual check only.
+
+### QA-044 · S2 · atelier-uipub · verified — the house header's Demo marker is covered by the h1
+- **Repro:** `/houses/tola` at 1440, signed out. The header marker (`button[aria-label="Demo data"]`, box 110,121 35×18) sits under
+  the display h1 "TOLA": `document.elementFromPoint` at the marker's centre returns the h1. A mouse click does nothing and no
+  popover opens. Keyboard focus + Enter still works. The brief and Folio headers are fine.
+- **Spec:** `e2e/seed-labels.spec.ts` "house page: exactly one Demo marker in the header, and it explains itself" (fails
+  until fixed; the other 5 pass).
+- **Fix:** give the metadata line its own stacking (`relative z-10`) or remove the overlap (h1 line-height or negative
+  margin), so the marker is the hit target at its own position.
+
+**B2/B3 data audit (13 Dec, fresh seed, read-only):** all 34 verified evidence items (approved_version 20, brief_selection 10,
+mentor_verification 4) name a verifier other than the subject. 9 `review_given` items have no verifier because they record the
+reviewer's own completed review (a system fact, not a claim). 0 seeded AI runs, proposals, AI notes or AI-origin versions, so no
+fabricated AI output. Every seeded user, project, brief and brand has `is_seed`. UI: one "Demo" marker per record on /briefs and
+/houses; one in the header of brief, Folio and house pages; the popover explains it; a project a person creates has none.
+
+**QA-044 verified 13 Dec:** `e2e/seed-labels.spec.ts` 6/6. The house header's Demo marker is the hit target and opens its explanation.

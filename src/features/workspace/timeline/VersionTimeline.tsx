@@ -35,10 +35,12 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
   const t = useTranslations("workspace");
   const dates = useDates();
   const { store, actions, caps, boot, versions, lookups } = useWorkspace();
-  const { isBase, isViewing, picked, compareSide } = useStore(
+  const { isBase, isCurrent, isViewing, picked, compareSide } = useStore(
     store,
     (s) => ({
       isBase: s.base?.id === version.id,
+      // The working copy is built on this version and nothing else is open: it is what the stage shows (QA-043).
+      isCurrent: s.base?.id === version.id && !s.viewing,
       isViewing: s.viewing?.id === version.id,
       picked: s.picks.includes(version.id),
       compareSide: s.compare ? (s.compare.beforeId === version.id ? "before" : s.compare.afterId === version.id ? "after" : null) : null,
@@ -68,7 +70,9 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
       <div className="relative">
         <button
           type="button"
-          aria-pressed={isViewing}
+          // The current card is not a toggle (activating it changes nothing), so it says "current" instead of "not pressed".
+          aria-pressed={isCurrent ? undefined : isViewing}
+          aria-current={isCurrent ? "true" : undefined}
           aria-label={t("timeline.cardLabel", {
             number: version.number,
             name: version.author.name,

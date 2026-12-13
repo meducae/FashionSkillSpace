@@ -78,25 +78,56 @@ function fingerprint(dir: string): Fingerprint {
   return fp;
 }
 
-/** Rows present in one database and not the other, with who and when (tables that have an id). */
+const GENERATED = /\b[a-z]{3}_[0-9a-z]{16,}\b/g; // newId() shape, e.g. tsk_00mxlj…
+const WHO = ["author_id", "submitted_by_id", "invited_by_id", "created_by_id", "requested_by_id", "decided_by_id", "actor_id", "owner_id", "user_id"];
+
+/**
+ * Rows present in one database and not the other, with who and when. Tables with `is_seed` compare non-seed rows by id.
+ * Tables without it (tasks, submissions, shortlist entries, portfolio items…) can hold seeded rows with generated ids,
+ * so they are matched by a natural key: every column except id and timestamps, with generated-id references normalised.
+ */
 function extraRows(fromDir: string, againstDir: string): string[] {
   const a = new Database(dbPath(fromDir), { readonly: true, fileMustExist: true });
   const b = new Database(dbPath(againstDir), { readonly: true, fileMustExist: true });
   const out: string[] = [];
-  const WHO = ["author_id", "user_id", "created_by_id", "requested_by_id", "decided_by_id", "actor_id", "invited_by_id", "owner_id"];
+  const naturalKey = (row: Record<string, unknown>) =>
+    JSON.stringify(
+      Object.entries(row)
+        .filter(([k]) => !["id", "created_at", "updated_at"].includes(k))
+        .map(([k, v]) => [k, typeof v === "string" ? v.replace(GENERATED, "~") : v]),
+    );
   for (const table of TOTALS) {
     const cols = new Set((a.prepare(`pragma table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
     if (!cols.has("id")) continue;
-    const theirs = new Set((b.prepare(`select id from ${table}`).all() as { id: string }[]).map((r) => r.id));
     const who = WHO.find((c) => cols.has(c));
     const when = ["created_at", "updated_at"].find((c) => cols.has(c));
-    // seeded rows with generated ids (e.g. derived evidence) differ between any two seeds: compare only non-seed rows
-    const seedFilter = cols.has("is_seed") ? " where is_seed = 0" : "";
-    const rows = a.prepare(`select id${who ? `, ${who} as who` : ""}${when ? `, ${when} as at` : ""} from ${table}${seedFilter}`).all() as { id: string; who?: string; at?: string | number }[];
-    for (const r of rows) {
-      if (theirs.has(r.id)) continue;
-      const at = typeof r.at === "number" ? new Date(r.at).toISOString() : r.at;
-      out.push(`${table} ${r.id}${r.who ? ` by ${r.who}` : ""}${at ? ` at ${at}` : ""}`);
+    const describe = (r: Record<string, unknown>) => {
+      const at = typeof r[when ?? ""] === "number" ? new Date(r[when!] as number).toISOString() : r[when ?? ""];
+      return `${table} ${String(r.id)}${r.origin ? ` (${String(r.origin)})` : ""}${who && r[who] ? ` by ${String(r[who])}` : ""}${at ? ` at ${String(at)}` : ""}`;
+    };
+    if (cols.has("is_seed")) {
+      const theirs = new Set((b.prepare(`select id from ${table}`).all() as { id: string }[]).map((r) => r.id));
+      for (const r of a.prepare(`select * from ${table} where is_seed = 0`).all() as Record<string, unknown>[]) if (!theirs.has(String(r.id))) out.push(describe(r));
+    } else {
+      const theirs = b.prepare(`select * from ${table}`).all() as Record<string, unknown>[];
+      const byId = new Map(theirs.map((r) => [String(r.id), r]));
+      const counts = new Map<string, number>();
+      for (const r of theirs) counts.set(naturalKey(r), (counts.get(naturalKey(r)) ?? 0) + 1);
+      for (const r of a.prepare(`select * from ${table}`).all() as Record<string, unknown>[]) {
+        const same = byId.get(String(r.id));
+        if (same && !GENERATED.test(String(r.id))) {
+          GENERATED.lastIndex = 0;
+          // a stable (slug) id on both sides: report changed columns once, from the target's side only
+          const changed = Object.keys(r).filter((k) => !["created_at", "updated_at"].includes(k) && JSON.stringify(r[k]) !== JSON.stringify(same[k]));
+          if (changed.length && fromDir === target) out.push(`${describe(r)} ~ changed ${changed.map((k) => `${k}: ${String(same[k])} → ${String(r[k])}`).join(", ")}`);
+          continue;
+        }
+        GENERATED.lastIndex = 0;
+        const k = naturalKey(r);
+        const n = counts.get(k) ?? 0;
+        if (n > 0) counts.set(k, n - 1);
+        else out.push(describe(r));
+      }
     }
   }
   a.close();

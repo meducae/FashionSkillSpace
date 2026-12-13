@@ -48,7 +48,7 @@ async function listControls(page: Page): Promise<Control[]> {
       })
       .map(({ el, index }) => ({
         index,
-        selected: ["aria-selected", "aria-checked", "aria-pressed"].some((a) => el.getAttribute(a) === "true") || el.hasAttribute("data-selected") || el.getAttribute("aria-current") === "page" || (el.querySelector("input") as HTMLInputElement | null)?.checked === true,
+        selected: ["aria-selected", "aria-checked", "aria-pressed"].some((a) => el.getAttribute(a) === "true") || el.hasAttribute("data-selected") || (el.getAttribute("aria-current") ?? "false") !== "false" || (el.querySelector("input") as HTMLInputElement | null)?.checked === true,
         label: `${el.getAttribute("role") ?? el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 50)}"`,
       }));
   }, SELECTOR);

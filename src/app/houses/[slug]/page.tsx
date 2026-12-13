@@ -52,7 +52,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[slug]">)
         <PaletteStrip palette={identity.palette} size="band" />
         <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-14 lg:grid-cols-12 lg:pt-14">
           <div className="lg:col-span-8">
-            <MetaLine className="text-body-md" items={[house.city, house.isSeed ? <DemoDataMark key="demo" /> : null]} />
+            <MetaLine className="relative z-10 text-body-md" items={[house.city, house.isSeed ? <DemoDataMark key="demo" /> : null]} />
             <h1 className="mt-5 font-display text-display-2xl font-bold">{house.name}</h1>
             {house.about ? <p className="mt-8 max-w-[62ch] text-body-lg text-ink-2">{house.about}</p> : null}
             {safeExternalUrl(house.website) ? (
