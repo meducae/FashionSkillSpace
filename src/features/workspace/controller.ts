@@ -10,7 +10,8 @@ import type { AnnotationAnchor, ViewportApi, ViewportMode } from "@/contracts/vi
 import { changedPartIds, diffStates } from "@/lib/design-state";
 import { ApiRequestError, api } from "./data/api";
 import type { GarmentSpec } from "@/contracts/garment";
-import { carryByRegion, regionPartsOf } from "@/features/garment-editor/regions";
+import { carryOverrides } from "@/garment";
+import { regionPartsOf } from "@/features/garment-editor/regions";
 import type { WorkspaceBootstrap } from "./data/types";
 import type { VersionCache } from "./data/version-cache";
 import type { DraftSaver } from "./state/autosave";
@@ -226,7 +227,7 @@ export function createController(deps: ControllerDeps) {
           ...state,
           base: { assetId: built.asset.id, blobHash: built.asset.blobHash },
           garment: spec,
-          parts: carryByRegion(state.parts, from, built.regions),
+          parts: carryOverrides(state.parts, from, built.regions),
         }),
         undefined,
         "design",

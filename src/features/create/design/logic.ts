@@ -59,11 +59,22 @@ export function setRegions(look: Look, regions: readonly GarmentRegion[], fields
 const FINISH_FIELDS = ["roughness", "metalness", "sheen", "sheenColor", "sheenRoughness"] as const;
 
 /** Puts a fabric on regions exactly as the studio does: finish reset, colour kept only if the fabric takes a tint. */
-export function applyFabricToLook(look: Look, regions: readonly GarmentRegion[], fabric: { id: string; tintable: boolean }): Look {
+export function applyFabricToLook(
+  look: Look,
+  regions: readonly GarmentRegion[],
+  fabric: { id: string; tintable: boolean },
+  /** Put on regions that have no colour yet (a loud catalog default would show otherwise), tintable fabrics only. */
+  natural?: string,
+): Look {
   const fields: Partial<PartOverride> = { material: fabric.id };
   for (const f of FINISH_FIELDS) fields[f] = undefined;
   if (!fabric.tintable) fields.color = undefined;
-  return setRegions(look, regions, fields);
+  let out = setRegions(look, regions, fields);
+  if (fabric.tintable && natural) {
+    const bare = regions.filter((r) => !out[r]?.color);
+    if (bare.length) out = setRegions(out, bare, { color: natural });
+  }
+  return out;
 }
 
 /** The value all targeted regions share for a field, or null when they differ or have none. */

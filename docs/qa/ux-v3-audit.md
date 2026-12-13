@@ -101,7 +101,7 @@ Shots and raw data: `.sessions/shots/ux-v3-before/` (`<route>__<viewport>.png`, 
 | Metric | Before |
 |---|---|
 | pages with horizontal overflow | 0 |
-| covered controls (bottom bar, panel or other element over a control's centre) | 20 |
+| covered controls (a bar or panel over a control that scrolling cannot reveal) | 12 |
 | targets under 24 px failing WCAG 2.2 2.5.8's spacing test | 0 |
 | touch targets under 44 px (phones and tablets) | 3656 |
 | text elements under 12 px (all 11 px) | 1522 |
@@ -110,14 +110,144 @@ Shots and raw data: `.sessions/shots/ux-v3-before/` (`<route>__<viewport>.png`, 
 
 | Device class | Pages | Covered | Touch targets < 44 px | Text < 12 px |
 |---|---|---|---|---|
-| phone | 120 | 15 | 2247 | 728 |
-| tablet | 60 | 2 | 1409 | 512 |
-| desktop | 30 | 3 | — | 282 |
+| phone | 120 | 10 | 2247 | 728 |
+| tablet | 60 | 0 | 1409 | 512 |
+| desktop | 30 | 2 | — | 282 |
 
-Real issues behind the numbers (before):
-- **Brief writer on phones (320–430):** the sticky "Publish the brief" bar covers the last fields even when the page is
-  scrolled to the bottom (no bottom padding for the bar).
-- **Discover in phone landscape:** the tab bar slides under the sticky header at the end of its container (minor).
-- **Tablet portrait (768/1024):** the studio keeps the three-column desktop layout; the 3D view is about 375 px wide.
-- **Small type:** 11 px metadata and labels throughout (1,522 elements); no 2.5.8 failures once spacing is counted, but
-  thousands of touch targets under 44 px on phones (locale switch, Demo marker, inline links, swatches).
+Real issues behind the numbers (before): the brief writer's sticky "Publish the brief" bar on phones and Discover's tab
+bar in phone landscape at the end of its section; the studio keeps the three-column desktop layout on tablets in portrait
+(the 3D view about 375 px wide); 11 px metadata throughout. No page overflows horizontally at any size.
+
+## After (production build of the working tree, 13 Dec ~22:30; fresh story seed; QA's isolated server)
+
+### Journey (brief §17), before → after
+
+| Device | Steps passed | Interactions: start creating → garment open in the studio | Time to create (steps 3–7) |
+|---|---|---|---|
+| desktop | 13/16 → 16/16 | 8 → 13 | 3.9 s → 6.2 s |
+| phone | 5/16 → 16/16 | 8 → 13 | 5.2 s → 6.2 s |
+
+- **Desktop 16/16, phone 16/16** (before 13/16 and 5/16), through the interface as one connected experience: the first
+  screen offers **Create**; /create → shirt → Collar → fabric + colour → name + project → **Create the 3D piece** opens the
+  studio on V1 that is exactly what was built (checked part by part, `e2e/create.spec.ts`); orbit; part → colour; save
+  V2 ("Saved as V2" after reload); V3; Request review; the art director approves from the studio's attention list (on a
+  phone: "Approve or ask for changes"); the Folio shows the evidence, now naming the piece.
+- **Interactions and time went UP (8 → 13, about 4–6 s → 6.2 s), on purpose:** configuring now happens before creation.
+  Before, nothing could be configured until the piece existed (steps 5–6 failed) and V1 was always the template default;
+  styling a part then took at least 3 more interactions in the studio and a second version. After, the configured
+  garment IS V1. These are scripted machine times, not human task times.
+- **Phone studio:** a real workspace now (Edit sheet → part → colour, Save version, More → Request review); before it was
+  view-only ("built for larger screens").
+
+#### desktop: 16/16 steps (journey-after.json, http://127.0.0.1:3009, 2026-12-13T17:36)
+
+| # | Step | Result | How | Interactions | Time |
+|---|---|---|---|---|---|
+| 1 | Open ATELIER 3D | ✓ | landing 200, h1 "MAKE IT. PROVE IT." | 0 | 0.2 s |
+| 2 | Understand the product (proxy: a garment-creation entry in the first screen) | ✓ | first screen offers: Create · Create a design | 0 | 1.1 s |
+| 3 | Start creating a garment | ✓ | via the visible Create entry → /create | 1 | 2.1 s |
+| 4 | Select the garment type | ✓ | builder: Checked button-down shirt card → Next: Style | 2 | 0.1 s |
+| 5 | Configure supported garment details (a region) | ✓ | builder: the Collar region | 1 | 0.1 s |
+| 6 | Select materials and colours | ✓ | builder: Collar → Wool-blend herringbone, Chalk | 3 | 0.3 s |
+| 7 | Create the 3D garment | ✓ | builder: created dsg_00mxm4lah7t2mxyoytkcy5 in p-concrete-clay | 6 | 3.7 s |
+| 8 | Open the same garment in the studio | ✓ | opens in the studio; V1 collar = Wool-blend herringbone · Chalk, exactly as built | 0 | 0.7 s |
+| 9 | Interact with the garment | ✓ | orbit drag rendered 756 draw calls | 1 | 0.4 s |
+| 10 | Modify a supported property | ✓ | Body → Concrete sand | 2 | 0.2 s |
+| 11 | Save the design | ✓ | saved V2 | 3 | 0.7 s |
+| 12 | Reopen the saved design after refreshing | ✓ | after reload: "Saved as V2" | 0 | 0.2 s |
+| 13 | Create a new version | ✓ | Body → Brick terracotta, saved V3 | 5 | 0.9 s |
+| 14 | Request professional review | ✓ | sign-off rev_00mxm4ld2563y3aykg9ubp requested from the art director | 2 | 0.4 s |
+| 15 | Approve through an authorised account | ✓ | approved at 4/5 on 5 criteria, via the studio's attention list | 8 | 6.5 s |
+| 16 | View the resulting portfolio evidence | ✓ | the Folio shows the approval as evidence with the piece's name | 2 | 3.0 s |
+
+#### phone: 16/16 steps (journey-after.json, http://127.0.0.1:3009, 2026-12-13T17:37)
+
+| # | Step | Result | How | Interactions | Time |
+|---|---|---|---|---|---|
+| 1 | Open ATELIER 3D | ✓ | landing 200, h1 "MAKE IT. PROVE IT." | 0 | 0.2 s |
+| 2 | Understand the product (proxy: a garment-creation entry in the first screen) | ✓ | first screen offers: Create a design · Create | 0 | 1.1 s |
+| 3 | Start creating a garment | ✓ | via the visible Create entry → /create | 1 | 2.1 s |
+| 4 | Select the garment type | ✓ | builder: Checked button-down shirt card → Next: Style | 2 | 0.1 s |
+| 5 | Configure supported garment details (a region) | ✓ | builder: the Collar region | 1 | 0.1 s |
+| 6 | Select materials and colours | ✓ | builder: Collar → Wool-blend herringbone, Chalk | 3 | 0.3 s |
+| 7 | Create the 3D garment | ✓ | builder: created dsg_00mxm4lqshrz7dqpvb9lpf in p-concrete-clay | 6 | 3.6 s |
+| 8 | Open the same garment in the studio | ✓ | opens in the studio (V1 only; collar checked via the API is not shown on this screen) | 0 | 0.7 s |
+| 9 | Interact with the garment | ✓ | orbit drag rendered 756 draw calls | 1 | 0.4 s |
+| 10 | Modify a supported property | ✓ | Body → Concrete sand | 4 | 0.6 s |
+| 11 | Save the design | ✓ | saved V2 | 3 | 0.6 s |
+| 12 | Reopen the saved design after refreshing | ✓ | after reload: "Saved as V2" | 0 | 0.1 s |
+| 13 | Create a new version | ✓ | Body → Brick terracotta, saved V3 | 7 | 2.4 s |
+| 14 | Request professional review | ✓ | sign-off rev_00mxm4lziq7rc5ytyx65n7 requested from the art director | 3 | 6.7 s |
+| 15 | Approve through an authorised account | ✓ | approved at 4/5 on 5 criteria, via the studio's attention list | 8 | 2.7 s |
+| 16 | View the resulting portfolio evidence | ✓ | the Folio shows the approval as evidence with the piece's name | 2 | 2.3 s |
+
+
+
+### Responsive audit, before → after (210 measurements each: 15 routes × 14 viewports)
+
+Shots: `.sessions/shots/ux-v3-after/` (and `-before/`), `<route>__<viewport>.png`. Generated by
+`npx tsx scripts/qa-ux-compare.ts .sessions/shots/ux-v3-before .sessions/shots/ux-v3-after`.
+
+| Metric | Before (210 pages) | After (210 pages) |
+|---|---|---|
+| pages with horizontal overflow | 0 | 0 |
+| covered controls (a bar or panel over a control that scrolling cannot reveal) | 12 | 22 |
+| targets under 24 px failing WCAG 2.5.8's spacing test | 0 | 2 |
+| touch targets under 44 px (phones + tablets) | 3656 | 3160 |
+| text elements under 12 px | 1522 | 2056 |
+| clipped text | 0 | 0 |
+| pages answering 4xx/5xx | 28 | 0 |
+| median load (ms, production build) | 873 | 917 |
+
+| Device class | Covered (before → after) | Touch < 44 px | Text < 12 px |
+|---|---|---|---|
+| phone | 10 → 20 | 2247 → 2045 | 728 → 1312 |
+| tablet | 0 → 0 | 1409 → 1115 | 512 → 512 |
+| desktop | 2 → 2 | — | 282 → 232 |
+
+| Route | Status (before → after) | Covered | Touch < 44 px | Text < 12 px |
+|---|---|---|---|---|
+| landing | 200 → 200 | 0 → 0 | 228 → 231 | 141 → 195 |
+| discover | 200 → 200 | 10 → 10 | 531 → 558 | 57 → 111 |
+| briefs | 200 → 200 | 0 → 0 | 168 → 183 | 57 → 111 |
+| brief | 200 → 200 | 2 → 2 | 108 → 123 | 141 → 195 |
+| house | 200 → 200 | 0 → 0 | 156 → 171 | 113 → 167 |
+| folio | 200 → 200 | 0 → 10 | 363 → 270 | 57 → 111 |
+| signin | 200 → 200 | 0 → 0 | 240 → 111 | 57 → 111 |
+| create | 404 → 200 | 0 → 0 | 96 → 7 | 57 → 0 |
+| studio | 200 → 200 | 0 → 0 | 192 → 204 | 62 → 134 |
+| project | 200 → 200 | 0 → 0 | 492 → 420 | 384 → 414 |
+| atelier | 200 → 200 | 0 → 0 | 129 → 126 | 134 → 64 |
+| create-signed-in | 404 → 200 | 0 → 0 | 96 → 7 | 62 → 0 |
+| review | 200 → 200 | 0 → 0 | 175 → 199 | 76 → 157 |
+| talent | 200 → 200 | 0 → 0 | 466 → 430 | 62 → 143 |
+| brief-writer | 200 → 200 | 0 → 0 | 216 → 120 | 62 → 143 |
+
+
+Reading the numbers (each checked on screenshots and in the browser):
+- **No horizontal overflow and no clipped text at any size, before or after.**
+- **4xx/5xx 28 → 0:** `/create` exists (signed in and out, every size).
+- **Touch targets under 44 px −14 % (3,656 → 3,160).** The builder's parts, fabrics and colours are ≥ 44 px on phones
+  (`create.spec.ts`).
+- **Covered controls 12 → 22 (phones only):** what remains are sticky tab bars (Discover, Folio) sliding under the
+  header or the bottom bar at the END of their section, which is normal sticky behaviour (verified while scrolling: the
+  Folio tabs stick at 56 px under the header), and mid-page content passing under the bottom bar, reachable by
+  scrolling. No page leaves content permanently hidden at its end (verified at max scroll at 320–430, both orientations).
+- **Text under 12 px +35 % on phones (728 → 1,312):** mostly the new bottom bar's 11 px labels on every phone page; desktop
+  went down (282 → 232). 11 px tab-bar labels are common practice; flagged for identity's judgement, not as a defect.
+- **2 targets fail 2.5.8's spacing test** (the "Demo" marker crowded by a neighbour at studio 375 portrait and briefs 768
+  portrait). Minor.
+
+### Verified fixes during the phase
+
+- Signed-out `/create` called `GET /api/ai/health` → 401 console error (atelier-ai): fixed, no `/api/ai/*` request
+  signed out; `/create` and its hand-off URL pass axe + visible focus on desktop and axe on a phone.
+- Folio evidence rows now name the piece (atelier-uipub), e.g. "Bitiruv koʻylagi · <project> · V3"; redacted rows look
+  nothing up.
+
+### Open (P1/P2, not blocking)
+
+1. **Phone landscape:** the floating bottom bar takes 72 px of a 320–430 px tall screen (17–22 %). Consider hiding it
+   while scrolling down (show on scroll up) or a slimmer bar in landscape.
+2. **"Demo" marker** spacing at studio 375 portrait and briefs 768 portrait (2.5.8).
+3. **Small type:** 11 px labels and metadata remain common (2,056 elements across the 210 pages).

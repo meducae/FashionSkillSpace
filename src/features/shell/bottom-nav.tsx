@@ -4,6 +4,8 @@
  * Talent · Profile; signed out: Discover · Create · Sign in). OWNER: atelier-uipub. Drawn by components' BottomNav
  * (safe-area insets, 44 px targets, aria-current, steps aside while the keyboard is open). Not on the presentation or
  * the guided demo page (lead, D-022 phase rules).
+ * Phones held sideways tuck the bar away while you scroll down (components' autoHide="landscape": back on scroll up, at
+ * the ends, while focus is in it; sticky UI drops with it). Portrait keeps it in place, like a tab bar (QA, UX v3).
  */
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -15,7 +17,6 @@ import { routes } from "./routes";
 import type { ShellViewer } from "./types";
 
 const HIDDEN_ON = ["/presentation", "/demo"];
-
 export function ShellBottomNav({ viewer }: { viewer: ShellViewer | null }) {
   const t = useTranslations("shell");
   const pathname = usePathname() ?? "/";
@@ -51,7 +52,7 @@ export function ShellBottomNav({ viewer }: { viewer: ShellViewer | null }) {
     <>
       {/* Room for the bar at the end of every page, so the footer's last row is never under it. */}
       <div aria-hidden="true" className="h-(--ui-bottom-nav-h) shrink-0 lg:hidden" />
-      <BottomNav aria-label={t("nav.label")} hideFrom="lg">
+      <BottomNav aria-label={t("nav.label")} hideFrom="lg" autoHide="landscape">
         {children}
       </BottomNav>
     </>

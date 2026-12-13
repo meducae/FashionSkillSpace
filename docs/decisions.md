@@ -1100,3 +1100,23 @@ another person get 404 for the blob, the uploader 200; a cross-origin upload get
 uses React Aria's `FileTrigger` (a real button) with a thumbnail chip and remove. *Rejected:* project-scoped upload
 (no project exists in /create); base64 in the run input (it would bloat every run row); keeping the original bytes
 (camera and GPS metadata).
+
+**D-platform-13 · Garments from a spec on the server** (atelier-platform, implements D-023)
+`POST /api/projects/:id/garments` and `/garment-assets` build the GLB with src/garment and store it through the normal
+asset pipeline (`storeProjectAsset`, split out of `uploadAsset`). They are gated by `design.create` / `design.edit`
+rather than `asset.import`, because generating is design work, not an import.
+- Reuse: the generator is deterministic, so the same spec gives the same bytes and the same original blob hash; a
+  project reuses that asset and needs no spec-hash column.
+- Regions map to part ids by the processed manifest's part NAMES, never by index. They must be exactly
+  `regionsFor(spec)`; anything else is 500 `garment_build_failed` (as is a pipeline refusal of generated output).
+- Refused before generating, so nothing is left behind: incoherent specs (422 `garment_incompatible` { issues }), a
+  look for regions the spec doesn't make (400 `invalid_input`), unknown fabrics (422 `reference_invalid`).
+- V1 goes through `createDesign`, so a generated garment is validated, credited (`create.creditDesign` in the creator's
+  language) and authorised like any piece.
+- Re-cutting is design work: in version saves a `garment` change needs `design.edit`, and the regenerated base still
+  needs `asset.import`, which gives designers and 3D artists.
+- Limit: 30 new bases per person per 10 minutes, shared by both endpoints. It's checked before the pipeline and counted
+  only once a new asset is stored; reuse is free.
+Rejected: a builder origin or a spec-hash column (content addressing already identifies the base); mapping regions by
+material index (the pipeline may reorder or dedup); counting every call against the limit (Edit design re-applies the
+same spec often).

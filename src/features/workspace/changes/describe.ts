@@ -180,7 +180,11 @@ export function describeChanges(changes: readonly StateChange[], ctx: DescribeCo
     return g;
   };
 
+  // A created garment's base is regenerated from its spec (D-023): when the spec changed, the new base is its
+  // consequence, not a second change, so the list names the design change only.
+  const specChanged = changes.some((c) => c.scope === "garment");
   for (const change of changes) {
+    if (specChanged && change.scope === "base") continue;
     switch (change.scope) {
       case "base": {
         group("base", () => ({ scope: "base", subjectId: null, subjectName: null })).items.push({

@@ -1,6 +1,6 @@
 /**
  * Colour story validation: every reference must exist — parts of the chosen garment, fabrics of the library, colours of
- * the builder's set or the brief's palette. A colour on a printed (non-tintable) fabric is removed (the engine would
+ * the builder's set or the brief's palette. A colour on a fabric with its own colours (non-tintable: adras/atlas ikat) is removed (the engine would
  * ignore it). Options that change nothing, or repeat an earlier option, are dropped. Everything removed is listed.
  * OWNER: atelier-ai.
  */

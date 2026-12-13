@@ -73,6 +73,12 @@ describe("fabrics on regions", () => {
     expect(applyFabricToLook(start, ["body"], { id: "adras-1", tintable: false }).body).toEqual({ material: "adras-1" });
   });
 
+  it("gives a natural colour only to regions without one", () => {
+    const look = applyFabricToLook({ body: { color: "#111214" } }, ["body", "sleeves"], { id: "cotton-poplin", tintable: true }, "#f0eee8");
+    expect(look).toEqual({ body: { material: "cotton-poplin", color: "#111214" }, sleeves: { material: "cotton-poplin", color: "#f0eee8" } });
+    expect(applyFabricToLook({}, ["body"], { id: "adras-1", tintable: false }, "#f0eee8")).toEqual({ body: { material: "adras-1" } });
+  });
+
   it("reads the value regions share, and lists the regions that take fabric", () => {
     const look = { body: { material: "denim" }, sleeves: { material: "denim" }, collar: { material: "velvet" } };
     expect(sharedField(look, ["body", "sleeves"], "material")).toBe("denim");

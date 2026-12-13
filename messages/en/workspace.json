@@ -273,7 +273,7 @@
     "authoredColour": "Colour comes from the garment’s own texture",
     "addTint": "Tint",
     "palette": "Swatches: the {brand} brief palette",
-    "notTintable": "This fabric is printed or metallic and cannot be dyed.",
+    "notTintable": "This fabric has its own colours.",
     "finish": "Finish",
     "roughness": "Matte",
     "sheen": "Sheen",

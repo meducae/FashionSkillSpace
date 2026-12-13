@@ -39,6 +39,9 @@ Front · Back · 3D switch without a jump. Inside a Mist band, the stage is the 
 
 - **Toile:** `--a-flat-toile` #E2DACA (unbleached calico) for every region without a fabric. Lining and inside views use
   `--a-flat-toile-shade`, hardware uses `--a-flat-hardware`.
+- **Insides** (drawFlat's `insides`: the inside back neck, the inside of a V, lining glimpses) are painted after the
+  regions: toile-shade on toile, or the region's fabric under a 12 % ink veil. They have seam-weight strokes in the
+  region's ink, so a neck opening reads as depth, not as a cut-out showing the stage.
 - **Fabric:** an SVG `<pattern patternUnits="userSpaceOnUse">` of the material's `maps.baseColor`, sized
   `tileSizeCm` × `tileSizeCm`.
   - Tintable fabric: multiply by the part colour, using an overlay path in that colour with `mix-blend-mode: multiply`,

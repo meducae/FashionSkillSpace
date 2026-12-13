@@ -49,3 +49,13 @@ describe("solid or ghost, once per group", () => {
     expect(thumbs.map((t) => t.focus)).toEqual([[], ["pockets"], ["pockets"]]);
   });
 });
+
+describe("pocket rows", () => {
+  it("frame the chest or hip area of the body, not both pockets of the region", () => {
+    const shirt = presetFor("shirt");
+    const chest = groupThumbs("pockets.chest", ["none", "patch"].map((v) => withOption(shirt, "pockets.chest", v)), draw);
+    const hip = groupThumbs("pockets.hip", ["none", "patch"].map((v) => withOption(shirt, "pockets.hip", v)), draw);
+    expect(chest.crop![1]).toBeLessThan(hip.crop![1]); // the chest row sits higher on the garment
+    expect(chest.crop![3]).toBeLessThan(shirt.body.length * 0.5);
+  });
+});

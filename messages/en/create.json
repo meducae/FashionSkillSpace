@@ -24,7 +24,7 @@
     "fabric": "Fabric",
     "colour": "Colour",
     "custom": "Custom colour",
-    "printed": "This fabric is printed: its colours are part of the cloth.",
+    "printed": "This fabric has its own colours.",
     "palette": "{house} palette",
     "accessories": "Accessories",
     "add": "Add {name}",

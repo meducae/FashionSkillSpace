@@ -17,3 +17,15 @@ export const BUILDER_COLOURS = [
 ] as const;
 
 export type BuilderColourKey = (typeof BUILDER_COLOURS)[number][0];
+
+/**
+ * A natural colour for library fabrics whose catalog default is a loud demo colour (neon lime poplin, cyan georgette,
+ * orange coating wool, yellow polyester). The builders put this colour on a region that has none yet, so choosing
+ * "Stretch poplin" gives white poplin, not a lime garment. The catalog stays as it is (seeded pieces rely on it).
+ */
+export const NATURAL_COLOURS: Readonly<Record<string, string>> = {
+  "cotton-poplin": "#f0eee8",
+  "crepe-georgette": "#ede6da",
+  "wool-coating": "#a8865f",
+  "polyester-stretch": "#2b2d31",
+};

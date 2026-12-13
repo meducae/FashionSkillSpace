@@ -94,7 +94,7 @@ export const textiles: Recipe[] = [
     name: { en: "Atlas · Pomegranate", ru: "Хан-атлас · Гранат", uz: "Atlas · Anor" },
     baths: { [resist]: "F1E8D8", [red]: "7E1830", [light]: "C84F67", [key]: "1C1616", [yellow | blue]: "3D6B3A" } },
   { id: "atlas-khan-festive", seed: 9421, weave: "atlas", motif: lightning,
-    name: { en: "Atlas · Khan festive", ru: "Хан-атлас · Праздничный", uz: "Atlas · Bayramona xonatlas" },
+    name: { en: "Atlas · Khan festive", ru: "Хан-атлас · Праздничный", uz: "Atlas · Bayramona" },
     baths: { [resist]: "F3EEE4", [red]: "B21E4B", [yellow]: "E8C12F", [blue]: "161B33", [yellow | blue]: "1E7A4C" } },
 ];
 

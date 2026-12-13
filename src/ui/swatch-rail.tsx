@@ -58,7 +58,8 @@ export interface SwatchRailProps {
 }
 
 const SIZE = { sm: "size-11", md: "size-14" } as const;
-const NAME_W = { sm: "w-14", md: "w-[68px]" } as const;
+// md 76 px: capitalised words are never auto-hyphenated, so at 68 px "Pomegranate" broke as "Pomegranat|e".
+const NAME_W = { sm: "w-14", md: "w-[76px]" } as const;
 const ARROW_TOP = { sm: "top-8", md: "top-[38px]" } as const;
 const NAME_LINES = {
   1: "truncate",

@@ -18,7 +18,7 @@ export function DemoDataBadge({ className }: { className?: string }) {
       <Button
         aria-label={t("demoData")}
         className={cx(
-          "inline cursor-default rounded-(--ui-r-control) bg-transparent p-0 align-baseline leading-[inherit] text-ink-3",
+          "inline cursor-default rounded-(--ui-r-control) bg-transparent px-0 py-1 align-baseline leading-[inherit] text-ink-3",
           "underline decoration-transparent decoration-1 underline-offset-[0.2em]",
           "transition-[text-decoration-color,color] duration-(--a-dur-1) ease-atelier-out",
           "data-hovered:text-ink-2 data-hovered:decoration-line-strong data-focus-visible:decoration-line-strong data-pressed:text-ink-2",

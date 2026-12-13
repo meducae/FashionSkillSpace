@@ -241,7 +241,7 @@ function PhoneFlow() {
         </ActionBar>
         <div aria-hidden className="h-(--ui-bottom-nav-h)" />
       </div>
-      <BottomNav aria-label="Main (specimen)" hideFrom={false}>
+      <BottomNav aria-label="Main (specimen)" hideFrom={false} autoHide="landscape">
         <BottomNavItem href="/internal/design#mobile" icon={<Icon name="search" size={24} />} isCurrent>
           Discover
         </BottomNavItem>

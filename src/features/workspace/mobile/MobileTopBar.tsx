@@ -41,7 +41,7 @@ export function MobileTopBar() {
           <span className="truncate">{boot.design.title}</span>
           {boot.project.isSeed && (
             <span className="shrink-0 text-ui-xs font-normal text-ink-3">
-              <DemoDataBadge />
+              <DemoDataBadge className="inline-flex min-h-6 min-w-6 items-center justify-center" />
             </span>
           )}
         </h1>

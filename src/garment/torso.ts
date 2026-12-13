@@ -224,8 +224,9 @@ interface HalfInput {
   side: Side;
   inner: V2[];
   neckEnd: number;
-  /** Key rows at these 3D arc lengths from the top (along inner, along outer), e.g. a yoke line. */
-  keys: { inner: number; outer: number }[];
+  /** Key rows at these 3D arc lengths from the top (along inner, along outer), e.g. a yoke line. A `straight` key row
+   *  is a straight line in the front view (a back yoke seam); others follow the shoulder line. */
+  keys: { inner: number; outer: number; straight?: boolean }[];
 }
 
 interface HalfOut {
@@ -244,7 +245,7 @@ interface Shared {
   seamFront: Lifted; seamBack: Lifted;
   side: V3[]; sideQ: V2[];
   ridge: { p: V3[]; q: V2[] };
-  rowsUpper: number; rowsLower: number; cols: number; stripCols: number;
+  rowStep: number; rowsLower: number; cols: number; stripCols: number;
   hem: (x: number) => number;
 }
 
@@ -267,32 +268,41 @@ function buildHalf(b: Block, sh: Shared, h: HalfInput): HalfOut {
   const innerEnd = clipToHem(inner, sh.hem);
   const seamEnd = clipToHem(seam, sh.hem);
   const neckLen = inner.cum[h.neckEnd];
-  // Upper-zone key arc lengths (top → split), including key rows.
-  const stopsI = [0, ...h.keys.map((k) => k.inner), sSplit];
-  const stopsO = [0, ...h.keys.map((k) => k.outer), aS];
-  const total = aS;
+  // Upper-zone stops (top → underarm row): key rows (yoke) and the neckline corner get exact rows.
+  type Stop = { i: number; o: number; key: boolean };
+  const stops: Stop[] = [{ i: 0, o: 0, key: false }, ...h.keys.map((k) => ({ i: k.inner, o: k.outer, key: true })), { i: sSplit, o: aS, key: false }];
+  if (neckLen > 0.004 && neckLen < sSplit - 0.004) {
+    const z = stops.findIndex((s, k) => k < stops.length - 1 && s.i <= neckLen && stops[k + 1].i >= neckLen);
+    if (z >= 0) {
+      const a = stops[z], c = stops[z + 1];
+      if (neckLen - a.i < 0.006 && z > 0) a.i = neckLen;
+      else if (c.i - neckLen < 0.006 && z + 1 < stops.length - 1) c.i = neckLen;
+      else stops.splice(z + 1, 0, { i: neckLen, o: lerp(a.o, c.o, (neckLen - a.i) / Math.max(1e-9, c.i - a.i)), key: false });
+    }
+  }
   const upper: [number, number][] = [];
   const keyRows: number[] = [];
-  for (let z = 0; z < stopsI.length - 1; z++) {
-    const span = stopsO[z + 1] - stopsO[z];
-    const n = Math.max(1, Math.round((sh.rowsUpper * span) / total));
+  for (let z = 0; z < stops.length - 1; z++) {
+    const di = stops[z + 1].i - stops[z].i, dout = stops[z + 1].o - stops[z].o;
+    const n = Math.max(1, Math.round(Math.max(di * 0.85, dout) / sh.rowStep));
     for (let k = z === 0 ? 0 : 1; k <= n; k++) {
-      upper.push([lerp(stopsI[z], stopsI[z + 1], k / n), lerp(stopsO[z], stopsO[z + 1], k / n)]);
+      upper.push([lerp(stops[z].i, stops[z + 1].i, k / n), lerp(stops[z].o, stops[z + 1].o, k / n)]);
     }
-    if (z < stopsI.length - 2) keyRows.push(upper.length - 1);
+    if (stops[z + 1].key) keyRows.push(upper.length - 1);
   }
   const split = upper.length - 1;
   const P: V3[][] = [], Q: V2[][] = [];
   let neckRows = 0;
   for (let j = 0; j < upper.length; j++) {
     const [si, so] = upper[j];
-    if (si <= neckLen + 1e-9) neckRows = j;
+    if (si <= neckLen + 1e-6) neckRows = j;
     if (j === 0) {
       P.push(sh.ridge.p.map((p) => [...p] as V3)); Q.push(sh.ridge.q.map((q) => [...q] as V2));
       continue;
     }
     const I = qAt(inner, si), O = qAt(arm, so);
-    const wTop = 1 - smoothstep(0, 0.75, so / aS);
+    let wTop = 1 - smoothstep(0, 0.75, so / aS);
+    for (const k of h.keys) if (k.straight) wTop *= so >= k.outer - 1e-6 ? 0 : 1 - so / k.outer;
     const r = row(b, side, I, O, wTop, 0, sh.cols, sh.hem);
     P.push(r.p); Q.push(r.q);
   }
@@ -311,9 +321,15 @@ function buildHalf(b: Block, sh: Shared, h: HalfInput): HalfOut {
     const r = resampleWith(pts, qs, sh.stripCols);
     stripP.push(r.p); stripQ.push(r.e as V2[]);
   }
+  // Lower zone: same row count front and back (they share the side seam); a deep neckline's corner gets an exact row.
+  const NL = sh.rowsLower;
+  let kc = -1;
+  if (neckLen > sSplit + 0.004 && neckLen < innerEnd - 0.02) kc = clamp(Math.round((NL * (neckLen - sSplit)) / (innerEnd - sSplit)), 1, NL - 1);
+  const innerAt = (k: number) => kc < 0 ? lerp(sSplit, innerEnd, k / NL) : k <= kc ? lerp(sSplit, neckLen, k / kc) : lerp(neckLen, innerEnd, (k - kc) / (NL - kc));
   for (let k = 1; k <= sh.rowsLower; k++) {
     const t = k / sh.rowsLower;
-    const I = qAt(inner, lerp(sSplit, innerEnd, t));
+    const I = qAt(inner, innerAt(k));
+    if (innerAt(k) <= neckLen + 1e-6) neckRows = split + k;
     const O = qAt(seam, lerp(0, seamEnd, t));
     const wHem = smoothstep(0.35, 1, t);
     const r = row(b, side, I, O, 0, wHem, sh.cols, sh.hem);
@@ -453,7 +469,7 @@ export function buildTorso(b: Block): TorsoPlan {
   ridgeP[cols] = [b.sp[0], b.sp[1], b.zSeam]; ridgeQ[cols] = [b.sp[0], b.sp[1]];
   const sh: Shared = {
     armFront, armBack, aFront, aBack, seamFront, seamBack, side: sideP, sideQ,
-    ridge: { p: ridgeP, q: ridgeQ }, rowsUpper: 15, rowsLower, cols, stripCols, hem: shellHem,
+    ridge: { p: ridgeP, q: ridgeQ }, rowStep: 0.0145, rowsLower, cols, stripCols, hem: shellHem,
   };
   // Snap shared endpoints exactly onto the lifted curves.
   armFront.p[0] = [...ridgeP[cols]] as V3; armBack.p[0] = [...ridgeP[cols]] as V3;
@@ -467,7 +483,7 @@ export function buildTorso(b: Block): TorsoPlan {
   const yoke = s.panels.yoke;
   const fKeys = yoke ? [{ inner: 0.032, outer: 0.032 }] : [];
   const backIn = backInner(b);
-  let bKeys: { inner: number; outer: number }[] = [];
+  let bKeys: { inner: number; outer: number; straight?: boolean }[] = [];
   if (yoke) {
     const yY = b.hps - 0.1;
     const inner = lift(b, -1, backIn.pts);
@@ -475,7 +491,7 @@ export function buildTorso(b: Block): TorsoPlan {
     for (let i = 1; i < inner.q.length; i++) if (inner.q[i][1] <= yY) { si = inner.cum[i]; break; }
     let so = 0;
     for (let i = 1; i < armBack.q.length; i++) if (armBack.q[i][1] <= yY - 0.004) { so = armBack.cum[i]; break; }
-    bKeys = [{ inner: si, outer: Math.min(so, aBack * 0.8) }];
+    bKeys = [{ inner: si, outer: Math.min(so, aBack * 0.8), straight: true }];
   }
 
   // Front halves.

@@ -272,7 +272,8 @@ export const GARMENT_RULES: Record<GarmentType, GarmentTypeRule> = {
       neckline: "collarless",
       sleeve: { length: 64, width: 18, cuff: "none" },
       closure: "wrap",
-      hem: "straight",
+      // A chopon opens at the side seams (identity, D-023 review).
+      hem: "split",
       pockets: { chest: "none", hip: "none" },
       panels: { ...noPanels, edgeTrim: true },
     }),

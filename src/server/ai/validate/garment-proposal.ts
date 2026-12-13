@@ -2,7 +2,8 @@
  * Garment proposal validation (D-023, FDS brief §13). The spec is made buildable: `v` is added, normalizeGarmentSpec
  * clamps every measurement to the type's range and replaces options the type does not offer, the result must parse
  * with garmentSpecSchema and have no garmentIssues. Every change is listed (`spec_repaired:<path>`). The look keeps
- * only regions the normalised spec really has, library fabrics, #rrggbb colours, and no colour on a printed fabric.
+ * only regions the normalised spec really has, library fabrics, #rrggbb colours, and no colour on a fabric with its own
+ * colours (non-tintable: adras/atlas ikat, woven from dyed yarn).
  * OWNER: atelier-ai.
  */
 import type { GarmentProposal } from "@/contracts/ai";

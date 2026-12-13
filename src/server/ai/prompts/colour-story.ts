@@ -23,7 +23,7 @@ export function buildColourStoryPrompt({ context, hasBrief, locale }: ColourStor
       'name: at most 40 characters, evocative and concrete ("Sand and walnut", "Night indigo").',
       "reason: ONE sentence, at most 140 characters, saying why the story works for this garment" + (hasBrief ? " and the brief." : "."),
       "parts: one entry per part the story changes. partId from CONTEXT.parts; fabricId from CONTEXT.fabrics or null to keep the part's fabric; colourId from CONTEXT.colours or null to keep its colour.",
-      "A fabric with tintable = false is printed and keeps its own colours: give it colourId null.",
+      "A fabric with tintable = false has its own colours: adras and atlas are ikat, woven from yarn dyed before weaving, so no colour is applied to them: give it colourId null.",
       "Use ONLY the ids listed in CONTEXT. Never invent a fabric, a colour or a hex value.",
       ...(hasBrief
         ? ["CONTEXT.brief is the house's brief: build every story mainly from the brief's palette colours (ids brief-1, brief-2, …) and fabrics that suit its direction."]

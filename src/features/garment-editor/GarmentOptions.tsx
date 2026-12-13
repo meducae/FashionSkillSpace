@@ -25,6 +25,7 @@ import {
   zonesFor,
   type ChoicePath,
   type Measure,
+  type MeasurePath,
   type Zone,
 } from "./model";
 import { MEASURE_KEY, useSpecText } from "./text";
@@ -49,6 +50,8 @@ export interface GarmentOptionsProps {
   look?: Partial<Record<GarmentRegion, RegionLook>>;
   /** Read-only (a role that cannot change the design, or an earlier version on stage): shown, not changeable. */
   isDisabled?: boolean;
+  /** A measure is being dragged ("drag") or was let go ("end"): the flat shows its dimension line meanwhile. */
+  onMeasure?(path: MeasurePath, phase: "drag" | "end"): void;
   className?: string;
 }
 
@@ -81,6 +84,7 @@ export function GarmentOptions({
   draw,
   look,
   isDisabled = false,
+  onMeasure,
   className,
 }: GarmentOptionsProps) {
   const t = useTranslations("garment");
@@ -125,8 +129,14 @@ export function GarmentOptions({
         formatOptions={{ style: "unit", unit: "centimeter", maximumFractionDigits: 1 }}
         stops={m.stops.map((s) => ({ value: s.value, label: t(`stops.${key}.${s.key}` as never) }))}
         isDisabled={isDisabled}
-        onChange={(v) => onPreview(applyMeasure(spec, m.path, v))}
-        onChangeEnd={(v) => onChange(applyMeasure(spec, m.path, v))}
+        onChange={(v) => {
+          onMeasure?.(m.path, "drag");
+          onPreview(applyMeasure(spec, m.path, v));
+        }}
+        onChangeEnd={(v) => {
+          onMeasure?.(m.path, "end");
+          onChange(applyMeasure(spec, m.path, v));
+        }}
       />
     );
   };

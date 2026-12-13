@@ -210,7 +210,7 @@
       "kind_corrected": "Item type corrected to the brief's own ({ref}).",
       "dress_form_unfitted": "Suggested the dress form, which does not fit this garment.",
       "unknown_colour": "Used a colour outside the builder's colours and the brief palette ({ref}).",
-      "untintable_colour": "Gave a colour to a printed fabric, which keeps its own colours ({ref}).",
+      "untintable_colour": "Gave a colour to a fabric with its own colours ({ref}).",
       "spec_repaired": "Changed {ref} to a choice ATELIER can build.",
       "region_absent": "Gave a fabric to a part this design does not have ({ref}).",
       "colour_invalid": "Used something that is not a colour value ({ref})."

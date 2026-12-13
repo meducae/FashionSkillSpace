@@ -3,7 +3,6 @@
  * pipeline, which may prune or reorder materials, so the mapping is always read from the manifest by name.
  */
 import type { AssetManifest } from "@/contracts/asset";
-import type { PartOverride } from "@/contracts/design-state";
 import { GARMENT_REGIONS, type GarmentRegion } from "@/contracts/garment";
 
 export type RegionParts = Partial<Record<GarmentRegion, string>>;
@@ -22,23 +21,4 @@ export function regionOfPart(manifest: AssetManifest, partId: string | null): Ga
   if (!partId) return null;
   const name = manifest.parts.find((p) => p.id === partId)?.name;
   return name && isRegion(name) ? name : null;
-}
-
-/**
- * Part overrides (fabric, colour, finish) carried onto a regenerated base by region name: the collar keeps its fabric
- * when pockets are added. Regions that no longer exist drop their overrides; new regions start as generated.
- */
-export function carryByRegion(
-  parts: Record<string, PartOverride>,
-  from: RegionParts,
-  to: RegionParts,
-): Record<string, PartOverride> {
-  const out: Record<string, PartOverride> = {};
-  for (const region of GARMENT_REGIONS) {
-    const oldId = from[region];
-    const newId = to[region];
-    const override = oldId ? parts[oldId] : undefined;
-    if (newId && override) out[newId] = structuredClone(override);
-  }
-  return out;
 }

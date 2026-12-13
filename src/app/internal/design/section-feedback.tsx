@@ -77,7 +77,7 @@ function FeedbackSpecimen() {
         </span>
       </Row>
       <Row label="skeleton" className="flex-col items-stretch">
-        <div aria-busy="true" className="flex w-80 items-start gap-3">
+        <div aria-busy="true" className="flex w-full max-w-80 items-start gap-3">
           <Skeleton className="size-12 shrink-0" />
           <SkeletonText lines={3} className="flex-1 pt-1 text-[13px]" />
         </div>

@@ -160,3 +160,16 @@ describe("spec changes (created garments)", () => {
     expect(noteFromChanges(groups, fmt)).toBe("Collar and neckline: stand → shirt-collar; Body length: 68 → 72");
   });
 });
+
+describe("created garments", () => {
+  it("names the design change, not the regenerated base it caused", () => {
+    const groups = describeChanges(
+      [
+        { scope: "base", field: "asset", from: "a1", to: "a2" },
+        { scope: "garment", path: "neckline", from: "shirt-collar", to: "stand" },
+      ],
+      ctx,
+    );
+    expect(groups.map((g) => g.scope)).toEqual(["garment"]);
+  });
+});

@@ -24,6 +24,8 @@ export interface FlatDrawing {
   details: { kind: string; d: string; /** The region the detail sits in (its ink follows that cloth). */ region?: GarmentRegion }[];
   /** The outer outline; without it each region's boundary is the outline. */
   silhouette?: string;
+  /** drawFlat's box per region [x, y, w, h] (cm), for crops. */
+  bbox?: Record<string, readonly [number, number, number, number]>;
 }
 
 /** How a region is dressed on the flat. */
@@ -269,6 +271,16 @@ export function FlatSvg({ drawing, variant = "canvas", selected = null, onSelect
                   if (e.pointerType !== "mouse" && e.pointerType !== "pen") return; // touch has no hover
                   setHovered(region);
                   onHover?.(region);
+                }
+              : undefined
+          }
+          // Off a region (a gap between parts, or the stage) nothing is hovered: the outline and the chip clear together;
+          // entering the next region (its pointerenter follows this leave) sets them again, from the same element.
+          onPointerLeave={
+            interactive
+              ? () => {
+                  setHovered((h) => (h === region ? null : h));
+                  onHover?.(null);
                 }
               : undefined
           }

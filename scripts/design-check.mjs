@@ -28,7 +28,23 @@ const shot = (name) => page.screenshot({ path: `${out}/${name}${tag}.png` });
 async function click(role, name, opts = {}) {
   for (let i = 0; i < 24; i++) {
     try {
-      await page.getByRole(role, typeof name === "string" ? { name, exact: true } : { name }).first().click({ timeout: 2000, ...opts });
+      const target = page.getByRole(role, typeof name === "string" ? { name, exact: true } : { name }).first();
+      // Phones: the sticky canvas covers the top of the page, so bring the control to the middle, as a person scrolls.
+      if (phone) {
+        // Into the visible band: below the sticky canvas, above the action bar (as a person scrolls before tapping).
+        await target.evaluate((el) => {
+          el.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
+          const canvas = document.querySelector("main section.sticky");
+          const below = canvas ? canvas.getBoundingClientRect().bottom : 0;
+          window.scrollBy({ top: el.getBoundingClientRect().top - below - 24, behavior: "instant" });
+        });
+        await page.waitForTimeout(600);
+        const box = await target.boundingBox();
+        if (!box) throw new Error("no box");
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); // a real tap, where a person sees it
+        return;
+      }
+      await target.click({ timeout: 2000, ...opts });
       return;
     } catch {
       await page.waitForTimeout(500);
@@ -41,24 +57,40 @@ async function click(role, name, opts = {}) {
 await click("button", /^Jacket/);
 await page.waitForTimeout(2500);
 await shot("design-1-type");
+// Before hydration a click on the server-rendered button does nothing: retry until stage 2 shows.
 for (let i = 0; i < 20; i++) {
-  await click("button", "Next: Design");
-  if (await page.getByRole("radio", { name: /^Hood/ }).or(page.getByRole("button", { name: "Shape", exact: true })).first().isVisible({ timeout: 1500 }).catch(() => false)) break;
+  if (await page.getByRole("button", { name: "Next: Save", exact: true }).isVisible({ timeout: 500 }).catch(() => false)) break;
+  await page.getByRole("button", { name: "Next: Design", exact: true }).click({ timeout: 2000 }).catch(() => undefined);
+  await page.waitForTimeout(800);
 }
 log("design stage");
 // Shape: the neckline section → Hood; the body section → length stop "Thigh".
-await click("button", /^(Collar and neckline|Neckline)/);
-await click("radio", /^Hood/);
+const text = async (t) => {
+  for (let i = 0; i < 24; i++) {
+    try {
+      await page.getByText(t instanceof RegExp ? t : t, t instanceof RegExp ? {} : { exact: true }).first().click({ timeout: 2000 });
+      return;
+    } catch {
+      await page.waitForTimeout(500);
+    }
+  }
+  await shot("design-failed");
+  throw new Error(`cannot click text "${t}"`);
+};
+await text("Collar and neckline");
 await page.waitForTimeout(800);
-await click("button", /^Body$/);
-await click("button", /^Thigh/);
+await shot("design-2a-neckline");
+await text("Hood");
+await page.waitForTimeout(800);
+await text("Body");
+await click("button", "Thigh");
 await page.waitForTimeout(2500);
 await shot("design-2-shape");
 log("shaped");
 // Fabric: whole garment → Denim, Indigo.
-await click("radio", "Fabric").catch(async () => click("button", "Fabric"));
+await text("Fabric");
 await click("button", "Whole garment");
-await click("option", "Denim");
+await click("option", "Light indigo denim");
 await click("option", "Indigo");
 await page.waitForTimeout(2500);
 await shot("design-3-fabric");

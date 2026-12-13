@@ -1,11 +1,14 @@
 /**
- * /create — the garment builder (D-022): choose a base garment, style it part by part on the live 3D garment, then
- * create it as a piece and continue in the studio. Public: anyone can style; saving asks the visitor to sign in.
- * Query: ?project= (save into this project) · ?brief= (its palette leads) · ?garment=, ?fabric=, ?colour= (hand-off).
+ * /create — where a garment begins (D-022, D-023). Public: anyone can design; saving asks the visitor to sign in.
+ * - Create a design (default): pick a garment type, shape it, dress its regions; the piece is generated from the spec.
+ * - Use a template (?template=1, or any ?garment= hand-off): style a library garment part by part (D-022).
+ * Query: ?project= (save into this project) · ?brief= (its palette leads; a new project joins the brief) ·
+ * ?garment=, ?fabric=, ?colour= (template hand-off from the landing preview).
  */
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { GarmentBuilder } from "@/features/create/builder";
+import { DesignBuilder } from "@/features/create/design/builder";
 import { loadBuilder } from "@/features/create/server/load";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CreatePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const data = await loadBuilder(await searchParams);
-  return <GarmentBuilder data={data} />;
+  const params = await searchParams;
+  const data = await loadBuilder(params);
+  const template = params.template !== undefined || typeof params.garment === "string";
+  return template ? <GarmentBuilder data={data} /> : <DesignBuilder data={data} />;
 }

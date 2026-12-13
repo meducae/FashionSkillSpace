@@ -35,7 +35,7 @@ import {
   type PartTarget,
 } from "./logic";
 import { ColourStorySuggestions } from "@/features/ai/components/colour-story";
-import { BUILDER_COLOURS } from "./colours";
+import { BUILDER_COLOURS, NATURAL_COLOURS } from "./colours";
 import type { BuilderData, BuilderGarment } from "./types";
 
 const Viewport = dynamic<AtelierViewportProps>(() => import("@/three/viewport").then((m) => m.AtelierViewport), {
@@ -414,7 +414,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                     name: f.name[locale] ?? f.name.en,
                     src: f.thumbnail,
                     color: f.defaults.color,
-                    tint: f.tintable ? colour : null,
+                    tint: f.tintable ? (colour ?? NATURAL_COLOURS[f.id] ?? null) : null,
                   }))}
                   selectedKey={fabricId}
                   onSelectionChange={(id) => {
@@ -422,7 +422,13 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                     if (!f) return;
                     markOwn();
                     setPlainNote(false);
-                    setState((s) => (s ? withFabric(s, parts, f) : s));
+                    setState((s) => {
+                      if (!s) return s;
+                      const next = withFabric(s, parts, f);
+                      const natural = f.tintable ? NATURAL_COLOURS[f.id] : undefined;
+                      const bare = natural ? parts.filter((id) => !next.parts[id]?.color) : [];
+                      return bare.length && natural ? withColour(next, bare, natural) : next;
+                    });
                   }}
                 />
               </fieldset>

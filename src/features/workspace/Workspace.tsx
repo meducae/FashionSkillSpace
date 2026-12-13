@@ -34,6 +34,8 @@ import { ViewportStage } from "./viewport/ViewportStage";
 import { VersionTimeline } from "./timeline/VersionTimeline";
 import { WorkspaceDialogs } from "./dialogs/WorkspaceDialogs";
 import { MobileStudio } from "./mobile/MobileStudio";
+import { DesignSessionProvider } from "./design/session";
+import { DesignStage } from "./design/DesignStage";
 import { usePartNames } from "./data/usePartNames";
 
 const WIDE_QUERY = "(min-width: 1024px)";
@@ -291,6 +293,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
 
   return (
     <WorkspaceContext.Provider value={ctx}>
+      <DesignSessionProvider>
       <Surface kind="atelier" className="flex h-dvh min-h-0 flex-col overflow-hidden">
         {isWide === null ? (
           // One frame before the layout is known: the stage colour, no chrome (the route's loading.tsx looks the same).
@@ -317,6 +320,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                   <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center px-3 xl:px-14">
                     <FloatingToolbar />
                   </div>
+                  {/* Design tab: the flat takes the stage (Front · Back · 3D), over the live 3D view. */}
+                  <DesignStage />
                   <PanelToggles showLeft={showLeft} showRight={showRight} />
                 </div>
                 {!focus && (
@@ -342,6 +347,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
           <MobileStudio />
         )}
       </Surface>
+      </DesignSessionProvider>
     </WorkspaceContext.Provider>
   );
 }

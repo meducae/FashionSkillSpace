@@ -14,7 +14,7 @@ import { GARMENT_TYPES, type GarmentRegion, type GarmentSpec, type GarmentType }
 import type { CreatedGarmentDesign } from "@/contracts/garment-api";
 import type { AtelierViewportProps, ViewportError } from "@/contracts/viewport";
 import { GarmentProposal } from "@/features/ai";
-import { FlatSvg } from "@/features/garment-editor/FlatSvg";
+import { FlatSvg, type RegionLook } from "@/features/garment-editor/FlatSvg";
 import { GarmentOptions } from "@/features/garment-editor/GarmentOptions";
 import { useSpecHistory } from "@/features/garment-editor/useSpecHistory";
 import { requestJson } from "@/features/shell/api-client";
@@ -22,8 +22,8 @@ import { newProjectBody } from "@/features/studio/new-project-body";
 import { buildGarmentGlb, drawFlat } from "@/garment";
 import { Icon } from "@/icons";
 import { Wordmark as WordmarkMark } from "@/icons/wordmark";
-import { ActionBar, Button, buttonStyles, ColorSwatchButton, cx, Select, SelectItem, Stepper, SwatchRail, TextField, ViewSwitch } from "@/ui";
-import { BUILDER_COLOURS } from "../colours";
+import { ActionBar, Button, buttonStyles, ColorSwatchButton, cx, IconButton, Select, SelectItem, Stepper, SwatchRail, TextField, ViewSwitch } from "@/ui";
+import { BUILDER_COLOURS, NATURAL_COLOURS } from "../colours";
 import type { BuilderData } from "../types";
 import {
   applyFabricToLook,
@@ -214,7 +214,9 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
 
   // Fabric tab: the regions a fabric or colour goes on (the selected one, or the whole garment).
   const allFabric = fabricRegions(spec);
-  const targets: GarmentRegion[] = region && allFabric.includes(region) ? [region] : allFabric;
+  // "Whole garment" is the outer shell: the lining keeps its own cloth unless it is picked by itself.
+  const shell = allFabric.filter((r) => r !== "lining");
+  const targets: GarmentRegion[] = region && allFabric.includes(region) ? [region] : shell;
   const fabricId = sharedField(draft.look, targets, "material");
   const colour = sharedField(draft.look, targets, "color");
   const fabricNow = fabricId ? data.fabrics.find((f) => f.id === fabricId) : null;
@@ -230,22 +232,24 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
   };
   const setLook = (fn: (look: Look) => Look) => setDraft((d) => ({ ...d, look: lookFor(d.spec, fn(d.look)) }));
 
-  /** Region colours for the flats: the chosen colour, else the fabric's own. */
-  const flatLook = useMemo(() => {
-    const out: Partial<Record<GarmentRegion, string>> = {};
+  /**
+   * Region looks for the flats: the fabric's real albedo at its real size (tinted when it takes dye), or the chosen
+   * colour; the option tiles use the colour only (uiws's mini flats).
+   */
+  const regionLook = useMemo(() => {
+    const out: Partial<Record<GarmentRegion, RegionLook>> = {};
     for (const [r, o] of Object.entries(shown.look) as [GarmentRegion, Look[GarmentRegion]][]) {
-      const hex = o?.color ?? (o?.material ? data.fabrics.find((f) => f.id === o.material)?.defaults.color : undefined);
-      if (hex) out[r] = hex;
+      const fabric = o?.material ? data.fabrics.find((f) => f.id === o.material) : null;
+      const color = o?.color ?? fabric?.defaults.color ?? null;
+      // Library fabrics keep their albedo next to their thumbnail (public/library/materials/<id>/), as the engine loads it.
+      const albedo = fabric?.thumbnail.endsWith("/thumbnail.webp") ? fabric.thumbnail.replace(/thumbnail\.webp$/, "baseColor.webp") : null;
+      out[r] = {
+        color,
+        pattern: fabric && albedo ? { href: albedo, sizeCm: fabric.tileSizeCm, tint: fabric.tintable ? (o?.color ?? null) : null } : null,
+      };
     }
     return out;
   }, [shown.look, data.fabrics]);
-
-  /** Region colours for the option tiles (average colour only, per uiws's mini flats). */
-  const optionLook = useMemo(() => {
-    const out: Partial<Record<GarmentRegion, { color?: string }>> = {};
-    for (const [r, hex] of Object.entries(flatLook) as [GarmentRegion, string][]) out[r] = { color: hex };
-    return out;
-  }, [flatLook]);
 
   function chooseType(type: GarmentType) {
     setProposal(null);
@@ -376,7 +380,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                   setRegion(r);
                   if (stage === 1) setStage(2);
                 }}
-                look={flatLook}
+                look={regionLook}
                 label={tg(`view.${view}`)}
                 className="max-h-full max-w-[min(100%,560px)]"
               />
@@ -392,12 +396,8 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
           </div>
           {stage === 2 ? (
             <div className="absolute top-3 right-3 z-10 flex gap-1">
-              <Button variant="ghost" size="md" iconOnly aria-label={tg("undo")} onPress={history.undo} isDisabled={!history.canUndo}>
-                <Icon name="undo" size={20} />
-              </Button>
-              <Button variant="ghost" size="md" iconOnly aria-label={tg("redo")} onPress={history.redo} isDisabled={!history.canRedo}>
-                <Icon name="redo" size={20} />
-              </Button>
+              <IconButton label={tg("undo")} icon={<Icon name="undo" size={20} />} size="md" shortcut="mod+z" onPress={history.undo} isDisabled={!history.canUndo} />
+              <IconButton label={tg("redo")} icon={<Icon name="redo" size={20} />} size="md" shortcut="mod+shift+z" onPress={history.redo} isDisabled={!history.canRedo} />
             </div>
           ) : null}
           {view === "3d" ? (
@@ -489,7 +489,7 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                   onRegionChange={setRegion}
                   layout={narrow ? "sheet" : "panel"}
                   draw={(s) => flatOf(s, "front")}
-                  look={optionLook}
+                  look={regionLook}
                 />
               ) : (
                 <div className="flex flex-col gap-7">
@@ -525,11 +525,11 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
                       showNames
                       nameLines={3}
                       size="md"
-                      items={data.fabrics.map((f) => ({ id: f.id, name: f.name[locale] ?? f.name.en, src: f.thumbnail, color: f.defaults.color, tint: f.tintable ? colour : null }))}
+                      items={data.fabrics.map((f) => ({ id: f.id, name: f.name[locale] ?? f.name.en, src: f.thumbnail, color: f.defaults.color, tint: f.tintable ? (colour ?? NATURAL_COLOURS[f.id] ?? null) : null }))}
                       selectedKey={fabricId}
                       onSelectionChange={(id) => {
                         const f = data.fabrics.find((x) => x.id === id);
-                        if (f) setLook((look) => applyFabricToLook(look, targets, f));
+                        if (f) setLook((look) => applyFabricToLook(look, targets, f, NATURAL_COLOURS[f.id]));
                       }}
                     />
                   </fieldset>

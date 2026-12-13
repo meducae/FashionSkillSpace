@@ -145,7 +145,8 @@ export function LookTile({
 }) {
   const fabric = look.fabricId ? fabrics[look.fabricId] : undefined;
   // The engine multiplies a tintable fabric's neutral base map by the colour; library thumbnails are coloured demo renders,
-  // so a tintable fabric shows its texture in greyscale × the colour (or its default). Printed fabrics show as they are.
+  // so a tintable fabric shows its texture in greyscale × the colour (or its default). Fabrics with their own colours
+  // (non-tintable: adras/atlas ikat) show as they are.
   const tint = fabric?.tintable ? (look.color ?? fabric.color) : null;
   // Garment colours are design data, not UI styling: rendered as-is so people judge the real colour.
   return (

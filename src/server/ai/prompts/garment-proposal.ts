@@ -24,9 +24,9 @@ export function buildGarmentProposalPrompt({ context, hasBrief, hasReference, lo
     bullets([
       "spec: choose type, then ONLY options listed for that type in CONTEXT.types (necklines, closures, hems, cuffs, chestPockets, hipPockets, panels). Measurements in cm inside the type's ranges; use CONTEXT.measures to translate words (\"oversized\", \"cropped\", \"long sleeves\", \"dropped shoulder\").",
       "Start from the type's preset and change only what the description asks for.",
-      "look: one entry per region you want to style. Regions exist only if the spec creates them (CONTEXT.regions). fabricId from CONTEXT.fabrics only (or null to keep the default); colour as #rrggbb (or null). A fabric with tintable = false is printed: give it colour null.",
+      "look: one entry per region you want to style. Regions exist only if the spec creates them (CONTEXT.regions). fabricId from CONTEXT.fabrics only (or null to keep the default); colour as #rrggbb (or null). A fabric with tintable = false has its own colours: adras and atlas are ikat, woven from yarn dyed before weaving, so no colour is applied to them: give it colour null.",
       hasBrief ? "CONTEXT.brief is the house's brief: take colours from its palette first." : "Choose colours that make one clear story: a lead colour, a support, at most one accent.",
-      "notes: at most 4 short lines (at most 120 characters each). Say what you mapped and what the engine does not support, e.g. \"No raglan sleeves in the engine: set-in sleeves with a dropped shoulder.\" or \"Adras is not in the library yet: the side panels use <fabric> in adras colours.\"",
+      "notes: at most 4 short lines (at most 120 characters each). Say what you mapped and what the engine does not support, e.g. \"No raglan sleeves in the engine: set-in sleeves with a dropped shoulder.\" or \"No drawcords in the engine: the hood is plain.\" Use a library fabric for any textile the designer names if it exists (adras and atlas are in CONTEXT.fabrics).",
     ]),
     "",
     "# Rules",

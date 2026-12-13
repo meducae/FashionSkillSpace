@@ -7,7 +7,7 @@ import { GARMENT_REGIONS, type GarmentRegion } from "@/contracts/garment";
 import { add, cross, dot, len, madd, mul, norm, sub, type V2, type V3 } from "./math";
 import type { FlatDetailKind, FlatView, GarmentMesh, GarmentRegionMesh } from "./types";
 
-export interface FlatShape { region: GarmentRegion; view: FlatView; layer: number; points: V2[] }
+export interface FlatShape { region: GarmentRegion; view: FlatView; layer: number; points: V2[]; inside?: boolean; /** Fabric grain angle (degrees, SVG rotate) when not vertical, e.g. along a sleeve. */ grain?: number }
 export interface FlatLine { kind: FlatDetailKind; view: FlatView; region: GarmentRegion; points: V2[]; closed?: boolean }
 
 class Buffer {
@@ -89,7 +89,13 @@ export class Scene {
     if (flip) b.idx.push(a, d, c); else b.idx.push(a, c, d);
   }
 
-  shape(region: GarmentRegion, view: FlatView, points: V2[], layer = 0) { if (points.length > 2) this.shapes.push({ region, view, layer, points }); }
+  shape(region: GarmentRegion, view: FlatView, points: V2[], layer = 0, grain?: number) { if (points.length > 2) this.shapes.push({ region, view, layer, points, grain }); }
+  /** An inside view (inside back neck, lining glimpse): listed separately so the editor can shade it as depth. */
+  inside(region: GarmentRegion, view: FlatView, points: V2[], alsoRegion = false) {
+    if (points.length < 3) return;
+    this.shapes.push({ region, view, layer: 0, points, inside: true });
+    if (alsoRegion) this.shapes.push({ region, view, layer: 0, points });
+  }
   line(kind: FlatDetailKind, view: FlatView, region: GarmentRegion, points: V2[], closed = false) {
     if (points.length > 1) this.lines.push({ kind, view, region, points, closed });
   }

@@ -36,6 +36,7 @@ export function Eyebrow({
 /** Marks seeded demonstration records (AGENTS.md: seeded records are labelled "Demo data" wherever shown). */
 /** The quiet "Demo" marker (D-019). Place it once per record, inside its metadata line. */
 export function DemoDataMark({ className }: { className?: string }) {
+  // The badge itself now carries a 24 px tap target (WCAG 2.2 2.5.8, components).
   return <DemoDataBadge className={className} />;
 }
 

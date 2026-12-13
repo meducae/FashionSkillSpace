@@ -134,7 +134,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
         <StatusTag status={review.status} />
         {data.project.isSeed && (
           <span className="text-ui-sm text-ink-3">
-            <DemoDataBadge />
+            <DemoDataBadge className="inline-flex min-h-6 min-w-6 items-center justify-center" />
           </span>
         )}
         <span className="flex-1" />

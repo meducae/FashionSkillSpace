@@ -207,3 +207,35 @@ Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, 
 - **components' OptionTiles + ViewSwitch (kit #garment) approved on Mist and carbon.** Refined flats §6: one crop per OptionTiles group (the union of the options' region boxes + 35 %), because per-tile crops zoomed the notched lapel out next to the crew neck. Sent to components and uiws.
 - **Builder legends** verified sentence case (13 px at 1440, no text-transform).
 - **Mini-flat tiles (uiws, thumbs.ts):** one shared crop per group, plus one solid-or-ghost decision per row (flats §6). Rows whose options change the body's outline (necklines, fastenings, hems) draw the body solid in every tile; pockets, cuffs and panels ghost the context, and "none" is all ghost. Approved on spec; visual review waits for drawFlat.
+- **Ikat textiles (codex-assets): PASS against uzbek-textiles.md.** The 4 fabrics are adras madder-saffron and indigo-night, atlas pomegranate and khan-festive.
+  - Warp-only feathering, bundle steps, mirror symmetry, spec motifs. ΔE00 ≤ 1.2. 40 cm tile, motifs 8–20 cm. No moiré at 390, no visible joins.
+  - Atlas reads silky and adras matte. Honest copy, licence Original.
+  - Demo fixes sent:
+    - rail NAME_W 68 → 76 px (Chrome's en hyphenation skips capitalised words: "Pomegrana | te"; its ru dictionary does hyphenate them). Done by components: "Pomegranate" and «Праздничный» on one line, no overflow at 320/390;
+    - the "printed" copy for non-tintable fabrics is wrong for ikat (create.json:27, workspace notTintable, ai untintable_colour);
+    - uz "Atlas · Bayramona xonatlas" repeats "atlas".
+  - Can wait for Codex: thinner thread jitter, per-repeat variation, credits sourceUrl if the repo is private.
+  - Outside textiles: the generated coat shows a grey square at the waist (a region with no material).
+- **Garment M1 flats (drawFlat).** All 7 presets, front and back, rendered with the flats.md styling (`garment-m1-flats.png`, `-2x`, `z-m1-zoom.png`).
+  - Contract met: cm units, regions = regionsFor, a silhouette, regions on details, a shared viewBox.
+  - Strong base: stitched hems and placket, pockets, hood and rib, the coat's lining glimpse, the chapan's wrap and trim.
+  - Fixes sent to garment, by impact:
+    1. dark gaps at the sleeve/body armholes;
+    2. underarm hook artefacts;
+    3. neck holes showing the stage (needs an inside-neck fill);
+    4. back views showing front features (placket and collar points, lapels, V depth);
+    5. the shirt collar reads as a funnel;
+    6. the chapan's waist band is not chapan construction.
+- **Garment M2 plan accepted** (all 6 fixes). Added the flats §3 rule for `insides` (shaded inside neck and V). Backed a split hem for the chapan preset (garment to suggest it to the lead).
+- **uiws FDS editor (real drawFlat output).** The ink rule works on terracotta, the phone Design sheet sizes the flat well, and the generated shirt reads credibly in 3D.
+  - Rulings: the flat takes the main stage while the Design tab is open (ViewSwitch Front · Back · 3D as in /create; no small panel flat); phones keep the sheet. Selection chip bottom-left; hover chip follows the pointer, clamped and hidden over the selected region.
+  - Fixes:
+    1. after Apply the flat went all-toile while the 3D kept the fabric;
+    2. text overlap above the Apply footer;
+    3. pocket tiles not cropped;
+    4. "could not be loaded" on the wrap-coat fixture (if real).
+- **uiws stage pass approved.** The flat takes the main stage in Design with Front · Back · 3D. Pocket crops work, fills stay in sync after Apply, and the glacier selection carries into 3D. The slider stops are named. Notes sent:
+  - the measure value pill should sit beside its line, with the line outside the silhouette (it crossed the sleeve);
+  - the "Pockets" chip at the top-left should be hidden if it's the off-region hover chip, or moved bottom-left if it's the selection chip.
+- **uiws measure overlay approved** (line outside the silhouette, pill at the midpoint). Found: the hover outline was on the left sleeve while the chip said "Body" (stage-hover-1440). Asked for one hit-test feeding both. The flats in these shots already show clean armholes and a proper shirt collar (garment M2 partly in); the inside neck still shows the stage.
+- **Hover mismatch fixed by uiws.** Causes: a stale closure in the move handler, and no per-region leave. The chip and outline now share the region's own pointerenter/leave. Verified with 7 edge points against elementFromPoint: 6/6 match, and the gap clears both.

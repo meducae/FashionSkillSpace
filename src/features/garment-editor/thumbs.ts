@@ -67,13 +67,24 @@ export function groupThumbs(
     const present = new Set(regionsFor(spec));
     return { drawing, own: rule.regions.filter((r) => present.has(r)) };
   });
-  const boxOf = (drawing: FlatDrawing, r: GarmentRegion) => {
+  const boxOf = (drawing: FlatDrawing, r: GarmentRegion): Box | null => {
+    const b = drawing.bbox?.[r];
+    if (b) return [b[0], b[1], b[2], b[3]];
     const entry = drawing.regions.find((x) => x.region === r);
     return entry ? pathBox(entry.d) : null;
   };
   // One decision for the row: if any option is carried by the body's outline, every tile shows the body solid.
   const bodySolid = rule.outline && drawn.some((d) => d.own.length === 0);
+  // Chest and hip pockets are one region ("pockets"): its box spans both, so a pocket row always frames its own
+  // area of the body instead (identity's review: whole-coat tiles with tiny pockets).
+  const bodyFramed = path === "pockets.chest" || path === "pockets.hip";
   const boxes: (Box | null)[] = drawn.map(({ drawing, own }) => {
+    if (bodyFramed) {
+      const body = boxOf(drawing, "body");
+      if (!body) return null;
+      const [x, y, w, h] = body;
+      return path === "pockets.chest" ? [x, y + h * 0.1, w, h * 0.4] : [x, y + h * 0.52, w, h * 0.48];
+    }
     if (own.length > 0) return union(own.map((r) => boxOf(drawing, r)));
     // Nothing separate to show (a crew neck, no pockets, no cuff): crop to the part that would change.
     if (path === "sleeve.cuff" || path === "panels.sleeveStripe") return boxOf(drawing, "sleeves");

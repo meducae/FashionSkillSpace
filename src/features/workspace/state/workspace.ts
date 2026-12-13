@@ -96,6 +96,8 @@ export interface WorkspaceState {
   extraAssets: Record<string, AssetDTO>;
   /** Edit design: shape changes not yet applied to the 3D garment (the flat shows them; the 3D view does not yet). */
   garmentDraft: GarmentSpec | null;
+  /** Edit design (desktop): what the stage shows while the Design tab is open; the last choice is remembered. */
+  designView: "front" | "back" | "3d";
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -137,6 +139,7 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     sheetSnap: 0,
     extraAssets: {},
     garmentDraft: null,
+    designView: "front",
   };
 }
 

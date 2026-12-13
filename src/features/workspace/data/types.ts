@@ -30,6 +30,8 @@ export interface LibraryFabric {
   description: LocalizedText;
   category: FabricCategory;
   thumbnail: string;
+  /** The albedo map (no light baked in): the fabric's fill on technical flats (flats.md §3). */
+  baseColorMap?: string | null;
   tintable: boolean;
   tileSizeCm: number;
   defaults: { color: string; roughness: number; metalness: number; sheen: number; sheenColor: string };

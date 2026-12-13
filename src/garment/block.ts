@@ -15,6 +15,7 @@ export const HPS = 1.45;
 export const N_EXP = 2.3;
 const NECK_X = 0.075;
 const SHOULDER_X = 0.22;
+const SHOULDER_ROUND = 0.011;
 
 export interface Ring { hw: number; f: number; b: number }
 
@@ -82,7 +83,8 @@ export class Block {
     this.seed = hash32("atelier-garment:" + spec.type);
     this.slope = deg(21) + deg(5) * Math.min(1, this.drop / 0.1);
     const spx = SHOULDER_X + 0.22 * this.drop;
-    this.sp = [spx, HPS - (spx - NECK_X) * Math.tan(this.slope)];
+    // The shoulder line rounds down into the shoulder point (no corner where the sleeve cap starts).
+    this.sp = [spx, HPS - (spx - NECK_X) * Math.tan(this.slope) - SHOULDER_ROUND];
     const sleeveless = spec.sleeve.length === 0;
     this.yU = HPS - (0.215 + 0.0016 * this.ease + 0.45 * this.drop + (sleeveless ? 0.018 : 0));
     this.hemCB = HPS - this.length;
@@ -147,7 +149,7 @@ export class Block {
   ridge(x: number) {
     const ax = Math.abs(x);
     if (ax <= this.neckX) return HPS;
-    if (ax <= this.sp[0]) return HPS - (ax - this.neckX) * Math.tan(this.slope);
+    if (ax <= this.sp[0]) return HPS - (ax - this.neckX) * Math.tan(this.slope) - SHOULDER_ROUND * smoothstep(this.sp[0] - 0.05, this.sp[0], ax) ** 2;
     return this.sp[1] - (ax - this.sp[0]) * Math.tan(deg(72));
   }
   capR(x: number) { return lerp(0.072, 0.05, smoothstep(this.neckX, this.sp[0], Math.abs(x))); }
@@ -210,7 +212,7 @@ export class Block {
     const top = this.yU - 0.05, bottom = this.hemCB + this.ribH;
     if (y >= top) return 0;
     const t = smoothstep(top, bottom, y);
-    const amp = (0.0018 + 0.00012 * this.ease + 0.00009 * Math.max(0, this.flare)) * (this.rib ? 0.55 : 1);
+    const amp = (0.0026 + 0.00015 * this.ease + 0.00011 * Math.max(0, this.flare)) * (this.rib ? 0.55 : 1);
     const th = this.theta(side, x, y);
     const r = this.folds;
     let f = 0;

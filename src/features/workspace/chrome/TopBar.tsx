@@ -229,7 +229,7 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
         <h1 className="max-w-48 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
         {boot.project.isSeed && (
           <span className="px-1 text-ui-sm text-ink-3">
-            <DemoDataBadge />
+            <DemoDataBadge className="inline-flex min-h-6 min-w-6 items-center justify-center" />
           </span>
         )}
       </nav>

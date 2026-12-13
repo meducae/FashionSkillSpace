@@ -399,17 +399,17 @@ html[data-ui-scrubbing] * {
   --ui-action-bar-offset: 0px;
 }
 @media (width < 48rem) {
-  :root:has([data-ui-bottom-nav]:not([data-keyboard])) {
+  :root:has([data-ui-bottom-nav]:not([data-keyboard], [data-tucked])) {
     --ui-action-bar-offset: var(--ui-bottom-nav-h);
   }
 }
 @media (48rem <= width < 64rem) {
-  :root:has([data-ui-bottom-nav]:is([data-hide-from="lg"], [data-hide-from="never"]):not([data-keyboard])) {
+  :root:has([data-ui-bottom-nav]:is([data-hide-from="lg"], [data-hide-from="never"]):not([data-keyboard], [data-tucked])) {
     --ui-action-bar-offset: var(--ui-bottom-nav-h);
   }
 }
 @media (width >= 64rem) {
-  :root:has([data-ui-bottom-nav][data-hide-from="never"]:not([data-keyboard])) {
+  :root:has([data-ui-bottom-nav][data-hide-from="never"]:not([data-keyboard], [data-tucked])) {
     --ui-action-bar-offset: var(--ui-bottom-nav-h);
   }
 }
