@@ -21,15 +21,17 @@ export function NewProject({
   defaultRole,
   variant = "secondary",
   size = "lg",
+  className,
 }: {
   defaultRole: ProjectRole;
   variant?: "primary" | "secondary";
   size?: "md" | "lg";
+  className?: string;
 }) {
   const t = useTranslations("studio.newProject");
   return (
     <DialogTrigger>
-      <Button variant={variant} size={size}>
+      <Button variant={variant} size={size} className={className}>
         {t("action")}
       </Button>
       <NewProjectDialog defaultRole={defaultRole} />

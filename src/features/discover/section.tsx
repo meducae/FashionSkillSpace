@@ -51,7 +51,7 @@ export function DiscoverSection({
           <div>
             <h2
               id={`${id}-title`}
-              className="font-display text-display-md font-bold"
+              className="font-display text-display-md font-bold max-[359px]:text-display-sm"
             >
               {title}
             </h2>

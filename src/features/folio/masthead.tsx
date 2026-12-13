@@ -28,7 +28,7 @@ export async function FolioMasthead({
     <header className="border-b border-line">
       <Frame className="grid grid-cols-1 gap-x-6 gap-y-10 pt-10 pb-12 lg:grid-cols-12 lg:pt-16 lg:pb-16">
         <div className="lg:col-span-9">
-          <h1 className="font-display text-display-xl font-bold text-balance">{user.name}</h1>
+          <h1 className="font-display text-display-xl font-bold text-balance max-[359px]:text-display-lg">{user.name}</h1>
           <p className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body-lg">
             <span>{roles.name(user.primaryRole)}</span>
             {user.location ? <span className="text-ink-2">{user.location}</span> : null}

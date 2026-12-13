@@ -32,6 +32,7 @@ import { useWorkspace } from "../WorkspaceContext";
 import { SaveVersionDialog } from "./SaveVersionDialog";
 import { GarmentDialog } from "./GarmentDialog";
 import { DIALOG_FIT } from "./layout";
+import { InviteDialog } from "@/features/project/components/InviteDialog";
 
 const ALT_KINDS: Exclude<AlternativeKind, "main">[] = ["colourway", "fabrication", "silhouette", "styling"];
 
@@ -44,6 +45,8 @@ function SignoffDialog({ versionId }: { versionId: string }) {
   // Who may decide, from the server's own rule (members with review.decide and, for a brief, the house's people).
   const [reviewers, setReviewers] = useState<ReviewerOptionDTO[] | null>(null);
   const [reviewersFailed, setReviewersFailed] = useState(false);
+  const [inviting, setInviting] = useState(false);
+  const [invited, setInvited] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
     let live = true;
@@ -144,7 +147,26 @@ function SignoffDialog({ versionId }: { versionId: string }) {
                 {t("signoff.reviewersLoading")}
               </p>
             ) : reviewers.length === 0 ? (
-              <p className="text-ui-sm text-warning">{t("signoff.noReviewers")}</p>
+              // Nobody can approve yet: invite an art director right here (UX v3, product P0 — no dead end).
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-ui-sm text-warning">{t("signoff.noReviewers")}</p>
+                {invited ? (
+                  <p role="status" className="text-ui-sm text-ink-2">
+                    {t("signoff.invited", { name: invited })}
+                  </p>
+                ) : boot.project.viewerCapabilities.includes("member.manage") ? (
+                  <Button variant="secondary" size="sm" onPress={() => setInviting(true)}>
+                    {t("signoff.inviteArtDirector")}
+                  </Button>
+                ) : null}
+                <InviteDialog
+                  projectId={boot.project.id}
+                  isOpen={inviting}
+                  onOpenChange={setInviting}
+                  defaultRole="art_director"
+                  onInvited={(invitation) => setInvited(invitation.invitee.name)}
+                />
+              </div>
             ) : (
               reviewers.map((m) => (
                 <Checkbox

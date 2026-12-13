@@ -238,6 +238,15 @@ async function prepare(download: boolean, only?: Set<string>) {
   return merged;
 }
 
+async function validThumbnail(input: Buffer | string) {
+  const image = sharp(input);
+  const { format, width, height, hasAlpha } = await image.metadata();
+  if (format !== "webp" || width !== 640 || height !== 640 || !hasAlpha) return false;
+  const alpha = await image.extractChannel("alpha").raw().toBuffer();
+  const corners = [0, width - 1, width * (height - 1), width * height - 1];
+  return corners.every((index) => alpha[index] === 0) && alpha.some((value) => value > 0);
+}
+
 async function publish(catalog: LibraryCatalog, only?: Set<string>) {
   const items = [...catalog.garments, ...catalog.accessories, ...catalog.mannequins, ...catalog.materials];
   const previewSource = await readFile("src/app/internal/library/preview.tsx");
@@ -251,16 +260,18 @@ async function publish(catalog: LibraryCatalog, only?: Set<string>) {
     const stamp = join(inbox, entry.id, "thumbnail.sha256");
     const saved = await readFile(stamp, "utf8").catch(() => "");
     const thumbnail = "public" + entry.thumbnail;
-    if (saved === key && await sharp(thumbnail).metadata().then((m) => m.width === 640).catch(() => false)) continue;
+    if (saved === key && await validThumbnail(thumbnail).catch(() => false)) continue;
     const out = `${inbox}/${entry.id}/studio.png`;
     const params = new URLSearchParams({ url: "http://127.0.0.1:3006/internal/library?staging=1&id=" + entry.id,
-      width: "640", height: "640", out, wait: "ready", timeout: "60000" });
+      width: "640", height: "640", alpha: "1", out, wait: "ready", timeout: "60000" });
     const res = await fetch("http://127.0.0.1:3099/shot?" + params);
     const shot = await res.json();
     if (!shot.ok || shot.errors?.length || shot.console?.some((m: { type: string }) => m.type === "error")) {
       throw new Error("Studio render failed for " + entry.id + ": " + JSON.stringify(shot));
     }
-    await save(thumbnail, await sharp(out).webp({ quality: 92 }).toBuffer());
+    const encoded = await sharp(out).webp({ quality: 92, alphaQuality: 100 }).toBuffer();
+    if (!await validThumbnail(encoded)) throw new Error("Invalid transparent WebP thumbnail for " + entry.id);
+    await save(thumbnail, encoded);
     await save(stamp, key);
     console.log("Rendered", entry.id, shot.ms, "ms");
   }

@@ -35,7 +35,7 @@ engineering names (`design`, `alternative`, `review_request`, `evidence`, `/stud
 | Concept (code) | en | ru | uz | Notes |
 |---|---|---|---|---|
 | `design` | **piece** | изделие | kiyim | One garment in a project, with all its versions. |
-| garment kind (library type) | **garment**: Shirt, Trousers, Dress | одежда: Рубашка, Брюки, Платье | kiyim: Rubashka, Shim, Koʻylak | Use "garment" when choosing a type ("Choose a garment"); the result is a piece. Type names follow `project.category`. |
+| garment kind (library type) | **garment**: Shirt, Trousers, Dress | одежда: Рубашка, Брюки, Платье | kiyim: Yoqali koʻylak, Shim, Koʻylak | Use "garment" when choosing a type ("Choose a garment"); the result is a piece. uz uses «Yoqali koʻylak» (collared shirt) for the shirt, because «koʻylak» alone means the dress. Not «Rubashka», a Russian loan. |
 | library template | **base garment** | базовая модель | bazaviy model | "Built on an ATELIER 3D base garment: your fabrics and colours applied." Do NOT call it a "pattern": a fashion user reads that as a sewing pattern. |
 | uploaded GLB/glTF | **your own 3D garment** | свой 3D-файл одежды | oʻz 3D kiyim faylingiz | Upload label: "Upload your own 3D garment (.glb from CLO 3D, Marvelous Designer or Blender)". "Bring your own pattern" is inaccurate: a GLB is a 3D model, not a pattern. |
 | replace the GLB of a piece (`garment` route) | **Replace 3D garment…** | Заменить 3D-модель… | 3D modelni almashtirish… | Advanced, desktop only. Was "Update garment file…". |

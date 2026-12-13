@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { ProjectDetail } from "../src/contracts/domain";
 import { test, expect } from "./support/test";
+import { changePartColour } from "./support/studio";
 import { needs } from "./support/features";
 import { requiresMutations } from "./support/env";
 import { apiAs, findProject, json, listPersonas, newApi, signInContext, type Persona, type ProjectFixture } from "./support/api";
@@ -31,10 +32,9 @@ test.beforeAll(async () => {
   url = `/projects/${fx.project.id}/atelier/${fx.design.id}`;
 });
 
+/** An unsaved edit through the basic path (a part's colour); exposure is advanced in UX v3. */
 async function nudgeExposure(page: import("@playwright/test").Page) {
-  const exposure = page.getByRole("slider", { name: "Exposure" });
-  await exposure.focus();
-  await page.keyboard.press("ArrowRight");
+  await changePartColour(page, "Body");
 }
 
 test("a draft that fails to save says so and recovers with Retry", async ({ page, context, pageErrors }) => {
@@ -94,5 +94,6 @@ test("an empty project offers its first action instead of a blank page", async (
   await page.goto(`/projects/${project.id}`);
   await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
   await expect(page.getByText(pr.line.emptyTitle)).toBeVisible();
-  await expect(page.getByRole("button", { name: pr.create.open }).first(), "the empty line offers New piece").toBeVisible();
+  // UX v3: the first action leads to the garment builder for this project (or to uploading your own 3D garment)
+  await expect(page.locator(`main a[href^="/create?project=${project.id}"]`).first(), "the empty line leads to the builder for this project").toBeVisible();
 });

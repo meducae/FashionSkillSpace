@@ -587,7 +587,9 @@
     "failed": "Soʻrov yuborilmadi.",
     "exists": "Bu versiya boʻyicha tasdiqlash allaqachon ochiq.",
     "reviewersLoading": "Kim tasdiqlay olishi aniqlanmoqda…",
-    "reviewersFailed": "Taqrizchilar roʻyxati yuklanmadi. Yoping va qayta urinib koʻring."
+    "reviewersFailed": "Taqrizchilar roʻyxati yuklanmadi. Yoping va qayta urinib koʻring.",
+    "inviteArtDirector": "Art-direktorni taklif qilish",
+    "invited": "{name}ga taklif yuborildi. Taklifni qabul qilgach, ishni tasdiqlay oladi."
   },
   "pageError": {
     "title": "Studiya ochilmadi",
@@ -690,6 +692,8 @@
     "annotateHint": "Izoh kerak boʻlgan joyda kiyimga bosing",
     "back": "Orqaga: {project}",
     "more": "Yana",
-    "discard": "Oʻzgarishlarni bekor qilish"
+    "discard": "Oʻzgarishlarni bekor qilish",
+    "close": "Yopish",
+    "save": "Saqlash"
   }
 }

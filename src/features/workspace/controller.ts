@@ -559,7 +559,8 @@ export function createController(deps: ControllerDeps) {
       // e.g. a V1 made in the garment builder (UX v3). Captured once, silently, only while it is shown unchanged.
       let versionId = garmentPreviewFor;
       garmentPreviewFor = null;
-      if (!versionId) {
+      // Never for demo (seed) projects: the shared story stays byte-identical; its pictures come from the lead's render.
+      if (!versionId && !deps.getBoot().project.isSeed) {
         const baseId = store.get().base?.id ?? null;
         const summary = baseId ? deps.getBoot().versions.find((v) => v.id === baseId) : null;
         if (summary && summary.previews.length === 0) versionId = summary.id;

@@ -32,7 +32,8 @@ import { Hero } from "./hero";
 import { EvidenceMoment, VersionTrail } from "./moments";
 
 // Display headings never hyphenate (identity, design-system §3): columns are sized so every locale's longest word fits.
-const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg";
+// Below 360 px a step down, so the longest ru/uz words ("Подтверждения") fit a 320 px phone.
+const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg max-[359px]:text-display-sm";
 const quietLink =
   "inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors hover:text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus";
 

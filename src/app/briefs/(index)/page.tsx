@@ -49,14 +49,15 @@ export default async function BriefsIndexPage({ searchParams }: PageProps<"/brie
         </div>
         <div className="mt-10 flex flex-col gap-4 border-t border-line pt-4 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label={t("statusLabel")}>
-            <ul className="flex w-max gap-1 rounded-pill bg-surface p-1">
+            {/* Phones: the three states share the width (ru/uz labels fit a 320 px screen); wider: their own size. */}
+            <ul className="flex w-full gap-1 rounded-pill bg-surface p-1 sm:w-max">
               {STATUSES.map((s) => (
-                <li key={s}>
+                <li key={s} className="min-w-0 flex-1 sm:flex-none">
                   <Link
                     href={href({ status: s })}
                     aria-current={s === status ? "page" : undefined}
                     className={cx(
-                      "inline-flex h-8 items-center rounded-pill px-4 text-ui-md transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
+                      "inline-flex h-8 w-full items-center justify-center truncate rounded-pill px-2.5 text-ui-md transition-colors outline-none sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus",
                       s === status ? "bg-surface-2 text-ink" : "text-ink-2 hover:text-ink",
                     )}
                   >

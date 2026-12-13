@@ -46,15 +46,16 @@ export function Preview({ item, label, environment }: PreviewProps) {
     const status = window as Window & { __ATELIER_READY__?: boolean };
     status.__ATELIER_READY__ = false;
     let active = true;
-    const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     const width = element.clientWidth, height = element.clientHeight;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = T.NeutralToneMapping;
+    renderer.toneMappingExposure = 1;
     element.appendChild(renderer.domElement);
     const scene = new T.Scene();
-    scene.background = new T.Color(0xcdd1d3);
+    scene.background = null;
     async function paint() {
       const [model, hdri] = await Promise.all([
         "file" in item ? new GLTFLoader().loadAsync(item.file).then((gltf) => gltf.scene) : fabricCutting(item),
@@ -109,6 +110,6 @@ export function Preview({ item, label, environment }: PreviewProps) {
     };
   }, [item, environment]);
   return <div ref={host} role="img" aria-label={label} style={{ position: "fixed", inset: 0, zIndex: 20 }}>
-    <style>{'nextjs-portal { display: none !important }'}</style>
+    <style>{'html, body { background: transparent } nextjs-portal { display: none !important }'}</style>
   </div>;
 }

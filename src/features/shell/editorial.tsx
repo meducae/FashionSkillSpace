@@ -43,6 +43,13 @@ export function DemoDataMark({ className }: { className?: string }) {
  * A record's metadata in one quiet sentence-case line: "TOLA · Tashkent · Demo". Empty items are skipped; the
  * separators are decoration (aria-hidden). Capitals are typography, not text (copy-v2 rule 10).
  */
+/**
+ * Action buttons on phones: full width (a deliberate stack, primary first), and a long label wraps inside the pill
+ * instead of overflowing a 320 px screen. Add to buttonStyles(...) links and buttons in page-level action rows.
+ */
+export const phoneStack =
+  "max-sm:w-full max-sm:h-auto! max-sm:min-h-(--ui-h-lg) max-sm:whitespace-normal! max-sm:py-2.5 max-sm:text-center max-sm:text-balance";
+
 export function MetaLine({
   items,
   className,

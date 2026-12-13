@@ -76,22 +76,19 @@ export default async function BriefPage({ params }: PageProps<"/briefs/[briefId]
   const tsub = await getTranslations("house.brief.submit");
 
   const startHref = `${routes.brief(brief.id)}/start`;
+  const createHref = routes.createFrom({ brief: brief.id, project: mine[0]?.id });
   const action: BriefAction =
     brief.status === "draft"
       ? { kind: "draft" }
       : isBrandRep
         ? { kind: "manage", href: "#submissions" }
         : mine[0]
-          ? {
-              kind: "yourProject",
-              href: routes.project(mine[0].id),
-              createHref: routes.createFrom({ brief: brief.id, project: mine[0].id }),
-            }
+          ? { kind: "yourProject", href: routes.project(mine[0].id), createHref }
           : brief.status !== "open"
             ? { kind: "closed" }
             : !viewer
-              ? { kind: "signIn", href: `${routes.signin}?next=${encodeURIComponent(startHref)}` }
-              : { kind: "start", href: startHref };
+              ? { kind: "signIn", href: `${routes.signin}?next=${encodeURIComponent(startHref)}`, createHref }
+              : { kind: "start", href: startHref, createHref };
 
   return (
     <>

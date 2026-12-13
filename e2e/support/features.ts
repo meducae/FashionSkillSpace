@@ -32,6 +32,7 @@ const LANDED_FLAGS = {
   designKit: true, // /internal/design: every src/ui primitive rendered (components)
   aiApi: true, // /api/ai/** runs, proposals, health (ai)
   ai: true, // AI panels in the workspace and studio (ai)
+  create: true, // /create, the garment builder (lead, UX v3 / D-022)
 } as const;
 
 export type Feature = keyof typeof LANDED_FLAGS;

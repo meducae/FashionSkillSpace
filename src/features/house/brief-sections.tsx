@@ -6,22 +6,24 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import type { BriefDTO, ProjectSummary } from "@/contracts/domain";
-import { DemoDataMark, Frame, MetaLine, cx } from "@/features/shell/editorial";
+import { DemoDataMark, Frame, MetaLine, cx, phoneStack } from "@/features/shell/editorial";
 import { buttonStyles } from "@/ui/button-styles";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
 import { routes } from "@/features/shell/routes";
 import { PaletteStrip } from "./palette";
 
+/** createHref: the builder in the brief's palette (/create?brief=…, with &project= once you are on its team). */
 export type BriefAction =
-  | { kind: "start"; href: string }
-  | { kind: "signIn"; href: string }
+  | { kind: "start"; href: string; createHref: string }
+  | { kind: "signIn"; href: string; createHref: string }
   | { kind: "yourProject"; href: string; createHref: string }
   | { kind: "manage"; href: string }
   | { kind: "closed" }
   | { kind: "draft" };
 
-const primaryClass = buttonStyles({ variant: "primary", size: "lg" });
+const primaryClass = cx(buttonStyles({ variant: "primary", size: "lg" }), phoneStack);
+const secondaryClass = cx(buttonStyles({ variant: "secondary", size: "lg" }), phoneStack);
 
 export async function BriefMasthead({ brief, action }: { brief: BriefDTO; action: BriefAction }) {
   const [t, td, format] = await Promise.all([
@@ -50,7 +52,7 @@ export async function BriefMasthead({ brief, action }: { brief: BriefDTO; action
               brief.isSeed ? <DemoDataMark key="demo" /> : null,
             ]}
           />
-          <h1 className="mt-3 font-display text-display-xl font-bold text-balance">{brief.title}</h1>
+          <h1 className="mt-3 font-display text-display-xl font-bold text-balance max-[359px]:text-display-lg">{brief.title}</h1>
           {brief.summary ? <p className="mt-6 max-w-[62ch] text-body-lg text-ink-2">{brief.summary}</p> : null}
         </div>
 
@@ -79,17 +81,18 @@ export async function BriefMasthead({ brief, action }: { brief: BriefDTO; action
 async function BriefActionView({ action }: { action: BriefAction }) {
   const t = await getTranslations("house.brief.actions");
   switch (action.kind) {
+    // Making a garment comes first; forming a team (start) or signing in stays one tap away.
     case "start":
-      return (
-        <Link href={action.href} className={primaryClass}>
-          {t("start")}
-        </Link>
-      );
     case "signIn":
       return (
-        <Link href={action.href} className={primaryClass}>
-          {t("signIn")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={action.createHref} className={primaryClass}>
+            {t("createGarment")}
+          </Link>
+          <Link href={action.href} className={secondaryClass}>
+            {t(action.kind)}
+          </Link>
+        </div>
       );
     case "yourProject":
       // In the brief's project already: the next thing is a garment, in the brief's palette, saved to that project.
@@ -98,7 +101,7 @@ async function BriefActionView({ action }: { action: BriefAction }) {
           <Link href={action.createHref} className={primaryClass}>
             {t("createGarment")}
           </Link>
-          <Link href={action.href} className={buttonStyles({ variant: "secondary", size: "lg" })}>
+          <Link href={action.href} className={secondaryClass}>
             {t("yourProject")}
           </Link>
         </div>
@@ -302,7 +305,7 @@ export async function BriefPlan({ brief }: { brief: BriefDTO }) {
       <Frame className="py-14 lg:py-20">
         <div className="grid grid-cols-1 gap-x-6 gap-y-6 lg:grid-cols-12">
           <header className="lg:col-span-4">
-            <h2 id="plan-title" className="font-display text-display-md font-bold">
+            <h2 id="plan-title" className="font-display text-display-md font-bold max-[359px]:text-display-sm">
               {plan?.title || t("title")}
             </h2>
             {plan && brief.planApprovedBy ? (
@@ -423,7 +426,7 @@ export async function BriefTeams({
   const [t, roles] = await Promise.all([getTranslations("house.brief.teams"), getRoleLabels()]);
   return (
     <section aria-labelledby="teams-title" className="py-14 lg:py-16">
-      <h2 id="teams-title" className="font-display text-display-md font-bold">
+      <h2 id="teams-title" className="font-display text-display-md font-bold max-[359px]:text-display-sm">
         {t("title")}
       </h2>
       {teams.length === 0 && hiddenCount === 0 ? (

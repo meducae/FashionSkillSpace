@@ -3,7 +3,7 @@ import { getFormatter, getNow, getTranslations } from "next-intl/server";
 import type { EvidenceDTO } from "@/contracts/domain";
 import { discoverHref } from "@/features/discover/params";
 import { getAttention, getBrief, getFolio, listBrands, listMyHouseBriefs, listMyProjects, type Result } from "@/features/shell/data";
-import { DemoDataMark, Frame } from "@/features/shell/editorial";
+import { DemoDataMark, Frame, cx, phoneStack } from "@/features/shell/editorial";
 import { getRoleLabels } from "@/features/shell/labels-server";
 import { Monogram } from "@/features/shell/monogram";
 import { RetryButton } from "@/features/shell/retry-button";
@@ -147,11 +147,11 @@ export default async function StudioPage() {
         </div>
         <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
           {primary ? (
-            <Link href={primary.href} className={buttonStyles({ variant: "primary", size: "lg" })}>
+            <Link href={primary.href} className={cx(buttonStyles({ variant: "primary", size: "lg" }), phoneStack)}>
               {primary.label}
             </Link>
           ) : null}
-          {!isRep ? <NewProject defaultRole={viewer.primaryRole} /> : null}
+          {!isRep ? <NewProject defaultRole={viewer.primaryRole} className={phoneStack} /> : null}
         </div>
       </Frame>
 

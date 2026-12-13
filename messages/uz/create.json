@@ -40,7 +40,7 @@
     "projectName": "Loyiha nomi",
     "honesty": "ATELIER 3D bazaviy modeli asosida: matolaringiz va ranglaringiz qoʻllangan. Studiya aynan shu kiyim bilan, uning birinchi versiyasi sifatida ochiladi.",
     "create": "3D kiyimni yaratish",
-    "signin": "Saqlash uchun kiring",
+    "signin": "Kirib saqlash",
     "signinHint": "Siz kirguningizcha kiyimingiz shu yerda turadi.",
     "namePlaceholder": "Kiyimga nom bering"
   },
@@ -79,7 +79,7 @@
   },
   "credit": "Kiyim konstruktorida boshlangan",
   "types": {
-    "shirt": "Rubashka",
+    "shirt": "Yoqali koʻylak",
     "trousers": "Shim",
     "dress": "Koʻylak"
   }

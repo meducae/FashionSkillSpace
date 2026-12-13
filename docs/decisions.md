@@ -982,3 +982,31 @@ one-sentence why); putting the decision under the reasoning (off-screen at peek)
 "Creative Director" title, the panel drops its own heading row and sets `--ui-panel-px` to 0, so the content is flush
 on the sheet's padding. The scope line ("A creative review of the look — not a manufacturing or fit check.") stays
 visible, so the limit of what the AI judges is never hidden.
+
+**D-uiws-13 · The mobile studio (UX v3, D-022 §4)** (atelier-uiws, 13 Dec ~21:00)
+Decision: below 1024 px the studio is a real editor, not a viewer. The garment fills the screen. The top bar has back,
+the piece, its always-visible save state, ⋯ (Request review / In review · open, Discard changes, Copy link) and Save
+version. A floating bottom bar opens one sheet at a time: Edit, Notes, Versions, AI. The sheets are components'
+BottomSheet: peek (42%) is non-modal and the 3D view shrinks to the space above it, so the garment stays whole and
+tappable; full (90%) is modal. Tapping a part selects it and opens Edit (part chips, fabric and colour rails; Matte and
+Sheen under More, with the desktop-only tools named). Placing a pin moves the sheet aside, and a banner with Cancel
+replaces Esc. Versions is a visual list (preview, V#, review state, note, author) with a segmented main design /
+alternatives control. Landscape phones (height ≤ 540) get a tool rail on the left and a side panel on the right, so the
+garment keeps the full height. The layout is chosen in the browser before anything mounts (null on the server), so a
+phone never mounts the desktop studio and its engine first.
+Why: brief §13 "Mobile 3D Studio" (view, change fabric and colour, save, request review, notes on a phone).
+Rejected: shrinking the desktop studio (brief: "do not squeeze"); a separate mobile route (two products to keep in
+step); modal sheets at every height (the garment is the context for every edit).
+
+**D-uiws-14 · Desktop studio: basics first (UX v3, D-022 §4)** (atelier-uiws, 13 Dec ~21:30)
+Decision: with nothing selected, the inspector says "Colour and fabric" and shows the parts as chips, with the scene
+(light, background, dress form) folded away. A part shows fabric tiles, then colour as an always-visible rail (brief
+palette, then this piece's colours, then any colour); finish, sheen, metallic, print and visibility sit under More. The
+toolbar goes from 11 to 7 tools (compare, pattern pieces and focus move under More, shortcuts kept). The top bar keeps
+Request review and Save version; rare things go into one ⋯ menu. The Library tab is gone: fabrics live in the
+inspector, accessories under Accessories → Add, new pieces in /create. The versions dock shows the current lane
+(alternatives on request). The design note is optional and prefilled from the deterministic diff. A version on stage
+without pictures is captured once when an editor opens it, except in demo (seed) projects.
+Why: brief §9 (a new user immediately understands rotate, select, colour, fabric, save, request review).
+Rejected: hiding advanced controls entirely (they are real work for professionals); an onboarding overlay (it explains
+complexity instead of removing it).

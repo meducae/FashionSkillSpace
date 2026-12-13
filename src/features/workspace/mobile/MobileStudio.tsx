@@ -6,7 +6,7 @@
  * so the garment stays whole and tappable. Desktop-only tools (pattern pieces, print placement, replacing the 3D
  * garment) are named, not hidden silently.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { BottomSheet, IconButton } from "@/ui";
 import { canEditScope } from "../controller";
@@ -69,7 +69,7 @@ const TOOLS: { id: MobileSheet; icon: WsIconName }[] = [
   { id: "ai", icon: "ai" },
 ];
 
-function BottomBar() {
+function BottomBar({ vertical = false }: { vertical?: boolean }) {
   const t = useTranslations("workspace");
   const { boot, store, actions } = useWorkspace();
   const { sheet, aiRunning } = useStore(store, (s) => ({ sheet: s.sheet, aiRunning: !!s.aiRunId }), shallowEqual);
@@ -77,8 +77,15 @@ function BottomBar() {
   const label = (id: MobileSheet) =>
     id === "edit" ? t("mobile.edit") : id === "notes" ? t("tabs.notes") : id === "versions" ? t("mobile.versions") : t("tabs.ai");
   return (
-    <nav aria-label={t("mobile.tools")} className="relative z-50 shrink-0 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-      <ul className="mx-auto flex max-w-md items-stretch gap-1 rounded-toolbar bg-surface p-1 shadow-float">
+    <nav
+      aria-label={t("mobile.tools")}
+      className={
+        vertical
+          ? "relative z-50 flex w-[76px] shrink-0 flex-col justify-center py-2 pl-2"
+          : "relative z-50 shrink-0 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      }
+    >
+      <ul className={vertical ? "flex flex-col gap-1 rounded-toolbar bg-surface p-1 shadow-float" : "mx-auto flex max-w-md items-stretch gap-1 rounded-toolbar bg-surface p-1 shadow-float"}>
         {TOOLS.filter((tool) => tool.id !== "ai" || AI_AVAILABLE).map((tool) => {
           const active = sheet === tool.id;
           return (
@@ -110,6 +117,74 @@ function BottomBar() {
         })}
       </ul>
     </nav>
+  );
+}
+
+function SheetBody({ sheet }: { sheet: MobileSheet }) {
+  if (sheet === "edit") return <MobileEdit />;
+  if (sheet === "notes")
+    return (
+      // The notes panel was drawn for the desktop column with its own 12 px inset: line its text up with the title.
+      <div className="-mx-3 flex flex-col">
+        <NotesPanel />
+      </div>
+    );
+  if (sheet === "versions") return <MobileVersions />;
+  return AI_AVAILABLE ? <AiPanel embedded /> : null;
+}
+
+/** Landscape phones: the sheet becomes a panel on the right, the garment keeps the full height on its left. */
+function SidePanel({ sheet, width }: { sheet: MobileSheet; width: number }) {
+  const t = useTranslations("workspace");
+  const { actions } = useWorkspace();
+  const titleId = useId();
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    ref.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [sheet]);
+  return (
+    <section
+      ref={ref}
+      role="dialog"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          actions.setSheet(null);
+        }
+      }}
+      style={{ width }}
+      className="absolute inset-y-0 right-0 z-40 flex flex-col overflow-hidden rounded-l-surface bg-surface shadow-overlay outline-none"
+    >
+      <div className="flex min-h-12 shrink-0 items-center gap-2 pr-2 pl-5">
+        <h2 id={titleId} className="min-w-0 flex-1 truncate font-display text-ui-lg font-semibold text-ink">
+          <SheetTitle sheet={sheet} />
+        </h2>
+        <IconButton label={t("mobile.close")} icon={<WsIcon name="close" />} variant="quiet" showTooltip={false} onPress={() => actions.setSheet(null)} />
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+        <SheetBody sheet={sheet} />
+      </div>
+    </section>
+  );
+}
+
+const LANDSCAPE_QUERY = "(orientation: landscape) and (max-height: 540px)";
+
+function useLandscapePhone(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(LANDSCAPE_QUERY);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(LANDSCAPE_QUERY).matches,
+    () => false,
   );
 }
 
@@ -168,6 +243,27 @@ export function MobileStudio() {
     lastRightTab.current = rightTab;
   }, [rightTab, actions]);
 
+  const landscape = useLandscapePhone();
+  if (landscape) {
+    const panelW = 360;
+    return (
+      <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-bg pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+        <MobileTopBar />
+        <div className="flex min-h-0 flex-1 pb-[env(safe-area-inset-bottom)]">
+          <BottomBar vertical />
+          <div className="relative min-h-0 flex-1">
+            <div className="absolute inset-y-0 left-2 overflow-hidden rounded-surface" style={{ right: sheet ? `min(${panelW}px, 46vw)` : 8 }}>
+              <ViewportStage compact />
+              <StageControls />
+            </div>
+            {sheet && <SidePanel sheet={sheet} width={Math.min(panelW, Math.round(window.innerWidth * 0.46))} />}
+          </div>
+        </div>
+        <WorkspaceDialogs />
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-bg">
       <MobileTopBar />
@@ -193,14 +289,7 @@ export function MobileStudio() {
           title={sheet ? <SheetTitle sheet={sheet} /> : undefined}
           onHeightChange={onHeightChange}
         >
-          {sheet === "edit" && <MobileEdit />}
-          {sheet === "notes" && (
-            <div className="-mx-3 flex flex-col">
-              <NotesPanel />
-            </div>
-          )}
-          {sheet === "versions" && <MobileVersions />}
-          {sheet === "ai" && AI_AVAILABLE && <AiPanel embedded />}
+          {sheet && <SheetBody sheet={sheet} />}
         </BottomSheet>
       </div>
       <BottomBar />

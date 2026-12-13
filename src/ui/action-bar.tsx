@@ -8,6 +8,7 @@
  *   it (no hairline), full-width buttons, clear of the home indicator, above the BottomNav when one is shown
  *   (--ui-action-bar-offset) and riding above the on-screen keyboard, so the primary action is never hidden.
  * - From `stickyUntil` up: an ordinary right-aligned row in the flow.
+ * - Actions never overflow the row: they shrink, and a long label (ru/uz at 320 px) wraps to two centred lines.
  * Place it as a full-width child of the page; it pads itself with the page margin on phones.
  */
 import type { ReactNode } from "react";
@@ -36,6 +37,10 @@ export function ActionBar({ children, stickyUntil = "lg", className }: ActionBar
       className={cx(
         "sticky bottom-(--ui-action-bar-offset) z-30 flex items-center justify-end gap-2 bg-bg",
         "px-(--a-page-margin) pt-3 pb-[max(12px,env(safe-area-inset-bottom))] [&>*]:flex-1",
+        // Long ru/uz labels at 320 px: actions share the row and may shrink; a label wraps to two centred lines
+        // (inside the button's own height) instead of pushing the row past the left edge.
+        "[&>*]:min-w-0 [&>*]:shrink [&>*]:whitespace-normal [&>*]:text-center [&>*]:leading-tight max-sm:[&>*]:px-3",
+        "[&_.truncate]:line-clamp-2 [&_.truncate]:whitespace-normal [&_.truncate]:text-center [&_.truncate]:leading-tight",
         "before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-linear-to-t before:from-bg before:to-transparent",
         MODE[stickyUntil],
         className,

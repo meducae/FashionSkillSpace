@@ -97,7 +97,8 @@
     "title": "Team",
     "count": "{count, plural, one {# member} other {# members}}",
     "owner": "Owner",
-    "you": "you"
+    "you": "you",
+    "invite": "Invite"
   },
   "mentor": {
     "title": "Mentor verification",
@@ -135,7 +136,7 @@
     "showAll": "Show all {count} updates"
   },
   "create": {
-    "open": "Create piece",
+    "open": "Create a garment",
     "name": "Name",
     "category": "Category",
     "upload": "Upload your own 3D garment",

@@ -222,7 +222,16 @@ export async function Masthead({ masthead }: { masthead: MastheadRole[] }) {
 
 /* ------------------------------------------------------------------ */
 
-export async function Members({ members, viewerId }: { members: ProjectDetail["members"]; viewerId: string | null }) {
+export async function Members({
+  members,
+  viewerId,
+  invite,
+}: {
+  members: ProjectDetail["members"];
+  viewerId: string | null;
+  /** The Invite action (a client island), when the viewer may invite. */
+  invite?: React.ReactNode;
+}) {
   const t = await getTranslations("project");
   const tr = await getTranslations("roles");
   return (
@@ -230,6 +239,7 @@ export async function Members({ members, viewerId }: { members: ProjectDetail["m
       <SectionTitle id="members-h" meta={t("members.count", { count: members.length })}>
         {t("members.title")}
       </SectionTitle>
+      {invite && <div className="-mt-2 mb-3">{invite}</div>}
       <ul className="flex flex-col">
         {members.map((m) => (
           <li key={m.user.id} className="flex items-center gap-3 border-b border-line py-2">

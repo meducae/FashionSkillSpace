@@ -20,6 +20,11 @@ const signup = await page.request.post(`${base}/api/auth/signup`, {
 log("signup", signup.status());
 
 const brief = process.env.BRIEF ?? "";
+// A brief project is visible to the brief's house: never attach test projects to the shared demo story's briefs.
+if (brief && /:3006\b/.test(base)) {
+  console.error("BRIEF= writes a project onto a story brief: run it on your own server, not the shared :3006.");
+  process.exit(2);
+}
 await page.goto(`${base}/create${brief ? `?brief=${encodeURIComponent(brief)}` : ""}`, { waitUntil: "domcontentloaded" });
 const click = async (role, name) => {
   for (let i = 0; i < 20; i++) {

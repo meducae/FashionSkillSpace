@@ -46,7 +46,7 @@ export default async function NewBriefPage({
     <Frame className="pt-10 pb-10 lg:pt-14">
       {continuing ? <p className="text-ui-md text-ink-2">{t("new.draftLoaded")}</p> : null}
       <div className="mt-3 mb-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-        <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-7 lg:text-display-md xl:text-display-lg">{t("new.title")}</h1>
+        <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-7 lg:text-display-md xl:text-display-lg max-[359px]:text-display-sm">{t("new.title")}</h1>
         <p className="max-w-[56ch] text-body-md text-ink-2 lg:col-span-5">{t("new.lede")}</p>
       </div>
       <BriefWriter

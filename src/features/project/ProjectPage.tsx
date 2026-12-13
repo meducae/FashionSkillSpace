@@ -10,6 +10,7 @@ import { DemoDataMark, Frame } from "@/features/shell/editorial";
 import { Breadcrumbs, Breadcrumb } from "@/ui/breadcrumbs";
 import type { ProjectPageData } from "./data/types";
 import { UploadPieceDialog } from "./components/UploadPieceDialog";
+import { InviteButton } from "./components/InviteButton";
 import { LineBoard } from "./components/LineBoard";
 import { MentorVerification } from "./components/MentorVerification";
 import { ActivityFeed, BriefStrip, Masthead, Members, PlanBoard, SectionTitle, SignoffQueue } from "./components/Sections";
@@ -104,7 +105,11 @@ export async function ProjectPage({ data, openUpload = false }: { data: ProjectP
               <Masthead masthead={data.masthead} />
             </>
           )}
-          <Members members={project.members} viewerId={viewer?.id ?? null} />
+          <Members
+            members={project.members}
+            viewerId={viewer?.id ?? null}
+            invite={caps.includes("member.manage") ? <InviteButton projectId={project.id} /> : undefined}
+          />
           {(data.mentorEvidence.length > 0 || caps.includes("evidence.verify")) && (
             <MentorVerification
               projectId={project.id}

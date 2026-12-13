@@ -60,6 +60,13 @@ dialog.
   3. `createDesign` runs with the configured state, validated against the garment's parts and the fabric library.
 - **V1 is exactly what you built**, with your credit ("Started in the garment builder") and front, back and
   three-quarter previews. Studio then opens on that piece.
+- **What a first-time user would otherwise trip on** (product review, fixed by the lead, checked on :3006):
+  - Styling Body also styles the shirt's front panel and button detail, unless those were styled on their own.
+  - A colour on a printed original part first switches it to plain Stretch poplin, and says "Plain poplin, so the
+    colour shows."
+  - With accessories, the preview and the studio open on a three-quarter view of the whole look.
+  - An empty name falls back to the garment type.
+  - Started from an open brief (`/create?brief=…`), the new project is created on that brief.
 - It does **not** generate or change geometry. Silhouette, fit, sleeve and length are fixed in the base garments, so
   the interface never offers them. The builder says so: "Built on an ATELIER 3D base garment: your fabrics and
   colours applied."
@@ -95,7 +102,8 @@ Done and seen in a production build:
 
 ## 7. What changed on phones
 
-- The garment builder works at 390 px: choose, style, sign up and create (en and uz checked).
+- The garment builder works at 390 px: choose, style, sign up and create (en and uz checked). No sideways scrolling
+  at any stage at 390 (en, ru) or 320 (uz).
 - Phones get a real studio: *pending* uiws (bottom sheets for parts, colour and fabric, AI, versions and notes; save
   version, request review and notes; 3D-garment replacement stays desktop-only and says so).
 - Navigation: uipub reports it applied (bottom bar Discover · Projects · Create · Profile, with safe-area insets;
@@ -119,11 +127,8 @@ Done and seen in a production build:
   - inviting people to a project (needed for review on your own project);
   - the phone studio;
   - the new navigation.
-- *Builder fixes sent to the lead:*
-  - styling Body should also style the shirt's front panel and button detail;
-  - a colour on a printed original part should switch to a plain fabric;
-  - the stepper overlaps on narrow screens;
-  - the tote bag is framed off the edge.
+- *Builder, sent to the lead:* at 320 px in ru and uz, the save step's Back button sits partly off-screen to the left.
+  The 11 earlier review items are fixed (linked parts, plain poplin, stepper, framing, upload link, wording, names).
 - *By design:* no geometry editing. Uploading your own 3D garment stays in a project.
 
 ## 10. Routes to test by hand

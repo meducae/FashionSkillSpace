@@ -82,7 +82,7 @@ export async function EvidenceLedger({
     <section id="evidence" aria-labelledby="evidence-title" className="scroll-mt-28 py-14 lg:py-20">
       <header className="grid grid-cols-1 gap-x-6 gap-y-4 border-b border-line pb-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <h2 id="evidence-title" className="mt-3 font-display text-display-md font-bold">
+          <h2 id="evidence-title" className="mt-3 font-display text-display-md font-bold max-[359px]:text-display-sm">
             {activeSkill ? t("filtered", { skill: skills.name(activeSkill) }) : t("title")}
           </h2>
         </div>

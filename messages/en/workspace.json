@@ -587,7 +587,9 @@
     "failed": "The request was not sent.",
     "exists": "A review is already open for this version.",
     "reviewersLoading": "Finding who can approve…",
-    "reviewersFailed": "The list of reviewers could not load. Close and try again."
+    "reviewersFailed": "The list of reviewers could not load. Close and try again.",
+    "inviteArtDirector": "Invite an art director",
+    "invited": "Invitation sent to {name}. They can review once they accept."
   },
   "pageError": {
     "title": "Studio could not open",
@@ -690,6 +692,8 @@
     "annotateHint": "Tap the garment where the note belongs",
     "back": "Back to {project}",
     "more": "More",
-    "discard": "Discard changes"
+    "discard": "Discard changes",
+    "close": "Close",
+    "save": "Save"
   }
 }

@@ -21,7 +21,7 @@ export default async function HousesIndexPage() {
     <>
       <Frame className="pt-10 pb-2 lg:pt-14">
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-8">{t("title")}</h1>
+          <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-8 max-[359px]:text-display-sm">{t("title")}</h1>
         </div>
       </Frame>
       <Frame>

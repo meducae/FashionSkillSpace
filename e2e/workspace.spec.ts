@@ -16,6 +16,7 @@ import { needs } from "./support/features";
 import { requiresMutations } from "./support/env";
 import { expectAccessible } from "./support/a11y";
 import { installRenderProbe, sampleIdle } from "./support/render-probe";
+import { changePartColour } from "./support/studio";
 import { apiAs, findProject, json, listPersonas, newApi, signInContext, type Persona, type ProjectFixture } from "./support/api";
 
 const ROOT = path.resolve(__dirname, "..");
@@ -85,17 +86,15 @@ test.describe("workspace", () => {
     await expect(dialog).toBeHidden();
   });
 
-  test("a presentation change is saved as a new, attributed, verified version", async ({ page, context }) => {
+  test("a part's colour change is saved as a new, attributed, verified version", async ({ page, context }) => {
     requiresMutations();
     await signInContext(context, designer.user.handle);
     await page.goto(url);
     const api = await apiAs(designer.user.handle);
     const before = await json<VersionSummary[]>(await api.get(`/api/designs/${fx.design.id}/versions`));
 
-    const exposure = page.getByRole("slider", { name: "Exposure" });
-    await exposure.focus();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
+    // the basic edit (UX v3): a part, then a colour
+    await changePartColour(page, "Body");
     await page.getByRole("button", { name: ws.actions.saveVersion, exact: true }).click();
 
     const dialog = page.getByRole("dialog");
@@ -112,7 +111,7 @@ test.describe("workspace", () => {
     expect(created.credits.some((c) => c.userId === designer.user.id)).toBe(true);
     const detail = await json<VersionDetail>(await api.get(`/api/versions/${created.id}`));
     expect(detail.integrity).toBe("verified");
-    expect(detail.changes).toContainEqual(expect.objectContaining({ scope: "presentation", field: "exposure" }));
+    expect(detail.changes).toContainEqual(expect.objectContaining({ field: "color" }));
     await expect(page.getByRole("region", { name: "Version timeline" }).getByRole("button", { name: new RegExp(`^V${created.number} by `) })).toBeVisible();
     await api.dispose();
   });
@@ -271,10 +270,9 @@ test.describe("workspace", () => {
     const LOST_TITLE = (ws.viewportError as unknown as { context_lost: { title: string } }).context_lost.title;
     await signInContext(context, designer.user.handle);
     const viewport = await openWithEngine(page);
-    const exposure = page.getByRole("slider", { name: "Exposure" });
-    await exposure.focus();
-    await page.keyboard.press("ArrowRight");
-    const edited = await exposure.getAttribute("aria-valuenow");
+    // an unsaved edit (the basic one: a part's colour) that must survive the interruption
+    const edited = await changePartColour(page, "Body");
+    const colours = page.getByRole("listbox", { name: "Colour", exact: true }).last();
     await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('[role=region][aria-label="3D viewport"] canvas, canvas');
       const gl = canvas?.getContext("webgl2");
@@ -297,7 +295,8 @@ test.describe("workspace", () => {
     await expect(page.getByText(LOST_TITLE)).toHaveCount(0, { timeout: 30_000 });
     await expect(viewport.locator("canvas")).toBeVisible({ timeout: 60_000 });
     await expect(viewport.getByRole("status"), "the garment is back").toHaveCount(0, { timeout: 60_000 });
-    expect(await exposure.getAttribute("aria-valuenow"), "the unsaved edit survived").toBe(edited);
+    await expect(colours.getByRole("option", { name: edited, exact: true }), "the unsaved edit survived").toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("button", { name: ws.actions.saveVersion, exact: true }), "and it is still unsaved work").toBeEnabled();
     test.info().annotations.push({ type: "context loss", description: path });
   });
 

@@ -63,3 +63,40 @@ on `:3010`/ngrok stay as they are until the lead re-syncs them at the end.
 
 Rules as before: own paths only; no writes to story data on `:3006`/`:3000` (QA's isolated server or your own data
 dir); uz/ru/en; tokens only; tests next to code; report milestones to the lead.
+
+## Open: library thumbnails (spec by identity, 13 Dec ~21:50; owner codex-assets, plus one lead change)
+
+**Problem.** All 21 library thumbnails (`public/library/{models,materials}/*/thumbnail.webp`: 3 garments, 3 accessories,
+1 dress form, 14 fabrics; 640², WebP) are opaque on light grey #CDD1D3. They are rendered with ACES at exposure 1.12 and
+their own two lights (`src/app/internal/library/preview.tsx:48-70`). In the dark product (builder cards, swatch rails, the
+studio's Accessories and fabric tiles, the landing band) they read as e-commerce cut-outs, and their colours don't match
+the live viewer beside them. CSS can't fix an opaque ground, so this needs a re-render. No interim hacks.
+
+**Spec.**
+1. `preview.tsx` (codex-assets): the product viewer's look, on a transparent ground (design-system §11).
+   - Renderer: `new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })`,
+     `renderer.setClearColor(0x000000, 0)`, `scene.background = null`.
+   - Tone: `renderer.toneMapping = T.NeutralToneMapping`, `renderer.toneMappingExposure = 1`,
+     `renderer.outputColorSpace = T.SRGBColorSpace`.
+   - Light: drop the two DirectionalLights and the HDR environment. Use the product rig from `@/three/studio`:
+     `const envs = new Environments(renderer); scene.environment = await envs.get("atelier"); new LightRig(scene).apply("atelier");`
+     This is the calibrated Workroom look (swatch ΔE00 1.58). Dispose `envs` in the cleanup.
+   - Framing: keep the orthographic camera, yaw/pitch, the `.585` fit and 640×640.
+   - Page: add `html,body{background:transparent!important}` to the `<style>` the component already injects.
+2. Render service (lead, `scripts/lead-render-service.mjs`): add `omitBackground=1`, which passes
+   `page.screenshot({ path, fullPage, omitBackground: true })`. Without it the screenshot flattens the transparent
+   canvas onto the page colour.
+3. `scripts/3d-build-catalog.ts` `publish()` (codex-assets): request with `omitBackground=1` and encode with
+   `sharp(out).webp({ quality: 92, alphaQuality: 90, effort: 6 })` (sharp keeps alpha). The cache key hashes
+   `preview.tsx`, so all 21 re-render.
+4. UI: none required. The builder cards already sit on `bg-viewport`; the lead adds the §11 radial lift
+   (`radial-gradient(ellipse 60% 55% at 50% 42%, var(--a-viewport-lift), transparent 72%)`). Swatch tiles sit on
+   `--ui-tone-2`. On Mist the same files sit on #D3D9E0.
+
+**Acceptance** (identity signs off):
+- `sharp(file).metadata().hasAlpha === true` for all 21, and the four corner pixels have alpha 0.
+- No grey fringe: composited on #1E2227, the semi-transparent edge pixels show no light halo at 200 %.
+- Colour matches the viewer: shirt-classic's body in the thumbnail vs a Workroom viewer capture of the same default
+  state, ΔE00 ≤ 5. Fabrics: the cloth's mid-tone vs the 3d-lab `action=swatch` capture, ΔE00 ≤ 5.
+- Contact sheet: builder stages 1–2 at 390 and 1440, the studio's Accessories tab and the landing "Change the cloth"
+  band show no grey squares.

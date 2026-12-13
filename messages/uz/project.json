@@ -17,7 +17,7 @@
     "dress": "Koʻylak",
     "coat": "Palto",
     "jacket": "Jaket",
-    "shirt": "Rubashka",
+    "shirt": "Yoqali koʻylak",
     "top": "Top",
     "trousers": "Shim",
     "skirt": "Yubka",
@@ -97,7 +97,8 @@
     "title": "Jamoa",
     "count": "{count, plural, one {# ishtirokchi} other {# ishtirokchi}}",
     "owner": "Egasi",
-    "you": "siz"
+    "you": "siz",
+    "invite": "Taklif qilish"
   },
   "mentor": {
     "title": "Murabbiy tasdigʻi",

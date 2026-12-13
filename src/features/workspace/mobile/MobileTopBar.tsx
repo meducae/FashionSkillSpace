@@ -27,7 +27,7 @@ export function MobileTopBar() {
   const saveDisabled = viewing || (hasVersion && !dirty);
 
   return (
-    <header className="relative z-50 flex shrink-0 items-center gap-1 bg-bg pt-[env(safe-area-inset-top)] pr-2 pl-1">
+    <header className="relative z-50 flex shrink-0 flex-wrap items-center gap-x-1 bg-bg pt-[env(safe-area-inset-top)] pr-2 pl-1">
       <Link
         href={projectHref}
         variant="quiet"
@@ -45,7 +45,8 @@ export function MobileTopBar() {
             </span>
           )}
         </h1>
-        <div className="min-w-0 truncate">
+        {/* Wide enough screens: the save state sits under the title. Narrow ones get it on its own line below. */}
+        <div className="min-w-0 truncate max-[379px]:hidden">
           <SaveState compact />
         </div>
       </div>
@@ -99,11 +100,19 @@ export function MobileTopBar() {
           size="sm"
           isDisabled={saveDisabled}
           onPress={() => actions.openDialog({ kind: "save" })}
+          aria-label={t("actions.saveVersion")}
           className="shrink-0"
         >
-          {t("actions.saveVersion")}
+          {/* Under 360 px the long label would crush the piece's name; the dialog it opens says "Save V…". */}
+          <span className="max-[359px]:hidden">{t("actions.saveVersion")}</span>
+          <span aria-hidden className="hidden max-[359px]:inline">
+            {t("mobile.save")}
+          </span>
         </Button>
       )}
+      <div className="w-full min-w-0 truncate pb-1.5 pl-11 min-[380px]:hidden">
+        <SaveState compact />
+      </div>
     </header>
   );
 }
