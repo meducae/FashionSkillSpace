@@ -214,8 +214,9 @@ function Builder({ data, saved: raw }: { data: BuilderData; saved: string | null
 
   // Fabric tab: the regions a fabric or colour goes on (the selected one, or the whole garment).
   const allFabric = fabricRegions(spec);
-  // "Whole garment" is the outer shell: the lining keeps its own cloth unless it is picked by itself.
-  const shell = allFabric.filter((r) => r !== "lining");
+  // "Whole garment" is the outer shell. The lining and the edge trim (a chapan's jiyak, a contrast binding) keep their
+  // own cloth unless picked by themselves.
+  const shell = allFabric.filter((r) => r !== "lining" && r !== "trim");
   const targets: GarmentRegion[] = region && allFabric.includes(region) ? [region] : shell;
   const fabricId = sharedField(draft.look, targets, "material");
   const colour = sharedField(draft.look, targets, "color");
