@@ -365,6 +365,7 @@
     "title": "Versiyalar",
     "count": "{count, plural, one {# versiya} other {# versiya}}",
     "hint": "Ochish uchun bosing · solishtirish uchun ⌘/Shift bilan ikkitasini tanlang",
+    "keysHelp": "Versiyalar orasida strelkalar bilan oʻting. Enter versiyani ochadi, Shift+F10 esa uning amallarini.",
     "picked": "2 tadan {count} tasi tanlandi",
     "compare": "Solishtirish",
     "clear": "Tozalash",

@@ -60,6 +60,7 @@ Owners fix their own files; QA verifies the fix and marks it `verified`. The lat
 | QA-043 | S3 | atelier-uiws | verified | The timeline card of the version on screen (the line's base) is marked only visually; to assistive tech it is an unpressed button that does nothing |
 | QA-044 | S2 | atelier-uipub | verified | House page: the giant h1 covers the header's "Demo" marker, so clicking it does nothing (pointer users can't open the explanation) |
 | QA-045 | S3 | codex-assets (via lead) | open | Two library accessories got larger in "optimisation": bag-tote 2.1 → 4.4 MB, shoe-leather 7.5 → 10.6 MB (half the library's weight) |
+| QA-046 | S3 | atelier-uiws | open | Every timeline version adds 2 Tab stops before the inspector: on long histories a keyboard user tabs through dozens or hundreds of cards to reach a control |
 
 ---
 
@@ -734,3 +735,18 @@ current-version card via `aria-current`).
 **QA-045 plan (lead, 13 Dec):** item E of Codex's catalog rebuild: accessory textures ≤ 1024 px, bag-tote ≤ 2.5 MB,
 shoe-leather ≤ 4 MB, ids and part ids unchanged. `scripts/qa-assets.ts` now enforces exactly these budgets. Close D3 when it
 passes after the rebuild, together with `e2e/calibration.spec.ts`.
+
+### QA-046 · S3 · atelier-uiws · open — the version timeline costs two Tab stops per version
+- **Evidence:** `e2e/keyboard-walk.spec.ts` on the production build, `--repeat-each=5` (each repeat saves one version). Tab
+  presses from the atelier's start to the Exposure slider: 31 → 33 → 35 → 37 → 39. Each version card and its
+  "Actions for V…" button are separate Tab stops, and the timeline comes before the inspector in the tab order.
+- **Effect:** with N versions, reaching any inspector control costs about 2N + 21 Tab presses. That's 31 for the overshirt's
+  5 versions, and far more for histories like Jasur's (94 versions across his designs).
+- **Fix (WAI-ARIA pattern):** make the filmstrip a single Tab stop with a roving tabindex (arrow keys move between cards; Enter
+  opens; the actions menu on Shift+F10 / the context-menu key or a single focusable "actions" for the selected card). Or add
+  a "Skip to inspector" link at the top of the workspace.
+
+**Keyboard walk, production (13 Dec):** 5/5. Sign in 9 · persona 15 · Continue the piece 12 · Exposure 31–39 · Save 8–9.
+After keyboard activation of "Continue the piece", the atelier is interactive in 0.9 s. Until then the route's loading skeleton
+has nothing focusable, so Tab does nothing, which is expected. The walk runs on production only: `next dev` adds its dev-tools
+overlay to the tab order (~60 stops in a shadow root).

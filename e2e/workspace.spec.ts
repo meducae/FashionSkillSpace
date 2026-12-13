@@ -363,6 +363,28 @@ test.describe("workspace", () => {
     expect(p95, "frames stay smooth (p95 < 50 ms)").toBeLessThan(50);
   });
 
+  test("the version filmstrip is one Tab stop, navigated with arrows (QA-046)", async ({ page, context }) => {
+    needs("engine");
+    await signInContext(context, designer.user.handle);
+    await openWithEngine(page);
+    const timeline = page.getByRole("region", { name: "Version timeline" });
+    const stops = await timeline.locator("[data-tl-key]").evaluateAll((els) => els.filter((e) => (e as HTMLElement).tabIndex >= 0).length);
+    const cards = await timeline.locator("[data-tl-key]").count();
+    test.info().annotations.push({ type: "filmstrip", description: `${cards} cards, ${stops} in the tab order` });
+    expect(stops, "exactly one card is in the tab order").toBe(1);
+    // focus that card, then arrow along the lane: focus moves between cards without leaving the filmstrip
+    await timeline.locator("[data-tl-key][tabindex='0']").focus();
+    const first = await page.evaluate(() => document.activeElement?.getAttribute("data-tl-key"));
+    await page.keyboard.press("Home");
+    const home = await page.evaluate(() => document.activeElement?.getAttribute("data-tl-key"));
+    await page.keyboard.press("ArrowRight");
+    const next = await page.evaluate(() => document.activeElement?.getAttribute("data-tl-key"));
+    expect(home, "Home stays in the filmstrip").toBeTruthy();
+    expect(next, "ArrowRight moves to another card").toBeTruthy();
+    expect(next).not.toBe(home);
+    test.info().annotations.push({ type: "arrows", description: `start ${first} · Home ${home} · → ${next}` });
+  });
+
   test("the 3D viewport does not keep rendering when nothing changes", async ({ page, context }) => {
     needs("engine");
     await installRenderProbe(page);

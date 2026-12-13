@@ -5,7 +5,7 @@
  * pick box) selects two for Compare. Approved alternatives stay as parallel lanes; "Adopt" replaces the Line.
  */
 import { useDates } from "../ui/dates";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import type { VersionSummary } from "@/contracts/domain";
@@ -16,6 +16,7 @@ import { isDirty } from "../state/workspace";
 import { WsIcon } from "../ui/icons";
 import { useWorkspace } from "../WorkspaceContext";
 import { layoutTimeline, type TimelineLane } from "./lanes";
+import { isNavKey, nextNavItem, type NavItem } from "./roving";
 import { PreviewImage } from "@/features/project/components/PreviewImage";
 import { dominantPalette } from "@/features/project/logic/palette";
 import { PaletteBlock } from "@/features/project/components/PaletteStrip";
@@ -25,13 +26,26 @@ const COL_W = 68;
 const ROW_H = 84;
 const THUMB = 48;
 const EASE = [0.22, 1, 0.36, 1] as const;
+/** Roving-focus key of the unsaved working-copy card. */
+const WORKING = "working";
 
 function previewUrl(v: VersionSummary): string | null {
   const p = v.previews.find((x) => x.view === "three_quarter") ?? v.previews.find((x) => x.view === "front") ?? v.previews[0];
   return p?.url ?? null;
 }
 
-function VersionCard({ version, column }: { version: VersionSummary; column: number }) {
+function VersionCard({
+  version,
+  column,
+  tabbable,
+  onCardFocus,
+}: {
+  version: VersionSummary;
+  column: number;
+  /** The filmstrip's single Tab stop (roving tabindex, QA-046). */
+  tabbable: boolean;
+  onCardFocus: (key: string) => void;
+}) {
   const t = useTranslations("workspace");
   const dates = useDates();
   const { store, actions, caps, boot, versions, lookups } = useWorkspace();
@@ -39,8 +53,9 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
     store,
     (s) => ({
       isBase: s.base?.id === version.id,
-      // The working copy is built on this version and nothing else is open: it is what the stage shows (QA-043).
-      isCurrent: s.base?.id === version.id && !s.viewing,
+      // The working copy is this version, unchanged, and nothing else is open: it is what the stage shows (QA-043).
+      // With unsaved changes the working-copy card is the current one instead.
+      isCurrent: s.base?.id === version.id && !s.viewing && !isDirty(s),
       isViewing: s.viewing?.id === version.id,
       picked: s.picks.includes(version.id),
       compareSide: s.compare ? (s.compare.beforeId === version.id ? "before" : s.compare.afterId === version.id ? "after" : null) : null,
@@ -55,6 +70,8 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
   );
   const openReview = boot.reviews.find((r) => r.version.id === version.id && r.status === "open");
   const sameLane = version.alternativeId === store.get().alternativeId;
+  // "keyboard" when opened with Shift+F10 / the context-menu key on the card: the menu then focuses its first item.
+  const [menu, setMenu] = useState<"keyboard" | "pointer" | null>(null);
   const originLabel =
     version.origin === "manual" ? null : t(`timeline.origin.${version.origin}`);
 
@@ -73,6 +90,15 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           // The current card is not a toggle (activating it changes nothing), so it says "current" instead of "not pressed".
           aria-pressed={isCurrent ? undefined : isViewing}
           aria-current={isCurrent ? "true" : undefined}
+          tabIndex={tabbable ? 0 : -1}
+          data-tl-key={version.id}
+          onFocus={() => onCardFocus(version.id)}
+          onKeyDown={(e) => {
+            if ((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu") {
+              e.preventDefault();
+              setMenu("keyboard");
+            }
+          }}
           aria-label={t("timeline.cardLabel", {
             number: version.number,
             name: version.author.name,
@@ -81,11 +107,11 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           title={version.note || undefined}
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey) actions.togglePick(version.id);
-            else if (isBase && !store.get().viewing) actions.backToWorking();
+            else if (isCurrent) actions.backToWorking();
             else void actions.viewVersion(version.id);
           }}
           className={cx(
-            "relative block overflow-hidden rounded-media border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
+            "peer relative block overflow-hidden rounded-media border bg-surface-2 transition-[border-color,box-shadow] duration-(--a-dur-2)",
             isViewing || compareSide ? "border-selection ring-1 ring-selection" : picked ? "border-focus" : "border-line hover:border-line-strong",
           )}
           style={{ width: THUMB, height: THUMB }}
@@ -122,10 +148,18 @@ function VersionCard({ version, column }: { version: VersionSummary; column: num
           <span className="absolute -top-1 -right-1 size-2 rounded-pill bg-warning ring-2 ring-surface" title={t("timeline.inReview")} role="img" aria-label={t("timeline.inReview")} />
         )}
         {isBase && <span aria-hidden className="absolute -bottom-1 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-pill bg-accent" />}
-        <div className="absolute -top-1 -left-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100">
-          <MenuTrigger>
-            <IconButton size="xs" variant="secondary" label={t("timeline.actions", { number: version.number })} icon={<WsIcon name="more" />} />
+        <div className="absolute -top-1 -left-1 opacity-0 transition-opacity group-hover:opacity-100 peer-focus-visible:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+          <MenuTrigger isOpen={menu !== null} onOpenChange={(open) => setMenu(open ? "pointer" : null)}>
+            {/* Out of the Tab order: keyboard users open it with Shift+F10 on the card, so each version is one stop. */}
+            <IconButton
+              size="xs"
+              variant="secondary"
+              excludeFromTabOrder
+              label={t("timeline.actions", { number: version.number })}
+              icon={<WsIcon name="more" />}
+            />
             <Menu
+              autoFocus={menu === "keyboard" ? "first" : undefined}
               onAction={(key) => {
                 switch (key) {
                   case "open":
@@ -221,17 +255,49 @@ function LaneHeader({ lane }: { lane: TimelineLane }) {
 export function VersionTimeline() {
   const t = useTranslations("workspace");
   const { boot, store, actions, caps } = useWorkspace();
-  const { picks, dirty, alternativeId, viewingId, timelineOpen } = useStore(
+  const { picks, dirty, alternativeId, viewingId, baseId, timelineOpen } = useStore(
     store,
-    (s) => ({ picks: s.picks, dirty: isDirty(s), alternativeId: s.alternativeId, viewingId: s.viewing?.id ?? null, timelineOpen: s.timelineOpen }),
+    (s) => ({
+      picks: s.picks,
+      dirty: isDirty(s),
+      alternativeId: s.alternativeId,
+      viewingId: s.viewing?.id ?? null,
+      baseId: s.base?.id ?? null,
+      timelineOpen: s.timelineOpen,
+    }),
     shallowEqual,
   );
   const layout = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
   const scroller = useRef<HTMLDivElement>(null);
+  const keysHelpId = useId();
 
   const laneIndex = layout.lanes.findIndex((l) => l.alternative.id === alternativeId);
   const workingColumn = layout.columns.length; // the working copy sits after the newest version
   const width = LABEL_W + (layout.columns.length + 1) * COL_W + 24;
+
+  // Roving tabindex (QA-046): the filmstrip is one Tab stop however long the history is. The stop is the card last
+  // focused, else what the stage shows (the open version, the working copy, the current version), else the newest.
+  const navItems = useMemo(() => {
+    const items: NavItem[] = [];
+    layout.lanes.forEach((lane, li) => lane.versions.forEach((v) => items.push({ key: v.id, lane: li, col: layout.columnOf.get(v.id)! })));
+    if (dirty && laneIndex >= 0) items.push({ key: WORKING, lane: laneIndex, col: workingColumn });
+    return items;
+  }, [layout, dirty, laneIndex, workingColumn]);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const has = (key: string | null): key is string => !!key && navItems.some((i) => i.key === key);
+  const tabKey = has(focusedKey)
+    ? focusedKey
+    : ([viewingId, dirty ? WORKING : baseId].find(has) ?? navItems[navItems.length - 1]?.key ?? null);
+
+  const onStripKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    // Only from a card itself: not from the per-card actions button or its (portalled) menu.
+    const key = e.target instanceof HTMLElement ? e.target.dataset.tlKey : undefined;
+    if (!key || !isNavKey(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const next = nextNavItem(navItems, key, e.key);
+    if (!next) return;
+    scroller.current?.querySelector<HTMLElement>(`[data-tl-key="${CSS.escape(next.key)}"]`)?.focus();
+  };
 
   // Keep the newest version in view as versions arrive.
   useEffect(() => {
@@ -299,8 +365,19 @@ export function VersionTimeline() {
           {caps.has("design.version") ? t("timeline.emptyEditor") : t("timeline.empty")}
         </div>
       ) : (
-        <div ref={scroller} className="overflow-auto" style={{ maxHeight: 2 * ROW_H + 12 }}>
-          <div className="relative" style={{ width, height: layout.lanes.length * ROW_H }}>
+        // scroll-padding keeps a card that gets keyboard focus clear of the sticky lane labels.
+        <div ref={scroller} className="overflow-auto" style={{ maxHeight: 2 * ROW_H + 12, scrollPaddingLeft: LABEL_W }}>
+          <span id={keysHelpId} hidden>
+            {t("timeline.keysHelp")}
+          </span>
+          <div
+            role="group"
+            aria-label={t("timeline.title")}
+            aria-describedby={keysHelpId}
+            onKeyDown={onStripKeyDown}
+            className="relative"
+            style={{ width, height: layout.lanes.length * ROW_H }}
+          >
             <svg aria-hidden className="pointer-events-none absolute inset-0" width={width} height={layout.lanes.length * ROW_H}>
               {linkPaths.map((p) => (
                 <path
@@ -318,14 +395,25 @@ export function VersionTimeline() {
                 <LaneHeader lane={lane} />
                 <AnimatePresence initial={false}>
                   {lane.versions.map((v) => (
-                    <VersionCard key={v.id} version={v} column={layout.columnOf.get(v.id)!} />
+                    <VersionCard
+                      key={v.id}
+                      version={v}
+                      column={layout.columnOf.get(v.id)!}
+                      tabbable={tabKey === v.id}
+                      onCardFocus={setFocusedKey}
+                    />
                   ))}
                 </AnimatePresence>
                 {li === laneIndex && dirty && (
                   <button
                     type="button"
                     onClick={() => actions.backToWorking()}
-                    aria-pressed={!viewingId}
+                    // Same contract as the version cards (QA-043): the card the stage shows says "current".
+                    aria-pressed={viewingId ? false : undefined}
+                    aria-current={viewingId ? undefined : "true"}
+                    tabIndex={tabKey === WORKING ? 0 : -1}
+                    data-tl-key={WORKING}
+                    onFocus={() => setFocusedKey(WORKING)}
                     className="absolute top-2 flex flex-col items-center gap-1"
                     style={{ left: LABEL_W + workingColumn * COL_W, width: COL_W }}
                   >

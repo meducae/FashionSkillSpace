@@ -49,8 +49,10 @@ test.describe("seed labels", () => {
       await page.waitForLoadState("networkidle");
       const rows = await recordsAndMarkers(page, prefix);
       expect(rows.length, "records listed").toBeGreaterThan(0);
-      const wrong = rows.filter(([, n]) => n !== 1).map(([href, n]) => `${href}: ${n} markers`);
-      test.info().annotations.push({ type: "records", description: `${rows.length} records checked` });
+      // seeded records have slug ids (b-…, tola); records people create have generated ids (brf_…): no marker
+      const generated = (href: string) => /\/[a-z]{3}_[0-9a-z]{16,}$/.test(href);
+      const wrong = rows.filter(([href, n]) => n !== (generated(href) ? 0 : 1)).map(([href, n]) => `${href}: ${n} markers`);
+      test.info().annotations.push({ type: "records", description: `${rows.length} records checked (${rows.filter(([href]) => generated(href)).length} created by people)` });
       expect(wrong).toEqual([]);
     });
   }

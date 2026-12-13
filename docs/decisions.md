@@ -799,3 +799,17 @@ piece: as TOLA's art director he has no authored or credited versions, and the s
 - Keeping Jasur empty and steering the demo around it: the script and the evidence links lead there anyway.
 - A role-specific empty text: new copy in three locales, where hiding an empty section from visitors needs none
   (proposed to the lead for uipub).
+
+**D-uiws-12 · Version filmstrip is one Tab stop (roving tabindex, QA-046)** (atelier-uiws, 13 Dec ~16:00)
+Decision: the timeline's version cards (plus the unsaved working-copy card) form ONE Tab stop. Arrow keys move
+between cards (Left/Right along a lane, Up/Down to the nearest card in the next lane), Home/End go to the ends of the
+lane, Enter/Space opens a card as before, and Shift+F10 or the context-menu key opens that card's actions menu with
+the first item focused (Escape returns focus to the card). The per-card "Actions for V…" button leaves the Tab order
+but stays clickable. The stop is the card last focused, else the card the stage shows (aria-current, QA-043, also on
+the working-copy card while it is the one shown), else the newest. Keys are described once on the group
+(`timeline.keysHelp`, en/ru/uz). Pure movement logic in `timeline/roving.ts` with tests. Result on a production build
+with QA's e2e/keyboard-walk.spec.ts: Tab presses to Exposure stay at 22 across repeated saves (was 31→39, 2N+21).
+Why: Tab cost no longer grows with history length (Jasur's long histories); the WAI-ARIA roving pattern QA asked for.
+Rejected: React Aria GridList (the cards are absolutely positioned on a lane × column grid with SVG fork links and
+lane labels between rows: re-rendering them as GridList rows would rebuild the layout for no user-visible gain); a
+"Skip to inspector" link alone (it hides the cost instead of removing it).
