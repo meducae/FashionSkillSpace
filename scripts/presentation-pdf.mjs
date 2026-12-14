@@ -18,7 +18,7 @@ const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, 
 const page = await ctx.newPage();
 await page.goto(`${base}/demo/step/start`, { waitUntil: "networkidle" });
 const shots = [];
-for (let n = 1; n <= 7; n++) {
+for (let n = 1; n <= 8; n++) {
   await page.goto(`${base}/presentation#${n}`, { waitUntil: "networkidle" });
   await page.reload({ waitUntil: "networkidle" }); // a fresh mount per slide: entrance motion completes, 3D loads alone
   await page.waitForTimeout(n === 1 || n === 4 ? 8000 : 2500);
@@ -33,7 +33,7 @@ const html = `<!doctype html><html><head><style>
 </style></head><body>${shots.map((s) => `<img src="${s}">`).join("")}</body></html>`;
 const doc = await ctx.newPage();
 await doc.setContent(html, { waitUntil: "load" });
-const pdf = await doc.pdf({ width: "1920px", height: "1080px", printBackground: true, pageRanges: "1-7" });
+const pdf = await doc.pdf({ width: "1920px", height: "1080px", printBackground: true, pageRanges: "1-8" });
 writeFileSync(out, pdf);
-console.log(`PDF: ${out} (${(pdf.length / 1024 / 1024).toFixed(1)} MB, 7 pages)`);
+console.log(`PDF: ${out} (${(pdf.length / 1024 / 1024).toFixed(1)} MB, 8 pages)`);
 await browser.close();

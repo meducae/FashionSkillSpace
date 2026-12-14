@@ -3,7 +3,7 @@
 // as a presenter does. Usage: node scripts/presentation-check.mjs <baseUrl> <outDir> [fresh|walk] [slides…]
 import { chromium } from "@playwright/test";
 const [base, out, mode = "fresh", ...want] = process.argv.slice(2);
-const slides = want.length ? want.map(Number) : [1, 2, 3, 4, 5, 6, 7];
+const slides = want.length ? want.map(Number) : [1, 2, 3, 4, 5, 6, 7, 8];
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
 const errors = [];
@@ -24,7 +24,7 @@ const report = async (page, n) => {
 };
 if (mode === "walk") {
   await first.waitForTimeout(4000);
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= 8; n++) {
     if (n > 1) { await first.keyboard.press("ArrowRight"); await first.waitForTimeout(1200); }
     if (slides.includes(n)) await report(first, n);
   }

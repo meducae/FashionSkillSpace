@@ -5,7 +5,7 @@ const [base, out = "deliverables/qr-slide.png"] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
 const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 await page.goto(`${base}/demo/step/start`, { waitUntil: "networkidle" });
-await page.goto(`${base}/presentation#7`, { waitUntil: "networkidle" });
+await page.goto(`${base}/presentation#8`, { waitUntil: "networkidle" });
 await page.reload({ waitUntil: "networkidle" });
 await page.waitForTimeout(2500);
 await page.screenshot({ path: out });
