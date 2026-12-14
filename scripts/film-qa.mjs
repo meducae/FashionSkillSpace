@@ -48,7 +48,8 @@ const num = (k) => Number((summary.match(new RegExp(`${k}:\\s+(-?[\\d.]+)`)) ?? 
 const astats = sh("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-vn", "-af", "astats=measure_perchannel=none", "-f", "null", "-"]).err;
 const stat = (k) => Number((astats.match(new RegExp(`${k}:\\s+(-?[\\d.]+)`)) ?? [])[1]);
 
-for (const [i, from] of [[1, 0], [2, 45]]) {
+const sheets = Math.ceil(Number(probe.format.duration) / 45);
+for (const [i, from] of Array.from({ length: sheets }, (_, k) => [k + 1, k * 45])) {
   sh("ffmpeg", ["-v", "error", "-y", "-ss", String(from + 0.5), "-i", file, "-vf", "fps=1,scale=480:-1,tile=9x5:padding=4:color=0x202020", "-frames:v", "1",
     path.join(outDir, `contact-${i}.jpg`)]);
 }

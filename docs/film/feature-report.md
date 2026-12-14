@@ -85,4 +85,6 @@ verified counts on the portfolio). The film adds no statistics. Measured in this
 
 Deliverables: `deliverables/ATELIER-3D-launch-film.mp4` (main), `…-no-music.mp4` (same picture; sound effects at exactly
 the main mix's levels, no music), `…-thumbnail.jpg`, `…-contact-1.jpg` / `…-contact-2.jpg`, `…-rough-720p.mp4` (the
-rough cut sent for the music check).
+rough cut sent for the music check), and `deliverables/ATELIER-3D-launch-teaser-30s.mp4` (30.93 s, cut bar-aligned from
+the same render by `scripts/film-teaser.mjs`: idea → flat → drop → studio → AI beat → approval/portfolio → end card;
+−14.0 LUFS, true peak −4.1 dBTP, 0 clipped samples).
