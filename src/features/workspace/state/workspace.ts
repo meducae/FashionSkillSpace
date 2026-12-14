@@ -4,7 +4,8 @@
  */
 import type { DesignState } from "@/contracts/design-state";
 import type { AnnotationAnchor, ViewportError, ViewportMode } from "@/contracts/viewport";
-import type { VersionDetail, VersionSummary } from "@/contracts/domain";
+import type { AssetDTO, VersionDetail, VersionSummary } from "@/contracts/domain";
+import type { GarmentSpec } from "@/contracts/garment";
 import { createInitialState } from "@/lib/design-state";
 import type { DraftStatus } from "./autosave";
 import { createHistory, statesEqual, type History } from "./history";
@@ -12,8 +13,10 @@ import type { RebaseResult } from "./rebase";
 import type { PendingSave } from "../controller";
 import type { GarmentReport, WorkspaceBootstrap } from "../data/types";
 
-export type LeftTab = "parts" | "look" | "library";
+export type LeftTab = "design" | "parts" | "look" | "library";
 export type RightTab = "inspector" | "notes" | "ai";
+/** Phones (the mobile studio): the bottom sheet that is open, if any. */
+export type MobileSheet = "edit" | "design" | "notes" | "versions" | "ai";
 
 export interface CompareState {
   /** Version id of the "before" side. */
@@ -79,6 +82,8 @@ export interface WorkspaceState {
   dialog: DialogState | null;
   /** Up to two versions picked in the filmstrip for compare. */
   picks: string[];
+  /** Picking two versions to compare ("Compare…"): a plain click or tap then selects a version instead of opening it. */
+  picking: boolean;
   viewport: ViewportStatus;
   /** The engine fitted the library dress form inside this garment (QA-040); the "Dress form" control shows only then. */
   mannequinFits: boolean;
@@ -86,6 +91,15 @@ export interface WorkspaceState {
   aiRunId: string | null;
   /** The last "Update garment file" result, shown once in the parts panel (session only). */
   garmentReport: GarmentReport | null;
+  /** Mobile studio: the open bottom sheet and its snap (0 = peek, the garment stays visible above; 1 = full). */
+  sheet: MobileSheet | null;
+  sheetSnap: number;
+  /** Garment bases generated in this session by Edit design (D-023), by asset id, until a version references them. */
+  extraAssets: Record<string, AssetDTO>;
+  /** Edit design: shape changes not yet applied to the 3D garment (the flat shows them; the 3D view does not yet). */
+  garmentDraft: GarmentSpec | null;
+  /** Edit design (desktop): what the stage shows while the Design tab is open; the last choice is remembered. */
+  designView: "front" | "back" | "3d";
 }
 
 /** Initial working copy: the viewer's draft if any, else the head of the alternative, else the bare asset. */
@@ -119,10 +133,16 @@ export function initialWorkspaceState(boot: WorkspaceBootstrap): WorkspaceState 
     draft: boot.draft && !clean ? { kind: "saved", at: boot.draft.updatedAt } : { kind: "clean" },
     dialog: null,
     picks: [],
+    picking: false,
     viewport: { kind: "loading", progress: 0 },
     mannequinFits: false,
     aiRunId: null,
     garmentReport: null,
+    sheet: null,
+    sheetSnap: 0,
+    extraAssets: {},
+    garmentDraft: null,
+    designView: "front",
   };
 }
 

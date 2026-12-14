@@ -36,7 +36,7 @@ export function FloatingToolbar({ glass = true, animateIn = true, className, ...
       className={composeRenderProps(className, (cn) =>
         cx(
           // Tools on floating bars are 38px (sm 32px) whatever the density: they sit over the stage, not in a panel.
-          "w-fit gap-1 rounded-(--ui-r-toolbar) p-1.5 [--ui-h-md:38px] [--ui-h-sm:32px] [--ui-r-control:12px]",
+          "w-fit gap-1 rounded-(--ui-r-toolbar) p-1.5 [--ui-h-md:38px] [--ui-h-sm:32px] [--ui-r-control:12px] pointer-coarse:[--ui-h-md:44px] pointer-coarse:[--ui-h-sm:40px]",
           // .ui-glass carries identity's glass tint, the 1px glass edge and the float shadow.
           glass ? "ui-glass" : "bg-(color:--ui-overlay-bg) shadow-[var(--ui-shadow-float)] ring-1 ring-[color:var(--ui-overlay-ring)]",
           animateIn && "animate-[ui-float-in_var(--a-dur-2)_var(--a-ease-out)]",

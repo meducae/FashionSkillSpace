@@ -3,14 +3,14 @@
     "designer": {
       "name": "Kiyim dizayneri",
       "short": "Dizayner",
-      "responsibility": "Siluet, rang va mato yoʻnalishini belgilaydi; buyum va variantlarni ishlab chiqadi hamda tasdiqlashga yuboradi.",
+      "responsibility": "Siluet, rang va mato yoʻnalishini belgilaydi; kiyim va variantlarni ishlab chiqadi hamda tasdiqlashga yuboradi.",
       "contribution": "Siz muallif yoki hammuallif boʻlgan versiyalar: mato, rang va stayling boʻyicha qarorlar va ularning sababini tushuntiruvchi izoh."
     },
     "art_director": {
       "name": "Art-direktor",
       "short": "Art-direktor",
-      "responsibility": "Ijodiy yoʻnalish uchun javob beradi, ishni brif mezonlari boʻyicha baholaydi, tasdiqlaydi va eng kuchli variantni liniyaga qabul qiladi.",
-      "contribution": "Mezonlar boʻyicha baholangan tasdiqlash qarorlari va siz asosiy liniyaga qabul qilgan variantlar."
+      "responsibility": "Ijodiy yoʻnalish uchun javob beradi, ishni brif mezonlari boʻyicha baholaydi, tasdiqlaydi va eng kuchli variantni asosiy qiladi.",
+      "contribution": "Mezonlar boʻyicha baholangan tasdiqlash qarorlari va siz asosiy qilgan variantlar."
     },
     "textile_specialist": {
       "name": "Tekstil mutaxassisi",
@@ -21,7 +21,7 @@
     "3d_artist": {
       "name": "3D-rassom",
       "short": "3D-rassom",
-      "responsibility": "Kiyimning 3D modellarini yuklaydi va tayyorlaydi, geometriya va materiallarni tekshiradi, taqdimot uchun yorugʻlik va kamerani sozlaydi.",
+      "responsibility": "Kiyimning 3D modellarini yuklaydi va tayyorlaydi, geometriya va materiallarni tekshiradi, taqdimot uchun yorugʻlik va rakurslarni sozlaydi.",
       "contribution": "Siz koʻrsatilgan versiyalardagi yuklangan yoki almashtirilgan modellar, materiallar tabiiyligi va taqdimot sozlamalari."
     },
     "stylist": {
@@ -33,7 +33,7 @@
     "photographer": {
       "name": "Fotograf",
       "short": "Fotograf",
-      "responsibility": "Yorugʻlik va kadrni quradi: muhit, ekspozitsiya, kamera rakurslari va lukbuk uchun renderlar.",
+      "responsibility": "Yorugʻlik va kadrni quradi: sahna, yorugʻlik, rakurslar va lukbuk uchun renderlar.",
       "contribution": "Siz koʻrsatilgan versiyalarda saqlangan yorugʻlik sxemalari va rakurslar."
     },
     "model": {
@@ -65,12 +65,12 @@
     },
     "design": {
       "create": "Kutubxonadan yoki yuklangan modeldan yangi buyum yaratish",
-      "edit": "Atelyeda mato, rang va sirtni oʻzgartirish",
+      "edit": "Studiyada mato, rang va sirtni oʻzgartirish",
       "version": "Versiyani izoh bilan saqlash",
       "alternative": "Istalgan versiyadan variant yaratish"
     },
     "asset": {
-      "import": "Kiyimning 3D fayllarini yuklash yoki almashtirish (GLB, glTF)"
+      "import": "Kiyimning 3D modellarini yuklash yoki almashtirish"
     },
     "material": {
       "manage": "Loyihaning matolar kutubxonasini shakllantirish"
@@ -91,7 +91,7 @@
       "decide": "Brif mezonlari boʻyicha baholab, tasdiqlash yoki qayta ishlashga qaytarish"
     },
     "alternative": {
-      "adopt": "Variantni asosiy liniyaga qabul qilish"
+      "adopt": "Variantni asosiy qilish"
     },
     "ai": {
       "use": "SI tahlillari va qoralamalarini ishga tushirish; nima qolishini inson hal qiladi"

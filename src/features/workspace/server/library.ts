@@ -15,6 +15,7 @@ function fabricOf(m: LibraryCatalog["materials"][number]): LibraryFabric {
     description: m.description,
     category: m.category,
     thumbnail: m.thumbnail,
+    baseColorMap: m.maps?.baseColor ?? null,
     tintable: m.tintable,
     tileSizeCm: m.tileSizeCm,
     defaults: {

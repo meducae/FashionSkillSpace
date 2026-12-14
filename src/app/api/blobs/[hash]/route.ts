@@ -2,7 +2,7 @@
  * GET/HEAD /api/blobs/:sha256 — content-addressed files (architecture §5).
  * 400 invalid_id for a malformed hash (before any storage access); 404 when missing OR not readable by the viewer
  * (same response, no existence oracle). Bytes are verified against the hash before they are served.
- * Cache-Control: private, max-age=1y, immutable · ETag "<hash>" (304 on If-None-Match).
+ * Cache-Control: private, max-age=1y, immutable · ETag "<hash>" (304 on If-None-Match) · X-File-Size (byte length).
  */
 import { eq } from "drizzle-orm";
 import { canReadBlob, loadSubject } from "@/server/authz";
@@ -52,6 +52,9 @@ async function serve(req: Request, params: Params["params"], withBody: boolean):
   const type = SERVABLE.has(meta.contentType) ? meta.contentType : "application/octet-stream";
   headers.set("Content-Type", type);
   headers.set("Content-Length", String(bytes.byteLength));
+  // Next streams route responses chunked (and gzips them), dropping Content-Length; three's FileLoader reads
+  // X-File-Size first, so 3D loading shows real progress (src/three/asset.ts) on slow phone connections too.
+  headers.set("X-File-Size", String(bytes.byteLength));
   headers.set("Content-Disposition", type === "application/octet-stream" ? "attachment" : "inline");
   const body = withBody ? new Uint8Array(new ArrayBuffer(bytes.byteLength)) : null;
   body?.set(bytes);

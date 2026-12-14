@@ -25,6 +25,7 @@ import type {
   RepinNoteInput,
   RequestReviewInput,
   RestoreVersionInput,
+  ReviewerOptionDTO,
   SaveDraftInput,
   ShortlistAddInput,
   SignInInput,
@@ -39,6 +40,7 @@ import type {
   UpdateTaskInput,
 } from "@/contracts/api";
 import type { StateChange } from "@/contracts/design-state";
+import type { BuildGarmentAssetInput, CreateGarmentDesignInput, CreatedGarmentDesign, GarmentAssetDTO } from "@/contracts/garment-api";
 import type {
   ActivityDTO,
   AlternativeSummary,
@@ -63,7 +65,7 @@ import type {
   VersionSummary,
   Viewer,
 } from "@/contracts/domain";
-import type { ProjectRole } from "@/contracts/roles";
+import type { Capability, ProjectRole } from "@/contracts/roles";
 import type { AttentionDTO, BrandListItem, DesignDetail, DraftDTO, GarmentUpdateDTO, LibraryAssetDTO } from "@/contracts/domain";
 
 export type { DesignDetail, LibraryAssetDTO, BrandListItem, DraftDTO, AttentionDTO };
@@ -149,9 +151,13 @@ export const api = {
     updateProfile: (input: UpdateProfileInput) => request<{ viewer: Viewer }>("PATCH", "/api/me", input),
   },
   projects: {
-    mine: () => request<ProjectSummary[]>("GET", "/api/projects"),
+    /** My projects; `can` keeps only those where I hold every capability (builder: ["design.create", "design.edit"]). */
+    mine: (opts: { can?: Capability[] } = {}) =>
+      request<ProjectSummary[]>("GET", `/api/projects${qs({ can: opts.can?.length ? opts.can.join(",") : undefined })}`),
     create: (input: CreateProjectInput) => request<ProjectDetail>("POST", "/api/projects", input),
     get: (id: string) => request<ProjectDetail>("GET", `/api/projects/${enc(id)}`),
+    /** Who I can ask for a review here (same rule as requesting one): members who approve, the brief's house staff. */
+    reviewers: (id: string) => request<ReviewerOptionDTO[]>("GET", `/api/projects/${enc(id)}/reviewers`),
     update: (id: string, input: UpdateProjectInput) => request<ProjectDetail>("PATCH", `/api/projects/${enc(id)}`, input),
     activity: (id: string, limit = 50) => request<ActivityDTO[]>("GET", `/api/projects/${enc(id)}/activity${qs({ limit })}`),
     /** Line heads of every piece with states (line board). */
@@ -163,6 +169,12 @@ export const api = {
     removeMember: (id: string, userId: string) => request<void>("DELETE", `/api/projects/${enc(id)}/members/${enc(userId)}`),
     designs: (id: string) => request<DesignSummary[]>("GET", `/api/projects/${enc(id)}/designs`),
     createDesign: (id: string, input: CreateDesignInput) => request<DesignDetail>("POST", `/api/projects/${enc(id)}/designs`, input),
+    /** "Create a design" (D-023): generate the garment from its spec and create the piece with V1 = spec + look. */
+    createGarment: (id: string, input: CreateGarmentDesignInput) =>
+      request<CreatedGarmentDesign>("POST", `/api/projects/${enc(id)}/garments`, input),
+    /** Studio "Edit design": the generated base for a changed spec (built once per spec per project). */
+    garmentAsset: (id: string, input: BuildGarmentAssetInput) =>
+      request<GarmentAssetDTO>("POST", `/api/projects/${enc(id)}/garment-assets`, input),
     assets: (id: string) => request<AssetDTO[]>("GET", `/api/projects/${enc(id)}/assets`),
     uploadAsset: (id: string, file: File, kind: AssetKind, name?: string, signal?: AbortSignal) => {
       const form = new FormData();

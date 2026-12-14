@@ -14,26 +14,27 @@
   },
   "tabs": {
     "parts": "Parts",
-    "look": "Look",
+    "look": "Accessories",
     "library": "Library",
-    "inspector": "Inspector",
+    "inspector": "Edit",
     "notes": "Notes",
-    "ai": "AI"
+    "ai": "AI",
+    "design": "Design"
   },
   "actions": {
     "undo": "Undo",
     "redo": "Redo",
     "exportGlb": "Export GLB (for CLO 3D, Blender, Browzwear)",
     "shortcuts": "Keyboard shortcuts",
-    "requestSignoff": "Request sign-off",
-    "signoffPending": "Awaiting sign-off · open",
+    "requestSignoff": "Request review",
+    "signoffPending": "In review · open",
     "saveVersion": "Save version",
     "share": "Share",
     "saveWhileViewing": "You are looking at an earlier version"
   },
   "saveState": {
     "viewOnly": "View only",
-    "clean": "Up to date with V{number}",
+    "clean": "Saved as V{number}",
     "cleanNoVersion": "No version yet",
     "unsaved": "Unsaved changes",
     "saving": "Saving draft…",
@@ -44,11 +45,11 @@
     "discard": "Discard…"
   },
   "alternatives": {
-    "line": "The Line",
+    "line": "Main design",
     "switch": "Switch alternative",
-    "new": "New alternative from this version…",
+    "new": "Try an alternative from this version…",
     "kind": {
-      "main": "Line",
+      "main": "Main",
       "colourway": "Colourway",
       "fabrication": "Fabrication",
       "silhouette": "Silhouette",
@@ -62,7 +63,7 @@
     },
     "status": {
       "open": "Open",
-      "adopted": "Adopted into the line",
+      "adopted": "Now the main design",
       "archived": "Archived"
     }
   },
@@ -78,23 +79,23 @@
   "capability": {
     "design_edit": "Change fabric, colour and finish of garment parts",
     "design_version": "Save versions",
-    "design_alternative": "Start alternatives",
+    "design_alternative": "Try alternatives",
     "look_compose": "Style the look with accessories",
     "scene_present": "Set light, background and camera",
     "note_create": "Write notes and pin them on the garment",
     "note_fit": "Write fit notes",
     "note_resolve": "Resolve notes",
-    "review_request": "Request sign-off",
-    "review_decide": "Sign off: approve or request changes",
-    "alternative_adopt": "Adopt an alternative into the line",
+    "review_request": "Request review",
+    "review_decide": "Review: approve or ask for changes",
+    "alternative_adopt": "Make an alternative the main design",
     "ai_use": "Run the AI Creative Director"
   },
   "tools": {
     "label": "Tools",
     "modes": "Viewport mode",
-    "navigate": "Navigate",
+    "navigate": "Rotate and select",
     "annotate": "Pin a note",
-    "pattern": "Pattern view",
+    "pattern": "Pattern pieces",
     "compare": "Compare versions",
     "compareStop": "Stop comparing",
     "frame": "Frame selection",
@@ -102,7 +103,8 @@
     "materials": "Materials for {part}",
     "lighting": "Light and stage",
     "focus": "Focus on the garment",
-    "focusExit": "Show panels"
+    "focusExit": "Show panels",
+    "more": "More"
   },
   "views": {
     "front": "Front",
@@ -113,8 +115,8 @@
     "detail": "Detail"
   },
   "environment": {
-    "atelier": "Atelier",
-    "studio": "Studio",
+    "atelier": "Workroom",
+    "studio": "Photo studio",
     "daylight": "Daylight",
     "evening": "Evening"
   },
@@ -128,7 +130,7 @@
       "description": "WebGL 2 is switched off or not supported. Notes, versions and reviews still work."
     },
     "asset_load_failed": {
-      "title": "The garment file did not load",
+      "title": "The 3D garment did not load",
       "description": "Check your connection and try again. If it keeps failing, the file may need to be re-imported."
     },
     "texture_load_failed": {
@@ -147,7 +149,7 @@
   },
   "compare": {
     "nothing": "There is no earlier version to compare with yet.",
-    "working": "Working copy",
+    "working": "Your unsaved changes",
     "mode": "Comparison mode",
     "split": "Split",
     "toggle": "Toggle",
@@ -162,8 +164,8 @@
     "readOnly": "read only",
     "compareWithCurrent": "Compare with current",
     "restore": "Restore…",
-    "newAlternative": "New alternative…",
-    "back": "Back to working copy"
+    "newAlternative": "Try an alternative…",
+    "back": "Back to your changes"
   },
   "preview": {
     "label": "Previewing AI proposal:",
@@ -176,11 +178,11 @@
   },
   "working": {
     "basedOn": "V{number}",
-    "basedOnDirty": "Working copy · based on V{number}",
+    "basedOnDirty": "Unsaved changes · from V{number}",
     "approved": "approved"
   },
   "lineMoved": {
-    "text": "{name} saved V{number} on this line. Your changes are based on V{base}.",
+    "text": "{name} saved V{number} while you were working. Your changes start from V{base}.",
     "compare": "Compare",
     "bring": "Bring my changes onto V{number}…"
   },
@@ -190,17 +192,17 @@
   "parts": {
     "title": "Parts",
     "count": "{count, plural, one {# part} other {# parts}}",
-    "empty": "This garment file has no editable parts.",
-    "authored": "As authored",
+    "empty": "This 3D garment has no editable parts.",
+    "authored": "Original",
     "unknownFabric": "Fabric not in library",
     "modified": "Changed since this version",
     "hide": "Hide {name}",
     "show": "Show {name}",
-    "asset": "Garment file",
+    "asset": "3D garment",
     "file": "File",
     "dimensions": "Size (W × H × D)",
     "triangles": "Triangles",
-    "uv": "Pattern layout (UVs)",
+    "uv": "Pattern pieces",
     "validation": "Validation",
     "validationValue": "{errors, plural, =0 {No errors} one {# error} other {# errors}} · {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}",
     "licence": "Licence"
@@ -215,7 +217,8 @@
     "unknown": "Accessory",
     "hide": "Hide {name}",
     "show": "Show {name}",
-    "remove": "Remove {name} from the look"
+    "remove": "Remove {name} from the look",
+    "doneAdding": "Done"
   },
   "library": {
     "kind": "Library section",
@@ -236,7 +239,7 @@
     "author": "Author",
     "licence": "Licence",
     "attribution": "Attribution",
-    "tile": "Pattern repeat",
+    "tile": "Print repeat",
     "tintable": "Can be dyed",
     "visualOnly": "A visual approximation of the fabric, not a laboratory specification.",
     "addToLook": "Add to the look",
@@ -266,21 +269,21 @@
     "missingFabric": "This version uses the fabric “{id}”, which is no longer in the library.",
     "colour": "Colour",
     "resetToFabric": "Use the fabric’s colour",
-    "resetToAuthored": "Use the authored colour",
+    "resetToAuthored": "Use the original colour",
     "authoredColour": "Colour comes from the garment’s own texture",
     "addTint": "Tint",
     "palette": "Swatches: the {brand} brief palette",
-    "notTintable": "This fabric is printed or metallic and cannot be dyed.",
+    "notTintable": "This fabric has its own colours.",
     "finish": "Finish",
-    "roughness": "Roughness",
+    "roughness": "Matte",
     "sheen": "Sheen",
     "sheenColour": "Sheen colour",
-    "authoredSheenColour": "Sheen colour as authored",
-    "metalness": "Metalness",
-    "asAuthored": "as authored",
-    "asAuthoredHint": "As in the garment file",
+    "authoredSheenColour": "Original sheen colour",
+    "metalness": "Metallic",
+    "asAuthored": "original",
+    "asAuthoredHint": "As in the 3D garment",
     "reset": "Reset",
-    "pattern": "Pattern placement",
+    "pattern": "Print: size and placement",
     "patternScale": "Scale",
     "patternRotation": "Rotation",
     "offsetU": "Offset U",
@@ -305,7 +308,7 @@
     "selectHint": "Select a part to change its fabric and colour.",
     "light": "Light",
     "environment": "Environment",
-    "exposure": "Exposure",
+    "exposure": "Light",
     "set": "Set",
     "background": "Background",
     "dressForm": "Dress form",
@@ -316,7 +319,11 @@
     "cameraGo": "Go to saved camera",
     "more": "More",
     "allFabrics": "All fabrics ({count})",
-    "fewerFabrics": "Fewer fabrics"
+    "fewerFabrics": "Fewer fabrics",
+    "finishGlossy": "Glossy",
+    "finishMatte": "Matte",
+    "pickPart": "Click a part of the garment, or choose one here.",
+    "scene": "Scene"
   },
   "notes": {
     "filter": "Show notes",
@@ -367,6 +374,8 @@
     "hint": "Click to open · ⌘/Shift-click two to compare",
     "keysHelp": "Arrow keys move between versions. Enter opens one. Shift+F10 opens its actions.",
     "picked": "{count} of 2 selected",
+    "compareStart": "Compare…",
+    "pickTwo": "Select two versions",
     "compare": "Compare",
     "clear": "Clear",
     "empty": "No versions yet.",
@@ -376,28 +385,29 @@
     "open": "Open read-only",
     "pick": "Select for comparison",
     "unpick": "Remove from comparison",
-    "compareWorking": "Compare with working copy",
+    "compareWorking": "Compare with your unsaved changes",
     "restore": "Restore as a new version…",
-    "alternative": "New alternative from here…",
-    "signoff": "Request sign-off…",
-    "openReview": "Open sign-off review",
+    "alternative": "Try an alternative from here…",
+    "signoff": "Request review…",
+    "openReview": "Open review",
     "approved": "Approved",
     "approvedParallel": "Approved",
-    "inReview": "Waiting for sign-off",
+    "inReview": "In review",
     "work": "Work here",
-    "adopt": "Adopt into the line…",
-    "workingShort": "Working",
-    "unsaved": "unsaved",
+    "adopt": "Use as main design…",
     "origin": {
       "ai_proposal": "AI proposal accepted",
       "restore": "Restored",
-      "adopt": "Adopted",
+      "adopt": "Made main",
       "import": "Imported"
     },
-    "approvedParallelHelp": "Approved as a parallel option. Adopting it would replace the line.",
-    "noPreviewHelp": "Previews are captured when a version is saved from the atelier.",
+    "approvedParallelHelp": "Approved as a parallel option. Using it as the main design replaces the current one.",
+    "noPreviewHelp": "Previews are captured when a version is saved in Studio.",
     "collapse": "Collapse the timeline",
-    "expand": "Expand the timeline"
+    "expand": "Expand the timeline",
+    "allAlternatives": "{count, plural, one {Show # alternative} other {Show # alternatives}}",
+    "currentLaneOnly": "Show this one only",
+    "unsavedCard": "Unsaved"
   },
   "changes": {
     "none": "No changes.",
@@ -406,51 +416,57 @@
     "hidden": "hidden",
     "on": "on",
     "off": "off",
-    "default": "As authored",
-    "authoredFabric": "As authored",
+    "default": "Original",
+    "authoredFabric": "Original",
     "adjusted": "adjusted",
     "patternValue": "scale {scale} · {rotation}° · offset {u}, {v}",
     "scope": {
-      "base": "Garment file",
+      "base": "3D garment",
       "part": "Part",
       "accessory": "Accessory",
-      "presentation": "Presentation"
+      "presentation": "Presentation",
+      "garment": "Design"
     },
     "field": {
       "material": "Fabric",
       "color": "Colour",
-      "roughness": "Roughness",
-      "metalness": "Metalness",
+      "roughness": "Matte",
+      "metalness": "Metallic",
       "sheen": "Sheen",
       "sheenColor": "Sheen colour",
       "sheenRoughness": "Sheen softness",
-      "pattern": "Pattern",
+      "pattern": "Print",
       "visible": "Visibility",
-      "asset": "Garment file",
+      "asset": "3D garment",
       "added": "Added",
       "removed": "Removed",
       "placement": "Placement",
       "environment": "Light",
-      "exposure": "Exposure",
+      "exposure": "Light",
       "background": "Background",
       "mannequin": "Dress form",
-      "camera": "Camera"
-    }
+      "camera": "Camera",
+      "spec": "Design"
+    },
+    "specType": "Garment",
+    "chestPocket": "Chest pocket",
+    "hipPocket": "Hip pocket"
   },
   "save": {
-    "title": "Save V{number} · {lane}",
+    "title": "Save V{number}",
+    "titleAlternative": "Save V{number} · {lane}",
     "whatChanged": "What changed",
     "changeCount": "{count, plural, one {# change} other {# changes}} in {parts, plural, one {# area} other {# areas}}",
     "firstVersion": "The first version of this piece: its full state is recorded.",
-    "note": "Design note",
-    "noteHelp": "Why this change? Reviewers read it next to the before/after.",
+    "note": "Design note (optional)",
+    "noteHelp": "Prefilled from what changed. Add why, if it helps the reviewer.",
     "credits": "Credits",
     "creditsHelp": "Suggested from what changed.",
     "creditRole": "Role",
     "contribution": "Contribution",
     "addCoAuthor": "Add a co-author…",
     "removeCredit": "Remove {name} from the credits",
-    "previews": "Front, back and three-quarter views are captured from the viewport at a fixed framing, so versions line up in comparisons.",
+    "previews": "We save front, back and three-quarter pictures so versions line up.",
     "previewsFailed": "Previews could not be captured; the version is saved without them.",
     "parent": "On top of V{number}",
     "first": "First version",
@@ -464,11 +480,13 @@
     "failed": "The version was not saved.",
     "answers": "This version answers",
     "answersFailed": "{count, plural, one {# note could not be resolved — resolve it in Notes.} other {# notes could not be resolved — resolve them in Notes.}}",
-    "noteNeeded": "Add a design note to save"
+    "summaryItem": "{part}: {from} → {to}",
+    "summaryItemField": "{part}, {field}: {from} → {to}",
+    "summaryMore": "{count, plural, one {and # more change} other {and # more changes}}"
   },
   "conflict": {
-    "title": "The line moved while you worked",
-    "explain": "{name} saved V{number} on this line. Your changes are based on V{base}.",
+    "title": "Someone saved while you worked",
+    "explain": "{name} saved V{number} while you were working. Your changes start from V{base}.",
     "theirs": "V{number} changed",
     "mine": "Your changes",
     "choose": "How to continue",
@@ -482,8 +500,8 @@
     "alternativeSubmit": "Save as alternative"
   },
   "alternative": {
-    "title": "New alternative from V{number}",
-    "explain": "An alternative explores a direction next to the line. The art director can approve it as a parallel option or adopt it into the line.",
+    "title": "Try an alternative from V{number}",
+    "explain": "An alternative tries a direction next to the main design. The art director can approve it as a parallel option or make it the main design.",
     "name": "Name",
     "namePlaceholder": "e.g. Ink & oxblood",
     "kind": "Kind",
@@ -497,20 +515,20 @@
     "dirty": "You have unsaved changes. Save or discard them before restoring an earlier version.",
     "confirm": "Restore",
     "done": "Restored as V{number}",
-    "conflict": "The line moved on. Review the newest version, then restore again.",
+    "conflict": "Someone saved a newer version. Look at it, then restore again.",
     "failed": "The version was not restored.",
     "saveFirst": "Save my changes first"
   },
   "adopt": {
-    "title": "Adopt “{name}” into the line?",
-    "explain": "V{number} of “{name}” becomes the line as a new version, with its credits carried over. To keep it as a parallel option instead, approve it through sign-off.",
-    "confirm": "Adopt into the line",
-    "done": "Adopted as V{number} on the line",
-    "failed": "The alternative was not adopted."
+    "title": "Use “{name}” as the main design?",
+    "explain": "V{number} of “{name}” becomes the next version of the main design. Credits are kept. To keep it as a parallel option instead, request a review of it.",
+    "confirm": "Use as main design",
+    "done": "Now the main design as V{number}",
+    "failed": "The alternative was not made the main design."
   },
   "discard": {
     "title": "Discard unsaved changes?",
-    "explain": "The working copy goes back to the version it is based on. You can undo this.",
+    "explain": "Your unsaved changes go back to the version they started from. You can undo this.",
     "confirm": "Discard changes"
   },
   "export": {
@@ -532,7 +550,7 @@
     "commands": {
       "tool_navigate": "Navigate",
       "tool_annotate": "Pin a note",
-      "tool_pattern": "Pattern view",
+      "tool_pattern": "Pattern pieces",
       "tool_compare": "Compare versions",
       "edit_undo": "Undo",
       "edit_redo": "Redo",
@@ -558,12 +576,8 @@
     "generic": "Something went wrong. Try again.",
     "versionLoad": "That version could not be loaded."
   },
-  "narrow": {
-    "message": "The atelier is built for larger screens (1024 px and wider). Here you can view the piece and read its notes.",
-    "notes": "{count, plural, one {# open note} other {# open notes}}"
-  },
   "signoff": {
-    "title": "Request sign-off for V{number}",
+    "title": "Request review of V{number}",
     "defaultTitle": "V{number} · {piece}",
     "titleLabel": "Title",
     "message": "Message to the reviewers",
@@ -572,16 +586,20 @@
     "compareWith": "Compare against",
     "noBase": "Nothing (review the version on its own)",
     "reviewers": "Reviewers",
-    "noReviewers": "Nobody in this project can sign off yet. Invite an art director or the brand.",
+    "noReviewers": "Nobody in this project can approve work yet. Invite an art director or the house.",
     "criteria": "They score against the brief’s criteria",
-    "submit": "Request sign-off",
-    "sent": "Sign-off requested for V{number}",
+    "submit": "Request review",
+    "sent": "Review requested for V{number}",
     "open": "Open review",
     "failed": "The request was not sent.",
-    "exists": "A sign-off is already open for this version."
+    "exists": "A review is already open for this version.",
+    "reviewersLoading": "Finding who can approve…",
+    "reviewersFailed": "The list of reviewers could not load. Close and try again.",
+    "inviteArtDirector": "Invite an art director",
+    "invited": "Invitation sent to {name}. They can review once they accept."
   },
   "pageError": {
-    "title": "The atelier could not open",
+    "title": "Studio could not open",
     "description": "Something failed while loading this piece. Your saved versions and drafts are safe.",
     "back": "Back to the studio"
   },
@@ -591,7 +609,7 @@
     "whoWhy": "Who changed it, and why",
     "noNote": "No design note.",
     "workingNote": "Your unsaved changes — not yet a version.",
-    "differentLines": "These versions are on different lines; the list shows what separates them, not one person’s edit."
+    "differentLines": "These versions are on different alternatives; the list shows what separates them, not one person’s edit."
   },
   "dates": {
     "date": "{day} {month} {year}",
@@ -645,23 +663,44 @@
     "waistband": "Waistband"
   },
   "garment": {
-    "open": "Update garment file…",
-    "title": "Update garment file",
+    "open": "Replace 3D garment…",
+    "title": "Replace 3D garment",
     "explain": "The new file becomes the next version of this piece. Colours and fabrics carry over to parts that keep their name; notes on parts that are gone are marked for re-pinning.",
     "dirty": "Save or discard your changes first, so the new garment starts from a saved version.",
     "note": "What changed in the file (optional)",
     "notePlaceholder": "e.g. Fixed sleeve topology",
-    "submit": "Update garment file",
+    "submit": "Replace 3D garment",
     "updating": "Updating…",
-    "updated": "Garment file updated in V{number}",
+    "updated": "3D garment replaced in V{number}",
     "kept": "{count, plural, one {# part kept} other {# parts kept}}",
     "added": "{count} new",
     "removed": "{count} removed",
     "addedNames": "New: {names}",
     "removedNames": "Removed: {names}",
     "repin": "{count, plural, one {# note needs re-pinning} other {# notes need re-pinning}}",
-    "conflict": "Someone saved a newer version on this line. The studio has reloaded it; try again.",
-    "failed": "The garment file could not be updated. Nothing was changed.",
+    "conflict": "Someone saved a newer version. Studio has loaded it; try again.",
+    "failed": "The 3D garment could not be replaced. Nothing was changed.",
     "dismiss": "Dismiss"
+  },
+  "mobile": {
+    "tools": "Studio tools",
+    "edit": "Edit",
+    "versions": "Versions",
+    "aiTitle": "Creative Director",
+    "editTitle": "Colour and fabric",
+    "pickPart": "Tap a part of the garment, or choose one above.",
+    "pieceColours": "In this piece",
+    "anyColour": "Any colour",
+    "desktopOnly": "Print placement, pattern pieces and replacing the 3D garment need a larger screen.",
+    "resetView": "Reset view",
+    "viewingReadOnly": "You are looking at an earlier version. Go back to your changes to edit.",
+    "current": "Current",
+    "changesAsked": "Changes asked",
+    "annotateHint": "Tap the garment where the note belongs",
+    "back": "Back to {project}",
+    "more": "More",
+    "discard": "Discard changes",
+    "close": "Close",
+    "save": "Save"
   }
 }

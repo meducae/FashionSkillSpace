@@ -74,7 +74,8 @@ function Track({ className }: { className?: string }) {
           />
           <SliderThumb
             className={cx(
-              "top-1/2 size-4 -translate-y-1/2 rounded-pill bg-(color:--ui-knob)",
+              // RAC centres the thumb with transform: translate(-50%, -50%); top-1/2 puts it on the track line
+              "top-1/2 size-4 rounded-pill bg-(color:--ui-knob)",
               "shadow-[var(--ui-shadow-float)] ring-1 ring-[color:var(--ui-tone-3)]",
               "before:absolute before:-inset-2 before:content-['']",
               "transition-[scale] duration-(--a-dur-1) ease-atelier-out data-hovered:scale-110 data-dragging:scale-115",

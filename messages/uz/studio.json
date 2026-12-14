@@ -1,20 +1,20 @@
 {
   "meta": {
-    "title": "Studiya",
-    "newBrief": "Brif yozish",
-    "talent": "Mutaxassislar"
-  },
-  "nav": {
-    "label": "Studiya",
-    "overview": "Umumiy koʻrinish",
+    "title": "Loyihalar",
     "newBrief": "Brif yozish",
     "talent": "Mutaxassislar"
   },
   "header": {
     "house": "{house} vakili",
     "findBrief": "Brif topish",
-    "reviewQueue": "Tasdiqlash soʻrovlarini koʻrib chiqish ({count})",
-    "continuePiece": "Buyum ustida ishni davom ettirish"
+    "reviewQueue": "Tasdiqlash soʻrovlari ({count})",
+    "continuePiece": "Buyum ustida ishni davom ettirish",
+    "title": {
+      "projects": "Loyihalar",
+      "briefs": "Briflar"
+    },
+    "createGarment": "Dizayn yaratish",
+    "useTemplate": "Shablondan boshlash"
   },
   "attention": {
     "title": "Eʼtiboringizni kutmoqda",
@@ -61,17 +61,17 @@
     }
   },
   "publish": {
-    "title": "Portfolioga eʼlon qilish",
+    "title": "Portfolioga qoʻshish",
     "lede": "Siz koʻrsatilgan tasdiqlangan versiyalar. Eʼlon qilish brif shartlariga koʻra.",
     "empty": "Art-direktor yoki moda uyi siz ishtirok etgan versiyani tasdiqlaganda, u shu yerda paydo boʻladi.",
     "action": "Eʼlon qilish",
-    "dialogTitle": "Portfolioga eʼlon qilish",
+    "dialogTitle": "Portfolioga qoʻshish",
     "titleLabel": "Nomi",
     "statement": "Tavsif",
     "statementHint": "Nima qilganingiz va nima uchun — oʻz soʻzlaringiz bilan.",
     "confirm": "Eʼlon qilish",
     "publishing": "Eʼlon qilinmoqda…",
-    "done": "Portfolioga eʼlon qilindi.",
+    "done": "Portfolioga qoʻshildi.",
     "failed": "Eʼlon qilib boʻlmadi. Qayta urinib koʻring.",
     "notAllowed": "Brif shartlari hozircha buni eʼlon qilishga ruxsat bermaydi.",
     "approvedOn": "Tasdiqlangan: {date}",
@@ -133,7 +133,7 @@
       "compensationDetail": "Tafsilotlar",
       "ipTerms": "Intellektual mulk",
       "ipHint": "Ish kimga tegishli va ishtirokchilar portfoliosida nimani koʻrsata oladi.",
-      "portfolioPolicy": "Portfolioga eʼlon qilish",
+      "portfolioPolicy": "Portfoliolarga qoʻshish",
       "policy": {
         "allowed": "Ishtirokchilar tasdiqlangan ishlarni istalgan vaqtda eʼlon qilishi mumkin",
         "after_decision": "Moda uyi qaroridan keyin",
@@ -221,11 +221,13 @@
     "title": "Yangi loyiha",
     "name": "Nomi",
     "description": "Tavsif",
-    "roles": "Loyihadagi rolingiz",
-    "rolesHint": "Toʻrttagacha tanlang.",
+    "roles": "Rolingiz",
+    "rolesHint": "Rollarni keyinroq «Jamoa» boʻlimida oʻzgartirish mumkin.",
     "create": "Loyiha yaratish",
     "creating": "Yaratilmoqda…",
     "failed": "Loyihani yaratib boʻlmadi. Qayta urinib koʻring.",
-    "cancel": "Bekor qilish"
+    "cancel": "Bekor qilish",
+    "rolesMore": "Yana rol qoʻshish",
+    "rolesLimit": "Toʻrttagacha tanlang. Rollarni keyinroq «Jamoa» boʻlimida oʻzgartirish mumkin."
   }
 }

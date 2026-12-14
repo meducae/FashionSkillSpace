@@ -11,7 +11,8 @@ import { useNow, useTranslations } from "next-intl";
 import type { AlternativeSummary } from "@/contracts/domain";
 import type { Capability } from "@/contracts/roles";
 import { Icon } from "@/icons";
-import { AlertDialog, Button, EmptyState, Link, toast } from "@/ui";
+import NextLink from "next/link";
+import { AlertDialog, Button, EmptyState, Link, buttonStyles, toast } from "@/ui";
 import { api } from "@/features/workspace/data/api";
 import type { ProjectPiece } from "../data/types";
 import { PaletteBlock, PaletteStrip } from "./PaletteStrip";
@@ -49,6 +50,13 @@ export function LineBoard({
         align="start"
         title={t("line.emptyTitle")}
         description={t("line.emptyBody")}
+        action={
+          capabilities.includes("design.create") ? (
+            <NextLink href={`/create?project=${encodeURIComponent(projectId)}`} className={buttonStyles({ variant: "primary", size: "md" })}>
+              {t("create.open")}
+            </NextLink>
+          ) : undefined
+        }
       />
     );
   }

@@ -19,6 +19,7 @@ import { usePartNames } from "../data/usePartNames";
 import { isDirty } from "../state/workspace";
 import { useStore } from "../state/store";
 import { useWorkspace } from "../WorkspaceContext";
+import { DIALOG_FIT } from "./layout";
 
 const ACCEPT = [".glb", ".gltf", "model/gltf-binary", "model/gltf+json"];
 
@@ -96,7 +97,7 @@ export function GarmentDialog() {
   };
 
   return (
-    <Modal isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()} size="md">
+    <Modal className={DIALOG_FIT} isOpen isDismissable={!pending} onOpenChange={(o) => !o && actions.closeDialog()} size="md">
       <Dialog
         title={t("garment.title")}
         footer={

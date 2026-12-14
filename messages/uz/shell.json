@@ -3,20 +3,41 @@
   "nav": {
     "label": "Asosiy navigatsiya",
     "discover": "Kashf etish",
+    "discoverShort": "Kashf",
     "briefs": "Briflar",
     "houses": "Moda uylari",
-    "studio": "Studiya"
+    "projects": "Loyihalar",
+    "profile": "Profil",
+    "talent": "Isteʼdodlar"
   },
-  "menu": {
-    "open": "Menyu",
-    "close": "Yopish",
-    "title": "Navigatsiya"
+  "create": {
+    "label": "Yaratish",
+    "menu": "Nima yaratmoqchisiz?",
+    "design": "Dizayn yaratish",
+    "designHint": "Kiyim turidan boshlang. 3D model shart emas.",
+    "template": "Shablondan boshlash",
+    "templateHint": "Tayyor bazaviy modeldan boshlab, uni oʻzgartiring",
+    "import": "3D import",
+    "importHint": "Oʻz 3D kiyim faylingizni (.glb) loyihaga yuklang",
+    "project": "Yangi loyiha",
+    "projectHint": "Jamoa va uning kiyimlari uchun umumiy joy",
+    "brief": "Brif yozish",
+    "briefHint": "Dizaynerlarni moda uyingiz brifiga javob berishga chorlang",
+    "importPicker": {
+      "title": "3D import",
+      "lede": "3D kiyimingiz qaysi loyihaga tushishini tanlang. Faylni keyingi qadamda yuklaysiz.",
+      "loading": "Loyihalaringiz yuklanmoqda…",
+      "error": "Loyihalaringizni yuklab boʻlmadi.",
+      "retry": "Qayta urinish",
+      "empty": "Hali kiyim qoʻshish mumkin boʻlgan loyihangiz yoʻq. Avval loyiha yarating.",
+      "newProject": "Yangi loyiha",
+      "cancel": "Bekor qilish"
+    }
   },
   "account": {
     "label": "Hisob menyusi",
     "signIn": "Kirish",
     "join": "Roʻyxatdan oʻtish",
-    "studio": "Studiya",
     "folio": "Mening portfoliom",
     "signOut": "Chiqish",
     "signingOut": "Chiqilmoqda…",
@@ -27,8 +48,7 @@
     "explore": "Kashf etish",
     "credits": "Mualliflar va litsenziyalar",
     "signIn": "Kirish",
-    "join": "Hisob yaratish",
-    "studio": "Studiya"
+    "join": "Hisob yaratish"
   },
   "notFound": {
     "title": "Bu sahifa kolleksiyada yoʻq.",
@@ -52,7 +72,7 @@
   "credits": {
     "metaTitle": "Mualliflar va litsenziyalar",
     "title": "Mualliflar va litsenziyalar",
-    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D aktivlar va dasturlar hamda ularning litsenziyalari.",
+    "lede": "ATELIER 3D da ishlatilgan shriftlar, ikonkalar, rasmlar, 3D modellar va dasturlar hamda ularning litsenziyalari.",
     "typefaces": "Shriftlar",
     "icons": "Ikonkalar",
     "images": "Fotosuratlar",

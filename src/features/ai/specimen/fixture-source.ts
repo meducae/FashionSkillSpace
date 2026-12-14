@@ -49,6 +49,8 @@ export function fixtureSource(opts: {
       const proposal = opts.detail?.proposals.find((p) => p.id === proposalId);
       return proposal ? Promise.resolve({ ...proposal, status: "rejected" as const }) : notAvailable();
     },
+    // The specimen board stores nothing: a reference upload answers like a server that refuses it.
+    uploadReference: () => Promise.reject(new AiRequestError("forbidden", "specimen", 403)),
     // The specimen board cannot create versions; Undo answers like a server that refuses.
     undo: () => Promise.reject(new AiRequestError("proposal_stale", "specimen", 409)),
     pin: () => Promise.resolve({ noteId: "specimen-note", noteNumber: 5, created: true }),

@@ -21,7 +21,7 @@
       "error": "Work could not be loaded."
     },
     "team": {
-      "title": "Who signs off for {house}",
+      "title": "Who approves for {house}",
       "empty": "The team is not listed yet.",
       "lede": "Approvals by these people count as house-verified evidence."
     },
@@ -55,7 +55,7 @@
     },
     "roleCount": "{count, plural, one {# person} other {# people}}",
     "weight": "{weight}%",
-    "criteriaNote": "Every sign-off scores these criteria.",
+    "criteriaNote": "Every review scores these criteria.",
     "plan": {
       "title": "How the work is organised",
       "attribution": "Drafted with the AI Project Architect, then edited and approved by {name}.",
@@ -75,7 +75,8 @@
       "manage": "Review submissions",
       "yourProject": "Open your project",
       "draft": "This brief is a draft. Only its house can see it.",
-      "houseRep": "You represent this house."
+      "houseRep": "You represent this house.",
+      "createGarment": "Create a design"
     },
     "teams": {
       "title": "Participating teams",
@@ -161,7 +162,7 @@
       "lede": "The house sees exactly the versions you choose.",
       "project": "Project",
       "versions": "Versions to submit",
-      "noVersions": "This project has no saved versions yet. Save a version in the atelier first.",
+      "noVersions": "This project has no saved versions yet. Save a version in Studio first.",
       "approved": "Approved",
       "statement": "Statement",
       "statementHint": "What you made, for whom, and how it answers the brief’s criteria.",

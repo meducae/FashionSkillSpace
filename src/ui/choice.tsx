@@ -23,7 +23,7 @@ import { Description, FieldError, Label } from "./field";
 import { Glyph } from "./glyphs";
 
 const choiceRoot =
-  "group/choice flex cursor-default items-center gap-2 font-text text-(length:--ui-fs-md) text-ink data-disabled:opacity-40";
+  "group/choice flex cursor-default items-center gap-2 font-text text-(length:--ui-fs-md) text-ink data-disabled:opacity-40 pointer-coarse:min-h-11";
 
 const focusRing =
   "group-data-focus-visible/choice:outline-2 group-data-focus-visible/choice:outline-solid group-data-focus-visible/choice:outline-offset-2 group-data-focus-visible/choice:outline-focus";

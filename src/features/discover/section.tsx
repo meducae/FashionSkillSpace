@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cx } from "@/features/shell/editorial";
 import { Icon } from "@/icons";
 import { RetryButton } from "@/features/shell/retry-button";
+import { buttonStyles } from "@/ui/button-styles";
 
 export type SectionState = "ready" | "empty" | "error";
 
@@ -12,6 +13,7 @@ export function DiscoverSection({
   title,
   lede,
   all,
+  action,
   state,
   emptyText,
   errorText,
@@ -26,6 +28,8 @@ export function DiscoverSection({
   titleHidden?: boolean;
   lede?: string;
   all?: { href: string; label: string } | null;
+  /** The way in from what you see to making your own (UX v3: one Create, reachable from Discover); kept when empty. */
+  action?: { href: string; label: string } | null;
   state: SectionState;
   emptyText: string;
   errorText: string;
@@ -47,21 +51,29 @@ export function DiscoverSection({
           <div>
             <h2
               id={`${id}-title`}
-              className="font-display text-display-md font-bold"
+              className="font-display text-display-md font-bold max-[359px]:text-display-sm"
             >
               {title}
             </h2>
             {lede ? <p className="mt-2 text-ui-md text-ink-2">{lede}</p> : null}
           </div>
-          {all && state === "ready" ? (
-            <Link
-              href={all.href}
-              className="inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus"
-            >
-              {all.label}
-              <Icon name="arrow-right" size={16} />
-            </Link>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {action && state !== "error" ? (
+              <Link href={action.href} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                <Icon name="plus" size={16} />
+                {action.label}
+              </Link>
+            ) : null}
+            {all && state === "ready" ? (
+              <Link
+                href={all.href}
+                className="inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus"
+              >
+                {all.label}
+                <Icon name="arrow-right" size={16} />
+              </Link>
+            ) : null}
+          </div>
         </header>
       )}
       {state === "error" ? (

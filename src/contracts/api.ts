@@ -7,7 +7,8 @@
 import { z } from "zod";
 import { projectPlanSchema } from "./ai";
 import { designStateSchema, STANDARD_VIEWS, vec3, cameraPoseSchema } from "./design-state";
-import { PROJECT_ROLES } from "./roles";
+import type { UserSummary } from "./domain";
+import { CAPABILITIES, PROJECT_ROLES, type ProjectRole } from "./roles";
 import { SKILLS } from "./skills";
 
 /* ------------------------------------------------------------------ */
@@ -144,6 +145,31 @@ export const createProjectInput = z
   .strict();
 export type CreateProjectInput = z.input<typeof createProjectInput>;
 
+/**
+ * GET /api/projects/:id/reviewers: the people the viewer can ask for a review, by the server's own rule (members whose
+ * role approves work; for a brief project, staff of the house that issued the brief while the project is visible to them).
+ */
+export interface ReviewerOptionDTO {
+  user: UserSummary;
+  via: "member" | "house";
+  /** Project roles for members; empty for house staff. */
+  roles: ProjectRole[];
+  house: { id: string; name: string } | null;
+}
+
+/** GET /api/projects?can=design.create,design.edit — only projects where the viewer holds every listed capability. */
+export const myProjectsQuery = z
+  .object({
+    can: z
+      .string()
+      .max(200)
+      .transform((v) => v.split(",").map((c) => c.trim()).filter(Boolean))
+      .pipe(z.array(z.enum(CAPABILITIES)).max(8))
+      .optional(),
+  })
+  .strict();
+export type MyProjectsQuery = z.input<typeof myProjectsQuery>;
+
 export const updateProjectInput = z
   .object({
     title: requiredText(120).optional(),
@@ -181,7 +207,16 @@ export type PresenceInput = z.infer<typeof presenceInput>;
 /* ------------------------------------------------------------------ */
 
 export const createDesignInput = z
-  .object({ title: requiredText(120), category: requiredText(40), assetId: idSchema })
+  .object({
+    title: requiredText(120),
+    category: requiredText(40),
+    assetId: idSchema,
+    /**
+     * The configured garment (garment builder, D-022): V1 is exactly this state. `base` must be `assetId` with its
+     * current blob hash. Omit it to start from the template default.
+     */
+    state: designStateSchema.optional(),
+  })
   .strict();
 export type CreateDesignInput = z.infer<typeof createDesignInput>;
 

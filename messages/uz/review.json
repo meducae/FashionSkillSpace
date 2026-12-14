@@ -1,7 +1,7 @@
 {
   "breadcrumb": "Loyiha, kiyim va tasdiqlash",
   "loading": "Tasdiqlash yuklanmoqda",
-  "openAtelier": "Atelyeda ochish →",
+  "openAtelier": "Studiyada ochish →",
   "error": {
     "title": "Tasdiqlash ochilmadi",
     "description": "Yuklashda xatolik yuz berdi. Yozib olingan qarorlar saqlangan."
@@ -35,7 +35,7 @@
   "origin": {
     "ai_proposal": "Muallif AI taklifini qabul qilgan",
     "restore": "Oldingi versiyadan tiklangan",
-    "adopt": "Muqobildan qabul qilingan",
+    "adopt": "Variantdan olingan",
     "import": "Import qilingan"
   },
   "changes": {
@@ -81,13 +81,14 @@
     "requestChanges": "Oʻzgartirish soʻrash",
     "comment": "Faqat izoh",
     "evidenceNote": "Tasdiqlash versiyaning har bir muallifi uchun dalil yozadi — faqat ularning oʻz oʻzgarishlari koʻrsatgan koʻnikmalar boʻyicha. Qaroringiz sizning ekspert bahoyingiz sifatida yoziladi.",
-    "approvedToast": "Tasdiqlandi — dalillar yozildi",
+    "approvedToast": "Tasdiqlandi — mualliflarning tasdiqlangan ishlariga qoʻshildi",
     "changesToast": "Oʻzgartirish soʻraldi",
     "commentToast": "Izoh qoʻshildi",
     "failed": "Qaror yozilmadi. Qayta urinib koʻring.",
     "forbidden": "Rolingiz bu yerda tasdiqlay olmaydi.",
     "waiting": "Kutilmoqda: {names}.",
-    "waitingYou": "Siz soʻrov yubordingiz; u taqrizchilarni kutmoqda."
+    "waitingYou": "Siz soʻrov yubordingiz; u taqrizchilarni kutmoqda.",
+    "jump": "Tasdiqlash yoki oʻzgartirish soʻrash"
   },
   "evidence": {
     "title": "Yozilgan dalillar",
@@ -124,7 +125,7 @@
     }
   },
   "pending": {
-    "title": "Tasdiqlash kutilmoqda",
+    "title": "Tasdiqlashda",
     "criteria": "Baholash mezonlari"
   }
 }

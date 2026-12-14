@@ -19,6 +19,7 @@ import type {
 } from "@/contracts/domain";
 import { capabilitiesFor, type ProjectRole } from "@/contracts/roles";
 import { applyPatch, createInitialState, diffStates } from "@/lib/design-state";
+import { presetFor } from "@/contracts/garment";
 import type { LibraryFabric, WorkspaceBootstrap } from "../data/types";
 
 export const DEV_FIXTURE_ID = "dev-fixture";
@@ -122,10 +123,14 @@ const s4 = applyPatch(s2, [
   { op: "set_part", partId: "p0-shell", set: { color: "#1f2a44" } },
   { op: "set_part", partId: "p1-lapels", set: { color: "#e8e1d3" } },
 ]);
-const s5 = applyPatch(s3, [
-  { op: "set_part", partId: "p4-belt", set: { material: "smooth-leather", color: "#2a1d17" } },
-  { op: "set_presentation", set: { environment: "studio" } },
-]);
+const s5: DesignState = {
+  ...applyPatch(s3, [
+    { op: "set_part", partId: "p4-belt", set: { material: "smooth-leather", color: "#2a1d17" } },
+    { op: "set_presentation", set: { environment: "studio" } },
+  ]),
+  // The head carries a design spec, so the fixture also exercises Edit design (D-023) without a backend.
+  garment: presetFor("coat"),
+};
 
 const line: AlternativeSummary = {
   id: "alt-line",

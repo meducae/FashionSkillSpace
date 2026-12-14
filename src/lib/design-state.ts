@@ -13,6 +13,7 @@ import {
   type Presentation,
   type StateChange,
 } from "@/contracts/design-state";
+import type { GarmentSpec } from "@/contracts/garment";
 
 export const DEFAULT_PRESENTATION: Presentation = {
   environment: "atelier",
@@ -84,6 +85,8 @@ export function canonicalizeState(state: DesignState): DesignState {
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
       .map((acc) => ({ ...(canonicalValue(acc) as AccessoryPlacement), parts: canonicalParts(acc.parts) })),
     presentation: canonicalValue(state.presentation) as Presentation,
+    // Only when present, so states without a spec (library and imported garments) keep their existing hashes.
+    ...(state.garment ? { garment: canonicalValue(state.garment) as GarmentSpec } : {}),
   };
 }
 
@@ -125,6 +128,41 @@ function diffParts(
   }
 }
 
+/** Spec leaves in a stable, designer-facing order (type, body, neckline, sleeve, closure, hem, pockets, panels). */
+const GARMENT_PATHS = [
+  "type",
+  "body.length",
+  "body.ease",
+  "body.flare",
+  "body.shoulderDrop",
+  "neckline",
+  "sleeve.length",
+  "sleeve.width",
+  "sleeve.cuff",
+  "closure",
+  "hem",
+  "pockets.chest",
+  "pockets.hip",
+  "panels.yoke",
+  "panels.side",
+  "panels.sleeveStripe",
+  "panels.edgeTrim",
+] as const;
+
+function leaf(spec: GarmentSpec, path: string): unknown {
+  return path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], spec);
+}
+
+function diffGarment(a: GarmentSpec | undefined, b: GarmentSpec | undefined, push: (path: string, from: unknown, to: unknown) => void) {
+  if (!a && !b) return;
+  if (!a || !b) return push("", a ?? null, b ?? null);
+  for (const path of GARMENT_PATHS) {
+    const from = leaf(a, path);
+    const to = leaf(b, path);
+    if (!same(from, to)) push(path, from ?? null, to ?? null);
+  }
+}
+
 /** Every change from `a` to `b`, in a stable order. Never uses AI. */
 export function diffStates(a: DesignState, b: DesignState): StateChange[] {
   const A = canonicalizeState(a);
@@ -134,6 +172,8 @@ export function diffStates(a: DesignState, b: DesignState): StateChange[] {
   if (A.base.blobHash !== B.base.blobHash || A.base.assetId !== B.base.assetId) {
     changes.push({ scope: "base", field: "asset", from: A.base.assetId, to: B.base.assetId });
   }
+
+  diffGarment(A.garment, B.garment, (path, from, to) => changes.push({ scope: "garment", path, from, to }));
 
   diffParts(A.parts, B.parts, (partId, field, from, to) => changes.push({ scope: "part", partId, field, from, to }));
 

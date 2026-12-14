@@ -1,0 +1,50 @@
+{
+  "title": "Loyihaga taklif qilish",
+  "lede": "Birga ishlaydigan odamlaringizni taklif qiling. Art-direktor taklifni qabul qilgach, ishingizni tasdiqlay oladi.",
+  "search": {
+    "label": "Odamni topish",
+    "placeholder": "Ism yoki foydalanuvchi nomi",
+    "hint": "Ism yoki foydalanuvchi nomidan kamida 2 ta harf yozing.",
+    "searching": "Qidirilmoqda…",
+    "count": "{count, plural, other {# kishi topildi}}",
+    "empty": "«{query}» boʻyicha hech kim topilmadi. Yozilishini tekshiring yoki foydalanuvchi nomini soʻrang.",
+    "error": "Qidiruv hozir ishlamayapti. Birozdan keyin qayta urinib koʻring."
+  },
+  "status": {
+    "you": "Siz",
+    "member": "Allaqachon jamoada",
+    "invited": "Allaqachon taklif qilingan"
+  },
+  "selected": {
+    "label": "Taklif qilinmoqda",
+    "change": "Boshqa odamni tanlash"
+  },
+  "role": {
+    "label": "Loyihadagi roli"
+  },
+  "message": {
+    "label": "Xabar (ixtiyoriy)",
+    "placeholder": "Bu odam loyihada nima qilishini yozing."
+  },
+  "send": "Taklif yuborish",
+  "sent": "Taklif yuborildi: {name}. Qabul qilgach, jamoaga qoʻshiladi.",
+  "sentReviewer": "Taklif yuborildi: {name}. Qabul qilgach, ishingizni tasdiqlay oladi.",
+  "pending": {
+    "title": "Javob kutilmoqda",
+    "empty": "Javob kutayotgan taklif yoʻq.",
+    "invited": "Taklif qilingan: {date}",
+    "withdraw": "Bekor qilish",
+    "withdrawLabel": "Taklifni bekor qilish: {name}",
+    "withdrawn": "Taklif bekor qilindi: {name}."
+  },
+  "load": {
+    "error": "Jamoani yuklab boʻlmadi.",
+    "retry": "Qayta urinish"
+  },
+  "close": "Tayyor",
+  "errors": {
+    "network": "Internet aloqasi yoʻq. Ulanishni tekshirib, qayta urinib koʻring.",
+    "generic": "Taklifni yuborib boʻlmadi. Qayta urinib koʻring.",
+    "withdraw": "Taklifni bekor qilib boʻlmadi. Qayta urinib koʻring."
+  }
+}

@@ -9,7 +9,15 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { CSSProperties, ReactNode } from "react";
 import { BriefRow } from "@/features/discover/brief-row";
 import { PieceGrid } from "@/features/discover/piece-grid";
-import { getBrief, getFeaturedEvidence, listBriefs, listDesignVersions, listPublicPieces } from "@/features/shell/data";
+import {
+  getBrief,
+  getFeaturedEvidence,
+  getVersionDetail,
+  libraryGarmentId,
+  listBriefs,
+  listDesignVersions,
+  listPublicPieces,
+} from "@/features/shell/data";
 import { Frame } from "@/features/shell/editorial";
 import { VIEWER_READY } from "@/features/shell/engine";
 import { routes } from "@/features/shell/routes";
@@ -24,7 +32,8 @@ import { Hero } from "./hero";
 import { EvidenceMoment, VersionTrail } from "./moments";
 
 // Display headings never hyphenate (identity, design-system §3): columns are sized so every locale's longest word fits.
-const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg";
+// Below 360 px a step down, so the longest ru/uz words ("Подтверждения") fit a 320 px phone.
+const sectionTitle = "font-display text-display-md font-bold text-balance hyphens-manual xl:text-display-lg max-[359px]:text-display-sm";
 const quietLink =
   "inline-flex items-center gap-1.5 rounded-control text-ui-md text-ink-2 transition-colors hover:text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-focus";
 
@@ -89,15 +98,19 @@ export async function LandingPage() {
     listPublicPieces({ limit: 8 }),
   ]);
   const featured = pieces.ok ? (pieces.data[0] ?? null) : null;
-  const [versions, evidence, featuredBrief] = await Promise.all([
+  const [versions, evidence, featuredBrief, featuredDetail] = await Promise.all([
     featured ? listDesignVersions(featured.design.id) : null,
     getFeaturedEvidence(featured),
     featured?.brief ? getBrief(featured.brief.id) : null,
+    featured ? getVersionDetail(featured.version.id) : null,
   ]);
+  // The library garment under the featured piece, so "Make this garment" opens the builder on it.
+  const baseAssetId = featuredDetail?.ok ? featuredDetail.data?.state?.base.assetId : undefined;
+  const library = baseAssetId ? await libraryGarmentId(baseAssetId) : null;
+  const garmentId = library?.ok ? library.data : null;
   // The garment band's colours are the brief's own palette (named by the house), never invented swatches.
   const identity = featuredBrief?.ok ? featuredBrief.data?.identity : undefined;
   const bandColours = (identity?.palette ?? []).map((hex, i) => ({ hex, name: identity?.paletteNames?.[i]?.trim() || null }));
-  const studioHref = viewer ? routes.studio : `${routes.signin}?next=${encodeURIComponent(routes.studio)}`;
   const beats = t("hero.headline").split(/(?<=[.!?])\s+/).filter(Boolean);
   const making = campaignPhoto("handsMachine");
   const smoke = campaignPhoto("ruffledSleeves");
@@ -107,8 +120,8 @@ export async function LandingPage() {
       <Hero
         beats={beats}
         line={t("hero.line")}
-        cta={viewer ? t("hero.ctaSignedIn") : t("hero.cta")}
-        href={studioHref}
+        cta={t("hero.cta")}
+        href={routes.create}
         subject={campaignCutout("sculptedPinstripe")}
       />
 
@@ -121,7 +134,7 @@ export async function LandingPage() {
           fabricLabel={t("garment.fabricLabel")}
           colourLabel={t("garment.colourLabel")}
           openLabel={t("garment.open")}
-          openHref={studioHref}
+          garmentId={garmentId}
           viewerLabel={t("garment.viewerLabel")}
         />
       ) : null}
@@ -222,7 +235,7 @@ export async function LandingPage() {
         ) : null}
         <Frame className="w-full py-16 lg:py-24">
           <Link
-            href={studioHref}
+            href={routes.create}
             className="group ml-auto flex w-fit items-center gap-6 rounded-control text-right font-display font-extrabold text-ink uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-solid focus-visible:outline-focus"
             style={{ fontSize: "min(10vw, 9rem)", lineHeight: 0.9, letterSpacing: "-0.03em", fontStretch: "118%" }}
           >

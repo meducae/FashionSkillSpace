@@ -13,7 +13,11 @@ import { setPartFields } from "./edits";
 /** The unit two people can collide on. Accessories are treated as one unit (placement + parts). */
 export function changeTarget(change: StateChange): string {
   switch (change.scope) {
+    // A created garment's spec and its generated base are one decision (the base is built from the spec, D-023): they
+    // travel together. If both sides changed either, it is one conflict for a person to decide, never a mix of one
+    // side's spec with the other side's geometry.
     case "base":
+    case "garment":
       return "base";
     case "part":
       return `part:${change.partId}:${change.field}`;
@@ -64,7 +68,7 @@ function parseTarget(target: string): [scope: string, id: string | undefined, fi
 /** Value a side ended with for one target (used to detect "both made the same change"). */
 function targetValue(state: DesignState, target: string): string {
   const [scope, id, field] = parseTarget(target);
-  if (scope === "base") return stableStringify(state.base);
+  if (scope === "base") return stableStringify({ base: state.base, garment: state.garment ?? null });
   if (scope === "part") {
     const part = state.parts[id!] as Record<string, unknown> | undefined;
     return stableStringify(part?.[field!] ?? null);
@@ -75,7 +79,12 @@ function targetValue(state: DesignState, target: string): string {
 
 function applyTarget(onto: DesignState, from: DesignState, target: string): DesignState {
   const [scope, id, field] = parseTarget(target);
-  if (scope === "base") return { ...onto, base: { ...from.base } };
+  if (scope === "base") {
+    const next: DesignState = { ...onto, base: { ...from.base } };
+    if (from.garment) next.garment = structuredClone(from.garment);
+    else delete next.garment;
+    return next;
+  }
   if (scope === "part") {
     const value = (from.parts[id!] as Record<string, unknown> | undefined)?.[field!];
     return setPartFields(onto, id!, { [field!]: value === undefined ? undefined : structuredClone(value) });

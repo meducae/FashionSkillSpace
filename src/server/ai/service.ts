@@ -5,7 +5,7 @@
  */
 import { and, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import type { AiRunKind, AiRunStatus, AiRunStep } from "@/contracts/ai";
-import type { AiRunDTO, Viewer } from "@/contracts/domain";
+import type { AiRunDTO, Locale, Viewer } from "@/contracts/domain";
 import { newId } from "@/lib/ids";
 import { loadSubject, requireProject, type Subject } from "@/server/authz";
 import { iso, type Ctx } from "@/server/context";
@@ -27,6 +27,8 @@ import { binaryPresent, clearUsageLimit, codexVersion, loginState, noteUsageLimi
 import { StepLog } from "./steps";
 import { parseStructuredOutput, strictSchemaFor } from "./structured";
 import { briefCheckTask } from "./tasks/brief-check";
+import { colourStoryTask } from "./tasks/colour-story";
+import { garmentProposalTask } from "./tasks/garment-proposal";
 import { changeNoteTask } from "./tasks/change-note";
 import { creativeReviewTask } from "./tasks/creative-review";
 import { projectPlanTask } from "./tasks/project-plan";
@@ -40,6 +42,8 @@ const TASKS: Record<AiRunKind, TaskDefinition<any, any>> = {
   talent_match: talentMatchTask,
   change_note: changeNoteTask,
   brief_check: briefCheckTask,
+  colour_story: colourStoryTask,
+  garment_proposal: garmentProposalTask,
 };
 
 const HEARTBEAT_MS = 10_000;
@@ -170,7 +174,9 @@ export function canReadRun(ctx: Ctx, subject: Subject | null, row: AiRunRow): bo
   if (row.requestedById === subject.id) return true;
   switch (row.kind) {
     case "change_note":
-      return false; // narrates a private working draft
+    case "colour_story":
+    case "garment_proposal":
+      return false; // a private working draft (change note) or an unsaved look in the builder (colour story)
     case "creative_review":
     case "brief_check":
       try {
@@ -214,11 +220,19 @@ async function preflight(cfg: AiConfig): Promise<void> {
   if ((await loginState(cfg)) === "signed_out") throw new AiError("auth_required", "Codex is not signed in.");
 }
 
-export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, ctxFactory: () => Ctx): Promise<AiRunDetail> {
+export async function startRun(
+  ctx: Ctx,
+  viewer: Viewer,
+  request: AiRunRequest,
+  ctxFactory: () => Ctx,
+  opts: { locale?: Locale } = {},
+): Promise<AiRunDetail> {
   const cfg = aiConfig();
   const task = TASKS[request.kind];
   const subject = loadSubject(ctx.db, viewer)!;
-  const env: TaskEnv = { ctx, subject, locale: viewer.locale };
+  // The language the person is READING (the UI's locale), not their stored profile preference.
+  const locale = opts.locale ?? viewer.locale;
+  const env: TaskEnv = { ctx, subject, locale };
   const scope = task.scope(env, request); // 403 / 404 before anything is created
 
   // Idempotent start: a second click while the same run is queued/running returns that run.
@@ -227,6 +241,8 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
       ? eq(aiRuns.versionId, scope.versionId)
       : request.kind === "brief_check" && scope.projectId
         ? eq(aiRuns.projectId, scope.projectId)
+        : request.kind === "colour_story" || request.kind === "garment_proposal"
+          ? eq(aiRuns.kind, request.kind) // one at a time per person: a second click returns the running one
         : scope.briefId
           ? eq(aiRuns.briefId, scope.briefId)
           : scope.designId
@@ -277,7 +293,7 @@ export async function startRun(ctx: Ctx, viewer: Viewer, request: AiRunRequest, 
       requestedById: viewer.id,
       ...scope,
       parentRunId: request.kind === "project_plan" ? (request.previousRunId ?? null) : null,
-      locale: viewer.locale,
+      locale,
       input:
         kind === "change_note"
           ? { designId: request.designId, baseVersionId: request.baseVersionId, intent: request.intent ?? null, addressesNoteIds: request.addressesNoteIds ?? [] }
@@ -628,10 +644,10 @@ export async function aiHealth(ctx: Ctx, opts: { refreshLogin?: boolean } = {}):
 /* Context preview (what the AI will see — before spending a run)      */
 /* ------------------------------------------------------------------ */
 
-export async function previewContext(ctx: Ctx, viewer: Viewer, request: AiRunRequest): Promise<AiContextSummary> {
+export async function previewContext(ctx: Ctx, viewer: Viewer, request: AiRunRequest, opts: { locale?: Locale } = {}): Promise<AiContextSummary> {
   const task = TASKS[request.kind];
   const subject = loadSubject(ctx.db, viewer)!;
-  const env: TaskEnv = { ctx, subject, locale: viewer.locale };
+  const env: TaskEnv = { ctx, subject, locale: opts.locale ?? viewer.locale };
   task.scope(env, request);
   const built = await task.build(env, request);
   return task.summarize(built.context, built.views);

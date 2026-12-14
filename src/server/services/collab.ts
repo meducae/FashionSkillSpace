@@ -277,7 +277,8 @@ export function normalizeCriteria(criteria: Criterion[]): Criterion[] {
 }
 
 /** Members who can decide sign-offs: art directors / house reps on the team, or house members of the brief. */
-function eligibleReviewer(
+/** The one reviewer rule: requestReview accepts exactly these people, and GET /api/projects/:id/reviewers lists them. */
+export function eligibleReviewer(
   ctx: Ctx,
   projectId: string,
   userId: string,

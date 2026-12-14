@@ -3,7 +3,7 @@
  * the verified evidence the house is allowed to see. Output schema: talentMatchSchema. OWNER: atelier-ai.
  */
 import type { Locale } from "@/contracts/domain";
-import { bullets, jsonBlock, languageInstruction, STYLE_RULES } from "./shared";
+import { bullets, jsonBlock, languageRules, STYLE_RULES } from "./shared";
 
 export interface TalentPromptInput {
   brief: Record<string, unknown>;
@@ -43,7 +43,7 @@ export function buildTalentMatchPrompt({ brief, candidates, locale }: TalentProm
       "Judge professional evidence only. Never use or infer gender, age, ethnicity, nationality, religion, disability, appearance, names or location as signals, and never comment on anyone's body or looks — for models, judge fit-assessment and collaboration evidence only.",
       "You recommend; the house decides and contacts people.",
       STYLE_RULES,
-      languageInstruction(locale),
+      languageRules(locale),
     ]),
     "",
     jsonBlock("BRIEF", brief),

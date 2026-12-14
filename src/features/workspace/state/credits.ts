@@ -17,6 +17,9 @@ export function rolePreferences(change: StateChange): readonly ProjectRole[] {
   switch (change.scope) {
     case "base":
       return ["3d_artist", "designer"];
+    case "garment":
+      // The garment's construction (silhouette, collar, sleeves, pockets) is the designer's call (D-023).
+      return ["designer", "3d_artist"];
     case "accessory":
       return ["stylist", "designer"];
     case "presentation":

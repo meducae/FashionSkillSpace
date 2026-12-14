@@ -84,6 +84,36 @@ import { buttonStyles } from "@/ui/button-styles";                 // style a pl
 - **DemoDataBadge** = the one sample-data marker (D-019): the inline word "Demo" at the metadata line's size, a button
   that explains sample data in a popover. Put it inside the metadata line of every seeded record.
 
+## Phones and staged flows (UX v3, D-022, D-components-11)
+
+| Component | Use | Key props |
+|---|---|---|
+| `BottomSheet` | Panels on phones: studio parts, colour and fabric, notes, versions; action sheets | `snapPoints` (0–1 of the container · px · `"content"`), `snap`/`onSnapChange`, `modal` + `modalFromSnap` (non-modal below, so the canvas stays live), `isDismissable`, `portal={false}` (inside a positioned container), `safeArea`, `onHeightChange` + `--ui-sheet-h`, `title`, `footer`. Works inside `<DialogTrigger>` |
+| `BottomNav`, `BottomNavItem` | The phone's main navigation | `aria-label`, `hideFrom` md · lg · false; items `href`, `icon` (24), `isCurrent`. Equal slots; slides away while the keyboard is open; pages pad with `pb-(--ui-bottom-nav-h)` |
+| `CreateMenu` | The single Create entry point | `items` { id, label, description, icon, href \| onAction }, `appearance` header (popover) · bottom-nav (slot + action sheet), `onAction(id)` runs after close with focus back on Create |
+| `SwatchRail` | One row of colours or fabrics | `items` { id, name, color \| src + tint, meta }, `label`, `selectedKey`, `size` sm 44 · md 56, `shape`, `showNames` + `nameLines` 1–3 (3 for fabric rails: fits every library fabric in en/ru/uz). Arrows select (live preview), typeahead; every option is named. `tint` = colour × the thumbnail's luminance, as the engine applies it |
+| `Stepper` | Where you are in a staged flow | `steps`, `current`, `onStepChange`, `isStepReachable`; compact below a 28rem container |
+| `ActionBar` | A stage's primary actions | sticky on phones above the keyboard and the BottomNav (`--ui-action-bar-offset`), a plain row from `stickyUntil` |
+| `useVisualViewport`, `useKeyboardOpen` | Keyboard-aware layouts | |
+
+Rules:
+- Drag only by a sheet's handle or header. Bodies scroll with `overscroll-behavior: contain`. A 3D canvas needs
+  `touch-action: none` of its own.
+- Touch screens (`pointer: coarse`) get 44 px md controls and list rows on both densities; checkbox, radio and switch
+  rows are 44 px tall. Use `size="md"` for icon buttons people tap; xs is for fine pointers.
+- Text inputs are at least 16 px on touch, so iOS doesn't zoom on focus. Raw `<input>`s outside `@/ui` should add
+  the `ui-input` class.
+- Tooltips don't exist on touch: controls on a phone carry visible labels.
+- Horizontal tab lists scroll instead of overflowing; a toast sits above the BottomNav and spans the phone's width.
+
+## Garment design (FDS, D-023)
+
+| Component | Use | Key props |
+|---|---|---|
+| `OptionTiles` | One choice among drawn alternatives (necklines, cuffs, pockets, panels on/off) | `label`, `items` { id, label, thumbnail (SVG flat), isDisabled, disabledReason }, `selectedKey`/`onSelectionChange`, `layout` auto (rail < 640 px, grid above) · grid · rail, `size` sm 88 · md 112. Radio semantics: arrows move and select, disabled options are skipped and show their reason under the tile (also the radio's aria-describedby) |
+| `MeasureSlider` | One measurement in cm with named stops | `label`, `minValue`/`maxValue`/`step`, `value`/`onChange`, `onChangeEnd` (release, keyboard step or stop press: push undo there), `stops` { value, label } (ticks + tappable names; chips when they'd collide), `formatOptions` (default cm, short), `isDisabled` + `disabledReason`. On a stop the thumb reads "Hip · 68 cm". 44 px thumb and stops on touch |
+| `ViewSwitch` | Front · Back · 3D over a canvas | `aria-label`, `items` { id, label, icon, isDisabled }, `selectedKey`/`onSelectionChange`, `appearance` floating (glass) · inline. 44 px tall on touch |
+
 ## Design-system alignment (docs/design-system.md v1)
 
 Radii are sm for controls and pill for segmented toggles. Control boundaries are line-strong (workspace fields: a
@@ -93,6 +123,8 @@ active tool is `selection`.
 
 ## Tests
 
-`npx vitest run src/ui` covers scrub maths and the shortcut notation. Interaction behaviour (scrubbing, Esc cancel,
-overlay surfaces, pending alert, toasts, focus rings) was verified in Chrome on `/internal/design`. QA's axe and
+`npx vitest run src/ui` covers scrub maths, the shortcut notation and the sheet geometry (snaps, fling, rubber band,
+keyboard and safe-area insets). Interaction behaviour (scrubbing, Esc cancel,
+overlay surfaces, pending alert, toasts, focus rings; at 390 px with touch: sheet drag, snap, modal switch, focus trap,
+scrim, dismissal, rails, nav, Create sheet) was verified in Chrome on `/internal/design` (the "Phones" section). QA's axe and
 keyboard gate runs on that page (`designKit` flag).

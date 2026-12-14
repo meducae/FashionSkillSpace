@@ -105,3 +105,72 @@ the note; the real workspace and talent pages, in a headless Chrome of mine, for
 Takeaways: medium-effort tasks finish in 40–73 s with strict-schema acceptance on the first attempt (0 adjusted, 0
 dropped in all five); images add about 3.9k input tokens for three 1024-px views; low-effort change notes take ~12 s.
 No retries were needed and no usage limit was hit.
+
+## Colour story in the garment builder (UX v3, 13 Dec 21:27–21:30, MY server :3004 + .data/atelier-ai, not story data)
+Two real runs of the three allowed, as `nilufar`, clicked in the real `/create` builder in my headless Chrome.
+| run id | target | effort | start→finish | reasoning | tokens in / out | schema adj. | dropped | click → cards (browser) | outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| `air_00mxm255s8sfzd9k20ije2` | shirt-classic, no brief | low | 13.8 s | 10.5 s | 10 782 / 344 | 0 | 0 | 19.9 s (dev server, first compile of the run route) | 2 stories ("Indigo and chalk", "Sand and fired clay") from library fabrics (denim, poplin, linen) and builder colours. Preview on the live 3D garment, Keep, Undo all worked. |
+| `air_00mxm27k4lvuu5ywox85y2` | shirt-classic + brief `b-tashkent-modernism` (TOLA) | low | 14.8 s | 11.4 s | 11 352 / 371 | 0 | 0 | 15.1 s | Both stories built only from the brief's palette ("Concrete sand", "Brick terracotta", "Mosaic teal", "Indigo night") on library fabrics (herringbone, poplin, linen). |
+Takeaway: about 14–15 s at low effort. Most of the input is the CLI's own instructions; our context is ~1.5k tokens. The
+answer is tiny (~350 tokens), so the time is mostly reasoning. Both runs: first-time strict-schema acceptance, nothing dropped.
+
+## Garment proposal (Fashion Design System, 13 Dec 22:20, MY server :3004 + .data/atelier-ai)
+One real run through `POST /api/ai/runs` as `nilufar`, with the brief's own example: "An oversized contemporary Uzbek
+streetwear jacket with a stand collar, long sleeves, dark denim and contrasting adras textile panels."
+| run id | effort | start→finish | reasoning | tokens in / out | schema adj. | dropped / repaired | outcome |
+|---|---|---|---|---|---|---|---|
+| `air_00mxm40xqqu8bw69q0r35y` | low | 15.0 s (wall 16.3 s) | 11.8 s | 13 485 / 383 | 0 | 0 / 0 | jacket · ease 32 (oversized) · stand collar · 62 cm sleeves, band cuffs · zip · welt hip pockets · side panels on; denim #192941 on body, sleeves, collar, cuffs, placket and pockets; floral jacquard #c69536 on the side panels. Two notes: the measurements, and "Adras is unavailable in the library…" naming the substitute. No fit or physics claims. |
+
+### Garment proposal from a sketch (one real multimodal run, 13 Dec 22:28, my :3004)
+Sketch: my own line drawing (SVG rasterised with sharp, no third-party image), a hoodie front with a hood, drawcords,
+long sleeves, rib cuffs, a kangaroo pocket and a rib hem band. It was uploaded through `POST /api/ai/references`
+(800×800, re-encoded). Text on purpose names none of those features: "A relaxed everyday top in earthy colours, like
+my sketch."
+| run id | effort | start→finish | reasoning | tokens in / out | pictures | schema adj. | dropped / repaired |
+|---|---|---|---|---|---|---|---|
+| `air_00mxm4aw7vjz918zys1c36` | low | 15.3 s (wall 16.9 s) | 12.1 s | 14 469 / 400 (the sketch adds ≈ 1k in) | 1 | 0 | 0 / 0 |
+- **From the image:** hoodie · hood · no fastening (pullover) · kangaroo pocket · rib cuffs · rib hem · 62 cm sleeves ·
+  dropped shoulder (8 cm). It also saw the drawcords and said so honestly: "The engine has no separate option for the
+  sketched hood drawcords."
+- **From the text:** relaxed fit (ease 20, which is also the hoodie preset), earthy colours (moss #727451, olive #595a3e
+  on cuffs, hem band and lining), everyday fabric (cotton jersey).
+- **Notes:** three short lines: what follows the sketch, the colour story, and the unsupported detail. No fit, drape or
+  physics claims.
+- **Incident (not a code defect):** the first attempt returned 500 ("task undefined") from my long-running dev server
+  after hot reloads. A clean restart of the same code ran fine, and the identical path passes in the service tests.
+  Production builds are not affected (no HMR).
+- **Library:** it now lists 18 fabrics, including adras (madder-saffron, indigo-night) and atlas (pomegranate,
+  khan-festive), so the text run's "Adras is unavailable" note (true at 22:20 with 14 fabrics) will now map to real
+  adras.
+
+## Creative review on a garment CREATED live (stage check, 14 Dec 06:23, my :3004 copy; creative review at LOW via ATELIER_AI_EFFORT_CREATIVE_REVIEW=low)
+Chapan created with `POST /api/projects/p-concrete-clay/garments` (preset; adras madder-saffron body and sleeves, mosaic
+teal trim): 201 in 1.1 s; regions body/sleeves/trim/lining → parts p0…p3. In the studio as `nilufar`: AI tab → "Get
+suggestions for V1"; the panel captured front / three-quarter / back from the live viewport in 2.1 s, then ran.
+| run id | effort | start→finish | click → result | reasoning | tokens in / out | schema adj. | dropped |
+|---|---|---|---|---|---|---|---|
+| `air_00mxml9rg36f4exh8wig9b` | low | 31.5 s | 34.8 s | 28.7 s | 18 524 / 1 182 | 0 | 0 |
+- The generated base was accepted (context: 4 parts, 18 fabrics, 11 criteria incl. the brief's).
+- The proposal "Concrete sand bouclé shell" changes p0-body + p1-sleeves to wool bouclé #c9bba4 (the brief's "Concrete
+  sand"), library fabric and brief palette. Feedback is tied to p2-trim and p0-body.
+- Compare in 3D: the viewport previewed the bouclé shell with the teal trim kept; Before/After shown. Apply created V2
+  ("Applied as V2").
+- Two display defects were found and fixed after the run (not re-run, to save quota): region parts showed raw ids
+  ("body") instead of the glossary ("Body" / «Основная часть» / «Asosiy qism»), and the ikat "Now" tile showed its
+  meaningless default "#FFFFFF".
+
+## Answers in the UI language (14 Dec 06:55, my :3004, LOW): the Uzbek check
+Cause of English answers on an Uzbek stage: runs took `viewer.locale` (the stored profile language; demo personas
+have en) instead of the language on screen. Fix: `/api/ai/runs` and `/api/ai/context` pass next-intl's request locale
+(the ATELIER_LOCALE cookie, else Accept-Language) into `startRun` / `previewContext`; every prompt uses one
+`languageRules(locale)` ("…every human-readable field in <language>… ids, part ids, fabric ids, criterion ids, hex
+colours and enum values stay exactly as given"). Regression test: an English-profile person with an Uzbek UI gets
+`locale = "uz"` and the Uzbek instruction.
+| run id | target | effort | start→finish | reasoning | tokens in / out | views | dropped |
+|---|---|---|---|---|---|---|---|
+| `air_00mxmmerzrmxzo5dnen2s3` | chapan V1 (3 captured views), UI cookie uz, profile en | low | 36.8 s | 34.3 s | 18 711 / 1 494 | 3 | 0 |
+Result: verdict, 11 score labels and rationales, 4 observations, the proposal ("Tana va yeng uchun qum rangli bukle jun")
+and 4 needs-a-sample checks are all Uzbek Latin, in professional vocabulary (siluet, magʻiz, astar, adras, bukle jun,
+rakurs). Apostrophes: 54 × ʻ (U+02BB), 4 × ʼ (U+02BC), 0 ASCII. Data stayed data: p0-body, wool-boucle, #c9bba4, #4f8f8b.
+Uzbek output is ~300 tokens longer than the English run on the same piece (31.5 s → 36.8 s).

@@ -52,6 +52,8 @@ Separate planes with **tonal steps** (bg → surface → surface-2) instead of o
 
 Scale: `text-display-2xl…xs`, `text-body-*`, `text-ui-*`, `text-label`, unchanged names. Display tracking is
 tightened for heavy sans.
+Phones (< 40rem) get one step more for reading text: `ui-md` 14, `ui-lg` 15, `body-sm` 15 (D-identity-7). `ui-sm`,
+`ui-xs`, `label` and display stay.
 
 Composition:
 - **The campaign headline** is "MAKE IT. PROVE IT." / «Создай. Докажи.» / «Yarat. Isbotla.»: two beats, 800–900,
@@ -246,6 +248,14 @@ soft UI: Phosphor's round caps and joins already read soft, which a hard-cornere
 - **Selection:** a 2 px screen-space outline in glacier #8AB4FF.
 - **Pins:** the author's presence colour, a mono number, and a 1 px bg ring; the label sits on a glass chip.
 - **Paper/editorial contexts** (Folio, discovery on mist): `<AtelierViewer background="#D3D9E0" />`, display-only.
+
+### 11b. Technical flats (FDS)
+
+The 2D flats of a generated garment are technical drawings on the same stage as the 3D: calico toile
+(`flat-toile`), graphite ink (`flat-line`, which switches to `flat-line-inverse` on dark cloth), no shading. Regions are
+selected with a glacier (cobalt on Mist) halo and outline, and fills are never tinted. Line weights are screen px (1.5
+silhouette, 1 / 0.75 secondary on 1× / 2× screens). Mini flats in option tiles crop to the option's region. Full spec
+and tokens: `docs/design/flats.md`. Uzbek ikat materials (adras, atlas): `docs/design/uzbek-textiles.md`.
 
 ## 12. Signature interaction v2 — "From campaign to studio"
 

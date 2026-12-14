@@ -3,21 +3,42 @@
   "nav": {
     "label": "Main",
     "discover": "Discover",
+    "discoverShort": "Discover",
     "briefs": "Briefs",
     "houses": "Houses",
-    "studio": "Studio"
+    "projects": "Projects",
+    "profile": "Profile",
+    "talent": "Talent"
   },
-  "menu": {
-    "open": "Menu",
-    "close": "Close",
-    "title": "Navigation"
+  "create": {
+    "label": "Create",
+    "menu": "What do you want to create?",
+    "design": "Create a design",
+    "designHint": "Start from a garment type. No 3D model needed.",
+    "template": "Use a template",
+    "templateHint": "Start from a ready base garment and restyle it",
+    "import": "Import 3D",
+    "importHint": "Upload your own 3D garment (.glb) into a project",
+    "project": "New project",
+    "projectHint": "A shared space for a team and its pieces",
+    "brief": "Write a brief",
+    "briefHint": "Ask designers to answer your house's brief",
+    "importPicker": {
+      "title": "Import 3D",
+      "lede": "Choose the project your 3D garment goes into. You upload the file on the next screen.",
+      "loading": "Loading your projects…",
+      "error": "Your projects could not be loaded.",
+      "retry": "Try again",
+      "empty": "You have no project to add a piece to yet. Start one first.",
+      "newProject": "New project",
+      "cancel": "Cancel"
+    }
   },
   "account": {
     "label": "Account menu",
     "signIn": "Sign in",
     "join": "Join",
-    "studio": "Studio",
-    "folio": "Your Folio",
+    "folio": "Your portfolio",
     "signOut": "Sign out",
     "signingOut": "Signing out…",
     "signOutFailed": "Could not sign out. Please try again.",
@@ -27,8 +48,7 @@
     "explore": "Explore",
     "credits": "Credits & licences",
     "signIn": "Sign in",
-    "join": "Create an account",
-    "studio": "Studio"
+    "join": "Create an account"
   },
   "notFound": {
     "title": "This page is not in the collection.",
@@ -52,7 +72,7 @@
   "credits": {
     "metaTitle": "Credits & licences",
     "title": "Credits and licences",
-    "lede": "Typefaces, icons, images, 3D assets and software used in ATELIER 3D, with their licences.",
+    "lede": "Typefaces, icons, images, 3D models and software used in ATELIER 3D, with their licences.",
     "typefaces": "Typefaces",
     "icons": "Icons",
     "images": "Photographs",

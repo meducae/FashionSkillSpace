@@ -9,15 +9,16 @@ import sharp from "sharp";
 import { z } from "zod";
 import {
   ASSET_KINDS, assetLicenseSchema, fabricMaterialSchema, libraryCatalogSchema, localizedTextSchema,
-  type LibraryCatalog, type FabricMaterial,
+  type LibraryCatalog, type FabricMaterial, type AssetLicense,
 } from "../src/contracts/asset";
+import { textiles, writeTextileInputs } from "./textiles-ikat";
 import { processAsset } from "../src/three/server/process-asset";
 
 const inbox = "assets-lab";
 const publicRoot = "public/library";
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const file = z.object({ filename: z.string().regex(/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/),
-  url: z.url().startsWith("https://"), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
+  url: z.url().startsWith("https://").optional(), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
 const base = z.object({ id, license: assetLicenseSchema, files: z.record(z.string(), file) });
 const model = base.extend({ kind: z.enum(ASSET_KINDS), category: z.string(), name: localizedTextSchema,
   curate: z.object({ height: z.number().positive(), hem: z.number(), yaw: z.number().optional(),
@@ -44,11 +45,19 @@ async function sourceBytes(sourceId: string, spec: z.infer<typeof file>, downloa
   let bytes: Buffer;
   try { bytes = await readFile(path); }
   catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT" || !download) throw error;
-    const res = await fetch(spec.url, { headers: { "User-Agent": "ATELIER-3D asset catalog" } });
-    if (!res.ok) throw new Error(`Download ${res.status}: ${spec.url}`);
-    bytes = Buffer.from(await res.arrayBuffer());
-    if (digest(bytes) === spec.sha256) await save(path, bytes);
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!download) throw error;
+    if (spec.url) {
+      const res = await fetch(spec.url, { headers: { "User-Agent": "ATELIER-3D asset catalog" } });
+      if (!res.ok) throw new Error(`Download ${res.status}: ${spec.url}`);
+      bytes = Buffer.from(await res.arrayBuffer());
+      if (digest(bytes) === spec.sha256) await save(path, bytes);
+    } else {
+      const recipe = textiles.find(textile => textile.id === sourceId);
+      if (!recipe) throw new Error("No generator for " + sourceId);
+      await writeTextileInputs(recipe);
+      bytes = await readFile(path);
+    }
   }
   if (digest(bytes) !== spec.sha256) throw new Error("Source checksum mismatch: " + path);
   return bytes;
@@ -99,6 +108,21 @@ async function fitSample(bytes: Uint8Array, recipe: Recipe) {
   return io.writeBinary(doc);
 }
 
+// Resize the embedded images before the standard asset processor encodes its final WebP.
+async function accessoryInput(source: Uint8Array) {
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const doc = await io.readBinary(source);
+  for (const texture of doc.getRoot().listTextures()) {
+    const image = texture.getImage();
+    if (!image) continue;
+    const [w,h] = texture.getSize() ?? [0,0];
+    if (Math.max(w,h) <= 1024) continue;
+    const resized = await sharp(image).resize({width:1024,height:1024,fit:"inside",withoutEnlargement:true}).png().toBuffer();
+    texture.setImage(resized).setMimeType("image/png").setURI("");
+  }
+  return io.writeBinary(doc);
+}
+
 // Work on the encoded colour map so catalog rebuilds reproduce the original migration.
 async function neutralAlbedo(webp: Buffer) {
   const target = 0.8;
@@ -134,13 +158,23 @@ async function neutralAlbedo(webp: Buffer) {
   return { map, color };
 }
 
-async function prepare(download: boolean) {
+async function prepare(download: boolean, only?: Set<string>) {
   const entries = sources.parse(JSON.parse(await readFile(join(publicRoot, "sources.json"), "utf8")));
   if (new Set(entries.map((r) => r.id)).size !== entries.length) throw new Error("Duplicate asset id.");
   const catalog: LibraryCatalog = { schema: "atelier/library-catalog@1", garments: [], accessories: [],
     mannequins: [], materials: [], environments: [] };
+  const merged = only ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(publicRoot,"catalog.json"),"utf8"))) : catalog;
+  if (only) {
+    const published = new Set([...merged.garments,...merged.accessories,...merged.mannequins,...merged.materials,...merged.environments].map(item=>item.id));
+    for (const id of only) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry || (!published.has(id) && !(entry.kind === "fabric" && entry.license.license === "Original")))
+        throw new Error("Unknown published source: " + id);
+    }
+  }
   for (const r of entries) {
     const { id, license } = r;
+    if (only && !only.has(id)) continue;
     console.log("Preparing", id);
     const read = (slot: string) => sourceBytes(id, r.files[slot], download);
     if (r.kind === "environment") {
@@ -150,6 +184,8 @@ async function prepare(download: boolean) {
     } else if (r.kind === "fabric") {
       const prefix = `/library/materials/${id}`;
       const defaults = { ...r.defaults };
+      if (id === "crepe-satin") Object.assign(defaults, {roughness: 0.80, sheen: 0.45, sheenRoughness: 0.45});
+      if (["wool-boucle", "linen", "denim", "suede"].includes(id)) defaults.roughness = 1;
       const maps: FabricMaterial["maps"] = { baseColor: null, normal: null, roughness: null, ao: null };
       for (const slot of Object.keys(maps) as (keyof typeof maps)[]) {
         if (!r.files[slot]) continue;
@@ -163,7 +199,8 @@ async function prepare(download: boolean) {
             [tile, horizontal, vertical, both].map((input, i) => ({ input, left: (i%2)*512, top: Math.floor(i/2)*512 })));
         }
         maps[slot] = prefix + "/" + slot + ".webp";
-        let encoded = await img.webp({ quality: slot === "normal" ? 95 : 89,
+        // Generated inputs are final lossless data maps. Preserve the yarns and numeric PBR channels.
+        let encoded = !r.files[slot].url && !r.crop && !r.tintable ? bytes : await img.webp({ quality: slot === "normal" ? 95 : 89,
           nearLossless: slot === "normal", effort: 4 }).toBuffer();
         if (slot === "baseColor" && r.tintable) {
           const neutral = await neutralAlbedo(encoded);
@@ -176,8 +213,14 @@ async function prepare(download: boolean) {
         defaults, tileSizeCm: r.tileSizeCm, tintable: r.tintable, thumbnail: prefix+"/thumbnail.webp" });
     } else {
       const prefix = `/library/models/${id}`;
-      const input = await fitSample(await read("model"), r.curate);
+      const source = await fitSample(await read("model"), r.curate);
+      const input = r.kind === "accessory" ? await accessoryInput(source) : source;
       const { manifest, optimized } = await processAsset(input, { filename: id+".glb", kind: r.kind });
+      if (r.kind === "accessory") {
+        manifest.originalBytes = source.byteLength;
+        const jsonLength = new DataView(source.buffer,source.byteOffset).getUint32(12,true);
+        manifest.generator = JSON.parse(new TextDecoder().decode(source.subarray(20,20+jsonLength))).asset.generator ?? null;
+      }
       if (id === "dress-midi") {
         // Published ids are versioned references. Only correct the display labels.
         for (const part of manifest.parts) {
@@ -191,15 +234,49 @@ async function prepare(download: boolean) {
         thumbnail: prefix+"/thumbnail.webp", license });
     }
   }
-  await save(join(inbox, "preview-catalog.json"), json(libraryCatalogSchema.parse(catalog)));
-  return catalog;
+  // A targeted rebuild updates published records in place without publishing staged garments.
+  if (only) {
+    const refresh = <T extends {id:string}>(current:T[], updates:T[]) => {
+      for (const item of updates) {
+        const index=current.findIndex(entry=>entry.id===item.id);
+        if (index < 0) current.push(item);
+        else current[index] = item;
+      }
+    };
+    refresh(merged.garments,catalog.garments); refresh(merged.accessories,catalog.accessories);
+    refresh(merged.mannequins,catalog.mannequins); refresh(merged.materials,catalog.materials);
+    refresh(merged.environments,catalog.environments);
+  }
+  await save(join(inbox, "preview-catalog.json"), json(libraryCatalogSchema.parse(merged)));
+  return merged;
 }
 
-async function publish(catalog: LibraryCatalog) {
+async function validThumbnail(input: Buffer | string) {
+  const image = sharp(input);
+  const { format, width, height, hasAlpha } = await image.metadata();
+  if (format !== "webp" || width !== 640 || height !== 640 || !hasAlpha) return false;
+  const alpha = await image.extractChannel("alpha").raw().toBuffer();
+  const corners = [0, width - 1, width * (height - 1), width * height - 1];
+  return corners.every((index) => alpha[index] === 0) && alpha.some((value) => value > 0);
+}
+
+const licenseUrls: Record<AssetLicense["license"], string | null> = {
+  "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  MIT: "https://opensource.org/license/mit",
+  "Apache-2.0": "https://www.apache.org/licenses/LICENSE-2.0",
+  "OFL-1.1": "https://openfontlicense.org/open-font-license-official-text/",
+  Unsplash: "https://unsplash.com/license",
+  Pexels: "https://www.pexels.com/license/",
+  Original: null,
+};
+
+async function publish(catalog: LibraryCatalog, only?: Set<string>) {
   const items = [...catalog.garments, ...catalog.accessories, ...catalog.mannequins, ...catalog.materials];
   const previewSource = await readFile("src/app/internal/library/preview.tsx");
   const environmentHash = digest(await readFile("public"+catalog.environments[0].file));
   for (const entry of items) {
+    if (only && !only.has(entry.id)) continue;
     const resources = "file" in entry ? [entry.file] : Object.values(entry.maps).filter((v): v is string => !!v);
     const hash = createHash("sha256").update(previewSource).update(environmentHash).update(json(entry));
     for (const url of resources) hash.update(await readFile("public"+url));
@@ -207,34 +284,44 @@ async function publish(catalog: LibraryCatalog) {
     const stamp = join(inbox, entry.id, "thumbnail.sha256");
     const saved = await readFile(stamp, "utf8").catch(() => "");
     const thumbnail = "public" + entry.thumbnail;
-    if (saved === key && await sharp(thumbnail).metadata().then((m) => m.width === 640).catch(() => false)) continue;
+    if (saved === key && await validThumbnail(thumbnail).catch(() => false)) continue;
     const out = `${inbox}/${entry.id}/studio.png`;
     const params = new URLSearchParams({ url: "http://127.0.0.1:3006/internal/library?staging=1&id=" + entry.id,
-      width: "640", height: "640", out, wait: "ready", timeout: "60000" });
+      width: "640", height: "640", alpha: "1", out, wait: "ready", timeout: "60000" });
     const res = await fetch("http://127.0.0.1:3099/shot?" + params);
     const shot = await res.json();
     if (!shot.ok || shot.errors?.length || shot.console?.some((m: { type: string }) => m.type === "error")) {
       throw new Error("Studio render failed for " + entry.id + ": " + JSON.stringify(shot));
     }
-    await save(thumbnail, await sharp(out).webp({ quality: 92 }).toBuffer());
+    const encoded = await sharp(out).webp({ quality: 92, alphaQuality: 100 }).toBuffer();
+    if (!await validThumbnail(encoded)) throw new Error("Invalid transparent WebP thumbnail for " + entry.id);
+    await save(thumbnail, encoded);
     await save(stamp, key);
     console.log("Rendered", entry.id, shot.ms, "ms");
   }
   const credits = ["# ATELIER 3D library credits", "", "Each record identifies the source work and its studio derivative.", ""];
   for (const { id, license: l } of [...items, ...catalog.environments]) {
-    const licenseUrl = l.license === "CC0-1.0" ? "https://creativecommons.org/publicdomain/zero/1.0/" : "https://creativecommons.org/licenses/by/4.0/";
-    credits.push("## " + l.title + " (" + id + ")", "", l.author + ". [" + l.license + "](" + licenseUrl + "). [Source](" + l.sourceUrl + ").",
-      "", l.attribution ?? "Attribution is optional under CC0.", "", l.modifications ?? "Distributed as downloaded.", "");
+    const url = licenseUrls[l.license];
+    const label = url ? `[${l.license}](${url})` : l.license;
+    credits.push("## " + l.title + " (" + id + ")", "", `${l.author}. ${label}. [Source](${l.sourceUrl}).`, "");
+    if (l.attribution) credits.push(l.attribution, "");
+    else if (l.license === "CC0-1.0") credits.push("Attribution is optional under CC0.", "");
+    if (l.modifications) credits.push(l.modifications, "");
+    else if (l.license === "Original" && l.sourceUrl.endsWith("/scripts/textiles-ikat.ts"))
+      credits.push("Procedural, own code (ATELIER 3D). Cultural reference: the atlas and adras of Margilan.", "");
+    else if (l.license !== "Original") credits.push("Distributed as downloaded.", "");
   }
   await save(join(publicRoot, "CREDITS.md"), credits.join("\n"));
   await save(join(publicRoot, "catalog.json"), json(libraryCatalogSchema.parse(catalog)));
 }
 
 async function main() {
+  const ids=process.argv.find(arg=>arg.startsWith("--only="))?.slice(7);
+  const only=ids ? new Set(ids.split(",")) : undefined;
   const catalog = process.argv.includes("--render-only")
     ? libraryCatalogSchema.parse(JSON.parse(await readFile(join(inbox, "preview-catalog.json"), "utf8")))
-    : await prepare(process.argv.includes("--download"));
-  if (!process.argv.includes("--prepare-only")) await publish(catalog);
+    : await prepare(process.argv.includes("--download"),only);
+  if (!process.argv.includes("--prepare-only")) await publish(catalog,only);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

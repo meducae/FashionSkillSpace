@@ -3,7 +3,7 @@
  * OWNER: atelier-platform.
  */
 import { eq } from "drizzle-orm";
-import { assetManifestSchema, type AssetKind, type LibraryAsset } from "@/contracts/asset";
+import { assetManifestSchema, type AssetKind, type AssetManifest, type LibraryAsset } from "@/contracts/asset";
 import type { AssetDTO } from "@/contracts/domain";
 import { newId } from "@/lib/ids";
 import { AssetValidationError, processAsset } from "@/three/server/process-asset";
@@ -46,6 +46,20 @@ export async function uploadAsset(
 ): Promise<AssetDTO> {
   const subject = loadSubject(ctx.db, actor);
   requireProject(ctx.db, subject, projectId, "asset.import");
+  return (await storeProjectAsset(ctx, actor, projectId, input)).dto;
+}
+
+/**
+ * The asset pipeline without the capability gate (callers authorise): validate + optimise with processAsset, store
+ * the optimised and original blobs, record the asset in the project. Garments generated from a spec come through here
+ * with their own gate (design.create / design.edit), because generating is design work, not an import.
+ */
+export async function storeProjectAsset(
+  ctx: Ctx,
+  actor: Actor,
+  projectId: string,
+  input: { bytes: Uint8Array; filename: string; kind: AssetKind; name: string; category?: string },
+): Promise<{ dto: AssetDTO; manifest: AssetManifest }> {
   if (input.bytes.byteLength > LIMITS.assetUploadBytes)
     throw new AppError("asset_too_large", "asset exceeds the upload limit", { maxBytes: LIMITS.assetUploadBytes });
   let result: Awaited<ReturnType<typeof processAsset>>;
@@ -84,7 +98,7 @@ export async function uploadAsset(
     addBlobRef(tx, ctx, { hash: originalHash, scope: "project", projectId, refType: "asset_original", refId: id });
     return null;
   });
-  return assetDTOs(ctx.db, [row])[0];
+  return { dto: assetDTOs(ctx.db, [row])[0], manifest: result.manifest };
 }
 
 /** Upload a captured view (PNG/WebP/JPEG) to a project; returns its hash for createVersion/attachPreviews. */

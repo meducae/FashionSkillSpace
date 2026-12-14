@@ -6,7 +6,7 @@ import { Surface, cx } from "@/ui";
 export function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-14 border-b border-line">
-      <div className="flex items-baseline gap-4 px-10 pt-10 pb-5">
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 px-4 pt-10 pb-5 sm:px-10">
         <h2 className="m-0 font-display text-display-sm font-semibold text-ink">{title}</h2>
         {note ? <p className="m-0 max-w-[72ch] text-ui-md text-ink-3">{note}</p> : null}
       </div>
@@ -19,11 +19,11 @@ export function Section({ id, title, note, children }: { id: string; title: stri
 export function Pair({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="grid grid-cols-1 border-t border-line xl:grid-cols-2">
-      <Surface kind="editorial" className={cx("min-w-0 p-10", className)}>
+      <Surface kind="editorial" className={cx("min-w-0 p-4 sm:p-10", className)}>
         <SurfaceLabel>Mist · editorial</SurfaceLabel>
         {children}
       </Surface>
-      <Surface kind="atelier" className={cx("min-w-0 p-8", className)}>
+      <Surface kind="atelier" className={cx("min-w-0 p-4 sm:p-8", className)}>
         <SurfaceLabel>Carbon · studio</SurfaceLabel>
         {children}
       </Surface>
@@ -38,7 +38,7 @@ function SurfaceLabel({ children }: { children: ReactNode }) {
 /** A labelled row of specimens. */
 export function Row({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4 border-t border-line py-3 first-of-type:border-t-0">
+    <div className="grid grid-cols-1 items-start gap-2 border-t border-line py-3 first-of-type:border-t-0 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4">
       <span className="pt-1 font-mono text-ui-xs text-ink-3">{label}</span>
       <div className={cx("flex min-w-0 flex-wrap items-center gap-3", className)}>{children}</div>
     </div>

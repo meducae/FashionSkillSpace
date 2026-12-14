@@ -79,3 +79,28 @@ describe("design-state", () => {
     expect(makePartId(1, "Café Lining")).toBe("p1-cafe-lining");
   });
 });
+
+describe("created garments (state.garment)", async () => {
+  const { presetFor } = await import("@/contracts/garment");
+  const { canonicalizeState: canon, diffStates: diff, hashState: hash, createInitialState: init } = await import("./design-state");
+  const plain = init({ assetId: "ast_1", blobHash: "a".repeat(64) });
+
+  it("keeps the spec in the canonical state, and leaves states without one (and their hashes) unchanged", async () => {
+    const withSpec = { ...plain, garment: presetFor("jacket") };
+    expect(canon(withSpec).garment).toEqual(presetFor("jacket"));
+    expect("garment" in canon(plain)).toBe(false);
+    expect(await hash(plain)).toBe(await hash({ ...plain }));
+    expect(await hash(withSpec)).not.toBe(await hash(plain));
+  });
+
+  it("diffs a spec leaf by leaf, in the designer's order", () => {
+    const a = { ...plain, garment: presetFor("jacket") };
+    const b = { ...plain, garment: { ...presetFor("jacket"), neckline: "hood" as const, body: { ...presetFor("jacket").body, length: 72 } } };
+    expect(diff(a, b)).toEqual([
+      { scope: "garment", path: "body.length", from: 66, to: 72 },
+      { scope: "garment", path: "neckline", from: "stand", to: "hood" },
+    ]);
+    expect(diff(plain, a)).toEqual([{ scope: "garment", path: "", from: null, to: presetFor("jacket") }]);
+    expect(diff(a, a)).toEqual([]);
+  });
+});

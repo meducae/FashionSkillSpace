@@ -54,3 +54,7 @@ next-env.d.ts
 
 # Third-party visual references from the founder (internal study only, never committed)
 /docs/brief/references/
+
+# Presentation deliverables (PDF backup, demo recording): large media, kept out of git (D-021)
+/deliverables
+.metadata_never_index

@@ -1,0 +1,177 @@
+{
+  "types": {
+    "tshirt": "T-shirt",
+    "shirt": "Shirt",
+    "hoodie": "Hoodie",
+    "jacket": "Jacket",
+    "coat": "Coat",
+    "chapan": "Chapan",
+    "vest": "Vest"
+  },
+  "typeHints": {
+    "tshirt": "Knit top, short or long sleeves",
+    "shirt": "Buttoned, with a collar",
+    "hoodie": "Knit, with a hood; pullover or zip",
+    "jacket": "Short outer layer, zip or buttons",
+    "coat": "Long outer layer, to the knee or below",
+    "chapan": "Long Uzbek robe that wraps and ties",
+    "vest": "Sleeveless layer"
+  },
+  "zones": {
+    "body": "Body",
+    "neckline": "Collar and neckline",
+    "sleeves": "Sleeves",
+    "closure": "Fastening",
+    "pockets": "Pockets",
+    "hem": "Hem",
+    "panels": "Panels"
+  },
+  "regions": {
+    "body": "Body",
+    "yoke": "Yoke",
+    "side-panels": "Side panels",
+    "sleeves": "Sleeves",
+    "sleeve-stripes": "Sleeve stripes",
+    "cuffs": "Cuffs",
+    "collar": "Collar",
+    "hood": "Hood",
+    "lapels": "Lapels",
+    "placket": "Placket",
+    "pockets": "Pockets",
+    "hem-band": "Hem band",
+    "trim": "Edge trim",
+    "lining": "Lining",
+    "hardware": "Zip and buttons"
+  },
+  "necklines": {
+    "crew": "Crew neck",
+    "v-neck": "V-neck",
+    "collarless": "Collarless",
+    "stand": "Stand collar",
+    "shirt-collar": "Shirt collar",
+    "hood": "Hood",
+    "lapel": "Lapels"
+  },
+  "closures": {
+    "none": "No fastening",
+    "zip": "Zip",
+    "buttons": "Buttons",
+    "wrap": "Wrap and tie"
+  },
+  "hems": {
+    "straight": "Straight",
+    "curved": "Curved shirt-tail",
+    "rib": "Rib band",
+    "split": "Side vents"
+  },
+  "cuffs": {
+    "none": "No cuff",
+    "band": "Band cuff",
+    "rib": "Rib cuff",
+    "turn-up": "Turn-up"
+  },
+  "chestPockets": {
+    "none": "No chest pocket",
+    "patch": "Patch pocket",
+    "welt": "Welt pocket"
+  },
+  "hipPockets": {
+    "none": "No hip pockets",
+    "patch": "Patch pockets",
+    "welt": "Welt pockets",
+    "kangaroo": "Kangaroo pocket"
+  },
+  "panels": {
+    "yoke": "Yoke",
+    "side": "Side panels",
+    "sleeveStripe": "Sleeve stripes",
+    "edgeTrim": "Edge trim"
+  },
+  "measures": {
+    "length": "Body length",
+    "ease": "Fit",
+    "flare": "Flare",
+    "shoulderDrop": "Shoulder drop",
+    "sleeveLength": "Sleeve length",
+    "sleeveWidth": "Sleeve width"
+  },
+  "measureHints": {
+    "length": "From the shoulder to the hem, at centre back",
+    "ease": "Room around the chest",
+    "flare": "How much wider the hem is than the chest",
+    "shoulderDrop": "How far the shoulder seam sits down the arm",
+    "sleeveLength": "From the shoulder point",
+    "sleeveWidth": "Room at the upper arm"
+  },
+  "stops": {
+    "length": {
+      "cropped": "Cropped",
+      "waist": "Waist",
+      "hip": "Hip",
+      "thigh": "Thigh",
+      "knee": "Knee",
+      "midi": "Midi"
+    },
+    "ease": {
+      "fitted": "Fitted",
+      "regular": "Regular",
+      "relaxed": "Relaxed",
+      "oversized": "Oversized"
+    },
+    "flare": {
+      "tapered": "Tapered",
+      "straight": "Straight",
+      "aLine": "A-line",
+      "full": "Full"
+    },
+    "shoulderDrop": {
+      "setIn": "Set-in",
+      "natural": "Natural",
+      "dropped": "Dropped",
+      "extended": "Extended"
+    },
+    "sleeveLength": {
+      "sleeveless": "Sleeveless",
+      "cap": "Cap",
+      "short": "Short",
+      "elbow": "Elbow",
+      "threeQuarter": "Three-quarter",
+      "long": "Long"
+    },
+    "sleeveWidth": {
+      "slim": "Slim",
+      "regular": "Regular",
+      "wide": "Wide"
+    }
+  },
+  "unit": "{value} cm",
+  "issues": {
+    "option_not_for_type": "Not available for this garment type.",
+    "out_of_range": "Outside the range this garment type supports.",
+    "cuff_without_sleeve": "Cuffs need sleeves.",
+    "stripe_without_sleeve": "Sleeve stripes need sleeves.",
+    "lapel_needs_open_front": "Lapels need buttons or an open front, not a zip.",
+    "kangaroo_needs_pullover": "A kangaroo pocket needs a pullover or a zip front.",
+    "wrap_neckline": "A wrap front needs a collarless, stand or lapel neckline.",
+    "curved_hem_too_short": "A curved hem needs a body length of 55 cm or more.",
+    "turn_up_needs_long_sleeve": "Turn-up cuffs need sleeves of 40 cm or more."
+  },
+  "view": {
+    "front": "Front",
+    "back": "Back",
+    "3d": "3D"
+  },
+  "effects": {
+    "shape": "Changes the shape: the 3D garment and the flats",
+    "look": "Changes fabric and colour"
+  },
+  "undo": "Undo",
+  "redo": "Redo",
+  "apply": "Apply to the 3D garment",
+  "applying": "Updating the 3D garment…",
+  "applied": "3D garment updated",
+  "applyFailed": "The 3D garment could not be updated. Your design is kept; try again.",
+  "editDesign": "Edit design",
+  "cancel": "Cancel",
+  "limits": "One base size (unisex M). Measurements are design measurements, not a production pattern."
+}

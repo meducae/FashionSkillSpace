@@ -58,7 +58,7 @@ const TM_PLAN: ProjectPlan = {
     {
       role: "designer",
       count: 1,
-      responsibility: "Leads the colour and material story across the three looks, writes the design notes and requests sign-off.",
+      responsibility: "Leads the colour and material story across the three looks, writes the design notes and requests review.",
       why: "The brief is a colour-and-cloth development on existing blocks; those decisions belong to the designer.",
     },
     {
@@ -119,7 +119,7 @@ const TM_PLAN: ProjectPlan = {
     },
     {
       key: "m4",
-      title: "Sign-off and lookbook",
+      title: "Approval and lookbook",
       dueInDays: 56,
       deliverables: ["Three signed-off looks", "Front, back and three-quarter renders", "A 150-word capsule statement"],
     },
@@ -199,7 +199,7 @@ const TM_PLAN: ProjectPlan = {
     },
     {
       key: "t10",
-      title: "Sign-off of each look",
+      title: "Approval of each look",
       description: "Review each look against the brief's criteria with scores; approve it or ask for specific changes.",
       role: "art_director",
       milestoneKey: "m4",

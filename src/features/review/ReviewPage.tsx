@@ -8,13 +8,13 @@ import { displayPartName } from "@/features/workspace/data/part-name";
 import { usePartNames } from "@/features/workspace/data/usePartNames";
 import { RelativeTime } from "@/features/workspace/ui/RelativeTime";
 import { useDates } from "@/features/workspace/ui/dates";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useNow, useTranslations } from "next-intl";
 import type { EvidenceDTO, Locale, ReviewDTO } from "@/contracts/domain";
 import { diffStates } from "@/lib/design-state";
 import { Icon } from "@/icons";
-import { Avatar, Button, DemoDataBadge, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
+import { ActionBar, Avatar, Button, DemoDataBadge, Link, StatusTag, Surface, TextArea, ToggleButton, ToggleButtonGroup, toast } from "@/ui";
 import { frameClass } from "@/features/shell/editorial";
 import { ChangeList } from "@/features/workspace/changes/ChangeList";
 import { countItems, describeChanges, type DescribeContext } from "@/features/workspace/changes/describe";
@@ -43,7 +43,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
 
   const { proposed, base, baseAsset } = data;
   const parts = useMemo(() => new Map(baseAsset.manifest.parts.map((p) => [p.id, p])), [baseAsset]);
-  const partNames = usePartNames();
+  const partNames = usePartNames(!!proposed.state.garment);
   const fabrics = useMemo(() => new Map(data.fabrics.map((f) => [f.id, f])), [data.fabrics]);
   const ctx: DescribeContext = useMemo(
     () => ({
@@ -65,6 +65,16 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
   const viewerId = data.viewer?.id ?? null;
   const isReviewer = !!viewerId && review.reviewers.some((u) => u.id === viewerId);
   const canDecide = review.status === "open" && caps.has("review.decide") && viewerId !== review.requestedBy.id;
+  // Phones: the bar that leads to the decision form steps aside once the form itself is on screen.
+  const decideRef = useRef<HTMLElement>(null);
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const el = decideRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setFormInView(!!entry?.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canDecide]);
   const criteria = review.criteria;
   const total = weightedScore(criteria, scores);
   const missing = missingScores(criteria, scores);
@@ -124,7 +134,7 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
         <StatusTag status={review.status} />
         {data.project.isSeed && (
           <span className="text-ui-sm text-ink-3">
-            <DemoDataBadge />
+            <DemoDataBadge className="inline-flex min-h-6 min-w-6 items-center justify-center" />
           </span>
         )}
         <span className="flex-1" />
@@ -270,9 +280,9 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
           )}
 
           {canDecide ? (
-            <section aria-labelledby="decide-h" className="flex flex-col gap-4">
+            <section ref={decideRef} aria-labelledby="decide-h" className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <h2 id="decide-h" className="font-display text-display-xs text-ink">
+                <h2 id="decide-h" className="scroll-mt-24 font-display text-display-xs text-ink">
                   {t("decision.title")}
                 </h2>
                 <p className="text-ui-sm text-ink-3">{isReviewer ? t("decision.asReviewer") : t("decision.asDecider")}</p>
@@ -401,6 +411,23 @@ export function ReviewPage({ data }: { data: ReviewPageData }) {
           ) : null}
         </aside>
       </div>
+      {/* Phones: the decision form sits at the end of a long page; keep the way to it in reach (above the nav). */}
+      {canDecide && !formInView && (
+        <ActionBar className="lg:hidden">
+          <Button
+            variant="primary"
+            size="md"
+            icon={<Icon name="approve" size={16} />}
+            onPress={() => {
+              const target = document.getElementById("decide-h");
+              target?.scrollIntoView({ behavior: "smooth", block: "start" });
+              target?.closest("section")?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+            }}
+          >
+            {t("decision.jump")}
+          </Button>
+        </ActionBar>
+      )}
     </Surface>
   );
 }

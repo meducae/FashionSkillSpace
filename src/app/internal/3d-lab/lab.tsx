@@ -59,8 +59,8 @@ function Harness({input,renderOnly}:{input:LabInput;renderOnly:boolean}) {
       setNotes(pins);setActive(pins[0]?.id ?? null);
     }
     for(let i=0;i<150;i++){await nextFrame();if(id!==job.current)return;if(i>2 && e.settled)break;}
-    if(renderOnly || q.action==="capture") {
-      const [image]=await a.captureViews({views:[q.view],size:q.size});
+    if((renderOnly && !q.batch) || q.action==="capture") {
+      const [image]=await a.captureViews({views:[q.view],size:q.size,background:q.background});
       const url=makeURL(image.blob);const img=new Image();img.src=url;await img.decode();if(id!==job.current)return;setOutput(url);
     } else if(q.action==="export" || q.action==="roundtrip") {
       const b=await a.exportGLB();
@@ -75,12 +75,12 @@ function Harness({input,renderOnly}:{input:LabInput;renderOnly:boolean}) {
   };
   const actions=!renderOnly && !q.clean;
   return <main ref={studio} data-surface="atelier" style={{position:"fixed",inset:0,background:"var(--a-viewport)"}}>
-    <AtelierViewport state={state} resolveBlobUrl={input.resolve} mode={mode} patternProgress={progress} selectedPartId={selected}
+    <div style={{position:"absolute",inset:0,visibility:renderOnly && output ? "hidden" : "visible"}}><AtelierViewport state={state} resolveBlobUrl={input.resolve} mode={mode} patternProgress={progress} selectedPartId={selected}
       onSelectPart={p=>setSelected(p ?? undefined)} annotations={notes} activeAnnotationId={active} onAnnotationClick={setActive} onPlaceAnnotation={pin}
       presence={notes[1]?[{userId:"lab",name:"Atelier",anchor:{...notes[1].anchor,position:[notes[1].anchor.position[0]*1.25,notes[1].anchor.position[1]*1.02,notes[1].anchor.position[2]]},color:"#b38a68"}]:[]}
       compare={compare?{before,mode:compare==="split"?"split":"toggle",split:q.split,showing:compare==="before"?"before":"after"}:null}
       preview={preview?{state:proposed,changedPartIds:changedPartIds(state,proposed)}:null}
-      onReady={a=>{void ready(a).catch(report);}} onError={e=>report(e.code+" "+e.message)}/>
+      onReady={a=>{void ready(a).catch(report);}} onError={e=>report(e.code+" "+e.message)}/></div>
     {output && <img alt={t("capture")} src={output} width={q.size} height={q.size} style={{position:"absolute",inset:0,margin:"auto",maxWidth:"100%",maxHeight:"100%",objectFit:"contain"}}/>}
     {error && <output role="alert" style={{position:"absolute",top:0,background:"var(--a-surface)",color:"var(--a-ink)"}}>{error}</output>}
     {actions && <div aria-label={t("lab")} style={{position:"absolute",bottom:16,left:"50%",transform:"translateX(-50%)",display:"flex",gap:12,alignItems:"center",borderRadius:"var(--radius-toolbar)",padding:"8px 14px",background:"var(--a-surface)",color:"var(--a-ink)"}}>

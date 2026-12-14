@@ -8,6 +8,7 @@
  * OWNER: lead. Other sessions import; request changes from the lead.
  */
 import { z } from "zod";
+import { garmentSpecSchema } from "./garment";
 
 export const DESIGN_STATE_SCHEMA = "atelier/design-state@1" as const;
 
@@ -118,6 +119,11 @@ export const designStateSchema = z
     parts: z.record(z.string(), partOverrideSchema),
     accessories: z.array(accessoryPlacementSchema).max(24),
     presentation: presentationSchema,
+    /**
+     * Present on garments created in the design builder: the spec the base was generated from (src/garment). The
+     * base asset is always the GLB built from exactly this spec; changing the spec means generating a new base.
+     */
+    garment: garmentSpecSchema.optional(),
   })
   .strict();
 export type DesignState = z.infer<typeof designStateSchema>;
@@ -158,4 +164,9 @@ export type StateChange =
       from: unknown;
       to: unknown;
     }
-  | { scope: "presentation"; field: keyof Presentation; from: unknown; to: unknown };
+  | { scope: "presentation"; field: keyof Presentation; from: unknown; to: unknown }
+  /**
+   * A garment spec change (created garments), one per leaf: "type", "body.length", "neckline", "sleeve.cuff",
+   * "pockets.hip", "panels.yoke"… path "" when a state gains or loses its spec as a whole.
+   */
+  | { scope: "garment"; path: string; from: unknown; to: unknown };

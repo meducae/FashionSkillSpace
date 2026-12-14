@@ -500,8 +500,8 @@
       "sheenRoughness": 0.55
     },
     "tintable": true,
-    "tileSizeCm": 40.0,
-    "sourceTileHeightCm": 40.0
+    "tileSizeCm": 40,
+    "sourceTileHeightCm": 40
   },
   {
     "id": "suede",
@@ -707,7 +707,7 @@
     "category": "synthetic",
     "name": {
       "en": "Two-way stretch polyester",
-      "uz": "Ikki yoʻnalishda choʻziluvchan poliester",
+      "uz": "Choʻziluvchan poliester",
       "ru": "Двухосный стрейч-полиэстер"
     },
     "description": {
@@ -1190,6 +1190,194 @@
           "material": 6
         }
       ]
+    }
+  },
+  {
+    "id": "adras-madder-saffron",
+    "kind": "fabric",
+    "name": {
+      "en": "Adras · Madder & saffron",
+      "ru": "Адрас · Марена и шафран",
+      "uz": "Adras · Roʻyan va zaʼfaron"
+    },
+    "category": "silk",
+    "description": {
+      "en": "A digital adras. We drew this warp ikat in code after the half-silk cloth of the Fergana Valley. A visual material with fine weft ribs.",
+      "ru": "Цифровой адрас. Рисунок иката по основе создан программно по мотивам полушёлковых тканей Ферганской долины. На поверхности виден тонкий поперечный рубчик.",
+      "uz": "Raqamli adras. Tanda ikati naqshini Fargʻona vodiysining yarim ipak matolaridan ilhomlanib kodda chizdik. Mayda arqoq yoʻllari koʻrinadi."
+    },
+    "tileSizeCm": 40,
+    "tintable": false,
+    "defaults": {
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.7,
+      "sheen": 0.3,
+      "sheenColor": "#F2EFE9",
+      "sheenRoughness": 0.5
+    },
+    "license": {
+      "license": "Original",
+      "title": "Adras · Madder & saffron",
+      "author": "ATELIER 3D",
+      "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "baseColor": {
+        "filename": "baseColor.webp",
+        "sha256": "7aa43eb5d5111c5c63bd1f25d309f3e8ed384a3457a1bf827464c9a0ac031a4f"
+      },
+      "normal": {
+        "filename": "normal.webp",
+        "sha256": "829018b8c9141afd5d6485dd12f42a04759be026bcdfea3728174ce36d0b28d5"
+      },
+      "roughness": {
+        "filename": "roughness.webp",
+        "sha256": "16ac29b94e33abfb475971b0cf76690eb358376010530e3614abfdc291c61b1f"
+      }
+    }
+  },
+  {
+    "id": "adras-indigo-night",
+    "kind": "fabric",
+    "name": {
+      "en": "Adras · Indigo night",
+      "ru": "Адрас · Ночь индиго",
+      "uz": "Adras · Indigo tun"
+    },
+    "category": "silk",
+    "description": {
+      "en": "A digital adras. We drew this warp ikat in code after the half-silk cloth of the Fergana Valley. A visual material with fine weft ribs.",
+      "ru": "Цифровой адрас. Рисунок иката по основе создан программно по мотивам полушёлковых тканей Ферганской долины. На поверхности виден тонкий поперечный рубчик.",
+      "uz": "Raqamli adras. Tanda ikati naqshini Fargʻona vodiysining yarim ipak matolaridan ilhomlanib kodda chizdik. Mayda arqoq yoʻllari koʻrinadi."
+    },
+    "tileSizeCm": 40,
+    "tintable": false,
+    "defaults": {
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.7,
+      "sheen": 0.3,
+      "sheenColor": "#F2EFE9",
+      "sheenRoughness": 0.5
+    },
+    "license": {
+      "license": "Original",
+      "title": "Adras · Indigo night",
+      "author": "ATELIER 3D",
+      "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "baseColor": {
+        "filename": "baseColor.webp",
+        "sha256": "c817e014f9bcd49449d8f93b445de54027c907ea72a3c29ea4672ae98e2aeebc"
+      },
+      "normal": {
+        "filename": "normal.webp",
+        "sha256": "829018b8c9141afd5d6485dd12f42a04759be026bcdfea3728174ce36d0b28d5"
+      },
+      "roughness": {
+        "filename": "roughness.webp",
+        "sha256": "16ac29b94e33abfb475971b0cf76690eb358376010530e3614abfdc291c61b1f"
+      }
+    }
+  },
+  {
+    "id": "atlas-pomegranate",
+    "kind": "fabric",
+    "name": {
+      "en": "Atlas · Pomegranate",
+      "ru": "Хан-атлас · Гранат",
+      "uz": "Atlas · Anor"
+    },
+    "category": "silk",
+    "description": {
+      "en": "A digital atlas. We drew this warp ikat in code after the silk satin of the Fergana Valley. A visual material with a soft lengthwise lustre.",
+      "ru": "Цифровой хан-атлас. Рисунок иката по основе создан программно по мотивам шёлкового атласа Ферганской долины. Вдоль основы виден мягкий блеск.",
+      "uz": "Raqamli atlas. Tanda ikati naqshini Fargʻona vodiysining ipak atlasidan ilhomlanib kodda chizdik. Tanda boʻylab mayin jilo koʻrinadi."
+    },
+    "tileSizeCm": 40,
+    "tintable": false,
+    "defaults": {
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.4,
+      "sheen": 0.15,
+      "sheenColor": "#F2EFE9",
+      "sheenRoughness": 0.3
+    },
+    "license": {
+      "license": "Original",
+      "title": "Atlas · Pomegranate",
+      "author": "ATELIER 3D",
+      "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "baseColor": {
+        "filename": "baseColor.webp",
+        "sha256": "36ad542d05df930ebdb9a505580db566116895a9e6b920b70cfe1dff5e143ffe"
+      },
+      "normal": {
+        "filename": "normal.webp",
+        "sha256": "b82dd425a6537b93c49943fe1d88a71458a47a813ff570db59819020168f6920"
+      },
+      "roughness": {
+        "filename": "roughness.webp",
+        "sha256": "ca7ece1b54fe5c170091ed6a6ea3b9f46b6ffd598b8477d8c9eb9f540a1a64f8"
+      }
+    }
+  },
+  {
+    "id": "atlas-khan-festive",
+    "kind": "fabric",
+    "name": {
+      "en": "Atlas · Khan festive",
+      "ru": "Хан-атлас · Праздничный",
+      "uz": "Atlas · Bayramona"
+    },
+    "category": "silk",
+    "description": {
+      "en": "A digital atlas. We drew this warp ikat in code after the silk satin of the Fergana Valley. A visual material with a soft lengthwise lustre.",
+      "ru": "Цифровой хан-атлас. Рисунок иката по основе создан программно по мотивам шёлкового атласа Ферганской долины. Вдоль основы виден мягкий блеск.",
+      "uz": "Raqamli atlas. Tanda ikati naqshini Fargʻona vodiysining ipak atlasidan ilhomlanib kodda chizdik. Tanda boʻylab mayin jilo koʻrinadi."
+    },
+    "tileSizeCm": 40,
+    "tintable": false,
+    "defaults": {
+      "color": "#FFFFFF",
+      "metalness": 0,
+      "roughness": 0.4,
+      "sheen": 0.15,
+      "sheenColor": "#F2EFE9",
+      "sheenRoughness": 0.3
+    },
+    "license": {
+      "license": "Original",
+      "title": "Atlas · Khan festive",
+      "author": "ATELIER 3D",
+      "sourceUrl": "https://github.com/meducae/FashionSkillSpace/blob/atelier-mvp/scripts/textiles-ikat.ts",
+      "attribution": null,
+      "modifications": null
+    },
+    "files": {
+      "baseColor": {
+        "filename": "baseColor.webp",
+        "sha256": "aa81d2a3d1a39a48029d4d349db13b2621d9511b61828042f97039f390794c82"
+      },
+      "normal": {
+        "filename": "normal.webp",
+        "sha256": "b82dd425a6537b93c49943fe1d88a71458a47a813ff570db59819020168f6920"
+      },
+      "roughness": {
+        "filename": "roughness.webp",
+        "sha256": "8f0c75a13c4f2551e177832cb96d296fd0ec393480c17b05ce07875ebc86147c"
+      }
     }
   }
 ]

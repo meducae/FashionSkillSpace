@@ -207,7 +207,25 @@ function CompareBar() {
   );
 }
 
-function ContextBanner() {
+function CompactCompare() {
+  const t = useTranslations("workspace");
+  const { store, actions, lookups } = useWorkspace();
+  const compare = useStore(store, (s) => s.compare);
+  if (!compare) return null;
+  const label = (id: string | "working") => (id === "working" ? t("compare.working") : `V${lookups.version(id)?.number ?? "—"}`);
+  return (
+    <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
+      <span className="min-w-0 truncate text-ink-2">
+        {label(compare.beforeId)} <span aria-hidden>→</span> {label(compare.afterId)}
+      </span>
+      <Button variant="secondary" size="sm" onPress={() => actions.stopCompare()}>
+        {t("compare.close")}
+      </Button>
+    </div>
+  );
+}
+
+function ContextBanner({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("workspace");
   const { store, actions, caps } = useWorkspace();
   const { viewing, preview, compare, pendingPin, mode, base, dirty } = useStore(
@@ -225,8 +243,19 @@ function ContextBanner() {
   );
 
   let content: React.ReactNode = null;
-  if (compare) content = <CompareBar />;
-  else if (viewing) {
+  if (compare) content = compact ? <CompactCompare /> : <CompareBar />;
+  else if (viewing && compact) {
+    content = (
+      <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
+        <span className="min-w-0 truncate">
+          <span className="font-mono text-ink">V{viewing.number}</span> <span className="text-ink-3">· {t("viewing.readOnly")}</span>
+        </span>
+        <Button variant="secondary" size="sm" onPress={() => actions.backToWorking()}>
+          {t("viewing.back")}
+        </Button>
+      </div>
+    );
+  } else if (viewing) {
     const author = viewing.author.name;
     content = (
       <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
@@ -288,6 +317,16 @@ function ContextBanner() {
         </Button>
       </div>
     );
+  } else if (preview && compact) {
+    content = (
+      <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-toolbar border border-ai/50 bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
+        <WsIcon name="ai" className="shrink-0 text-ai" />
+        <span className="min-w-0 truncate text-ink">{preview.label}</span>
+        <Button variant="secondary" size="sm" onPress={() => actions.previewState(null)}>
+          {t("preview.stop")}
+        </Button>
+      </div>
+    );
   } else if (preview) {
     content = (
       <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-ai/50 bg-surface/95 py-1 pr-1 pl-3 text-ui-sm shadow-overlay">
@@ -308,9 +347,15 @@ function ContextBanner() {
     );
   } else if (mode === "annotate") {
     content = (
-      <div className="flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 px-3 py-1 text-ui-sm text-ink-2 shadow-overlay">
-        <WsIcon name="pin" />
-        {pendingPin ? t("annotate.writeNote") : t("annotate.hint")}
+      <div className="pointer-events-auto flex items-center gap-2 rounded-toolbar border border-line bg-surface/95 py-1 pr-1 pl-3 text-ui-sm text-ink-2 shadow-overlay">
+        <WsIcon name="pin" className="shrink-0" />
+        <span className="min-w-0">{pendingPin ? t("annotate.writeNote") : compact ? t("mobile.annotateHint") : t("annotate.hint")}</span>
+        {/* Phones have no Esc key: the way out is on screen. */}
+        {compact && !pendingPin && (
+          <Button variant="secondary" size="sm" onPress={() => (store.get().anchorRequest ? actions.cancelPin() : actions.setMode("navigate"))}>
+            {t("common.cancel")}
+          </Button>
+        )}
       </div>
     );
   }
@@ -318,7 +363,14 @@ function ContextBanner() {
 
   return (
     <>
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-3">
+        <div
+          className={
+            compact
+              ? // Phones: along the bottom of the view, clear of undo/redo (top right) and the view reset (bottom right).
+                "pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-start p-3 pr-16"
+              : "pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center p-3"
+          }
+        >
         <AnimatePresence mode="wait" initial={false}>
           {content && (
             <motion.div
@@ -345,7 +397,7 @@ function ContextBanner() {
   );
 }
 
-function LineMovedNotice() {
+function LineMovedNotice({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("workspace");
   const { boot, store, actions } = useWorkspace();
   const { baseId, baseNumber, dirty, alternativeId } = useStore(
@@ -372,7 +424,13 @@ function LineMovedNotice() {
   )
     return null;
   return (
-    <div className="pointer-events-auto absolute top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-toolbar border border-warning/50 bg-surface px-3 py-1.5 text-ui-sm shadow-overlay">
+    <div
+      className={
+        compact
+          ? "pointer-events-auto absolute inset-x-3 top-[68px] z-20 flex flex-wrap items-center gap-2 rounded-popover border border-warning/50 bg-surface px-3 py-2 text-ui-sm shadow-overlay"
+          : "pointer-events-auto absolute top-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-toolbar border border-warning/50 bg-surface px-3 py-1.5 text-ui-sm shadow-overlay"
+      }
+    >
       <WsIcon name="warning" className="text-warning" />
       <span className="text-ink-2">
         {t("lineMoved.text", {
@@ -381,13 +439,15 @@ function LineMovedNotice() {
           base: baseNumber,
         })}
       </span>
-      <Button
-        variant="quiet"
-        size="xs"
-        onPress={() => void actions.startCompare(head.id, "working")}
-      >
-        {t("lineMoved.compare")}
-      </Button>
+      {!compact && (
+        <Button
+          variant="quiet"
+          size="xs"
+          onPress={() => void actions.startCompare(head.id, "working")}
+        >
+          {t("lineMoved.compare")}
+        </Button>
+      )}
       <Button
         variant="secondary"
         size="xs"
@@ -475,7 +535,8 @@ function StatusLayer({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function ViewportStage() {
+/** `compact`: the phone studio (one-line banners with an on-screen way out; no pattern-pieces control). */
+export function ViewportStage({ compact = false }: { compact?: boolean } = {}) {
   const t = useTranslations("workspace");
   const { boot, store, actions, viewportApiRef } = useWorkspace();
   const displayed = useDisplayed();
@@ -567,9 +628,9 @@ export function ViewportStage() {
         className="h-full w-full"
       />
       {ui.comparing && <SplitHandle />}
-      <ContextBanner />
-      <LineMovedNotice />
-      <PatternControl />
+      <ContextBanner compact={compact} />
+      <LineMovedNotice compact={compact} />
+      {!compact && <PatternControl />}
       <StatusLayer
         onRetry={() => {
           viewportApiRef.current = null;

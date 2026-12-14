@@ -1,5 +1,6 @@
 "use client";
 /** The look: accessories styled with the garment (stylist's domain — capability look.compose). */
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Selection } from "react-aria-components";
 import { Button, EmptyState, GridList, GridListItem, IconButton, PanelHeader } from "@/ui";
@@ -9,6 +10,7 @@ import { Swatch } from "../ui/Swatch";
 import { WsIcon } from "../ui/icons";
 import { canEditScope } from "../controller";
 import { useWorkspace } from "../WorkspaceContext";
+import { LibraryPanel } from "./LibraryPanel";
 
 export function LookPanel() {
   const t = useTranslations("workspace");
@@ -19,6 +21,7 @@ export function LookPanel() {
     shallowEqual,
   );
   const canCompose = canEditScope(caps, "accessory") && !viewing;
+  const [adding, setAdding] = useState(false);
 
   return (
     <div className="flex flex-col">
@@ -27,12 +30,17 @@ export function LookPanel() {
         meta={accessories.length > 0 ? t("look.count", { count: accessories.length }) : undefined}
         actions={
           canCompose ? (
-            <Button variant="quiet" size="xs" icon={<WsIcon name="plus" />} onPress={() => actions.setLeftTab("library")}>
-              {t("look.add")}
+            <Button variant="quiet" size="xs" icon={<WsIcon name={adding ? "close" : "plus"} />} aria-expanded={adding} onPress={() => setAdding((v) => !v)}>
+              {adding ? t("look.doneAdding") : t("look.add")}
             </Button>
           ) : null
         }
       />
+      {adding && canCompose && (
+        <div className="flex min-h-80 flex-col border-y border-line">
+          <LibraryPanel only="accessories" />
+        </div>
+      )}
       {accessories.length === 0 ? (
         <EmptyState
           size="compact"

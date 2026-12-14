@@ -99,6 +99,22 @@
   --tracking-display: -0.02em;
 }
 
+/*
+ * Phones (< 40rem): one step more for the text people read (UX v3, D-identity-7). Measured at 390: 70 % of phone text
+ * sat at 13–14 px. ui-sm (12), ui-xs, label, body-md/lg and display stay: ui-sm feeds --ui-label-fs (swatch names in
+ * 68 px tiles would start to cut), and display sizes are already fluid. Unlayered, so it beats the theme layer.
+ */
+@media (width < 40rem) {
+  :root {
+    --text-ui-md: 0.875rem;
+    --text-ui-md--line-height: 1.25rem;
+    --text-ui-lg: 0.9375rem;
+    --text-ui-lg--line-height: 1.375rem;
+    --text-body-sm: 0.9375rem;
+    --text-body-sm--line-height: 1.5rem;
+  }
+}
+
 
 /* v2 soft-radius system (identity, redesign v2 — provisional values from the founder's brief §06; emitted as CSS
    variables so src/ui can scale them per density). Utilities: rounded-control, rounded-field, … */
@@ -154,6 +170,16 @@
   --color-steel-2: var(--a-steel-2);
   --color-glass: var(--a-glass);
   --color-glass-line: var(--a-glass-line);
+  /* technical flats (tokens.css § technical flats; docs/design/flats.md): fill-flat-toile, stroke-flat-line, … */
+  --color-flat-toile: var(--a-flat-toile);
+  --color-flat-toile-shade: var(--a-flat-toile-shade);
+  --color-flat-line: var(--a-flat-line);
+  --color-flat-line-inverse: var(--a-flat-line-inverse);
+  --color-flat-hardware: var(--a-flat-hardware);
+  --color-flat-hover: var(--a-flat-hover);
+  --color-flat-selected: var(--a-flat-selected);
+  --color-flat-halo: var(--a-flat-halo);
+  --color-flat-ghost: var(--a-flat-ghost);
   --color-transparent: transparent;
   --color-current: currentColor;
 

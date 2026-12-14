@@ -28,6 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Edge to edge on notched phones, so the bottom bar, sheets and action bars can clear the home indicator
+  // with env(safe-area-inset-*) (UX v3, D-022); Android keyboards resize the layout instead of covering it.
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -133,8 +133,10 @@ function NoteCard({ note, active }: { note: NoteDTO; active: boolean }) {
   const t = useTranslations("workspace");
   const tr = useTranslations("roles");
   const now = useNow({ updateInterval: 60_000 });
-  const { boot, lookups, actions, caps } = useWorkspace();
-  const partNames = usePartNames();
+  const { boot, store, lookups, actions, caps } = useWorkspace();
+  // A note pinned to a part of an earlier base (a created garment regenerates its parts) still reads in the builder's words.
+  const garment = useStore(store, (s) => !!(s.viewing?.state ?? s.history.present).garment);
+  const partNames = usePartNames(garment);
   const [open, setOpen] = useState(false);
   const [replying, setReplying] = useState(false);
   const [busy, setBusy] = useState(false);

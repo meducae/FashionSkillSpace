@@ -123,10 +123,10 @@ export function assertStateReferences(tx: Db, projectId: string, state: DesignSt
   };
   const base = usable(state.base.assetId);
   if (!base || base.kind !== "garment" || base.blobHash !== state.base.blobHash)
-    throw new AppError("reference_invalid", "base garment is not an available asset", { assetId: state.base.assetId });
+    throw new AppError("reference_invalid", "base garment is not an available asset", { field: "base", assetId: state.base.assetId });
   const partIds = new Set(base.manifest.parts.map((p) => p.id));
   const unknownParts = Object.keys(state.parts).filter((id) => !partIds.has(id));
-  if (unknownParts.length) throw new AppError("reference_invalid", "unknown garment parts", { partIds: unknownParts });
+  if (unknownParts.length) throw new AppError("reference_invalid", "unknown garment parts", { field: "parts", partIds: unknownParts });
 
   const fabrics = knownFabricIds();
   const checkFabrics = (parts: Record<string, { material?: string }>) => {
@@ -134,20 +134,22 @@ export function assertStateReferences(tx: Db, projectId: string, state: DesignSt
     const unknown = Object.values(parts)
       .map((p) => p.material)
       .filter((m): m is string => !!m && !fabrics.has(m));
-    if (unknown.length) throw new AppError("reference_invalid", "unknown fabrics", { materials: [...new Set(unknown)] });
+    if (unknown.length) throw new AppError("reference_invalid", "unknown fabrics", { field: "fabrics", materials: [...new Set(unknown)] });
   };
   checkFabrics(state.parts);
 
   const accessoryIds = new Set<string>();
   for (const acc of state.accessories) {
-    if (accessoryIds.has(acc.id)) throw new AppError("reference_invalid", "duplicate accessory id", { accessoryId: acc.id });
+    if (accessoryIds.has(acc.id))
+      throw new AppError("reference_invalid", "duplicate accessory id", { field: "accessories", accessoryId: acc.id });
     accessoryIds.add(acc.id);
     const asset = usable(acc.assetId);
     if (!asset || asset.kind !== "accessory" || asset.blobHash !== acc.blobHash)
-      throw new AppError("reference_invalid", "accessory is not an available asset", { assetId: acc.assetId });
+      throw new AppError("reference_invalid", "accessory is not an available asset", { field: "accessories", assetId: acc.assetId });
     const accParts = new Set(asset.manifest.parts.map((p) => p.id));
     const unknown = Object.keys(acc.parts).filter((id) => !accParts.has(id));
-    if (unknown.length) throw new AppError("reference_invalid", "unknown accessory parts", { partIds: unknown });
+    if (unknown.length)
+      throw new AppError("reference_invalid", "unknown accessory parts", { field: "accessories", assetId: acc.assetId, partIds: unknown });
     checkFabrics(acc.parts);
   }
 }
@@ -160,6 +162,9 @@ function requiredForChanges(changes: ReturnType<typeof diffStates>): { scope: st
     else if (c.scope === "part") needs.set("part", ["design.edit"]);
     else if (c.scope === "accessory") needs.set("accessory", ["look.compose", "design.edit"]);
     else if (c.scope === "presentation") needs.set("presentation", ["scene.present", "design.edit"]);
+    // A generated garment's spec (cut, neckline, sleeves, pockets…) is design work; its regenerated base still
+    // counts as a base change (asset.import), so spec edits stay with designers and 3D artists (D-023).
+    else if (c.scope === "garment") needs.set("garment", ["design.edit"]);
   }
   return [...needs].map(([scope, anyOf]) => ({ scope, anyOf }));
 }
@@ -564,21 +569,53 @@ export function archiveAlternative(ctx: Ctx, actor: Actor, alternativeId: string
 /* Designs                                                             */
 /* ------------------------------------------------------------------ */
 
-/** Create a piece from a garment asset: the design, its line (main) and V1 (origin "import"). */
+/**
+ * The creator's contribution on a V1 configured in the garment builder (D-022). The API route stores it in the
+ * creator's language (messages create.credit); this English text is the fallback for scripts and tests.
+ */
+export const BUILDER_CONTRIBUTION = "Started in the garment builder";
+
+/**
+ * Create a piece from a garment asset: the design, its line (main) and V1 (origin "import").
+ * With `input.state` (the garment builder), V1 is exactly that configured state. It is validated like any version
+ * (contract, size, garment parts, library fabrics, accessories, blobs), and its changes over the template default
+ * need the same role capabilities as a later edit.
+ */
 export async function createDesign(
   ctx: Ctx,
   actor: Actor,
   projectId: string,
-  input: { title: string; category: string; assetId: string },
-  opts: { designId?: string; mainAlternativeId?: string; versionId?: string } = {},
+  input: { title: string; category: string; assetId: string; state?: unknown },
+  opts: { designId?: string; mainAlternativeId?: string; versionId?: string; builderContribution?: string } = {},
 ): Promise<{ designId: string; versionId: string }> {
   const subject = loadSubject(ctx.db, actor);
-  requireProject(ctx.db, subject, projectId, "design.create");
+  const facts = requireProject(ctx.db, subject, projectId, "design.create");
   const asset = ctx.db.select().from(assets).where(eq(assets.id, input.assetId)).get();
   if (!asset || (asset.projectId !== null && asset.projectId !== projectId))
     throw new AppError("reference_invalid", "asset not available in this project", { assetId: input.assetId });
   if (asset.kind !== "garment") throw new AppError("asset_kind_invalid", "a piece starts from a garment asset");
-  const state = createInitialState({ assetId: asset.id, blobHash: asset.blobHash });
+  const initial = createInitialState({ assetId: asset.id, blobHash: asset.blobHash });
+  let state = initial;
+  let credits: VersionCredit[] | undefined;
+  if (input.state !== undefined) {
+    state = prepareState(input.state).state;
+    if (state.base.assetId !== asset.id)
+      throw new AppError("state_invalid", "the configured garment is not the chosen garment", {
+        field: "base",
+        assetId: state.base.assetId,
+        expected: asset.id,
+      });
+    if (state.base.blobHash !== asset.blobHash)
+      throw new AppError("reference_invalid", "the configured garment file is not the garment's current file", {
+        field: "base",
+        assetId: asset.id,
+      });
+    assertFieldCapabilities(projectCapabilities(subject, facts), initial, state);
+    const roles = memberRoles(ctx.db, projectId).get(actor.id) ?? [];
+    const role = roles.includes("designer") ? "designer" : defaultRole(roles, "import");
+    const contribution = opts.builderContribution?.trim() || BUILDER_CONTRIBUTION;
+    if (role) credits = [{ userId: actor.id, role, contribution }];
+  }
   const designId = opts.designId ?? newId("dsg");
   const mainId = opts.mainAlternativeId ?? newId("alt");
   const prepared = await prepare(ctx, {
@@ -589,6 +626,7 @@ export async function createDesign(
     state,
     note: "",
     origin: "import",
+    credits,
   });
   const { row } = writeTx(ctx.db, (tx) => {
     const at = ctx.now().toISOString();

@@ -25,6 +25,9 @@ const PUBLIC_ROUTES: Route[] = [
   { name: "sign up", path: "/signup", feature: "auth", mobile: true },
   { name: "discover", path: "/discover", feature: "discover", mobile: true },
   { name: "credits", path: "/credits", feature: "credits", mobile: true },
+  // UX v3 (D-022): the garment builder is a public entry point (styling works signed out; saving asks to sign in).
+  { name: "garment builder", path: "/create", feature: "create", mobile: true },
+  { name: "garment builder (hand-off)", path: "/create?garment=shirt-classic&fabric=linen&colour=a5533b", feature: "create", mobile: true },
   // Dev-only style guide: gates every src/ui primitive (states, overlays, inputs) in one page.
   { name: "design kit", path: "/internal/design", feature: "designKit", mobile: false },
 ];

@@ -9,21 +9,26 @@ import type { Capability } from "@/contracts/roles";
 import type { AnnotationAnchor, ViewportApi, ViewportMode } from "@/contracts/viewport";
 import { changedPartIds, diffStates } from "@/lib/design-state";
 import { ApiRequestError, api } from "./data/api";
+import type { GarmentSpec } from "@/contracts/garment";
+import { carryOverrides } from "@/garment";
+import { regionPartsOf } from "@/features/garment-editor/regions";
 import type { WorkspaceBootstrap } from "./data/types";
 import type { VersionCache } from "./data/version-cache";
 import type { DraftSaver } from "./state/autosave";
 import { push, redo as redoHistory, reset, seal, statesEqual, undo as undoHistory } from "./state/history";
 import { rebaseOnto } from "./state/rebase";
 import type { Store } from "./state/store";
-import type { CompareState, DialogState, LeftTab, RightTab, WorkspaceState } from "./state/workspace";
+import type { CompareState, DialogState, LeftTab, MobileSheet, RightTab, WorkspaceState } from "./state/workspace";
 
 export type EditCapability = "design.edit" | "look.compose" | "scene.present";
 export const EDIT_CAPABILITIES: EditCapability[] = ["design.edit", "look.compose", "scene.present"];
 
 /** What an edit touches; mirrors the platform's per-field rule (services/versions.ts requiredForChanges). */
-export type EditScope = "part" | "accessory" | "presentation";
+export type EditScope = "part" | "accessory" | "presentation" | "design";
 export const SCOPE_CAPABILITIES: Record<EditScope, EditCapability[]> = {
   part: ["design.edit"],
+  /** The garment's construction (Edit design, D-023). */
+  design: ["design.edit"],
   accessory: ["look.compose", "design.edit"],
   presentation: ["scene.present", "design.edit"],
 };
@@ -108,6 +113,8 @@ export function createController(deps: ControllerDeps) {
 
   /** D-020: the version created by a garment update, waiting for the engine to load the new garment to get previews. */
   let garmentPreviewFor: string | null = null;
+  /** Versions whose missing previews this session already tried to capture (once each, success or not). */
+  const previewTried = new Set<string>();
   /** True while the user is still on this version, unchanged, with nothing else on stage. */
   const showingUnchanged = (versionId: string) => {
     const s = store.get();
@@ -201,6 +208,36 @@ export function createController(deps: ControllerDeps) {
     toggleTimeline() {
       store.set((s) => ({ timelineOpen: !s.timelineOpen }));
     },
+    /** Edit design: the shape changes waiting to be applied to the 3D garment (null = none). */
+    setGarmentDraft(spec: GarmentSpec | null) {
+      store.set({ garmentDraft: spec });
+    },
+    /**
+     * Edit design (D-023): the platform builds (or reuses) the base for the changed spec; the working copy then takes
+     * the new base, the spec and the looks carried over by region name, as ONE undoable change. Nothing is saved: the
+     * person saves a version as usual (or undoes it). Throws the API error so the panel can explain it.
+     */
+    async applyGarmentSpec(spec: GarmentSpec) {
+      const boot = deps.getBoot();
+      const from = regionPartsOf(boot.baseAsset.manifest);
+      const built = await api.buildGarmentAsset(boot.project.id, spec, boot.design.id);
+      store.set((s) => ({ extraAssets: { ...s.extraAssets, [built.asset.id]: built.asset } }));
+      actions.edit(
+        (state) => ({
+          ...state,
+          base: { assetId: built.asset.id, blobHash: built.asset.blobHash },
+          garment: spec,
+          parts: carryOverrides(state.parts, from, built.regions),
+        }),
+        undefined,
+        "design",
+      );
+      store.set({ garmentDraft: null, selectedPartId: null, selectedAccessoryId: null });
+    },
+    /** Mobile studio: open a bottom sheet (or close it with null). */
+    setSheet(sheet: MobileSheet | null, snap = 0) {
+      store.set({ sheet, sheetSnap: sheet ? snap : 0 });
+    },
     openDialog(dialog: DialogState) {
       store.set({ dialog });
     },
@@ -233,7 +270,11 @@ export function createController(deps: ControllerDeps) {
       });
     },
     clearPicks() {
-      store.set({ picks: [] });
+      store.set({ picks: [], picking: false });
+    },
+    /** "Compare…": pick two versions; the one open read-only, if any, is the first. */
+    startPicking() {
+      store.set((s) => ({ picking: true, picks: s.viewing ? [s.viewing.id] : s.picks }));
     },
     /** Start comparing. Without arguments: the two picked versions, else base → working, else head vs its parent. */
     async startCompare(beforeId?: string, afterId?: string | "working") {
@@ -268,7 +309,8 @@ export function createController(deps: ControllerDeps) {
       }
       const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const compare: CompareState = { beforeId: before, afterId: after, mode: "split", split: reduce ? 0.5 : 0.98, showing: "after" };
-      store.set({ compare, viewing: null, preview: null, mode: "navigate" });
+      // The picks did their job: a plain click on a card opens a version again.
+      store.set({ compare, viewing: null, preview: null, mode: "navigate", picks: [], picking: false });
       if (!reduce) revealSplit();
     },
     setCompare(patch: Partial<CompareState>) {
@@ -549,9 +591,18 @@ export function createController(deps: ControllerDeps) {
      * again before attaching so a capture of something else is never attached.
      */
     async viewportReady() {
-      const versionId = garmentPreviewFor;
-      if (!versionId) return;
+      // The version a garment update just created (D-020); otherwise the version on stage when it has no pictures yet,
+      // e.g. a V1 made in the garment builder (UX v3). Captured once, silently, only while it is shown unchanged.
+      let versionId = garmentPreviewFor;
       garmentPreviewFor = null;
+      // Never for demo (seed) projects: the shared story stays byte-identical; its pictures come from the lead's render.
+      if (!versionId && !deps.getBoot().project.isSeed) {
+        const baseId = store.get().base?.id ?? null;
+        const summary = baseId ? deps.getBoot().versions.find((v) => v.id === baseId) : null;
+        if (summary && summary.previews.length === 0) versionId = summary.id;
+      }
+      if (!versionId || previewTried.has(versionId)) return;
+      previewTried.add(versionId);
       if (!showingUnchanged(versionId) || (!can("design.version") && !can("scene.present"))) return;
       try {
         const previews = await actions.captureAndUpload();

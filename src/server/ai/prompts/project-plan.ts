@@ -4,7 +4,7 @@
  */
 import type { ProjectPlan } from "@/contracts/ai";
 import type { Locale } from "@/contracts/domain";
-import { bullets, jsonBlock, languageInstruction, STYLE_RULES } from "./shared";
+import { bullets, jsonBlock, languageRules, STYLE_RULES } from "./shared";
 
 /** What each role does in ATELIER (architecture §1), so the model assigns work the way the product enforces it. */
 export const ROLE_GUIDE = [
@@ -69,7 +69,7 @@ export function buildProjectPlanPrompt({ brief, daysToDeadline, instructions, pr
       "Use only facts from the brief. Do not invent budgets, fees, dates, brand history or statistics.",
       "Keys are ASCII (m1, t1, and criterion keys as described). Task dependencies point to earlier tasks only.",
       STYLE_RULES,
-      languageInstruction(locale),
+      languageRules(locale),
     ]),
     ...revision,
     "",

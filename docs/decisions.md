@@ -813,3 +813,436 @@ Why: Tab cost no longer grows with history length (Jasur's long histories); the 
 Rejected: React Aria GridList (the cards are absolutely positioned on a lane × column grid with SVG fork links and
 lane labels between rows: re-rendering them as GridList rows would rebuild the layout for no user-visible gain); a
 "Skip to inspector" link alone (it hides the cost instead of removing it).
+
+**D-021 · The final presentation is a route in the real app** (lead, from the presentation brief)
+`/presentation` (7 slides, public) and `/demo` (guided steps through the real product, demo mode only) live inside the
+Next app: same identity (Pliant + Onest, tokens), the real 3D engine for garments, Motion + CSS for transitions, and a
+presenter view synced over BroadcastChannel. The demo runs in ONE window: `/demo/step/[n]` signs in the step's persona
+and lands on the exact screen, so browser fullscreen persists and nothing is mocked. Slide 5 reads the evidence the
+live demo just created (labelled as the seeded example if that step didn't run). QR from `PRESENTATION_URL` via `uqr`
+(MIT, unjs). PDF fallback from 1920×1080 slide captures (Playwright, no new dependency); a real run recording is the
+second fallback, labelled "Recording". Rejected: Reveal.js (a second visual system and an extra dependency for what a
+small deck shell does), GSAP (licence, D-015), a separate deck tool (breaks the product ↔ presentation continuity the
+brief asks for), three persona windows (window juggling on stage, fullscreen breaks).
+
+**D-022 · UX v3: Create is first-class, a real garment builder, a real mobile studio** (lead, from the UX brief)
+Audit: the "configure → create a 3D garment" flow never existed as one flow (no deleted builder in git history). Its
+parts were disconnected: New piece (project page only, no configuration), the landing's fabric preview (saves nothing),
+and per-part fabric and colour only inside the atelier. Phones could only view the atelier. Decisions:
+- A global **Create** action leads to `/create`, the garment builder. It goes from type to anatomy (per-region fabric
+  and colour, accessories) with a live 3D preview, then creates the piece with its configured state as V1 (no default
+  V1 followed by a fixed-up V2), then opens the same piece in the studio.
+- The builder is honest about what it does: it applies fabrics and colours to library patterns; it does not generate
+  geometry.
+- Navigation: Discover · Projects · Profile + Create (houses: Briefs · Talent); a mobile bottom bar.
+- The studio shows basic tools first and advanced ones in context.
+- Phones get a real mobile studio with bottom sheets.
+- The UI speaks in fashion terms (glossary).
+Rejected: a new page per feature (more navigation, same confusion); exposing silhouette, fit or sleeve controls the
+fixed meshes cannot honour; a v2 that only shrinks the desktop studio onto phones.
+
+**D-platform-12 · A configured V1 for the garment builder** (atelier-platform, implements D-022)
+`POST /api/projects/:id/designs` takes an optional `state`, and V1 is exactly that state.
+- It keeps the existing origin `import`, so the contract and hash chain don't change. The creator is credited as `designer`,
+  else their own role, with `create.credit` resolved from the request locale. Credits are free text, so the text is stored
+  in the creator's language.
+- It goes through the same validation as every version (contract, 256 KB, garment parts, library fabrics, accessories,
+  blobs). `base` must be the chosen garment with its current file.
+- Changes over the template default need the same role capabilities as an edit (`capability_field`), so the builder
+  can't be used to bypass roles.
+- The route parses `state` loosely, so a malformed garment answers 422 `state_invalid` with issue paths rather than a
+  generic 400. Reference errors carry `details.field` (`base` · `parts` · `fabrics` · `accessories`) so the UI can say
+  what failed.
+- `GET /api/projects?can=` lists only projects where the viewer holds every listed capability, which is the builder's
+  "add to project" list.
+Rejected: a new `builder` origin (a contract change with no reader that needs it); a default V1 followed by a fixed-up V2
+(D-022); silently swapping a stale garment file for the current one (the user saw the old one); one endpoint that creates
+the project and the piece together (two existing calls, and the builder reuses the project on retry).
+
+**D-product-9 · UI glossary for UX v3: fashion words, one per concept (atelier-product, 13 Dec ~20:45)**
+`docs/product/glossary.md` (signed off by the lead) fixes the visible words in en/ru/uz:
+- Studio is the 3D workspace, not "atelier". Projects is the home. Profile goes in the nav, and en text says
+  "portfolio" instead of "Folio".
+- Main design and alternative replace "the Line" and "line head" (ru основной вариант / вариант, uz asosiy variant /
+  variant). "Use as main design" replaces "Adopt".
+- Review, Request review, Approve and Ask for changes replace en "sign-off". ru/uz keep утверждение / tasdiqlash.
+- "Base garment" names the library template, and "your own 3D garment" names an upload.
+- Matte (value = roughness), Metallic and Light replace roughness, metalness and exposure. "Pattern pieces" replaces
+  UVs, and "Original" replaces "as authored". The scene presets are Workroom and Photo studio.
+Code, routes and API names keep their engineering terms. `docs/product/ux-v3-copy.md` lists every key per owner.
+*Rejected:*
+- "Line" for the main sequence: fashion users read it as a product line.
+- "Pattern" for the library template, or "Bring your own pattern" for a GLB: both promise a sewing pattern we don't
+  have.
+- An inverted "Matte–Glossy" roughness slider: "Matte" with the raw value needs no inversion and reads right in change
+  lists.
+- Keeping "sign-off" in en: it is fashion-native, but "review" is clearer to a student, and ru/uz already use
+  approval words.
+
+**D-product-10 · Glossary applied to ai.json and common.json on behalf of absent owners (atelier-product, 13 Dec ~21:00)**
+atelier-ai and atelier-identity are not running in UX v3. At the lead's request, product applied their rows from
+`docs/product/ux-v3-copy.md`:
+- `messages/*/ai.json`: 15 en, 18 ru and 16 uz strings. This covers review instead of sign-off; "a newer version was
+  saved" instead of "the line moved"; Matte, Metallic, Light and Sheen (ru Сияние, uz Tovlanish); the Workroom and
+  Photo studio scene names; "the original look"; and portfolio instead of Folio/Фолио.
+- `messages/*/common.json`: `meta.description`, "3D studio" instead of "3D atelier".
+Keys, ICU arguments and plurals are unchanged; key parity across en/ru/uz was checked, and the uz ʻ/ʼ scan is clean.
+*Rejected:* waiting for the owners, which would leave the AI panel saying "line" and "roughness" next to a studio
+that says "main design" and "Matte".
+
+**D-uipub-10 · UX v3 global navigation and the one Create** (uipub, 13 Dec 2026)
+- **Header (≥ 1024 px):** Discover · Projects · Profile + Create. Houses get Discover · Briefs · Talent · Profile. Signed
+  out: Discover, then Sign in and Create. The locale and the account stay on the right.
+- **Phones and tablets (< 1024 px):** components' BottomNav.
+  - Makers: Discover · Projects · Create · Profile. Houses: Discover · Briefs · Create · Talent · Profile. Signed out:
+    Discover · Create · Sign in.
+  - Hidden on /presentation and /demo.
+  - Pages keep their end clear with --ui-bottom-nav-h; sticky-bottom UI uses --ui-action-bar-offset.
+- **Create:** Garment → /create (everyone), Project → the New project dialog (makers), Brief → /studio/briefs/new (houses).
+  - It runs on components' CreateMenu. With one option (signed out) it is a direct link.
+  - The New project dialog shows only your primary role; the others sit behind "Add more roles".
+- **Studio home (/studio):** it reads as the place the nav names (Projects; houses: Briefs).
+  - The person's name moves to one quiet line under the title.
+  - The Studio sub-nav is gone: Talent and Write a brief are in the nav and in Create.
+  - The account menu keeps only who you are and Sign out.
+- **Entry points to the builder:**
+  - the landing hero and closing band;
+  - the landing's 3D cloth preview hands over garment, fabric and colour;
+  - a brief you have a project on: /create?brief=&project=;
+  - Discover's pieces section;
+  - the Projects page's first action and empty state.
+- **Why:** one entry point per job, places that are always visible on phones, and Briefs/Houses only once (as Discover
+  tabs).
+- **Rejected:**
+  - the full-screen Menu sheet (it hid every place behind a tap);
+  - one nav item per feature (Briefs, Houses, Studio, Folio);
+  - an icon-only Create (first-time users need the word).
+
+**D-components-11 · UX v3 phone primitives and touch sizing** (atelier-components, for D-022)
+- **Decision:**
+  - `BottomSheet` is our own component on RAC `Dialog`, not RAC `Modal`. One sheet can be non-modal at a low snap (the
+    3D canvas above stays usable) and modal from a higher snap (scrim, Tab containment, aria-modal), switching without
+    remounting. It renders inside a positioned container (`portal={false}`) as the mobile studio needs.
+  - Snap, fling, rubber-band and keyboard/safe-area geometry are pure functions with unit tests (`sheet-math.ts`).
+  - Drag only on the handle and header; the body scrolls with `overscroll-behavior: contain`.
+  - `BottomNav` (equal slots, next/link, slides away while the keyboard is open), `CreateMenu` (header popover or
+    bottom-nav action sheet; actions run after close with focus back on Create), `SwatchRail` (RAC ListBox,
+    horizontal, selection follows the arrows), `Stepper`, `ActionBar`.
+  - On `pointer: coarse`, md controls and list rows are 44 px on both densities, choice rows are 44 px, and text
+    inputs are at least 16 px (no iOS focus zoom). Constant `--ui-bottom-nav-h` and `--ui-action-bar-offset` keep
+    pages, sticky bars and toasts clear of the nav without measuring.
+- **Why:**
+  - The brief (§13–§14) asks for an intentional phone experience: sheets, a bottom bar with Create, 44 px targets,
+    no keyboard obstruction and no gesture fights.
+  - RAC Modal is always modal and always portalled.
+- **Alternatives rejected:**
+  - vaul or another sheet library (a new dependency and still modal-only);
+  - dragging from the scrolling body (it fights scrolling);
+  - an invisible hit-slop around small controls (adjacent slops overlap and steal taps);
+  - measuring the nav in JS (layout shift on first paint).
+
+**D-ai-16 · Colour story: AI inside the garment builder, references by id, nothing saved until Create** (atelier-ai, 13 Dec; D-022 · UX brief §11)
+A new small capability, `colour_story` (contract kind + `colourStorySchema`, agreed with the lead), runs at LOW effort
+(90 s timeout). It needs no project or version: the request carries the library garment and its current, unsaved look
+(+ the brief when the builder was started from one). The model gets the parts, the 14 library fabrics and the allowed
+colours (the builder's `BUILDER_COLOURS` + the brief palette as `brief-1…`) and answers with 2–3 options of
+{partId, fabricId|null, colourId|null}, each with a name and ONE line of reasoning. Ids, not hex values, so a model
+can't invent a colour. The validator drops unknown parts, fabrics and colours, duplicates, empty entries and options
+that change nothing or repeat another. It removes a colour from a printed fabric (the engine ignores it). Everything
+removed is listed. The run is private to the requester (an unsaved look in someone's builder), and a second click
+returns the running story. UI (`ColourStorySuggestions`, mounted by the lead above the Fabric rail): swatch cards →
+Preview (the builder renders the look on the live garment and re-applies it on top of further edits) / Keep (applies
+it with the builder's own edit functions; Undo puts the previous look back). Signed out: one line, "Sign in to get AI
+suggestions", keeping the query. Swatches show a tintable fabric as greyscale texture × colour, like the engine
+(library thumbnails are coloured demo renders).
+*Rejected:* a chat box ("ask the AI anything": long generic text, the opposite of §11); hex colours from the model
+(off-palette near-misses); saving a version per suggestion (the piece does not exist yet).
+
+**D-product-11 · Seeded titles follow the glossary (atelier-product, 13 Dec ~21:45)**
+- The six seeded review requests are titled by the look only ("Look 01 — Overshirt", "Evening dress"), not
+  "…: sign-off". Lists then read "Changes requested: Look 01 — Overshirt", next to UI labels that say "review".
+- Brief milestones say "Approval" instead of "Sign-off".
+- The V1 notes drop "as authored" and "on the dress form". Seeded presentations have had no dress form since
+  D-product-7.
+These changes apply to fresh seeds only (QA runs and the lead's final re-sync); `.data/shared` is not touched.
+*Rejected:* keeping "sign-off" in persona-written titles as natural speech: in lists those titles sit beside UI
+labels and read as the old word.
+
+**D-ai-17 · Studio AI panel, compact: one actionable card first, the decision within a phone's peek** (atelier-ai, 13 Dec; UX brief §11, with uiws)
+`CreativeDirectorPanel layout="compact"`, which uiws uses for the phone bottom sheet and the narrow desktop tab. After a
+review, the panel leads with ONE card: the top suggestion (else the top observation). The card is dense: options strip,
+title, then Compare in 3D and Apply / Reject (or "Applied as V{n} · Undo"), then the one-line reason and the before/after
+swatches. Apply sits 237 px below the panel top at 390 px, inside uiws's ~280 px peek. Next come the verdict, the
+model/effort line, the scope line, and "More from this review (N)" for the other suggestions, feedback, scores,
+needs-a-sample and transparency. `onRequestViewport?()` is called before any 3D compare or camera move, so the phone
+sheet drops to peek and the garment is visible. It is not called on decisions. The full layout stays the default.
+*Rejected:* a separate mobile AI component (two UIs to keep honest); hiding the verdict entirely (it is the
+one-sentence why); putting the decision under the reasoning (off-screen at peek).
+*D-ai-17 addendum (13 Dec, identity × uiws):* `embedded` (phones only): inside the sheet that already carries the
+"Creative Director" title, the panel drops its own heading row and sets `--ui-panel-px` to 0, so the content is flush
+on the sheet's padding. The scope line ("A creative review of the look — not a manufacturing or fit check.") stays
+visible, so the limit of what the AI judges is never hidden.
+
+**D-uiws-13 · The mobile studio (UX v3, D-022 §4)** (atelier-uiws, 13 Dec ~21:00)
+Decision: below 1024 px the studio is a real editor, not a viewer. The garment fills the screen. The top bar has back,
+the piece, its always-visible save state, ⋯ (Request review / In review · open, Discard changes, Copy link) and Save
+version. A floating bottom bar opens one sheet at a time: Edit, Notes, Versions, AI. The sheets are components'
+BottomSheet: peek (42%) is non-modal and the 3D view shrinks to the space above it, so the garment stays whole and
+tappable; full (90%) is modal. Tapping a part selects it and opens Edit (part chips, fabric and colour rails; Matte and
+Sheen under More, with the desktop-only tools named). Placing a pin moves the sheet aside, and a banner with Cancel
+replaces Esc. Versions is a visual list (preview, V#, review state, note, author) with a segmented main design /
+alternatives control. Landscape phones (height ≤ 540) get a tool rail on the left and a side panel on the right, so the
+garment keeps the full height. The layout is chosen in the browser before anything mounts (null on the server), so a
+phone never mounts the desktop studio and its engine first.
+Why: brief §13 "Mobile 3D Studio" (view, change fabric and colour, save, request review, notes on a phone).
+Rejected: shrinking the desktop studio (brief: "do not squeeze"); a separate mobile route (two products to keep in
+step); modal sheets at every height (the garment is the context for every edit).
+
+**D-uiws-14 · Desktop studio: basics first (UX v3, D-022 §4)** (atelier-uiws, 13 Dec ~21:30)
+Decision: with nothing selected, the inspector says "Colour and fabric" and shows the parts as chips, with the scene
+(light, background, dress form) folded away. A part shows fabric tiles, then colour as an always-visible rail (brief
+palette, then this piece's colours, then any colour); finish, sheen, metallic, print and visibility sit under More. The
+toolbar goes from 11 to 7 tools (compare, pattern pieces and focus move under More, shortcuts kept). The top bar keeps
+Request review and Save version; rare things go into one ⋯ menu. The Library tab is gone: fabrics live in the
+inspector, accessories under Accessories → Add, new pieces in /create. The versions dock shows the current lane
+(alternatives on request). The design note is optional and prefilled from the deterministic diff. A version on stage
+without pictures is captured once when an editor opens it, except in demo (seed) projects.
+Why: brief §9 (a new user immediately understands rotate, select, colour, fabric, save, request review).
+Rejected: hiding advanced controls entirely (they are real work for professionals); an onboarding overlay (it explains
+complexity instead of removing it).
+
+**D-023 · Fashion Design System: parametric garment creation from a GarmentSpec** (lead, from the FDS brief, 13 Dec 22:10)
+Audit: "New" already offers the library builder (/create, D-022) and Import 3D (project upload). Nothing builds a
+garment without a 3D model. The library GLBs are split by MATERIAL, not by construction: the shirt's sleeves belong to its
+body mesh, the trousers are body + button, and the dress is body + trim. So they cannot be re-assembled from components
+(no attachment points, no shared topology), and morphing them would distort unrelated structure.
+Decision: a parametric generator, `src/garment` (pure TS, the same code in the browser and on the server), turns a
+`GarmentSpec` (`src/contracts/garment.ts`: type, body length/ease/flare/shoulder drop in cm, neckline, sleeve
+length/width/cuff, closure, hem, pockets, contrast panels) into named region meshes (body, sleeves, collar, hood,
+lapels, placket, pockets, cuffs, hem band, yoke, side panels, sleeve stripes, edge trim, lining, hardware). The meshes
+have pattern-like UVs in metres and are written as a GLB with one material per region in a fixed order. It is a hybrid
+modular-parametric construction: procedural modules (block, sleeve, collar variants, pockets) attached at known points
+of one body block. The server builds the GLB through the normal asset pipeline (`uploadAsset`), so a created garment is
+a real project asset like any upload. The spec lives in `DesignState.garment`; materials stay in `DesignState.parts`.
+Studio, versions, compare, review, AI and export therefore work unchanged, and part overrides follow a regenerated base by
+region name. The same spec draws the 2D flats (SVG, front/back, selectable regions), so the 2D, the 3D, versions and the
+spec sheet share one source of truth.
+Rejected: assembling library meshes (monolithic by construction, see above). Pattern-based 3D (GarmentCode) needs a
+Python cloth simulator on a GPU, which is too heavy and too slow for a browser MVP, so it stays the future path.
+Physically based drape, from any tool, would be beyond the MVP and would claim more than we measure. "AI 3D generation"
+would be untrue: we generate from parameters.
+Limits (say them in the product): one base block (unisex M), no grading, no physics. Folds are procedural, not
+simulated, and measurements are design measurements, not a production pattern.
+
+**D-uipub-11 · FDS: three ways in, one Create** (uipub, 13 Dec 2026, with D-023)
+- **Create menu (makers):** Create a design (/create, no 3D model needed) · Use a template (/create?template=1) ·
+  Import 3D · New project.
+  - Houses get Create a design · Use a template · Write a brief.
+  - Signed out it is one direct link to /create.
+- **Import 3D:** a small picker of your projects, from GET /api/projects?can=design.create,asset.import.
+  - Choosing one opens /projects/<id>?upload=1 (uiws's upload dialog).
+  - "New project" creates one and continues straight to its upload dialog (NewProjectDialog.onCreated).
+  - There is no upload outside a project: every import becomes a piece with versions, review and credits.
+- **CTAs:** "Create a design" on the landing, Discover, Projects, an empty portfolio and the brief page
+  (/create?brief=[&project=]).
+  - "Use a template" appears where a quick start fits (the empty Projects page).
+  - The landing's cloth preview stays the template hand-off (?garment=&fabric=&colour=).
+- **Rejected:**
+  - Import 3D as its own page (a second upload flow beside the project's);
+  - hiding Import 3D from phones (the picker and the project's dialog work there).
+
+**D-product-12 · FDS garment vocabulary in Uzbek and Russian fashion words (atelier-product, 13 Dec ~22:40)**
+`messages/*/garment.json` (new namespace, owned by product) names every `src/contracts/garment.ts` id in en/ru/uz:
+129 keys per locale, with key parity and ids checked against the contract.
+- It uses the words a Tashkent fashion student uses: uz chopon, nimcha (vest), tik yoqa (stand collar), agʻdarma yoqa
+  (shirt collar), koketka, jiyak (the chopon's edging), astar (lining), kesma choʻntak (welt pocket), qomatbop (fitted);
+  ru кокетка, планка, фурнитура, отворот, запах с поясом, посадка.
+- Named measurement stops follow uiws's cm positions.
+- Two honest lines ship with it: "One base size (unisex M). Measurements are design measurements, not a production
+  pattern.", and the shape/look labels that say which controls change geometry and which change appearance.
+*Rejected:*
+- uz «Jilet» (a Russian loan) for vest.
+- «rang hikoyasi» / «цветовая история» (calques) for colour story.
+- A single «koʻylak» for both shirt and dress.
+
+**D-ai-18 · Garment proposal: description → a buildable GarmentSpec + a library look, repaired and listed** (atelier-ai, 13 Dec; D-023, FDS brief §13)
+A new kind, `garment_proposal` (contract + schema approved by the lead), runs at LOW effort (120 s timeout). Its context
+is the engine's REAL options per type (from GARMENT_RULES, with presets), measurement guides in cm (ease: fitted ≈ 6 …
+oversized ≈ 32), which choices create which regions, the 14 library fabrics and the brief palette when given. The
+output numbers are plain on purpose: the validator adds `v`, runs normalizeGarmentSpec, parses with garmentSpecSchema,
+asserts garmentIssues = [], and lists every changed leaf as `spec_repaired:<path>`. So an impossible request is turned
+into the nearest buildable garment, and the person is told how many choices changed. The look keeps only regions the
+normalised spec has (`region_absent`), library fabrics (`unknown_fabric` → null), #rrggbb colours (`colour_invalid`), and no
+colour on a printed fabric. Notes: ≤ 4 short lines in the requester's language that say what was mapped and what is
+not supported. The prompt forbids fit, drape and physics claims, and the card always says "no fit or drape is
+simulated". UI `<GarmentProposal>`: a one-line description, chips (type, fit word, collar, sleeves, fastening, hem,
+pockets, panels) worded by product's garment glossary, region swatches, Preview / Keep / Discard. Signed-out visitors get
+only the sign-in line (no AI request). Private to the requester; the reference image is the next step.
+*Rejected:* the model emitting a full GarmentSpec with ranges in the schema (one out-of-range number would fail the
+whole run); letting the model name regions freely (it would style parts the engine does not build).
+
+**D-identity-7 · A phone step for reading text** (atelier-identity, approved by the lead, 13 Dec ~22:40)
+Below 40rem, `text-ui-md` is 14 px (was 13), `text-ui-lg` 15 (was 14) and `text-body-sm` 15 (was 14), in one
+unlayered media block in `globals.css`. Why: measured at 390, 70 % of the characters on phone screens sat at 13–14 px
+(tabs, meta lines, notes, descriptions), and before/after shots in en/ru/uz read clearly better. Checked with the CSS
+injected on 7 pages (builder, Discover, Projects, portfolio, briefs, studio, project) at 320 and 390. 0 horizontal
+overflow and 0 spills; one new ellipsis, ru 320 in the /briefs segmented control, sent to uipub. Unchanged:
+`text-ui-sm`/`ui-xs`/`label` (`--ui-label-fs` feeds the 68 px swatch names, which would cut 1–2 per locale at 13 px),
+`body-md/lg` and the fluid display steps.
+*Rejected:* scaling the whole UI scale on touch (tablets and touch laptops don't need it, and it moves control text
+inside fixed 44 px targets); a per-component patch (disconnected CSS, brief §14).
+*D-ai-18 addendum (13 Dec 22:26): the reference image.* `POST /api/ai/references` (same-origin, signed-in, 12/min/person,
+≤ the platform's image limit) accepts PNG/JPEG/WebP only. It re-encodes to a ≤ 1024 px PNG (EXIF orientation applied;
+EXIF/GPS/XMP dropped, verified in a test) and stores it through the platform's `storeBlob` + `addBlobRef(scope "user",
+userId)`. A run accepts `referenceHash` only if the requester owns it (else 404), attaches it to the model as
+`reference.png` (flattened onto grey if transparent), and the "views" step counts it. Verified on :3004: anonymous and
+another person get 404 for the blob, the uploader 200; a cross-origin upload gets 403; a non-image gets 422. The UI
+uses React Aria's `FileTrigger` (a real button) with a thumbnail chip and remove. *Rejected:* project-scoped upload
+(no project exists in /create); base64 in the run input (it would bloat every run row); keeping the original bytes
+(camera and GPS metadata).
+
+**D-platform-13 · Garments from a spec on the server** (atelier-platform, implements D-023)
+`POST /api/projects/:id/garments` and `/garment-assets` build the GLB with src/garment and store it through the normal
+asset pipeline (`storeProjectAsset`, split out of `uploadAsset`). They are gated by `design.create` / `design.edit`
+rather than `asset.import`, because generating is design work, not an import.
+- Reuse: the generator is deterministic, so the same spec gives the same bytes and the same original blob hash; a
+  project reuses that asset and needs no spec-hash column.
+- Regions map to part ids by the processed manifest's part NAMES, never by index. They must be exactly
+  `regionsFor(spec)`; anything else is 500 `garment_build_failed` (as is a pipeline refusal of generated output).
+- Refused before generating, so nothing is left behind: incoherent specs (422 `garment_incompatible` { issues }), a
+  look for regions the spec doesn't make (400 `invalid_input`), unknown fabrics (422 `reference_invalid`).
+- V1 goes through `createDesign`, so a generated garment is validated, credited (`create.creditDesign` in the creator's
+  language) and authorised like any piece.
+- Re-cutting is design work: in version saves a `garment` change needs `design.edit`, and the regenerated base still
+  needs `asset.import`, which gives designers and 3D artists.
+- Limit: 30 new bases per person per 10 minutes, shared by both endpoints. It's checked before the pipeline and counted
+  only once a new asset is stored; reuse is free.
+Rejected: a builder origin or a spec-hash column (content addressing already identifies the base); mapping regions by
+material index (the pipeline may reorder or dedup); counting every call against the limit (Edit design re-applies the
+same spec often).
+
+**D-garment-1 · The torso is a lift of front-view curves** (atelier-garment, implements D-023)
+One body block (unisex M, metres, y-up, front +z): high point shoulder 1.45 m, shoulder point x 0.22 m (+0.22 × drop),
+armhole depth from ease and drop, girth per height from chest (96 + ease), waist suppression for small ease, flare
+towards the hem, and a body-clearance floor. The front and back surfaces are depth fields over the FRONT VIEW:
+superellipse sections (flatter front, deeper back) below the shoulders, rounding over a cap into the shoulder seam.
+Pattern pieces (front, or two fronts for openings, back, a strip on each side seam) are structured grids whose rows
+run from the inner edge (neckline, centre front or front edge) to the outer edge (armhole, then the side-panel seam),
+resampled by 3D arc length, with exact rows at the underarm, the neckline corner and key seams (yoke). Shared seams use
+identical points, so the shell is watertight; the 2D flats and the 3D share the same outlines.
+Rejected: lofting horizontal rings only (no clean neckline, armhole or yoke seams); a hand-made template mesh (cannot
+follow ease, length or necklines without distortion); implicit surfaces + marching cubes (no pattern UVs, unstable).
+
+**D-garment-2 · Sleeves are swept from the armhole ring; a dropped shoulder moves the seam, not the arm** (atelier-garment)
+A tube follows a gently bent arm axis (17°–31° from the body, wider for short sleeves, slightly forward at the
+forearm). Its first ring IS the torso's armhole ring (no gap), the next rings blend into circles. Where the sleeve's
+inner side would pass inside the body near the armpit it is pushed onto the body's surface. A dropped shoulder keeps
+that geometry and assigns the first `drop` cm of the tube to the body region (the seam ring is an exact row). Extra
+sleeve length beyond the arm (hoodies) is compressed into deterministic folds above the cuff.
+Rejected: tubes starting inside the body (visible intrusion inside open garments); widening the torso for dropped
+shoulders (boxy, breaks the armhole).
+
+**D-garment-3 · Every region the spec lists always has real geometry** (atelier-garment)
+Modules attach at known curves: the neck ring (rib bands that lean in to the neck, stand collar, shirt collar = stand
++ fall with points, hood = Coons patch fanned to the forehead and fitted to a head ellipsoid, lined, fronts
+overlapping; notched lapels + upper collar), the front edge (placket and bevelled buttons, zip tapes + teeth + pull,
+wrap tie), the hem (rolled edge with facing, rib band with blousing, shirt-tail curve), sleeve ends (band, rib,
+turn-up cuffs) and the armhole (sleeveless). Free edges are rolled; with a lining the roll joins shell and lining.
+"lining" is a full lining for jackets, coats, chapans and vests with a closure, else facings and the hood lining;
+"trim" binds free edges and falls back to piping when every edge is covered. Each region's material has unique toile
+factors so the asset pipeline never merges two regions.
+
+**D-garment-4 · UVs in metres, laid out like pattern pieces** (atelier-garment)
+u = arc length across the piece from its centre line (CF for fronts, CB for backs, the shoulder line for sleeves), v =
+arc length along the grain (up from the hem on the body, down the arm on sleeves), so the engine's metresPerUV is ≈ 1
+and fabrics land at true scale with the warp along the body and along each sleeve. A pullover front is one island (no
+UV seam at the centre front); mirrored halves keep u continuous so prints never mirror; each piece is its own island
+for the pattern view.
+
+**D-garment-5 · Flats are drawn from the same curves, with additive extras** (atelier-garment)
+drawFlat returns the contract's `{ viewBox, regions, details }` in cm (y down, absolute M/L/Z), regions back-to-front,
+every region in the front view, only visible regions in the back view. Additive extras requested by uiws/identity:
+`details[].region`, `silhouette`, `bbox` per region, `insides` (inside back neck / inside of a V / hood lining, painted
+after the regions as depth) and `regions[].pieces` with an SVG grain `transform` (sleeves, cuffs, stripes); `d` stays
+the union of the pieces. Sleeve and body share the armhole points; a dropped-shoulder stub is part of the body outline.
+
+**D-garment-6 · A hand-written, deterministic GLB writer; memoised builds** (atelier-garment)
+~120 lines, no glTF-Transform in the client: one mesh, one primitive and one doubleSided material per region in
+GARMENT_REGIONS order, POSITION/NORMAL/TEXCOORD_0 + 16-bit indices when possible, no extensions or textures. No
+timestamps or random ids, folds seeded from the garment TYPE only (toggling a pocket never reshuffles folds), so the
+same spec gives byte-identical bytes (the server reuses assets by hash). The last six builds are memoised, so
+drawFlat front/back and the GLB for one spec build once. Measured: 15–47 ms median per preset, 17.8k–43.4k triangles.
+Limits (say them in the product): one base block, no grading, no physics; folds are procedural, not simulated.
+
+**D-garment-7 · Hem "split" = real side vents** (atelier-garment)
+A slit at each side seam from the hem up (7.5 cm tshirt/shirt, 11 cm jackets/vests, ~15–20 cm coats/chapans scaled to
+length): the front and back side strips separate and open slightly towards the hem, both edges are turned like the
+hem (bound in the trim fabric when edge trim is on). Flats draw the slit inset from the silhouette with its edge
+stitching and a bar tack, front and back. A test guards that "split" never builds the same GLB or flat as "straight"
+(the option was briefly a dead control). Bindings run their warp ALONG the edge so striped atlas/adras trims read as a
+clean band.
+
+**D-uiws-15 · Studio Design mode, option tiles and Compare everywhere (FDS, D-023)** (atelier-uiws, 14 Dec ~03:00)
+Decision: (a) While the Design tab is open on desktop, the garment flat takes the main stage (Front · Back · 3D,
+default Front, last choice remembered); shape options sit on the left and look on the right; one DesignSessionProvider
+feeds the desktop stage and the phone Design sheet. (b) Option tiles: one crop per row. Rows of parts that come in
+mirrored pairs (cuffs, sleeve stripes, hip pockets) crop to the viewer's left piece. Pocket rows crop to the pocket
+(pieces every option shares are context). The hem row crops to the left lower corner and draws each option's own
+construction lines, because a side vent exists only as lines. Options a spec can't take stay visible, disabled, with the
+reason; a sleeveless spec keeps Cuffs and the sleeve stripe. (c) Compare: a visible "Compare…" (desktop timeline) and
+"Compare versions" (phone Versions sheet) start picking. While picking, a plain click or tap selects instead of opening,
+and the hint stays until the comparison starts. The comparison clears the picks, so a click opens a version again. The
+phone shows the desktop's comparison panel in the sheet under the split stage. ⌘/Shift-click still picks.
+Why: founder brief §21 step 14 on phones; product's rehearsal (Compare hidden behind Shift-click); identity's tile
+reviews (whole-garment crops hid the part that changes); QA's sleeveless finding.
+Rejected: starting the comparison on the second pick (it would break the explicit Compare that e2e and power users
+use); hiding options a spec can't take (it reads as a bug); drawing all construction lines in every tile (heavy collar
+topstitching at tile size).
+
+**D-film-1 · The launch film is a frame-pure composition in the app, rendered by Playwright + ffmpeg** (atelier-film, 14 Dec, founder's film brief)
+`/internal/film` (dev-only, like the garment harness) renders FRAME n of the 90 s film on a 1920×1080 stage: every value is a
+pure function of t = n/60 (own `interpolate`/`spring`/cubic-bezier with the ATELIER motion tokens, no wall clock), app fonts
+(Pliant/Onest/Atelier Mono) and tokens, the official outlined `Wordmark`. `scripts/film-render.mjs` steps frames with
+`window.__setFrame(n)` on 3–4 parallel pages and pipes screenshots into ffmpeg (H.264 High, BT.709, CRF 16, 60 fps); segments
+are joined without re-encoding. Pictures are real: (a) stop-motion state captures of the running product on a disposable
+copy of the live data (1440×900 @2×, phone 390 @3×, the product's own reduced-motion mode, real micro-steps for drags),
+(b) ENGINE PLATES: saved design states rendered by the real viewport (`AtelierViewport` + `buildGarmentGlb(spec)`, exact
+camera per frame, transparent stage → alpha WebP) via `/internal/film/plate` + `scripts/film-plates.mjs`, (c) the product's
+own `FlatSvg` of `drawFlat(spec)` with the builder's fabric mapping. The film adds only framing, motion, type, a
+choreographed pointer, light and grain; UI is never redrawn and geometry is never morphed (spec changes are real rebuilds).
+Rejected: Remotion (source-available two-tier licence, company licence above 3 employees: not on our licence list,
+remotion.dev/docs/license checked 14 Dec), GSAP (D-015), Playwright `recordVideo` (25 fps, VP9 bitrate too low for macro
+crops), a real-time screen recording (not deterministic, chrome and timing visible).
+
+**D-film-2 · Fresh captures on a disposable copy; two real AI runs; the collection made in the builder** (atelier-film)
+A copy of the live storage served by the live build on :3014 (never :3000 or :3006); `scripts/film-capture-ui.mjs` drives
+the real UI with the product's own labels (messages/uz), like the rehearsal. The story is the presentation's chapan: Chopon
+→ stand collar, knee (100 cm) → Adras · Madder & saffron + teal edge trim → Create 3D garment (studio V1 in 1.08 s) → the
+Creative Director's review of V1 (real run, gpt-6.2-astra, 31 s, in Uzbek: proposes a dark-red trim, previewed in 3D, NOT
+applied) → the designer's own trim, Atlas · Pomegranate → V2 (note prefilled) → compare → review request → the invited art
+director (demo persona) approves → the portfolio's verified evidence. The second and last real AI run is the garment
+proposal from one line of text (15 s; an oversized stand-collar jacket in denim with Adras · Indigo night panels), kept and
+created as a piece. Three more pieces (hoodie, coat, nimcha) were made in the builder without AI, so the finale shows a
+real five-piece collection of the same project. The design states the plates render are exported read-only from that
+copy (`scripts/film-export-designs.mjs`). The copy is deleted when the film is done.
+
+**D-film-3 · Music, beat map and mix** (atelier-film)
+"Cat Walk" by Arulo (Mixkit Stock Music Free License: web/VOD/ads and modification allowed; no CD/DVD, broadcast TV/radio,
+games, music-only remix or Content ID), chosen from 14 measured Mixkit candidates by structure and measurements
+(`scripts/film-audio-analyze.mjs`): 130 BPM, first downbeat 1.553 s, 8/16-bar arc (bar 8 build, bar 16 drop, bar 32 break,
+bar 40 build, bar 48 drop). The film starts on track bar 4, so the 3D reveal lands on the drop (0:22.15), collaboration on
+the break, the portfolio on the second build and the collection on drop 2 (1:21.23); the music ends on bar 52's downbeat
+with an in-tempo echo tail. Every scene time and every SFX cue is written in bars/beats in one file
+(`src/app/internal/film/lib/timeline.ts`); the audio script reads the cue list from the page, aligns each SFX's onset or
+loudest moment to its frame, and mixes: look-ahead limiter (−4.2 dBFS) → linear two-pass loudnorm → −14 LUFS integrated,
+true peak ≤ −1.5 dBTP, verified with ebur128/astats. Rejected: Deep Urban (drop at 15 s, break too late: would need cuts),
+steady tech-house loops (no arc). The choice was made by measurement; the founder listens before the final.
+
+**D-film-4 · What the film may claim** (atelier-film, brief §7/§21)
+2D drawings are called technical flats (never patterns); the engine is parametric, from a GarmentSpec (not AI 3D, not
+cloth simulation; one base size, procedural folds); the flat → 3D moment registers the flat on the first frame of a plate
+of the saved V1 (same spec), so nothing is morphed that the engine did not build; AI results appear as recommendations
+unless the product applied them (the proposal was kept by the designer; the review was previewed, not applied); personas
+are demo personas; the closing line says so ("Product footage captured from the running build · demo personas · garments
+built by the parametric engine (one base size, procedural folds)"). No statistics beyond what the product's own screens
+show.

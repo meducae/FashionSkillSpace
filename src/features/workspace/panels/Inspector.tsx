@@ -1,8 +1,9 @@
 "use client";
 /**
- * Inspector — properties of the selection: a garment part (fabric, colour, finish, pattern placement, visibility),
- * an accessory (placement), or, with nothing selected, the presentation (light, exposure, background, dress form).
- * Continuous controls coalesce into one undo step per gesture.
+ * Inspector — properties of the selection (UX v3: basics first).
+ * A part: fabric and colour; under More, the finish (matte, sheen, metallic), print placement, visibility, the fabric's
+ * source. An accessory: placement. Nothing selected: pick a part (chips with their colours); the scene (light,
+ * background, dress form) waits under its own disclosure. Continuous controls coalesce into one undo step per gesture.
  */
 import { useTranslations } from "next-intl";
 import type { DesignState, PatternTransform } from "@/contracts/design-state";
@@ -12,8 +13,10 @@ import { clearPartFields, resetPart, setPartFields, updateAccessory } from "../s
 import { shallowEqual, useStore } from "../state/store";
 import { WsIcon } from "../ui/icons";
 import { canEditScope } from "../controller";
-import { MaterialGrid, PaletteSwatches } from "./MaterialQuickPick";
+import { MaterialGrid } from "./MaterialQuickPick";
 import { PresentationControls } from "./PresentationControls";
+import { PartChips } from "./PartChips";
+import { ColourRail } from "./Rails";
 import { useWorkspace } from "../WorkspaceContext";
 
 const DEFAULT_PATTERN: PatternTransform = { scale: 1, rotation: 0, offset: [0, 0] };
@@ -66,6 +69,12 @@ function FinishSlider({
         isDisabled={!editable}
         onChange={(v) => actions.edit((s) => setPartFields(s, partId, { [field]: num(v) }), `part:${partId}:${field}`, "part")}
       />
+      {field === "roughness" && (
+        <div aria-hidden className="flex justify-between text-ui-xs text-ink-3">
+          <span>{t("inspector.finishGlossy")}</span>
+          <span>{t("inspector.finishMatte")}</span>
+        </div>
+      )}
       {value === null && <p className="text-ui-xs text-ink-3">{t("inspector.asAuthoredHint")}</p>}
       {overridden && editable && (
         <Button
@@ -147,37 +156,30 @@ function PartInspector({ partId }: { partId: string }) {
           ) : null
         }
       >
-        <PaletteSwatches partId={partId} editable={editable} />
-        {r.color ? (
-          <ColorSwatchButton
-            aria-label={`${t("inspector.colour")} ${r.color.toLowerCase()}`}
-            value={r.color}
-            palette={palette}
-            size="sm"
-            isDisabled={!editable || tintBlocked}
-            onChange={(hex: string) => set({ color: hex }, `part:${partId}:color`)}
-          />
+        {/* A fabric with its own colours (an ikat) takes no dye: the hint alone, no colours that would do nothing. */}
+        {tintBlocked ? (
+          <p className="text-ui-xs text-ink-3">{t("inspector.notTintable")}</p>
         ) : (
-          <div className="flex items-center gap-2 text-ui-sm text-ink-2">
-            <span className="flex-1">{t("inspector.authoredColour")}</span>
-            {editable && (
-              <Button variant="secondary" size="xs" onPress={() => set({ color: "#ffffff" })}>
-                {t("inspector.addTint")}
-              </Button>
-            )}
-          </div>
+          <>
+            <ColourRail partId={partId} editable={editable} />
+            <ColorSwatchButton
+              label={t("mobile.anyColour")}
+              labelPosition="side"
+              value={r.color ?? "#ffffff"}
+              palette={palette}
+              size="sm"
+              isDisabled={!editable}
+              onChange={(hex: string) => set({ color: hex }, `part:${partId}:color`)}
+            />
+          </>
         )}
-        {tintBlocked && <p className="text-ui-xs text-ink-3">{t("inspector.notTintable")}</p>}
-      </Section>
-
-      <Section title={t("inspector.finish")}>
-        <FinishSlider field="roughness" partId={partId} value={r.roughness} overridden={r.override.roughness !== undefined} editable={editable} />
-        <FinishSlider field="sheen" partId={partId} value={r.sheen} overridden={r.override.sheen !== undefined} editable={editable} />
       </Section>
 
       <div className="px-4 pb-4">
         <Disclosure title={t("inspector.more")}>
           <div className="flex flex-col gap-4 pt-2">
+            <FinishSlider field="roughness" partId={partId} value={r.roughness} overridden={r.override.roughness !== undefined} editable={editable} />
+            <FinishSlider field="sheen" partId={partId} value={r.sheen} overridden={r.override.sheen !== undefined} editable={editable} />
             {(r.sheen ?? 0) > 0 &&
               (r.sheenColor ? (
                 <ColorSwatchButton
@@ -251,6 +253,15 @@ function PartInspector({ partId }: { partId: string }) {
             <Switch isSelected={r.visible} isDisabled={!editable} onChange={(on: boolean) => set({ visible: on ? undefined : false })}>
               {t("inspector.visible")}
             </Switch>
+            {r.fabric && (
+              <dl className="flex flex-col gap-1 text-ui-xs">
+                <dt className="text-ink-3">{t("library.source")}</dt>
+                <dd className="text-ink-2 [overflow-wrap:anywhere]">
+                  {r.fabric.license.title} · {r.fabric.license.author} · {r.fabric.license.license}
+                  {r.fabric.license.attribution ? ` · ${r.fabric.license.attribution}` : ""}
+                </dd>
+              </dl>
+            )}
             <PropertyList>
               <PropertyRow label={t("parts.triangles")} value={part.triangles.toLocaleString()} />
               <PropertyRow label={t("parts.uv")} value={part.hasUVs ? t("common.yes") : t("common.no")} />
@@ -335,20 +346,25 @@ function AccessoryInspector({ accessoryId }: { accessoryId: string }) {
   );
 }
 
-function PresentationInspector() {
+function StartInspector() {
   const t = useTranslations("workspace");
   const { caps, store } = useWorkspace();
   const viewing = useStore(store, (s) => !!s.viewing);
   const editable = canEditScope(caps, "presentation") && !viewing;
   return (
     <div className="flex flex-col">
-      <div className="px-4 pt-4 pb-1">
-        <h2 className="font-display text-ui-lg font-semibold text-ink">{t("inspector.presentation")}</h2>
-        <p className="text-ui-sm text-ink-3">{t("inspector.selectHint")}</p>
+      <div className="flex flex-col gap-1 px-4 pt-4 pb-3">
+        <h2 className="font-display text-ui-lg font-semibold text-ink">{t("mobile.editTitle")}</h2>
+        <p className="text-ui-sm text-ink-2">{t("inspector.pickPart")}</p>
       </div>
-      {!editable && !viewing && <ReadOnlyNote text={t("inspector.readOnlyPresentation")} />}
-      <div className="px-4 py-3">
-        <PresentationControls />
+      <PartChips layout="wrap" className="px-4 pb-4" />
+      <div className="border-t border-line px-4 py-3">
+        <Disclosure title={t("inspector.scene")}>
+          <div className="flex flex-col gap-3 pt-2">
+            {!editable && !viewing && <ReadOnlyNote text={t("inspector.readOnlyPresentation")} />}
+            <PresentationControls />
+          </div>
+        </Disclosure>
       </div>
     </div>
   );
@@ -359,5 +375,5 @@ export function Inspector() {
   const { partId, accessoryId } = useStore(store, (s) => ({ partId: s.selectedPartId, accessoryId: s.selectedAccessoryId }), shallowEqual);
   if (accessoryId) return <AccessoryInspector accessoryId={accessoryId} />;
   if (partId) return <PartInspector key={partId} partId={partId} />;
-  return <PresentationInspector />;
+  return <StartInspector />;
 }

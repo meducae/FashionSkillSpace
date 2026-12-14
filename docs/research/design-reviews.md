@@ -179,3 +179,84 @@ All 7 points were implemented and verified with fresh captures at 1440 px full p
 - **Pliant word space (lead report, Folio stats):** root cause was the font (fixed 0.150 em space), not tracking. Patched to 0.250 em on all axes. display-xs/sm tracking eased. Verified on Folio 1440/390, Discover, brief 390 and hero. uipub to cut the hero word-spacing 0.2 → 0.08 em and re-run the fit matrix.
 - **Pliant modifications recorded:** D-identity-6 plus src/styles/fonts/pliant/OFL_MODIFICATIONS.txt. /credits shows the modification notice beside the original copyright (verified).
 - **Hero word-spacing 0.08 em:** verified (sp-hero2-1440.png). uipub re-ran fits after the Pliant space fix: hero 18/18 and 1,044 headings with 0 spills and 0 hyphenation. Lead cleared to re-sync :3000.
+
+## UX v3 (D-022): art direction of the new surfaces, 13 Dec ~21:30
+
+Shots: `.sessions/shots/atelier-identity/v3/`. Public pages on :3006 (GET only, every non-GET aborted by the probe); signed-in pages on identity's own :3005 with a SQLite `.backup` copy of the shared data in `.data/identity`.
+
+- **/create (lead):** on-brand (sticky live preview on phones, chips, caps legends, one pill primary, honest base-garment line). Stepper collapsed to 0 px (its nav is an `@container`, so its intrinsic width is 0); the lead's `w-full max-w-md` fixed ≥768, but at 390 the list is 209 px in 179 px. Asked: hide the wordmark below sm. Library thumbnails are opaque #CDD1D3 ACES renders (`preview.tsx:57`, codex-assets): re-render with alpha + Neutral tone mapping, cards keep bg-viewport + radial lift. Fabric names truncated and the selected name is never shown (rails `labelHidden`): put it in the legend. Phone ActionBar has double margins and a dead band (`pb-32`), and floats mid-screen on Save. Stage change keeps the scroll, hiding the Save heading. The signed-out link button is shorter than Back.
+- **components:** overlays outside a `<Surface>` stamp Mist because SurfaceContext defaults to "editorial" (Create popover and sheet light on obsidian, measured). Ruling: an overlay takes the scheme of the plane it opens from. Also asked for two-line names in SwatchRail, a wrapping CreateMenu description, and a Stepper that gets its own width. SwatchRail arrows (in flow because Button's `relative` beats `absolute`) were fixed by components before the report, verified.
+- **uiws:** mobile studio approved (dark sheets, garment reframes, clear bar, save state). Asked: put the AI sheet title in the header, wrap the Edit sheet part chips (the rail clipped 2 of 5 parts with no peek), and one selection style for the Versions sheet filter.
+- **uipub:** header and bottom bar approved (no blur, safe area, page ends clear the bar, rail edge fade). Asked: stack the Projects home buttons full-width on phones.
+- **UX v3 fixes verified (~22:05):**
+  - /create stepper, legends, flush ActionBar, scroll-to-top and the link button;
+  - components' dark overlays (rgb 29,32,36), wrapped CreateMenu and Stepper width;
+  - uiws' sheets (AI title, wrapped chips, segmented Versions).
+  - Asked components to drop `text-balance` on rail names. With hyphenation it breaks "her-ringbone" and "coat-ing"; plain wrap gives natural breaks at the same cut counts (en 0, ru 0, uz 1 of 14).
+- **Library thumbnails SIGNED OFF:**
+  - 21/21 RGBA, transparent corners, no fringe at 4×;
+  - dress thumbnail vs live viewer ΔE00 0.65 median, 0.2 lit;
+  - builder cards, studio picker and landing band OK.
+- **Phone type step shipped (D-identity-7):** ui-md 14, ui-lg 15 and body-sm 15 below 40rem. The one new ru 320 ellipsis was fixed by uipub (segments sized by label).
+- **FDS:**
+  - `docs/design/uzbek-textiles.md` for codex-assets. Facts verified with UNESCO and Smithsonian; grammar, colourways, scale and must-nots.
+  - `docs/design/flats.md` plus flat tokens: calico toile, graphite ink that turns inverse on dark cloth, 1×/2× weights, a glacier/cobalt halo and outline, mini-flat crop rule. Verified by a specimen at 1× and 2×.
+  - Briefed garment, uiws and components.
+- **Correction:** builder caps legends conflict with design-system §3 (no tracked caps in product UI). Asked the lead for sentence-case legends like SwatchRail's label row.
+- **Flats selection contrast:** glacier alone on toile is 1.50:1. The selected state is now halo 6 px + a 4 px graphite frame (`--a-flat-w-frame`) + a 2 px core: 10.8:1 on toile, 6.8:1 on navy, 7.7:1 on the stage. Specimen `flat-selection-2x.png`. uiws informed.
+- **components' OptionTiles + ViewSwitch (kit #garment) approved on Mist and carbon.** Refined flats §6: one crop per OptionTiles group (the union of the options' region boxes + 35 %), because per-tile crops zoomed the notched lapel out next to the crew neck. Sent to components and uiws.
+- **Builder legends** verified sentence case (13 px at 1440, no text-transform).
+- **Mini-flat tiles (uiws, thumbs.ts):** one shared crop per group, plus one solid-or-ghost decision per row (flats §6). Rows whose options change the body's outline (necklines, fastenings, hems) draw the body solid in every tile; pockets, cuffs and panels ghost the context, and "none" is all ghost. Approved on spec; visual review waits for drawFlat.
+- **Ikat textiles (codex-assets): PASS against uzbek-textiles.md.** The 4 fabrics are adras madder-saffron and indigo-night, atlas pomegranate and khan-festive.
+  - Warp-only feathering, bundle steps, mirror symmetry, spec motifs. ΔE00 ≤ 1.2. 40 cm tile, motifs 8–20 cm. No moiré at 390, no visible joins.
+  - Atlas reads silky and adras matte. Honest copy, licence Original.
+  - Demo fixes sent:
+    - rail NAME_W 68 → 76 px (Chrome's en hyphenation skips capitalised words: "Pomegrana | te"; its ru dictionary does hyphenate them). Done by components: "Pomegranate" and «Праздничный» on one line, no overflow at 320/390;
+    - the "printed" copy for non-tintable fabrics is wrong for ikat (create.json:27, workspace notTintable, ai untintable_colour);
+    - uz "Atlas · Bayramona xonatlas" repeats "atlas".
+  - Can wait for Codex: thinner thread jitter, per-repeat variation, credits sourceUrl if the repo is private.
+  - Outside textiles: the generated coat shows a grey square at the waist (a region with no material).
+- **Garment M1 flats (drawFlat).** All 7 presets, front and back, rendered with the flats.md styling (`garment-m1-flats.png`, `-2x`, `z-m1-zoom.png`).
+  - Contract met: cm units, regions = regionsFor, a silhouette, regions on details, a shared viewBox.
+  - Strong base: stitched hems and placket, pockets, hood and rib, the coat's lining glimpse, the chapan's wrap and trim.
+  - Fixes sent to garment, by impact:
+    1. dark gaps at the sleeve/body armholes;
+    2. underarm hook artefacts;
+    3. neck holes showing the stage (needs an inside-neck fill);
+    4. back views showing front features (placket and collar points, lapels, V depth);
+    5. the shirt collar reads as a funnel;
+    6. the chapan's waist band is not chapan construction.
+- **Garment M2 plan accepted** (all 6 fixes). Added the flats §3 rule for `insides` (shaded inside neck and V). Backed a split hem for the chapan preset (garment to suggest it to the lead).
+- **uiws FDS editor (real drawFlat output).** The ink rule works on terracotta, the phone Design sheet sizes the flat well, and the generated shirt reads credibly in 3D.
+  - Rulings: the flat takes the main stage while the Design tab is open (ViewSwitch Front · Back · 3D as in /create; no small panel flat); phones keep the sheet. Selection chip bottom-left; hover chip follows the pointer, clamped and hidden over the selected region.
+  - Fixes:
+    1. after Apply the flat went all-toile while the 3D kept the fabric;
+    2. text overlap above the Apply footer;
+    3. pocket tiles not cropped;
+    4. "could not be loaded" on the wrap-coat fixture (if real).
+- **uiws stage pass approved.** The flat takes the main stage in Design with Front · Back · 3D. Pocket crops work, fills stay in sync after Apply, and the glacier selection carries into 3D. The slider stops are named. Notes sent:
+  - the measure value pill should sit beside its line, with the line outside the silhouette (it crossed the sleeve);
+  - the "Pockets" chip at the top-left should be hidden if it's the off-region hover chip, or moved bottom-left if it's the selection chip.
+- **uiws measure overlay approved** (line outside the silhouette, pill at the midpoint). Found: the hover outline was on the left sleeve while the chip said "Body" (stage-hover-1440). Asked for one hit-test feeding both. The flats in these shots already show clean armholes and a proper shirt collar (garment M2 partly in); the inside neck still shows the stage.
+- **Hover mismatch fixed by uiws.** Causes: a stale closure in the move handler, and no per-region leave. The chip and outline now share the region's own pointerenter/leave. Verified with 7 edge points against elementFromPoint: 6/6 match, and the gap clears both.
+- **Garment M2 flats: 4 of 6 clean** (`garment-m2-flats.png`, `-2x`, `z-m2-zoom.png`, rendered with `insides`).
+  - Clean: armhole joins, back-only back views, the classic shirt collar, and the chapan's tie and trim with no waist band. The hood hull and its shaded lining are good.
+  - Leftovers sent:
+    - neck openings still show the stage (a crescent below the shirt's top button, a strip under the coat collar); the insides must fill to the collar edge;
+    - underarm spurs on the chapan and the hoodie.
+- **uiws grain and insides approved:** bouclé runs along each sleeve, mirrored; the shaded inside neck sits behind the collar. Rule added (flats §6): mirrored pairs crop to one side, because the cuff tiles showed the whole shirt.
+- **Garment flats re-check (14 Dec ~02:45, current tree):** neck openings verified fixed (shirt, coat). Underarm spurs still on the chapan front/back and the hoodie front; garment told (may be in progress). uiws queued the mirrored-pair crop (their usage limit); insides now carry the fabric tint under the veil.
+- **Garment flats SIGNED OFF (14 Dec ~02:50).** All six M1 issues are resolved on the current tree (`garment-m4-flats.png`).
+  - Correction: the underarm "spurs" I flagged are the dropped-shoulder seam meeting the sleeve underseam, a correct seam corner. I misread it in a tight crop; the whole view (`z-m4-chapan-front.png`) reads right.
+- **Heritage chapan approved:** adras madder-saffron body and sleeves, khan-festive atlas trim, atlas lining. A recognisable chapan, the trim reads as traditional edging, and the close-up reads as real cloth. Demo notes to the lead: show it on the dark Workroom stage; identical repeats are Codex polish #5; the fuller silhouette is optional.
+- **uiws mirrored-pair crops approved:** cuffs show one sleeve end; the hip row shows a large patch pocket vs the same spot empty. Nit sent: crop the chest-pocket row the same way.
+- **Fuller chapan preset verified** (ease 30, flare 28, sleeves 68×22; `z-m5-chapan.png`). It reads more traditional.
+- **Found a dead control:** hem "split" (side vents) has no geometry in src/garment, so it looks identical to "straight" in the Hem tiles (tshirt, shirt, chapan) and the chapan preset shows no vents. Sent to garment (implement vents in the flat and 3D) and the lead (or drop "split" until it lands).
+- **Chest-pocket row crop verified** (uiws): union of patch and welt + 35 %, with "No chest pocket" the same spot empty. All option-tile rows now follow flats §6.
+- **Split hem implemented by garment.** 3D vents read well (chapan trim-bound, shirt small). But the /create Hem tiles still show "Side vents" identical to "Straight" (T-shirt and Chapan): the vent line 1 cm inside the silhouette merges into the outline at mini scale. Asked uiws for a Hem-row crop to the viewer's left lower corner plus outline-mini weight for the option's own strokes.
+- **Dark-stage heritage chapan approved** (h2-chapan-adras-dark-34). The render still uses the slim cut; told the lead to use the fuller preset and a larger frame for the demo.
+- **Hem tiles approved** (uiws): crop to the left lower corner, with each option's own construction marks at outline-mini. Mini tiles had drawn no details at all, so details-only options could never show. Marks are on for the Hem row only (MARK_ROWS = {hem}); Fastening reads without them (hardware and placket geometry), and other rows change regions. Straight, curved and side vents now read as distinct corners on T-shirt, chapan and shirt. Split hem resolved end to end. FDS art direction signed off: flats, tiles, editor, heritage chapan. Open: Codex ikat polish.
+- **Fastening tiles OK without marks** (jacket and coat). Ruling to components: a disabled-tile reason is never clamped (it was cut at 3 lines). Copy trim to the lead/product: drop the redundant "not a zip" from the coat's lapel reason.
+- **Disabled reasons unclamped** (components): the coat's lapel reason shows in full (3 lines at 1440, 4 at 390); rows grow only where needed.
+- **Final deck direction (14 Dec):** composition specs for slides 3, 4–6, 7 and 8 in docs/design/final-deck.md, sent to the lead. Slide 3 signature: one GarmentSpec draws the flat and builds the 3D; the lifecycle band and its three innovation brackets are reused as slide 7's architecture grouping; real screenshots with no device mockups; QR visible for all of slide 8.
+- **Final deck review (fresh-s1..s8).** Strong: s3 flat, s4–5 screenshots, s7 numbers and positioning, s8 closing. HIGH: s6 is the old proof slide (trousers, empty preview boxes, '06 / 07'), so it needs the chapan live launcher; the s1/s3 chapan autoRotate catches it side-on, so hold three_quarter on s3 and sway on the cover. MEDIUM: stale counters on s2/s6; uz ASCII apostrophes ('ya'ni', "GarmentSpec'i"). LOW: hex in the s3 spec, the s7 AI lane as a sentence, s5 has no launch button.

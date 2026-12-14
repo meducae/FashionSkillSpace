@@ -6,14 +6,13 @@
   "hero": {
     "headline": "Yarat. Isbotla.",
     "line": "Kiyimni 3D da birga yarating. Tasdiqlangan ish — mahoratingiz isboti.",
-    "cta": "Studiyaga kirish",
-    "ctaSignedIn": "Studiyani ochish"
+    "cta": "Dizayn yaratish"
   },
   "garment": {
     "title": "Matoni almashtir.",
     "fabricLabel": "Mato",
     "colourLabel": "Rang",
-    "open": "Studiyada ochish",
+    "open": "Shu kiyimni yaratish",
     "viewerLabel": "3D buyum — aylantirish uchun torting",
     "unavailable": "Bu qurilmada 3D koʻrinish mavjud emas."
   },
@@ -34,7 +33,7 @@
     "housesCta": "Brif yozish"
   },
   "entry": {
-    "cta": "Studiyaga kirish"
+    "cta": "Dizayn yaratish"
   },
   "live": {
     "briefsEmpty": "Hozircha ochiq brif yoʻq.",
@@ -50,7 +49,7 @@
       "manual": "Tahrirlangan",
       "ai_proposal": "SI taklifi, inson tomonidan qabul qilingan",
       "restore": "Tiklangan",
-      "adopt": "Liniyaga qabul qilingan",
+      "adopt": "Asosiy qilingan",
       "import": "Import qilingan"
     }
   },

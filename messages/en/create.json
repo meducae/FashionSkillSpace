@@ -1,0 +1,128 @@
+{
+  "metaTitle": "Create a garment — ATELIER 3D",
+  "title": "New garment",
+  "close": "Close",
+  "steps": {
+    "label": "Steps",
+    "garment": "Garment",
+    "style": "Style",
+    "save": "Save"
+  },
+  "garment": {
+    "title": "Choose a garment",
+    "parts": "{count, plural, one {# part to style} other {# parts to style}}",
+    "own": "Have your own 3D garment? Upload a .glb from CLO 3D, Marvelous Designer or Blender to a project.",
+    "empty": "The garment library isn't available on this server right now.",
+    "ownLink": "Upload it in a project",
+    "ownLinkProject": "Upload it to {project}"
+  },
+  "style": {
+    "title": "Style it",
+    "hint": "Select a part on the garment, or pick it here.",
+    "parts": "Part",
+    "whole": "Whole garment",
+    "fabric": "Fabric",
+    "colour": "Colour",
+    "custom": "Custom colour",
+    "printed": "This fabric has its own colours.",
+    "palette": "{house} palette",
+    "accessories": "Accessories",
+    "add": "Add {name}",
+    "remove": "Remove {name}",
+    "startOver": "Start over",
+    "plain": "Plain poplin, so the colour shows."
+  },
+  "save": {
+    "title": "Save it",
+    "name": "Name",
+    "project": "Project",
+    "newProject": "New project",
+    "projectName": "Project name",
+    "honesty": "Built on an ATELIER 3D base garment: your fabrics and colours applied. The studio opens on this exact piece as its first version.",
+    "create": "Create the 3D piece",
+    "signin": "Sign in to save",
+    "signinHint": "Your garment stays here while you sign in.",
+    "namePlaceholder": "Name your piece"
+  },
+  "next": "Next: {step}",
+  "back": "Back",
+  "phase": {
+    "project": "Creating the project…",
+    "piece": "Saving the first version…",
+    "open": "Opening the studio…"
+  },
+  "errors": {
+    "network": "No connection. Your garment is still here; try again.",
+    "forbidden": "You can't add pieces to that project. Choose another one.",
+    "invalid": "This garment could not be saved as styled. Try again, or start over.",
+    "unknown": "Something went wrong. Your garment is still here; try again."
+  },
+  "viewer": {
+    "hint": "Drag to turn · Select a part to style it",
+    "loading": "Loading the 3D garment…",
+    "unavailable": "3D isn't available in this browser. You can still choose fabrics and colours."
+  },
+  "colours": {
+    "chalk": "Chalk",
+    "sand": "Sand",
+    "ochre": "Ochre",
+    "terracotta": "Terracotta",
+    "burgundy": "Burgundy",
+    "olive": "Olive",
+    "teal": "Teal",
+    "indigo": "Indigo",
+    "charcoal": "Charcoal",
+    "black": "Black"
+  },
+  "defaults": {
+    "project": "My first collection"
+  },
+  "credit": "Started in the garment builder",
+  "creditDesign": "Created in the design builder",
+  "types": {
+    "shirt": "Shirt",
+    "trousers": "Trousers",
+    "dress": "Dress"
+  },
+  "design": {
+    "title": "New design",
+    "steps": {
+      "label": "Design steps",
+      "garment": "Garment",
+      "design": "Design",
+      "save": "Save"
+    },
+    "type": {
+      "title": "What are you designing?",
+      "hint": "Pick a garment type, then shape it. No 3D model needed.",
+      "template": "Start from a library garment",
+      "import": "Upload your own 3D garment"
+    },
+    "shape": "Shape",
+    "fabric": "Fabric",
+    "tabs": "Design tools",
+    "views": "View",
+    "whole": "Whole garment",
+    "regionsLabel": "Region",
+    "regionHint": "Select a region on the garment, or pick it here.",
+    "printed": "This fabric has its own colours.",
+    "save": {
+      "title": "Save it",
+      "honesty": "ATELIER builds this garment from your design: a parametric 3D garment on one base size (unisex M), with folds drawn, not simulated. The studio opens on this exact garment as its first version.",
+      "create": "Create 3D garment"
+    },
+    "phase": {
+      "project": "Creating the project…",
+      "garment": "Building the 3D garment…",
+      "open": "Opening the studio…"
+    },
+    "errors": {
+      "incompatible": "Some choices don't go together. Check the sections marked on the Shape tab.",
+      "build": "The 3D garment could not be built. Your design is kept; try again."
+    },
+    "viewer": {
+      "hint": "Drag to turn · Select a region to design it",
+      "failed": "The 3D preview could not be built for this design. The flats still work."
+    }
+  }
+}

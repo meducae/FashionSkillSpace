@@ -10,14 +10,17 @@ import type {
   ReviewDTO,
   ReviewStatus,
 } from "@/contracts/domain";
-import type { ProjectRole } from "@/contracts/roles";
-import { canViewProject, loadProjectFacts, loadSubject, projectCapabilities, visibleProjectsCondition } from "../authz";
+import type { ReviewerOptionDTO } from "@/contracts/api";
+import type { Capability, ProjectRole } from "@/contracts/roles";
+import { canViewProject, loadProjectFacts, loadProjectFactsMany, loadSubject, projectCapabilities, visibleProjectsCondition } from "../authz";
 import type { Actor, Ctx } from "../context";
-import { activity, designs, invitations, notes, projectMembers, projects, reviewReviewers, reviews, versions } from "../db/schema";
+import { activity, brandMembers, brands, designs, invitations, notes, projectMembers, projects, reviewReviewers, reviews, versions } from "../db/schema";
 import { noteThreads, reviewDTOs } from "../dto/collab";
 import { loadUserSummaries } from "../dto/people";
 import { activityDTOs, invitationDTOs, projectDetail, projectSummaries } from "../dto/projects";
 import { approvedVersionIds } from "../dto/versions";
+import { AppError } from "../errors";
+import { eligibleReviewer } from "../services/collab";
 
 export function readProjectDetail(ctx: Ctx, actor: Actor | null, projectId: string): ProjectDetail | null {
   const subject = loadSubject(ctx.db, actor);
@@ -28,14 +31,30 @@ export function readProjectDetail(ctx: Ctx, actor: Actor | null, projectId: stri
 }
 
 /** Projects the actor is a member of, most recently updated first. */
-export function readMyProjects(ctx: Ctx, actor: Actor | null): ProjectSummary[] {
+/**
+ * The actor's projects (member or owner), most recently updated first. With `can`, only projects where the actor
+ * holds every listed capability right now (archived projects grant no write capability): the garment builder's
+ * "add to project" list uses `design.create` + `design.edit`.
+ */
+export function readMyProjects(ctx: Ctx, actor: Actor | null, opts: { can?: readonly Capability[] } = {}): ProjectSummary[] {
   if (!actor) return [];
-  const rows = ctx.db
+  let rows = ctx.db
     .select()
     .from(projects)
     .where(sql`${projects.id} IN (SELECT ${projectMembers.projectId} FROM ${projectMembers} WHERE ${projectMembers.userId} = ${actor.id})`)
     .orderBy(desc(projects.updatedAt))
     .all();
+  const can = opts.can ?? [];
+  if (can.length) {
+    const subject = loadSubject(ctx.db, actor);
+    const facts = loadProjectFactsMany(ctx.db, actor.id, rows.map((r) => r.id));
+    rows = rows.filter((r) => {
+      const f = facts.get(r.id);
+      if (!f) return false;
+      const caps = projectCapabilities(subject, f);
+      return can.every((c) => caps.includes(c));
+    });
+  }
   return projectSummaries(ctx.db, rows);
 }
 
@@ -211,4 +230,32 @@ export function readAttention(ctx: Ctx, actor: Actor | null, limit = 20): Attent
     openFitNotes: threads.filter((n) => n.kind === "fit").slice(0, limit),
     invitations: invites,
   };
+}
+
+/**
+ * Who the actor can ask for a review in this project: exactly the people requestReview accepts (eligibleReviewer).
+ * Members whose role approves work come first, then the staff of the house that issued the project's brief.
+ * null when the project is not visible (404); forbidden without review.request.
+ */
+export function readReviewerOptions(ctx: Ctx, actor: Actor, projectId: string): ReviewerOptionDTO[] | null {
+  const subject = loadSubject(ctx.db, actor);
+  const facts = loadProjectFacts(ctx.db, actor.id, projectId);
+  if (!facts || !canViewProject(subject, facts)) return null;
+  if (!projectCapabilities(subject, facts).includes("review.request"))
+    throw new AppError("forbidden", "your role cannot request a review here", { capability: "review.request" });
+  const candidates = new Map<string, Omit<ReviewerOptionDTO, "user">>();
+  for (const m of ctx.db.select().from(projectMembers).where(eq(projectMembers.projectId, projectId)).all())
+    if (m.userId !== actor.id) candidates.set(m.userId, { via: "member", roles: m.roles, house: null });
+  if (facts.briefBrandId) {
+    const house = ctx.db.select({ id: brands.id, name: brands.name }).from(brands).where(eq(brands.id, facts.briefBrandId)).get() ?? null;
+    for (const s of ctx.db.select({ userId: brandMembers.userId }).from(brandMembers).where(eq(brandMembers.brandId, facts.briefBrandId)).all())
+      if (s.userId !== actor.id && !candidates.has(s.userId)) candidates.set(s.userId, { via: "house", roles: [], house });
+  }
+  // Bounded: a team plus one house's staff. The per-person check is the same function requestReview runs.
+  const eligible = [...candidates].filter(([userId]) => eligibleReviewer(ctx, projectId, userId).ok);
+  const users = loadUserSummaries(ctx.db, eligible.map(([userId]) => userId));
+  return eligible
+    .filter(([userId]) => users.has(userId))
+    .map(([userId, o]) => ({ user: users.get(userId)!, ...o }))
+    .sort((a, b) => (a.via === b.via ? a.user.name.localeCompare(b.user.name) : a.via === "member" ? -1 : 1));
 }

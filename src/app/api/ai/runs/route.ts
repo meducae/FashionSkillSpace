@@ -11,14 +11,17 @@ import { aiRunRequestSchema } from "@/features/ai/api-types";
 import { requireViewer } from "@/server/auth/viewer";
 import { getContext } from "@/server/context";
 import { assertSameOrigin, json, parseQuery, readJson } from "@/server/http";
-import { aiRoute } from "@/server/ai/http";
+import { chargeAiRun } from "@/server/ai/budget";
+import { aiRoute, uiLocale } from "@/server/ai/http";
+import { clientAddress } from "@/server/auth/rate-limit";
 import { listRuns, startRun } from "@/server/ai/service";
 
 export const POST = aiRoute(async (request: Request) => {
   assertSameOrigin(request);
   const viewer = await requireViewer();
   const input = await readJson(request, aiRunRequestSchema, { maxBytes: 320 * 1024 });
-  const detail = await startRun(getContext(), viewer, input, getContext);
+  chargeAiRun(clientAddress(request.headers)); // optional public-instance budget (D-021); no cap unless configured
+  const detail = await startRun(getContext(), viewer, input, getContext, { locale: await uiLocale() });
   return json(detail, 201);
 });
 

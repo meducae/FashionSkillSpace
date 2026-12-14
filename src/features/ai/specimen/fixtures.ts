@@ -477,3 +477,145 @@ export function checkDetail(): AiRunDetail {
     people: [],
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Colour story (garment builder)                                      */
+/* ------------------------------------------------------------------ */
+
+export const storyGarment = {
+  id: "shirt-classic",
+  parts: [
+    { id: "p0-body", name: "body", baseColor: null },
+    { id: "p1-collar", name: "collar", baseColor: null },
+    { id: "p2-buttons", name: "buttons", baseColor: "#c08a2e" },
+  ],
+};
+
+export const storyState: DesignState = {
+  ...baseState,
+  base: { assetId: "specimen-shirt", blobHash: HASH },
+  parts: { "p0-body": { material: "linen", color: "#c9bba4" } },
+};
+
+export function storyDetail(): AiRunDetail {
+  const fabric = (id: string, name: string) => [id, { name, thumbnail: `/library/materials/${id}/thumbnail.webp`, color: "#ffffff", tintable: true }] as const;
+  const context: AiContextSummary = {
+    kind: "colour_story",
+    garment: { id: "shirt-classic", name: "Checked button-down shirt" },
+    brief: { id: "specimen-brief", title: "Resort 2028", house: "Maison Aral" },
+    parts: 3,
+    fabrics: 3,
+    colours: 4,
+    partNames: { "p0-body": "Body", "p1-collar": "Collar", "p2-buttons": "Buttons" },
+    fabricInfo: Object.fromEntries([fabric("linen", "Blue linen"), fabric("cotton-poplin", "Stretch poplin"), fabric("wool-herringbone", "Wool herringbone")]),
+    colourInfo: {
+      "brief-1": { hex: "#c9bba4", source: "brief", name: "Concrete sand" },
+      "brief-2": { hex: "#a5533b", source: "brief", name: "Brick terracotta" },
+      "brief-3": { hex: "#4f8f8b", source: "brief", name: "Mosaic teal" },
+      "brief-4": { hex: "#253455", source: "brief", name: "Indigo night" },
+    },
+  };
+  const output = {
+    options: [
+      {
+        id: "o1",
+        name: "Brick beneath sand",
+        reason: "Sand herringbone with a brick poplin collar: warm, quiet, and on the brief's palette.",
+        parts: [
+          { partId: "p0-body", fabricId: "wool-herringbone", colourId: "brief-1" },
+          { partId: "p1-collar", fabricId: "cotton-poplin", colourId: "brief-2" },
+          { partId: "p2-buttons", fabricId: null, colourId: "brief-2" },
+        ],
+      },
+      {
+        id: "o2",
+        name: "Sun-faded mosaic",
+        reason: "Mosaic teal linen, a sand collar to frame it and indigo buttons down the front.",
+        parts: [
+          { partId: "p0-body", fabricId: "linen", colourId: "brief-3" },
+          { partId: "p1-collar", fabricId: "cotton-poplin", colourId: "brief-1" },
+          { partId: "p2-buttons", fabricId: null, colourId: "brief-4" },
+        ],
+      },
+    ],
+  };
+  return {
+    run: runBase({
+      id: "specimen-story-run",
+      kind: "colour_story",
+      projectId: null,
+      designId: null,
+      versionId: null,
+      briefId: "specimen-brief",
+      steps: steps(8)
+        .filter((x) => x.key !== "views")
+        .map((x) =>
+          x.key === "context" ? { ...x, detail: '{"parts":3,"fabrics":14,"colours":16}' } : x.key === "dispatch" ? { ...x, detail: '{"effort":"low"}' } : x,
+        ),
+      output,
+      finishedAt: at(15),
+    }),
+    queuePosition: null,
+    context,
+    proposals: [],
+    pinned: [],
+    retryAt: null,
+    people: [],
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Garment proposal (Create a design)                                  */
+/* ------------------------------------------------------------------ */
+
+export function proposalDetail(): AiRunDetail {
+  const fabric = (id: string, name: string) => [id, { name, thumbnail: `/library/materials/${id}/thumbnail.webp`, color: "#ffffff", tintable: true }] as const;
+  const context: AiContextSummary = {
+    kind: "garment_proposal",
+    description: "An oversized contemporary Uzbek streetwear jacket with a stand collar, long sleeves, dark denim and contrasting adras textile panels.",
+    brief: null,
+    fabrics: 14,
+    fabricInfo: Object.fromEntries([fabric("denim", "Denim"), fabric("floral-jacquard", "Floral jacquard")]),
+    reference: false,
+  };
+  const output = {
+    spec: {
+      type: "jacket" as const,
+      body: { length: 66, ease: 32, flare: 0, shoulderDrop: 6 },
+      neckline: "stand" as const,
+      sleeve: { length: 62, width: 12, cuff: "band" as const },
+      closure: "zip" as const,
+      hem: "straight" as const,
+      pockets: { chest: "none" as const, hip: "welt" as const },
+      panels: { yoke: false, side: true, sleeveStripe: false, edgeTrim: false },
+    },
+    look: [
+      { region: "body" as const, fabricId: "denim", colour: "#192941" },
+      { region: "sleeves" as const, fabricId: "denim", colour: "#192941" },
+      { region: "collar" as const, fabricId: "denim", colour: "#192941" },
+      { region: "side-panels" as const, fabricId: "floral-jacquard", colour: "#c69536" },
+    ],
+    notes: [
+      "The oversized jacket has 32 cm of chest ease, a stand collar and 62 cm sleeves.",
+      "Adras is unavailable in the library. Saffron floral jacquard gives the side panels contrast against dark indigo denim.",
+    ],
+  };
+  return {
+    run: runBase({
+      id: "specimen-proposal-run",
+      kind: "garment_proposal",
+      projectId: null,
+      designId: null,
+      versionId: null,
+      steps: steps(8).map((x) => (x.key === "views" ? { ...x, detail: '{"count":0}' } : x.key === "dispatch" ? { ...x, detail: '{"effort":"low"}' } : x)),
+      output,
+      finishedAt: at(15),
+    }),
+    queuePosition: null,
+    context,
+    proposals: [],
+    pinned: [],
+    retryAt: null,
+    people: [],
+  };
+}

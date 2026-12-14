@@ -71,11 +71,13 @@ function FabricInfo({ fabric }: { fabric: LibraryFabric }) {
   );
 }
 
-export function LibraryPanel() {
+/** `only`: one kind, without the switcher (the Accessories tab's "Add" shows only accessories). */
+export function LibraryPanel({ only }: { only?: Kind } = {}) {
   const t = useTranslations("workspace");
   const router = useRouter();
   const { boot, store, lookups, actions, caps } = useWorkspace();
-  const [kind, setKind] = useState<Kind>("fabrics");
+  const [kindState, setKind] = useState<Kind>(only ?? "fabrics");
+  const kind = only ?? kindState;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const { selectedPartId, viewing } = useStore(store, (s) => ({ selectedPartId: s.selectedPartId, viewing: !!s.viewing }), shallowEqual);
@@ -156,6 +158,7 @@ export function LibraryPanel() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-col gap-2 border-b border-line p-2">
+        {!only && (
         <ToggleButtonGroup
           aria-label={t("library.kind")}
           selectionMode="single"
@@ -170,6 +173,7 @@ export function LibraryPanel() {
           <ToggleButton id="accessories" size="xs">{t("library.accessories")}</ToggleButton>
           <ToggleButton id="garments" size="xs">{t("library.garments")}</ToggleButton>
         </ToggleButtonGroup>
+        )}
         <SearchField aria-label={t("library.search")} placeholder={t("library.search")} value={query} onChange={setQuery} />
         {kind === "fabrics" && presentCategories.length > 1 && (
           <Select aria-label={t("library.category")} selectedKey={category} onSelectionChange={(k) => setCategory(String(k))}>
@@ -227,7 +231,9 @@ export function LibraryPanel() {
             <GridList
               aria-label={t("library.garments")}
               onAction={(key) => {
-                if (caps.has("design.create")) router.push(`/projects/${boot.project.id}?newPiece=${encodeURIComponent(String(key))}`);
+                // A new piece from this garment, in the garment builder (UX v3, D-022).
+                if (caps.has("design.create"))
+                  router.push(`/create?garment=${encodeURIComponent(String(key))}&project=${encodeURIComponent(boot.project.id)}`);
               }}
             >
               {garments.map((g) => renderItem(g, caps.has("design.create") ? t("library.startPiece") : g.category))}

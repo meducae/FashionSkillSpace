@@ -1,0 +1,128 @@
+{
+  "metaTitle": "Kiyim yaratish — ATELIER 3D",
+  "title": "Yangi kiyim",
+  "close": "Yopish",
+  "steps": {
+    "label": "Bosqichlar",
+    "garment": "Kiyim",
+    "style": "Uslub",
+    "save": "Saqlash"
+  },
+  "garment": {
+    "title": "Kiyimni tanlang",
+    "parts": "{count, plural, one {Bezatiladigan # qism} other {Bezatiladigan # qism}}",
+    "own": "Oʻz 3D kiyim faylingiz bormi? CLO 3D, Marvelous Designer yoki Blender dasturidan .glb faylni loyihaga yuklang.",
+    "empty": "Kiyimlar kutubxonasi hozir bu serverda mavjud emas.",
+    "ownLink": "Loyihaga yuklash",
+    "ownLinkProject": "«{project}» loyihasiga yuklash"
+  },
+  "style": {
+    "title": "Mato va ranglarni tanlang",
+    "hint": "Kiyimdagi qismni yoki shu yerdan tanlang.",
+    "parts": "Qism",
+    "whole": "Butun kiyim",
+    "fabric": "Mato",
+    "colour": "Rang",
+    "custom": "Oʻz rangingiz",
+    "printed": "Bu matoning oʻz ranglari bor.",
+    "palette": "{house} palitrasi",
+    "accessories": "Aksessuarlar",
+    "add": "{name} qoʻshish",
+    "remove": "{name} olib tashlash",
+    "startOver": "Boshidan boshlash",
+    "plain": "Rang koʻrinishi uchun silliq poplin."
+  },
+  "save": {
+    "title": "Saqlang",
+    "name": "Nomi",
+    "project": "Loyiha",
+    "newProject": "Yangi loyiha",
+    "projectName": "Loyiha nomi",
+    "honesty": "ATELIER 3D bazaviy modeli asosida: matolaringiz va ranglaringiz qoʻllangan. Studiya aynan shu kiyim bilan, uning birinchi versiyasi sifatida ochiladi.",
+    "create": "3D kiyimni yaratish",
+    "signin": "Kirib saqlash",
+    "signinHint": "Siz kirguningizcha kiyimingiz shu yerda turadi.",
+    "namePlaceholder": "Kiyimga nom bering"
+  },
+  "next": "Keyingi: {step}",
+  "back": "Orqaga",
+  "phase": {
+    "project": "Loyiha yaratilmoqda…",
+    "piece": "Birinchi versiya saqlanmoqda…",
+    "open": "Studiya ochilmoqda…"
+  },
+  "errors": {
+    "network": "Aloqa yoʻq. Kiyimingiz joyida — qayta urinib koʻring.",
+    "forbidden": "Bu loyihaga kiyim qoʻsha olmaysiz. Boshqasini tanlang.",
+    "invalid": "Kiyimni shu koʻrinishda saqlab boʻlmadi. Qayta urinib koʻring yoki boshidan boshlang.",
+    "unknown": "Nimadir xato ketdi. Kiyimingiz joyida — qayta urinib koʻring."
+  },
+  "viewer": {
+    "hint": "Aylantirish uchun torting · Qismni tanlang va bezang",
+    "loading": "3D model yuklanmoqda…",
+    "unavailable": "Bu brauzerda 3D mavjud emas. Mato va ranglarni baribir tanlashingiz mumkin."
+  },
+  "colours": {
+    "chalk": "Boʻr",
+    "sand": "Qum",
+    "ochre": "Oxra",
+    "terracotta": "Terrakota",
+    "burgundy": "Bordo",
+    "olive": "Zaytun",
+    "teal": "Feruza",
+    "indigo": "Indigo",
+    "charcoal": "Grafit",
+    "black": "Qora"
+  },
+  "defaults": {
+    "project": "Mening birinchi kolleksiyam"
+  },
+  "credit": "Kiyim konstruktorida boshlangan",
+  "creditDesign": "Dizayn konstruktorida yaratilgan",
+  "types": {
+    "shirt": "Yoqali koʻylak",
+    "trousers": "Shim",
+    "dress": "Koʻylak"
+  },
+  "design": {
+    "title": "Yangi dizayn",
+    "steps": {
+      "label": "Dizayn bosqichlari",
+      "garment": "Kiyim",
+      "design": "Dizayn",
+      "save": "Saqlash"
+    },
+    "type": {
+      "title": "Nima yaratyapsiz?",
+      "hint": "Kiyim turini tanlang, soʻng shaklini bering. 3D model kerak emas.",
+      "template": "Kutubxonadagi kiyimdan boshlash",
+      "import": "Oʻz 3D kiyimingizni yuklash"
+    },
+    "shape": "Shakl",
+    "fabric": "Mato",
+    "tabs": "Dizayn asboblari",
+    "views": "Koʻrinish",
+    "whole": "Butun kiyim",
+    "regionsLabel": "Qism",
+    "regionHint": "Kiyimdagi qismni yoki shu yerdan tanlang.",
+    "printed": "Bu matoning oʻz ranglari bor.",
+    "save": {
+      "title": "Saqlash",
+      "honesty": "ATELIER bu kiyimni sizning dizayningiz asosida quradi: bitta bazaviy oʻlchamdagi (uniseks M) parametrik 3D kiyim, burmalar chizilgan, simulyatsiya qilinmagan. Studiya aynan shu kiyimni birinchi versiya sifatida ochadi.",
+      "create": "3D kiyim yaratish"
+    },
+    "phase": {
+      "project": "Loyiha yaratilmoqda…",
+      "garment": "3D kiyim qurilmoqda…",
+      "open": "Studiya ochilmoqda…"
+    },
+    "errors": {
+      "incompatible": "Baʼzi tanlovlar bir-biriga mos kelmaydi. «Shakl» boʻlimidagi belgilangan qismlarni tekshiring.",
+      "build": "3D kiyimni qurib boʻlmadi. Dizayningiz saqlangan — qayta urinib koʻring."
+    },
+    "viewer": {
+      "hint": "Aylantirish uchun torting · Qismni tanlang va oʻzgartiring",
+      "failed": "Bu dizayn uchun 3D koʻrinishni qurib boʻlmadi. Texnik eskizlar ishlayveradi."
+    }
+  }
+}

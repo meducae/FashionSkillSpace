@@ -23,6 +23,11 @@ export function languageInstruction(locale: Locale): string {
   }
 }
 
+/** Every task: the language rule plus what stays as data, whatever the language. */
+export function languageRules(locale: Locale): string {
+  return `${languageInstruction(locale)} Ids, part ids, fabric ids, criterion ids, hex colours and enum values stay exactly as given: they are data, not text.`;
+}
+
 export const STYLE_RULES = [
   "You have no tools here: do not run commands, read files or browse. Everything you may use is in this message; answer directly with the JSON.",
   "Be specific and concise. Name parts, fabrics, colours (a colour name plus its #hex) and views.",

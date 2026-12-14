@@ -1,0 +1,100 @@
+/*
+ * Final presentation (D-021). A 16:9 stage authored at 1920×1080: every size inside is in container units (1cqw =
+ * 19.2 px at 1920), so the composition is identical on a projector, a 16:10 laptop or a 4K screen. Colours, fonts and
+ * easing come from the ATELIER tokens (src/styles); only the projection type scale is local to the deck.
+ */
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--a-bg);
+}
+
+.stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+  overflow: hidden;
+  background: var(--a-bg);
+  color: var(--a-ink);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+}
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.16cqw;
+  width: 100%;
+  background: var(--a-steel-2);
+  transform-origin: left center;
+  transition: transform var(--a-dur-4) var(--a-ease-out);
+}
+
+.folio {
+  position: absolute;
+  right: 2.6cqw;
+  bottom: 1.5cqw;
+  font-size: 0.78cqw;
+  letter-spacing: 0.08em;
+  color: var(--a-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slide 2: the loop turns slowly; it stops for reduced motion. */
+.loop {
+  animation: loop-turn 80s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.loopReverse {
+  animation-direction: reverse;
+  animation-duration: 110s;
+}
+
+@keyframes loop-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Slide 4: the live marker breathes, once a second and a half. */
+.live {
+  animation: live-pulse 1.6s var(--a-ease-in-out) infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Soft steel atmosphere behind the garment (display only; the canvas itself stays the slide colour). */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 40% 46% at 50% 52%, rgb(58 72 86 / 0.55), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+.qr :global(svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop,
+  .loopReverse,
+  .live {
+    animation: none;
+  }
+}

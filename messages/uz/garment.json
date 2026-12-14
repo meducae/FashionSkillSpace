@@ -1,0 +1,177 @@
+{
+  "types": {
+    "tshirt": "Futbolka",
+    "shirt": "Yoqali koʻylak",
+    "hoodie": "Xudi",
+    "jacket": "Kurtka",
+    "coat": "Palto",
+    "chapan": "Chopon",
+    "vest": "Nimcha"
+  },
+  "typeHints": {
+    "tshirt": "Trikotaj, kalta yoki uzun yengli",
+    "shirt": "Tugmali, yoqali",
+    "hoodie": "Kapyushonli trikotaj, molniyali yoki molniyasiz",
+    "jacket": "Kalta ustki kiyim, molniya yoki tugmali",
+    "coat": "Uzun ustki kiyim, tizzagacha va undan uzun",
+    "chapan": "Belbogʻ bilan bogʻlanadigan uzun oʻzbek choponi",
+    "vest": "Yengsiz kiyim"
+  },
+  "zones": {
+    "body": "Siluet",
+    "neckline": "Yoqa va boʻyin oʻymasi",
+    "sleeves": "Yenglar",
+    "closure": "Taqilma",
+    "pockets": "Choʻntaklar",
+    "hem": "Etak",
+    "panels": "Qoʻshimcha boʻlaklar"
+  },
+  "regions": {
+    "body": "Asosiy qism",
+    "yoke": "Koketka",
+    "side-panels": "Yon boʻlaklar",
+    "sleeves": "Yenglar",
+    "sleeve-stripes": "Yeng chiziqlari",
+    "cuffs": "Manjetlar",
+    "collar": "Yoqa",
+    "hood": "Kapyushon",
+    "lapels": "Latskanlar",
+    "placket": "Planka",
+    "pockets": "Choʻntaklar",
+    "hem-band": "Etak rezinkasi",
+    "trim": "Jiyak",
+    "lining": "Astar",
+    "hardware": "Furnitura"
+  },
+  "necklines": {
+    "crew": "Dumaloq yoqa",
+    "v-neck": "V shaklidagi yoqa",
+    "collarless": "Yoqasiz",
+    "stand": "Tik yoqa",
+    "shirt-collar": "Agʻdarma yoqa",
+    "hood": "Kapyushon",
+    "lapel": "Latskanlar"
+  },
+  "closures": {
+    "none": "Taqilmasiz",
+    "zip": "Molniya",
+    "buttons": "Tugmalar",
+    "wrap": "Oʻrama, belbogʻli"
+  },
+  "hems": {
+    "straight": "Toʻgʻri",
+    "curved": "Dumaloq",
+    "rib": "Rezinkali",
+    "split": "Yon kesikli"
+  },
+  "cuffs": {
+    "none": "Manjetsiz",
+    "band": "Manjet",
+    "rib": "Rezinkali manjet",
+    "turn-up": "Qaytarma"
+  },
+  "chestPockets": {
+    "none": "Koʻkrak choʻntagisiz",
+    "patch": "Ustki choʻntak",
+    "welt": "Kesma choʻntak"
+  },
+  "hipPockets": {
+    "none": "Pastki choʻntaksiz",
+    "patch": "Ustki choʻntaklar",
+    "welt": "Kesma choʻntaklar",
+    "kangaroo": "Kenguru choʻntak"
+  },
+  "panels": {
+    "yoke": "Koketka",
+    "side": "Yon boʻlaklar",
+    "sleeveStripe": "Yengdagi chiziqlar",
+    "edgeTrim": "Jiyak"
+  },
+  "measures": {
+    "length": "Kiyim uzunligi",
+    "ease": "Bichim",
+    "flare": "Etak kengligi",
+    "shoulderDrop": "Yelka tushishi",
+    "sleeveLength": "Yeng uzunligi",
+    "sleeveWidth": "Yeng kengligi"
+  },
+  "measureHints": {
+    "length": "Yelkadan etakkacha, orqa oʻrtasi boʻyicha",
+    "ease": "Koʻkrak atrofidagi erkinlik",
+    "flare": "Etak koʻkrakdan qanchalik keng",
+    "shoulderDrop": "Yelka choki qoʻlga qanchalik tushgan",
+    "sleeveLength": "Yelka nuqtasidan",
+    "sleeveWidth": "Qoʻlning yuqori qismidagi erkinlik"
+  },
+  "stops": {
+    "length": {
+      "cropped": "Kalta",
+      "waist": "Belgacha",
+      "hip": "Songacha",
+      "thigh": "Son oʻrtasigacha",
+      "knee": "Tizzagacha",
+      "midi": "Midi"
+    },
+    "ease": {
+      "fitted": "Qomatbop",
+      "regular": "Klassik",
+      "relaxed": "Erkin",
+      "oversized": "Oversayz"
+    },
+    "flare": {
+      "tapered": "Torayuvchi",
+      "straight": "Toʻgʻri",
+      "aLine": "A-siluet",
+      "full": "Keng"
+    },
+    "shoulderDrop": {
+      "setIn": "Oʻtqazma yeng",
+      "natural": "Tabiiy",
+      "dropped": "Tushgan",
+      "extended": "Juda tushgan"
+    },
+    "sleeveLength": {
+      "sleeveless": "Yengsiz",
+      "cap": "Qanotcha",
+      "short": "Kalta",
+      "elbow": "Tirsakkacha",
+      "threeQuarter": "Uch chorak",
+      "long": "Uzun"
+    },
+    "sleeveWidth": {
+      "slim": "Tor",
+      "regular": "Oʻrtacha",
+      "wide": "Keng"
+    }
+  },
+  "unit": "{value} sm",
+  "issues": {
+    "option_not_for_type": "Bu kiyim turi uchun mavjud emas.",
+    "out_of_range": "Bu kiyim turi qoʻllaydigan oraliqdan tashqarida.",
+    "cuff_without_sleeve": "Manjet uchun yeng kerak.",
+    "stripe_without_sleeve": "Yeng chiziqlari uchun yeng kerak.",
+    "lapel_needs_open_front": "Latskanlar uchun molniya emas, tugma yoki ochiq old kerak.",
+    "kangaroo_needs_pullover": "Kenguru choʻntak uchun taqilmasiz yoki molniyali old kerak.",
+    "wrap_neckline": "Oʻrama old uchun yoqasiz, tik yoqa yoki latskanlar kerak.",
+    "curved_hem_too_short": "Dumaloq etak uchun kiyim uzunligi kamida 55 sm boʻlishi kerak.",
+    "turn_up_needs_long_sleeve": "Qaytarma manjet uchun yeng uzunligi kamida 40 sm boʻlishi kerak."
+  },
+  "view": {
+    "front": "Old",
+    "back": "Orqa",
+    "3d": "3D"
+  },
+  "effects": {
+    "shape": "Shaklni oʻzgartiradi: 3D kiyim va texnik chizmalar",
+    "look": "Mato va rangni oʻzgartiradi"
+  },
+  "undo": "Amalni bekor qilish",
+  "redo": "Amalni qaytarish",
+  "apply": "3D kiyimga qoʻllash",
+  "applying": "3D kiyim yangilanmoqda…",
+  "applied": "3D kiyim yangilandi",
+  "applyFailed": "3D kiyimni yangilab boʻlmadi. Dizayningiz saqlangan — qayta urinib koʻring.",
+  "editDesign": "Dizaynni tahrirlash",
+  "cancel": "Bekor qilish",
+  "limits": "Bitta bazaviy oʻlcham (uniseks M). Oʻlchovlar dizayn uchun, ishlab chiqarish andozasi emas."
+}

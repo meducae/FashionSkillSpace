@@ -50,19 +50,15 @@ async function renderVersion(page:Page, origin:string, state:DesignState, blobs:
   await page.route(origin + "/api/blobs/*", serveBlob);
   try {
     const url = new URL("/internal/render",origin);
-    url.search = new URLSearchParams({fixture:"seed-preview", view:"front", size:String(size)}).toString();
+    url.search = new URLSearchParams({fixture:"seed-preview", batch:"1", size:String(size)}).toString();
     const response = await page.goto(url.toString(), {waitUntil:"domcontentloaded"});
     if (!response?.ok()) throw new Error("Render page returned HTTP " + response?.status());
     await page.waitForFunction(() => window.__ATELIER_READY__ || window.__ATELIER_ERROR__);
     const encoded = await page.evaluate(async (resolution) => {
       if (window.__ATELIER_ERROR__) throw new Error(window.__ATELIER_ERROR__);
       const api = window.__ATELIER_API__;
-      const img = document.querySelector<HTMLImageElement>('main img[src^="blob:"]');
-      if (!api || !img || img.naturalWidth !== resolution || img.naturalHeight !== resolution)
-        throw new Error("Render page did not produce the requested front PNG");
-      const front = await (await fetch(img.src)).blob();
-      const rest = await api.captureViews({views:["back","three_quarter"],size:resolution,background:"studio"});
-      const images = [{view:"front" as const,blob:front}, ...rest];
+      if (!api) throw new Error("Render page did not expose the capture API");
+      const images = await api.captureViews({views:["front","back","three_quarter"],size:resolution,background:"transparent"});
       return Promise.all(images.map(async ({view,blob}) => {
         const data = await new Promise<string>((resolve,reject)=>{
           const reader = new FileReader();
@@ -95,10 +91,17 @@ async function main() {
   const db=getDb(), blobs=getBlobStore(), ctx={db,blobs,now:()=>new Date(),publish:()=>{}};
   const rows=db.select({id:versions.id,state:versions.state}).from(versions)
     .where(eq(versions.isSeed,true)).orderBy(versions.designId,versions.number).all();
-  const existing=new Set(opts.missing ? db.selectDistinct({id:versionPreviews.versionId}).from(versionPreviews).all().map(p=>p.id) : []);
-  const eligible=rows.filter(row=>!existing.has(row.id));
+  const existing=new Map<string,Set<string>>();
+  for (const {versionId,view} of db.select({versionId:versionPreviews.versionId,view:versionPreviews.view}).from(versionPreviews).all()) {
+    const views=existing.get(versionId) ?? new Set<string>();
+    views.add(view); existing.set(versionId,views);
+  }
+  const eligible=rows.filter(row=>{
+    const views=existing.get(row.id);
+    return !views || (!opts.missing && ["front","back","three_quarter"].some(view=>!views.has(view)));
+  });
   const queue=eligible.slice(0,opts.limit ?? eligible.length);
-  const skipped=rows.length-queue.length;
+  let skipped=rows.length-queue.length;
   const failures:{id:string; reason:string}[]=[];
   let rendered=0;
   let context: BrowserContext | undefined;
@@ -113,7 +116,12 @@ async function main() {
         const state=designStateSchema.parse(JSON.parse(row.state));
         page ??= await context!.newPage();
         const images=await renderWithDeadline(page,opts.origin,state,blobs);
-        await attachPreviewImages(ctx,row.id,images);
+        // Preview attachments are insert-only. Re-check after rendering in case another job finished.
+        const attached=new Set(db.select({view:versionPreviews.view}).from(versionPreviews)
+          .where(eq(versionPreviews.versionId,row.id)).all().map(entry=>entry.view));
+        const missing=images.filter(image=>!attached.has(image.view));
+        if (!missing.length || (opts.missing && attached.size)) { skipped++; continue; }
+        await attachPreviewImages(ctx,row.id,missing);
         rendered++;
         console.log("Rendered",row.id);
       } catch(error) {

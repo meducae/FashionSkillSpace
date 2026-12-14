@@ -76,6 +76,9 @@ export const ERROR_STATUS = {
   asset_kind_invalid: 422,
   image_invalid: 422,
   preview_exists: 409,
+  // garments generated from a GarmentSpec (D-023)
+  garment_incompatible: 422,
+  garment_build_failed: 500,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_STATUS;

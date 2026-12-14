@@ -36,6 +36,7 @@ export function Eyebrow({
 /** Marks seeded demonstration records (AGENTS.md: seeded records are labelled "Demo data" wherever shown). */
 /** The quiet "Demo" marker (D-019). Place it once per record, inside its metadata line. */
 export function DemoDataMark({ className }: { className?: string }) {
+  // The badge itself now carries a 24 px tap target (WCAG 2.2 2.5.8, components).
   return <DemoDataBadge className={className} />;
 }
 
@@ -43,6 +44,13 @@ export function DemoDataMark({ className }: { className?: string }) {
  * A record's metadata in one quiet sentence-case line: "TOLA · Tashkent · Demo". Empty items are skipped; the
  * separators are decoration (aria-hidden). Capitals are typography, not text (copy-v2 rule 10).
  */
+/**
+ * Action buttons on phones: full width (a deliberate stack, primary first), and a long label wraps inside the pill
+ * instead of overflowing a 320 px screen. Add to buttonStyles(...) links and buttons in page-level action rows.
+ */
+export const phoneStack =
+  "max-sm:w-full max-sm:h-auto! max-sm:min-h-(--ui-h-lg) max-sm:whitespace-normal! max-sm:py-2.5 max-sm:text-center max-sm:text-balance";
+
 export function MetaLine({
   items,
   className,
@@ -59,9 +67,13 @@ export function MetaLine({
       {shown.map((item, i) => (
         <Fragment key={i}>
           {i > 0 ? (
-            <span aria-hidden="true" className="px-1.5 text-ink-3">
-              ·
-            </span>
+            <>
+              <span aria-hidden="true" className="px-1.5 text-ink-3">
+                ·
+              </span>
+              {/* A line may break after a separator: items carry no spaces between them (narrow phones, QA 320). */}
+              <wbr />
+            </>
           ) : null}
           {item}
         </Fragment>

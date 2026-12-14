@@ -1,25 +1,25 @@
 {
   "meta": {
-    "title": "Studio",
-    "newBrief": "Write a brief",
-    "talent": "Talent"
-  },
-  "nav": {
-    "label": "Studio",
-    "overview": "Overview",
+    "title": "Projects",
     "newBrief": "Write a brief",
     "talent": "Talent"
   },
   "header": {
     "house": "Representing {house}",
     "findBrief": "Find a brief",
-    "reviewQueue": "Review sign-off requests ({count})",
-    "continuePiece": "Continue the piece"
+    "reviewQueue": "Review requests ({count})",
+    "continuePiece": "Continue the piece",
+    "title": {
+      "projects": "Projects",
+      "briefs": "Briefs"
+    },
+    "createGarment": "Create a design",
+    "useTemplate": "Use a template"
   },
   "attention": {
     "title": "Needs your attention",
     "empty": "Nothing is waiting for you.",
-    "reviews": "Sign-off requests",
+    "reviews": "Review requests",
     "requestedBy": "Requested by {name}",
     "version": "V{number}",
     "openReview": "Open the review",
@@ -61,21 +61,21 @@
     }
   },
   "publish": {
-    "title": "Publish to your Folio",
+    "title": "Add to your portfolio",
     "lede": "Approved versions you are credited on. Publishing follows the brief's IP terms.",
     "empty": "When an art director or a house approves a version you are credited on, it appears here.",
     "action": "Publish",
-    "dialogTitle": "Publish to your Folio",
+    "dialogTitle": "Add to your portfolio",
     "titleLabel": "Title",
     "statement": "Statement",
     "statementHint": "What you did and why, in your own words.",
     "confirm": "Publish",
     "publishing": "Publishing…",
-    "done": "Published to your Folio.",
+    "done": "Added to your portfolio.",
     "failed": "Could not publish. Please try again.",
     "notAllowed": "The brief’s IP terms do not allow publishing this yet.",
     "approvedOn": "Approved {date}",
-    "viewFolio": "View your Folio",
+    "viewFolio": "View your portfolio",
     "cancel": "Cancel",
     "notAllowedBy": "{house}’s terms do not allow publishing this work.",
     "afterDecision": "{house}’s terms: after its decision on {date}."
@@ -90,7 +90,7 @@
   },
   "signedOut": {
     "title": "Your studio is waiting.",
-    "body": "Sign in to see your projects, sign-off requests and invitations."
+    "body": "Sign in to see your projects, review requests and invitations."
   },
   "notRep": {
     "title": "Briefs are written by houses.",
@@ -132,8 +132,8 @@
       "compensation": "Opportunity",
       "compensationDetail": "Details",
       "ipTerms": "Intellectual property",
-      "ipHint": "Who owns the work, and what contributors may show in their Folio.",
-      "portfolioPolicy": "Folio publication",
+      "ipHint": "Who owns the work, and what contributors may show in their portfolio.",
+      "portfolioPolicy": "Adding to portfolios",
       "policy": {
         "allowed": "Contributors may publish approved work at any time",
         "after_decision": "After the house’s decision",
@@ -221,11 +221,13 @@
     "title": "New project",
     "name": "Title",
     "description": "Description",
-    "roles": "Your role in it",
-    "rolesHint": "Choose up to four.",
+    "roles": "Your role",
+    "rolesHint": "You can change roles later in Team.",
     "create": "Create project",
     "creating": "Creating…",
     "failed": "Could not create the project. Please try again.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "rolesMore": "Add more roles",
+    "rolesLimit": "Choose up to four. You can change roles later in Team."
   }
 }

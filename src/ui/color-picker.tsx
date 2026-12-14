@@ -170,7 +170,7 @@ export function ColorPicker({ value, defaultValue, onChange, onChangeEnd, palett
                   key={hex}
                   color={hex}
                   className={cx(
-                    "group/swatch relative size-6 cursor-default rounded-pill outline-hidden",
+                    "group/swatch relative size-6 cursor-default rounded-pill outline-hidden pointer-coarse:size-9",
                     "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
                   )}
                 >

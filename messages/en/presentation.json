@@ -1,0 +1,299 @@
+{
+  "metaTitle": "ATELIER 3D — Presentation",
+  "deck": {
+    "label": "ATELIER 3D presentation",
+    "slide": "Slide {current} of {total}",
+    "keys": "Arrow keys, Space or a clicker move between slides. F: fullscreen. P: presenter view."
+  },
+  "titles": {
+    "s1": "ATELIER 3D",
+    "s2": "The experience paradox",
+    "s3": "What we built",
+    "s4": "Live: create a garment",
+    "s5": "Live: the collaborative workspace",
+    "s6": "Live: from contribution to career",
+    "s7": "Technology and differentiation",
+    "s8": "Business, impact and closing"
+  },
+  "s1": {
+    "positioning": "GitHub for Fashion."
+  },
+  "s2": {
+    "loop": "no experience → no job → ",
+    "stat": "72%",
+    "scope": "of UK design and designer-fashion employers with hard-to-fill vacancies said candidates lacked the required skills.",
+    "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), employer survey 2025. Cited in the hackathon research materials.",
+    "uz": "Uzbekistan, 2025: textile exports of $2.63 bn, and 27 % of it is yarn, a raw material.",
+    "uzSource": "National Statistics Committee of Uzbekistan, foreign trade Jan–Dec 2025."
+  },
+  "s3": {
+    "kicker": "What we built",
+    "flat": "Technical flat of the chapan",
+    "specLabel": "The chapan's GarmentSpec",
+    "caption": "One GarmentSpec draws the flat and builds the 3D.",
+    "steps": {
+      "idea": "Idea",
+      "design": "Design",
+      "model": "3D",
+      "together": "Together",
+      "review": "Review",
+      "experience": "Experience"
+    },
+    "groups": {
+      "engine": "Fashion Creation Engine",
+      "workspace": "Collaborative Workspace",
+      "proof": "Proof of Skill"
+    }
+  },
+  "s4": {
+    "context": "{house} · {brief}",
+    "piece": "{design} · V{number}",
+    "team": "Team: {project}",
+    "fallback": "A public piece is shown. Start from the demo path to show the flagship story.",
+    "kicker": "04 · Live",
+    "title": "Create a garment",
+    "l1": "From a garment type, with no 3D model.",
+    "l2": "Shape and components on the flat and in 3D.",
+    "l3": "Fabric per region: adras, trim, lining.",
+    "enter": "Create a design",
+    "honesty": "From here on it's the running product with real data. Nothing is a mock-up."
+  },
+  "s6": {
+    "title": "From contribution to career",
+    "professionals": "Fashion professionals",
+    "professionalsNeed": "Show verified work, not certificates.",
+    "professionalsModel": "Pro subscription",
+    "universities": "Universities",
+    "universitiesNeed": "Teach on real briefs. Watch graduates get hired.",
+    "universitiesModel": "Institutional licence",
+    "brands": "Fashion brands",
+    "brandsNeed": "Brief emerging talent. Hire on demonstrated work.",
+    "brandsModel": "Brand challenges and recruitment fees",
+    "hypotheses": "Business model: hypotheses to test. No revenue yet.",
+    "uzbekistan": "Uzbekistan lacks qualified specialists (President's textile review, Dec 2025) while the industry moves to high value added (decree of 22 Sep 2025).",
+    "uzSource": "president.uz (textile industry review, Dec 2025); Presidential decree of 22 Sep 2025 on light industry.",
+    "kicker": "06 · Live",
+    "l1": "Request review: the art director decides.",
+    "l2": "Approval records who did what, in their words.",
+    "l3": "The portfolio shows verified work, not a certificate."
+  },
+  "s7": {
+    "create": "Create.",
+    "collaborate": "Collaborate.",
+    "prove": "Prove.",
+    "scan": "Scan to open ATELIER 3D",
+    "noUrl": "The public address appears here once it is configured."
+  },
+  "notes": {
+    "s1": "0:00–0:15 · 15 s\nNo clicks: the chapan turns live.\nSay: we are ATELIER 3D, GitHub for fashion; garments made together in 3D; approved work becomes experience. The chapan is a live 3D garment, not a picture.",
+    "s2": "0:15–0:50 · 35 s\nNo experience → no job → no experience.\n72 %: UK design and designer-fashion employers with hard-to-fill vacancies (PEC 2026, n = 40). Never \"72 % of fashion employers\".\nUzbekistan 2025: textile exports $2.63 bn, 27 % of it yarn (National Statistics Committee).\nValue added lives in design, brands and skilled people.",
+    "s3": "0:50–1:20 · 30 s\nIdea → Design → 3D → Together → Review → Experience.\nThree innovations: create without a 3D model; every change is a version with its author and reason; approved work becomes verified evidence.\nSay: the flat on the left and the 3D on the right come from one specification.",
+    "s4": "1:20–2:05 · 45 s · LIVE\n1:20 Create a design → URBAN HERITAGE · demo collection.\n1:26 Three ways: design, template, import 3D.\n1:32 Chapan › Next: Design.\n1:35 Shape › Body length › Knee; Collar and neckline › Stand collar.\n1:43 Fabric › Whole garment › Adras · Madder & saffron; Edge trim › Teal.\n1:53 Next: Save › Create 3D garment (~5 s). Say: parametric, one base size, not a stock model.\n2:00 Studio, V1 › AI › Get suggestions for V1, at once.",
+    "s5": "2:05–2:45 · 40 s · LIVE\n2:05 Rotate once: body, sleeves, trim, lining.\n2:10 Edit › Edge trim › All fabrics › Atlas · Pomegranate. Say: a textile designer's change, not saved yet.\n2:18 The AI review is running (started at 2:00). Say: it reads the brief, the notes and three pictures of the garment.\n2:32 AI › read the first suggestion exactly as written; optionally Compare in 3D. Not ready? Say it's still running. Never invent it.\n2:36 Save version (note prefilled) › Save V2.\n2:40 Versions › Compare… › V1 + V2 › Compare: \"Edge trim: Original → Atlas · Pomegranate\".",
+    "s6": "2:45–3:15 · 30 s · LIVE\n2:45 V2 › Request review (Akmal ticked).\n2:49 Rail › The approval (Akmal): summary \"Adras and trim carry the collection idea. Approved.\" › Approve.\n3:05 Rail › The portfolio: Nilufar's new evidence, in Akmal's words. Not a certificate: proof.\n3:13 Rail › Presentation.",
+    "s7": "3:15–4:05 · 50 s\nOne specification → 3D, flats, versions. 15–47 ms in the browser; ~4 s to the studio.\nReal AI: creative review, design proposal from a sketch, talent search, all evidence-based.\nWe don't compete with CLO 3D / Browzwear: we take their files and add review, history and credit. Behance shows what was posted; we show what a professional approved.\nNext: sizes and cloth simulation.",
+    "s8": "4:05–4:45 · 40 s\nThree customers: professionals (verified work), universities (real briefs), brands (brief talent, hire on proof). Business model: hypotheses, no revenue yet.\nUzbekistan: President's textile review, Dec 2025, names a shortage of qualified specialists; the decree of 22 Sep 2025 targets high value added. We serve both.\nAbout us: Soatmurod and Abdulatif, with team FUSION, took 1st place at two hackathons: the Central Bank’s CBU Code Hackathon 2026 (Smart Banking) and UZEX AI Hackathon 2026.\nQR on screen. Thank you."
+  },
+  "presenter": {
+    "metaTitle": "Presenter view — ATELIER 3D",
+    "title": "Presenter view",
+    "waiting": "Open /presentation in the audience window. This view follows it.",
+    "current": "Now",
+    "next": "Next",
+    "end": "End of presentation",
+    "notes": "Notes",
+    "total": "Total",
+    "slide": "This slide",
+    "target": "target {seconds} s",
+    "over": "{seconds} s over",
+    "left": "{seconds} s left",
+    "start": "Start timer",
+    "reset": "Reset timer",
+    "prev": "Previous slide",
+    "nextSlide": "Next slide",
+    "demo": "Demo path",
+    "connected": "Following the audience window",
+    "disconnected": "No audience window yet"
+  },
+  "demo": {
+    "metaTitle": "Demo path — ATELIER 3D",
+    "title": "Demo path",
+    "intro": "A guided path through the real product for the live presentation. Each step signs in a labelled demo persona and opens the exact screen. Nothing on these screens is mocked.",
+    "keepsPersona": "Public page",
+    "honesty": "Demo personas and their history are seeded data, marked “Demo”. Everything done during the demo is saved for real.",
+    "errors": {
+      "rate_limited": "Too many demo sign-ins from this device. Wait a few minutes and try again.",
+      "not_found": "That demo persona is missing from this instance's data.",
+      "demo_disabled": "Demo access is turned off on this instance.",
+      "internal": "The demo step could not start. Try again."
+    },
+    "steps": {
+      "start": {
+        "label": "Start the presentation",
+        "what": "Signs in as the flagship designer and opens slide 1."
+      },
+      "brief": {
+        "label": "The brand challenge",
+        "what": "TOLA's brief: direction, palette, criteria."
+      },
+      "studio": {
+        "label": "The 3D studio",
+        "what": "Look 01 — Overshirt in the atelier."
+      },
+      "create": {
+        "label": "Create a design",
+        "what": "A garment from a type, without a 3D model: shape, fabrics per part, then the 3D garment."
+      },
+      "result": {
+        "label": "The AI result",
+        "what": "Back to the overshirt in the studio: the AI review that ran while the design was created."
+      },
+      "team": {
+        "label": "The team",
+        "what": "The project that answers the brief and its people."
+      },
+      "signoff": {
+        "label": "The approval",
+        "what": "The art director reviews the newest open sign-off."
+      },
+      "folio": {
+        "label": "The portfolio",
+        "what": "The designer's verified evidence."
+      },
+      "talent": {
+        "label": "Talent discovery",
+        "what": "A house finds people by verified skill."
+      },
+      "back": {
+        "label": "Back to the presentation",
+        "what": "Signs in as the designer again and opens slide 5."
+      }
+    }
+  },
+  "rail": {
+    "label": "Demo path",
+    "progress": "Step {current} of {total}",
+    "next": "Next: {step}",
+    "all": "All steps",
+    "back": "Presentation"
+  },
+  "team": {
+    "label": "Team",
+    "it": "IT",
+    "fashion": "Fashion",
+    "awardsBy": "{a} and {b} · with team FUSION",
+    "awardsTitle": "1st place at two hackathons",
+    "cbu": "Central Bank of Uzbekistan, Smart Banking track",
+    "uzex": "Uzbek Republican Commodity Exchange"
+  },
+  "proof": {
+    "line1": "GitHub shows how developers work.",
+    "line2": "ATELIER 3D shows how fashion professionals work.",
+    "work": "Creative work",
+    "history": "Version history",
+    "review": "Professional review",
+    "verified": "Verified contribution",
+    "by": "{name} · {role}",
+    "versions": "V{before} → V{after}",
+    "approvedBy": "Approved by {name}, {role}",
+    "countsToward": "Counts toward",
+    "live": "Recorded live in this demo · {time}",
+    "seed": "Prepared demo data. The live approval has not happened yet.",
+    "none": "No approved contribution is visible yet.",
+    "previewMissing": "V{number}: no rendered view yet",
+    "change": "{part}: {field}"
+  },
+  "s5": {
+    "kicker": "05 · Live",
+    "title": "One garment, a whole team",
+    "l1": "The same chapan in the studio.",
+    "l2": "AI reads the design and proposes; you decide.",
+    "l3": "Every change is a version you can compare."
+  },
+  "tech": {
+    "kicker": "Technology and differentiation",
+    "nodes": {
+      "spec": {
+        "name": "GarmentSpec",
+        "detail": "type · cm · components"
+      },
+      "generator": {
+        "name": "Generator",
+        "detail": "src/garment · browser + server"
+      },
+      "pipeline": {
+        "name": "Asset pipeline",
+        "detail": "glTF validate · content hash"
+      },
+      "state": {
+        "name": "DesignState",
+        "detail": "spec + fabric per region"
+      },
+      "engine": {
+        "name": "3D engine",
+        "detail": "three.js · PBR · true scale"
+      },
+      "versions": {
+        "name": "Versions",
+        "detail": "hashed states · exact diffs"
+      },
+      "review": {
+        "name": "Review",
+        "detail": "brief criteria · approval"
+      },
+      "evidence": {
+        "name": "Evidence",
+        "detail": "portfolio · skills"
+      }
+    },
+    "ai": {
+      "reads": "reads the brief, the notes and three pictures of the version",
+      "returns": "a schema-checked proposal you keep or discard"
+    },
+    "numbers": {
+      "glb": {
+        "value": "15–47 ms",
+        "label": "spec → 3D garment",
+        "how": "buildGarmentGlb, 7 garment types, this laptop"
+      },
+      "create": {
+        "value": "≈4 s",
+        "label": "Create 3D garment → studio V1",
+        "how": "production build, QA e2e (3.9 s desktop)"
+      },
+      "regen": {
+        "value": "0.2 s",
+        "label": "a shape change → new 3D",
+        "how": "studio Edit design, rehearsal"
+      },
+      "ai": {
+        "value": "≈32 s",
+        "label": "AI creative review",
+        "how": "real model, low effort, on a created chapan"
+      },
+      "journey": {
+        "value": "16/16",
+        "label": "MVP journey, desktop and phone",
+        "how": "Playwright, production build"
+      }
+    },
+    "peers": {
+      "clo": {
+        "name": "CLO 3D · Browzwear",
+        "line": "The standard for pattern-based 3D and fabric simulation. We import their files."
+      },
+      "cloSet": {
+        "name": "CLO-SET",
+        "line": "Cloud review of CLO garments inside one company."
+      },
+      "behance": {
+        "name": "Behance",
+        "line": "Shows what someone chose to publish."
+      },
+      "atelier": {
+        "name": "ATELIER 3D",
+        "line": "Creation, review and verified credit in one workflow, carried from brief to brief."
+      }
+    }
+  }
+}

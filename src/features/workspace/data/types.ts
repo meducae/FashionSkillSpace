@@ -30,6 +30,8 @@ export interface LibraryFabric {
   description: LocalizedText;
   category: FabricCategory;
   thumbnail: string;
+  /** The albedo map (no light baked in): the fabric's fill on technical flats (flats.md §3). */
+  baseColorMap?: string | null;
   tintable: boolean;
   tileSizeCm: number;
   defaults: { color: string; roughness: number; metalness: number; sheen: number; sheenColor: string };
@@ -78,6 +80,11 @@ export interface WorkspaceBootstrap {
   library: LibraryData;
   /** Accessory assets referenced by any state we show, for names in change lists. */
   assetNames: Record<string, string>;
+  /**
+   * Every garment base any version (or the viewer's draft) uses, with its manifest: a created garment's base changes
+   * when its design is edited (D-023), so parts and names follow the base of the state on screen.
+   */
+  garmentAssets?: AssetDTO[];
   /** Recent version details sent with the page (states are small), so compare/browse need no round trip. */
   versionDetails?: VersionDetail[];
   /** Dev fixture: no backend behind it (realtime off). */

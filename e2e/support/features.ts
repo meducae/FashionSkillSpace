@@ -32,6 +32,14 @@ const LANDED_FLAGS = {
   designKit: true, // /internal/design: every src/ui primitive rendered (components)
   aiApi: true, // /api/ai/** runs, proposals, health (ai)
   ai: true, // AI panels in the workspace and studio (ai)
+  create: true, // /create, the garment builder (lead, UX v3 / D-022)
+  // Fashion Design System (D-023, docs/sessions/fds.md): switched on as each owner reports.
+  fdsApi: true, // POST /api/projects/:id/garments + garment-assets (platform + atelier-garment)
+  fdsCreate: true, // /create → Create a design (lead + uiws editor)
+  fdsEdit: true, // the studio's Edit design + spec-aware compare (uiws)
+  fdsMenu: true, // Create menu: Create a design · Use a template · Import 3D (uipub)
+  fdsPerf: true, // generation + phone orbit performance on a generated garment
+  fdsAiProposal: true, // <GarmentProposal> in /create's Create a design (ai; mounted by the lead)
 } as const;
 
 export type Feature = keyof typeof LANDED_FLAGS;

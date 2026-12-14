@@ -31,7 +31,9 @@ export function GridList<T extends object>({ className, columns = 120, style, ..
       className={composeRenderProps(className, (cn) =>
         cx(
           "font-text outline-hidden",
-          grid ? "grid grid-cols-[repeat(auto-fill,minmax(var(--ui-tile),1fr))] gap-2" : "flex flex-col",
+          // min-w-0: an auto-fill grid with a max width would otherwise report that many columns as its min-content
+          // width and overflow narrow flex parents (phones).
+          grid ? "grid min-w-0 grid-cols-[repeat(auto-fill,minmax(var(--ui-tile),1fr))] gap-2" : "flex flex-col",
           "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
           cn,
         ),

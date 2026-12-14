@@ -86,5 +86,26 @@
   "design": {
     "title": "ATELIER component system",
     "lede": "Every component in every state, on both surfaces. Internal page — not part of the product."
+  },
+  "sheet": {
+    "expand": "Expand panel",
+    "collapse": "Collapse panel"
+  },
+  "create": {
+    "label": "Create"
+  },
+  "rail": {
+    "previous": "Show previous",
+    "next": "Show next"
+  },
+  "stepper": {
+    "position": "Step {current} of {total}",
+    "done": "done"
+  },
+  "options": {
+    "unavailable": "Not available for this garment"
+  },
+  "measure": {
+    "presets": "quick picks"
   }
 }

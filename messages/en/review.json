@@ -1,9 +1,9 @@
 {
-  "breadcrumb": "Project, piece and sign-off",
-  "loading": "Loading the sign-off",
-  "openAtelier": "Open in the atelier →",
+  "breadcrumb": "Project, piece and review",
+  "loading": "Loading the review",
+  "openAtelier": "Open in Studio →",
   "error": {
-    "title": "The sign-off could not open",
+    "title": "The review could not open",
     "description": "Something failed while loading this review. Decisions already recorded are safe."
   },
   "compare": {
@@ -35,7 +35,7 @@
   "origin": {
     "ai_proposal": "AI proposal accepted by the author",
     "restore": "Restored from an earlier version",
-    "adopt": "Adopted from an alternative",
+    "adopt": "Came from an alternative",
     "import": "Imported"
   },
   "changes": {
@@ -59,9 +59,9 @@
   },
   "decision": {
     "label": "Decision",
-    "title": "Your sign-off",
+    "title": "Your decision",
     "asReviewer": "You were asked to review this version.",
-    "asDecider": "Your role can sign off on this project’s work.",
+    "asDecider": "Your role can approve this project’s work.",
     "criteria": "Score against the brief",
     "scoreFor": "Score for {name}",
     "scoreLabel": "{score} of {max}",
@@ -78,16 +78,17 @@
     "summaryRequired": "Write a short summary first.",
     "scoreAll": "{count, plural, one {Score the remaining criterion to approve.} other {Score the remaining # criteria to approve.}}",
     "approve": "Approve",
-    "requestChanges": "Request changes",
+    "requestChanges": "Ask for changes",
     "comment": "Comment only",
     "evidenceNote": "Approving records evidence for each credited contributor — only for the skills their own changes show. Your decision is recorded as your critique.",
-    "approvedToast": "Approved — evidence recorded",
+    "approvedToast": "Approved — added to the contributors’ verified work",
     "changesToast": "Changes requested",
     "commentToast": "Comment added",
     "failed": "The decision was not recorded. Try again.",
-    "forbidden": "Your role cannot sign off here.",
+    "forbidden": "Your role cannot approve work here.",
     "waiting": "Waiting for {names}.",
-    "waitingYou": "You requested this sign-off; it waits for the reviewers."
+    "waitingYou": "You requested this review; it waits for the reviewers.",
+    "jump": "Approve or ask for changes"
   },
   "evidence": {
     "title": "Evidence recorded",
@@ -124,7 +125,7 @@
     }
   },
   "pending": {
-    "title": "Awaiting sign-off",
+    "title": "In review",
     "criteria": "Scored against"
   }
 }

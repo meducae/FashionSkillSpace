@@ -142,7 +142,7 @@ export default async function TalentPage({
   return (
     <Frame className="pt-10 pb-20 lg:pt-14">
       <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-        <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-7 lg:text-display-md xl:text-display-lg">
+        <h1 className="font-display text-display-md font-bold text-balance sm:text-display-lg lg:col-span-7 lg:text-display-md xl:text-display-lg max-[359px]:text-display-sm">
           {t("talent.title")}
         </h1>
         <p className="max-w-[54ch] text-body-md text-ink-2 lg:col-span-5">

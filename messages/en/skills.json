@@ -1,6 +1,6 @@
 {
   "skills": {
-    "method": "Skills are computed only from verified evidence: sign-off approvals, brief selections and mentor verifications. Each item is weighted by who verified it, the outcome, its scope and how recent it is; reviewers without a verified house or school, and repeated approvals from the same person, count less; only the best three items from one project count fully; you cannot approve your own work; saved versions and notes are never counted.",
+    "method": "Skills are computed only from verified work: approvals in reviews, brief selections and mentor verifications. Each item is weighted by who verified it, the outcome, its scope and how recent it is; reviewers without a verified house or school, and repeated approvals from the same person, count less; only the best three items from one project count fully; you cannot approve your own work; saved versions and notes are never counted.",
     "silhouette_design": {
       "name": "Silhouette design",
       "description": "Choosing and shaping a garment's form and proportion for the brief.",
@@ -24,7 +24,7 @@
     "digital_garment_build": {
       "name": "Digital garment build",
       "description": "Preparing clean, correctly scaled 3D garments that a team can work on.",
-      "evidence": "Approved work built on garment files you imported or prepared."
+      "evidence": "Approved work built on 3D garments you imported or prepared."
     },
     "styling_composition": {
       "name": "Styling and look composition",

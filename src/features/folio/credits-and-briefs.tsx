@@ -10,7 +10,7 @@ export async function CreditsMasthead({ credits }: { credits: FolioDTO["credits"
   const [t, roles] = await Promise.all([getTranslations("folio.credits"), getRoleLabels()]);
   return (
     <section id="credits" aria-labelledby="credits-title" className="scroll-mt-28 py-14 lg:py-20">
-      <h2 id="credits-title" className="mt-3 font-display text-display-md font-bold">
+      <h2 id="credits-title" className="mt-3 font-display text-display-md font-bold max-[359px]:text-display-sm">
         {t("title")}
       </h2>
       {credits.length === 0 ? (
@@ -47,7 +47,7 @@ export async function BriefOutcomes({ briefs }: { briefs: FolioDTO["briefs"] }) 
   const [t, format] = await Promise.all([getTranslations("folio.briefs"), getFormatter()]);
   return (
     <section id="briefs" aria-labelledby="briefs-title" className="scroll-mt-28 py-14 lg:py-20">
-      <h2 id="briefs-title" className="mt-3 font-display text-display-md font-bold">
+      <h2 id="briefs-title" className="mt-3 font-display text-display-md font-bold max-[359px]:text-display-sm">
         {t("title")}
       </h2>
       {briefs.length === 0 ? (

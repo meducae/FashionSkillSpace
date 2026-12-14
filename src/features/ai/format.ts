@@ -12,6 +12,8 @@ export const KIND_STEPS: Record<AiRunKind, AiStepKey[]> = {
   talent_match: ["context", "dispatch", "reasoning", "output", "schema", "references", "persist"],
   change_note: ["context", "dispatch", "reasoning", "output", "schema", "references", "persist"],
   brief_check: ["context", "dispatch", "reasoning", "output", "schema", "references", "persist"],
+  colour_story: ["context", "dispatch", "reasoning", "output", "schema", "references", "persist"],
+  garment_proposal: ["context", "views", "dispatch", "reasoning", "output", "schema", "references", "persist"],
 };
 
 export type StepParams = Record<string, string | number>;
@@ -47,6 +49,7 @@ export const CONTEXT_STAT_KEYS = [
   "evidence",
   "versions",
   "items",
+  "colours",
 ] as const;
 
 export const KNOWN_DROP_CODES = new Set([
@@ -76,6 +79,11 @@ export const KNOWN_DROP_CODES = new Set([
   "uncited_status",
   "kind_corrected",
   "dress_form_unfitted",
+  "unknown_colour",
+  "untintable_colour",
+  "spec_repaired",
+  "region_absent",
+  "colour_invalid",
 ]);
 
 /** `code:detail` → { code, ref }. Unknown codes map to "other" with the raw reason as ref. */

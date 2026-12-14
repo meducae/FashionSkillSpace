@@ -126,3 +126,16 @@ row missing. Run it before the preview render and before any live-demo update.
   must render and keep frame p95 < 50 ms (the slow test double keeps the run open; skipped in normal runs).
 - D3: `npx tsx scripts/qa-assets.ts` (read-only) checks every catalog model: file bytes = `manifest.bytes`, textures
   ≤ 2048 px, and the optimised file not larger than its source (`originalBytes`).
+
+### UX v3 and FDS (13 Dec)
+| Suite | File | Runs | What it proves |
+|---|---|---|---|
+| MVP journey | `e2e/journey.spec.ts` | QA server, desktop + @mobile | the 16 steps of the UX brief §17 through the interface; per step pass/fail, time, interactions, how (`scripts/qa-journey-report.ts` before/after). After: 16/16 desktop and phone |
+| Garment builder | `e2e/create.spec.ts` | QA server | V1 = exactly the builder's state; nothing lost across sign-in; the hand-off URL; the AI colour story Preview/Keep/Undo; phone targets ≥ 44 px and the stage action on screen |
+| Responsive audit | `e2e/responsive.spec.ts` | on demand `QA_AUDIT=1` | 15 routes × 14 viewports (320–1920, portrait + landscape): overflow, covered controls (where scrolling cannot help), 2.5.8 spacing, touch < 44 px, text < 12 px, clipped text, load; screenshots. Compare: `scripts/qa-ux-compare.ts` |
+| Fashion Design System | `e2e/fds.spec.ts` | QA server, gated by `fdsApi` / `fdsCreate` / `fdsEdit` / `fdsMenu` / `fdsPerf` / `fdsAiProposal` | create from a spec (V1 = spec + base + look per region), incompatible specs refused with their issues, edit spec → new base (reused for the same spec) → V2 → restore V1, review + approval + folio on a created garment, the Create menu, AI proposal + reference image, performance |
+| Fresh-account mode | `QA_FRESH=1` on `e2e/journey.spec.ts` and `e2e/fds.spec.ts` (`e2e/support/fresh.ts`) | any server; the live demo only with the founder's explicit approval (`QA_ALLOW_LIVE_DEMO=1`) | a new designer + art director sign up, their own private project, invite + accept; nothing read or written as a demo persona, no story data. Note: an approval creates evidence, and Discover lists everyone with evidence; there is no account deletion |
+
+Shared helper `e2e/support/studio.ts`: the studio's basic edit (part → Colour) on desktop and in the phone's Edit sheet,
+labels read from the messages. Type checks: `node scripts/tsc-status.mjs e2e scripts/qa-` (never a full `tsc`; machine
+load rule, 13 Dec).

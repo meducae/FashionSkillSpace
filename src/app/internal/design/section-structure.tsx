@@ -136,7 +136,7 @@ function StructureSpecimen() {
           selectedKeys={selected}
           onSelectionChange={setSelected}
           items={SPECIMEN_PALETTE.map((p) => ({ id: p.color, ...p }))}
-          className="max-w-[460px]"
+          className="w-full max-w-[460px]"
         >
           {(item) => (
             <GridListItem id={item.id} textValue={item.name} className="p-1">

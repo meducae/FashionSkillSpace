@@ -69,6 +69,8 @@ function validate(params) {
     timeout: num("timeout", 45000, 1000, 180000),
     wait: params.get("wait") ?? "ready",
     fullPage: params.get("fullPage") === "1",
+    // alpha=1: a transparent PNG (the page's own background must be transparent too, e.g. a WebGL canvas with alpha).
+    alpha: params.get("alpha") === "1",
   };
 }
 
@@ -94,7 +96,7 @@ async function shoot(job) {
       await page.waitForTimeout(Math.min(Number(job.wait) || 1000, job.timeout));
     }
     await mkdir(path.dirname(job.abs), { recursive: true });
-    await page.screenshot({ path: job.abs, fullPage: job.fullPage });
+    await page.screenshot({ path: job.abs, fullPage: job.fullPage, omitBackground: job.alpha });
     return { ok: true, out: job.rel, ms: Date.now() - started, console: consoleLines, errors };
   } catch (err) {
     // Save whatever is on screen to help debugging.

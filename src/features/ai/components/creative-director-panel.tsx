@@ -7,23 +7,24 @@
  * scores and what needs a physical sample. Never a chat; nothing changes without a click. OWNER: atelier-ai.
  */
 import { useFormatter, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CreativeReview } from "@/contracts/ai";
+import { GARMENT_REGIONS } from "@/contracts/garment";
 import type { VersionSummary } from "@/contracts/domain";
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { Capability } from "@/contracts/roles";
 import type { AnnotationAnchor } from "@/contracts/viewport";
 import { Icon } from "@/icons";
-import { Button, Disclosure, EmptyState, Select, SelectItem, cx } from "@/ui";
+import { Disclosure, EmptyState, Select, SelectItem, cx } from "@/ui";
 import type { AiContextSummary, AiProposalView, AiRunDetail } from "../api-types";
-import { useAiHealth, useAiRun, useContextPreview, useElapsed, useRunHistory, UNAVAILABLE_CODES } from "../hooks";
+import { useAiHealth, useAiRun, useContextPreview, useRunHistory, UNAVAILABLE_CODES } from "../hooks";
 import { groupSuggestions } from "../logic/looks";
 import { isTerminal } from "../run-update";
 import { AiRequestError, useAiSource } from "../source";
 import { CdComposer } from "./cd-composer";
 import { FeedbackList, ScoreList } from "./cd-feedback";
 import { SuggestionCard, type CompareSide, type NameLookup } from "./cd-suggestions";
-import { AiMark, AiUnavailable, ContextChips, DroppedItems, QueueNote, RunErrorLine, RunMeta, RunTimeline, TestDoubleBanner } from "./parts";
+import { AiMark, AiUnavailable, ContextChips, DroppedItems, LiveRunStatus, QueueNote, RunErrorLine, RunMeta, RunTimeline, TestDoubleBanner } from "./parts";
 
 export interface CreativeDirectorPreview {
   state: DesignState;
@@ -52,6 +53,12 @@ export interface CreativeDirectorPanelProps {
   onFocusPart: (partId: string) => void;
   /** The 3D engine fits the dress form to this garment (ViewportApi.hasFittedMannequin). Unknown → the AI never proposes it. */
   mannequinFits?: boolean;
+  /** "compact" (UX v3 §11): one actionable card first, the rest of the review on demand. Default "full". */
+  layout?: "full" | "compact";
+  /** Make the garment visible before a 3D preview, compare or camera move (phones: drop the sheet to peek). */
+  onRequestViewport?: () => void;
+  /** Inside a host that already titles it (the phone sheet): no heading row, no side inset; content sits flush. */
+  embedded?: boolean;
   /** Turn the viewport to a standard view (feedback view chips). Optional. */
   onShowView?: (view: StandardView) => void;
   /** Let the person place the pin on the garment; resolve null if they cancel. */
@@ -75,38 +82,17 @@ function Section({ title, children, meta }: { title: string; children: ReactNode
   );
 }
 
-function LiveStatus({ run, number, onCancel, cancelling }: { run: AiRunDetail["run"]; number: number; onCancel: () => void; cancelling: boolean }) {
-  const t = useTranslations("ai.cd");
-  const ts = useTranslations("ai.steps");
-  const ta = useTranslations("ai.actions");
-  const tt = useTranslations("ai.timeline");
-  const active = run.steps.find((s) => s.status === "active");
-  const elapsed = useElapsed(run.startedAt, true);
-  return (
-    <div className="flex items-center gap-2 rounded-control bg-surface-2 px-3 py-2">
-      {/* Ember = live state: shown only while the run is really queued or running. */}
-      <span aria-hidden className="size-2 shrink-0 rounded-pill bg-accent motion-safe:animate-pulse" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-(length:--ui-fs-sm) font-medium text-ink">{t("live", { number })}</span>
-        <span className="truncate text-(length:--ui-fs-xs) text-ink-3">
-          {/* Only the step is announced; the ticking seconds would make a screen reader talk every second. */}
-          <span role="status">{active ? ts(`${active.key}.active`) : run.status === "queued" ? t("liveQueued") : ""}</span>
-          {elapsed !== null ? <span aria-hidden>{` · ${tt("elapsed", { seconds: elapsed })}`}</span> : null}
-        </span>
-      </div>
-      <Button size="xs" variant="quiet" onPress={onCancel} isPending={cancelling}>
-        {cancelling ? ta("cancelling") : ta("cancel")}
-      </Button>
-    </div>
-  );
-}
-
 export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   const { versionId, versionNumber, workingIsDirty, viewerCapabilities, selectedPartId, onPreview, onAccepted, onFocusPart, onRequestAnchor, ensureVersionPreviews, initialRunId, className } = props;
+  const layout = props.layout ?? "full";
+  const embedded = props.embedded ?? false;
+  // Every section pads with --ui-panel-px; embedded, the host's own padding is the only inset.
+  const rootStyle = embedded ? ({ "--ui-panel-px": "0px" } as CSSProperties) : undefined;
   const t = useTranslations("ai.cd");
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
   const tStatus = useTranslations("ai.status");
+  const tg = useTranslations("garment");
   const format = useFormatter();
   const source = useAiSource();
   const health = useAiHealth();
@@ -217,6 +203,14 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
     },
     [runId],
   );
+  const requestViewport = props.onRequestViewport;
+  const compareWithView = useCallback(
+    (p: AiProposalView | null, side: CompareSide = "after") => {
+      if (p) requestViewport?.();
+      compare(p, side);
+    },
+    [compare, requestViewport],
+  );
   // A different run (or version) invalidates any preview; unmounting stops it too.
   useEffect(() => () => onPreviewRef.current(null), [runId]);
 
@@ -224,11 +218,15 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   const cdContext = detail?.context?.kind === "creative_review" ? (detail.context as Extract<AiContextSummary, { kind: "creative_review" }>) : null;
   const names: NameLookup = useMemo(
     () => ({
-      part: (id) => cdContext?.partNames[id] ?? id,
+      part: (id) => {
+        // A created garment's parts are named by region ("trim"): show the glossary's word ("Edge trim", "Jiyak").
+        const raw = cdContext?.partNames[id] ?? id;
+        return (GARMENT_REGIONS as readonly string[]).includes(raw) && tg.has(`regions.${raw}` as never) ? tg(`regions.${raw}` as never) : raw;
+      },
       fabric: (id) => cdContext?.fabricNames[id] ?? id,
       accessory: (id) => cdContext?.accessoryNames[id] ?? id,
     }),
-    [cdContext],
+    [cdContext, tg],
   );
   const looks = useMemo(() => cdContext?.looks ?? {}, [cdContext]);
   const fabrics = useMemo(() => cdContext?.fabricInfo ?? {}, [cdContext]);
@@ -272,8 +270,8 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   /* ---------------- render ---------------- */
   if (!versionId) {
     return (
-      <div className={cx("flex flex-col", className)}>
-        <PanelTop />
+      <div className={cx("flex flex-col", className)} style={rootStyle}>
+        {embedded ? null : <PanelTop />}
         <EmptyState title={t("noVersionTitle")} description={t("noVersionBody")} icon={<Icon name="version" size={20} />} />
       </div>
     );
@@ -323,8 +321,10 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
     ) : null;
 
   return (
-    <div className={cx("flex min-h-0 flex-col", className)}>
-      <PanelTop />
+    <div className={cx("flex min-h-0 flex-col", className)} style={rootStyle}>
+      {embedded || (layout === "compact" && review) ? null : <PanelTop />}
+      {/* The host shows the title; the honesty line about what a creative review can judge stays. */}
+      {embedded && !(layout === "compact" && review) ? <p className="m-0 pb-2 text-(length:--ui-fs-xs) text-ink-3">{t("scope")}</p> : null}
 
       {unavailable || !canRun ? (
         <div className="flex flex-col gap-2.5 px-(--ui-panel-px) pb-3">
@@ -337,7 +337,7 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
 
       {run && (active || run.status === "failed" || run.status === "cancelled") ? (
         <div className="flex flex-col gap-2 px-(--ui-panel-px) pb-3">
-          {active ? <LiveStatus run={run} number={reviewedNumber ?? number} onCancel={cancel} cancelling={cancelling} /> : null}
+          {active ? <LiveRunStatus run={run} label={t("live", { number: reviewedNumber ?? number })} onCancel={cancel} cancelling={cancelling} /> : null}
           <QueueNote position={detail?.queuePosition ?? null} />
           {!active ? (
             <p className={cx("m-0 text-(length:--ui-fs-xs)", run.status === "failed" ? "text-danger" : "text-ink-3")}>
@@ -355,85 +355,142 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
 
       {review && run && detail ? (
         <div className="flex flex-col">
-          <div className="flex flex-col gap-2 px-(--ui-panel-px) pb-2">
-            <TestDoubleBanner model={run.model} />
-            <p className="m-0 text-(length:--ui-fs-md) leading-relaxed text-ink">{review.summary}</p>
-            <RunMeta run={run} />
-            {cdContext && cdContext.views.length === 0 ? <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{t("noViews")}</p> : null}
-          </div>
-
-          <Section title={t("suggestions.title")}>
-            {groups.length === 0 ? <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("proposalsEmpty")}</p> : null}
-            <div className="flex flex-col gap-2.5">
-              {groups.map((g) => (
-                <SuggestionCard
-                  key={g.key}
-                  group={g}
-                  names={names}
-                  looks={looks}
-                  fabrics={fabrics}
-                  comparing={comparingHere ? { proposalId: comparingHere.proposalId, side: comparingHere.side } : null}
-                  onCompare={compare}
-                  canAccept={canAccept}
-                  canReject={canReject}
-                  onApplied={(_, version) => followVersion(version)}
-                  onUndone={(_, version) => followVersion(version)}
-                  onDecided={() => void refresh()}
-                />
-              ))}
-            </div>
-          </Section>
-
-          <Section title={t("feedback.title")}>
-            <FeedbackList
-              observations={review.observations}
-              partName={names.part}
-              pinned={pinned}
-              canPin={canPin}
-              pinningId={pinning}
-              onPin={(o) => void pin(o)}
-              onFocusPart={onFocusPart}
-              onShowView={props.onShowView}
-            />
-            {pinError ? <RunErrorLine code={pinError} /> : null}
-          </Section>
-
-          {review.scores.length ? (
-            <Section title={t("scores")}>
-              <ScoreList scores={review.scores} />
-            </Section>
-          ) : null}
-
-          {review.outOfScope.length ? (
-            <Section title={t("outOfScope")}>
-              <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{t("outOfScopeHint")}</p>
-              <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                {review.outOfScope.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-(length:--ui-fs-sm) text-ink-2">
-                    <Icon name="needle" size={12} className="mt-1 shrink-0 text-ink-3" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ) : null}
-
-          <div className="flex flex-col">
-            <DroppedItems dropped={run.dropped} />
-            {cdContext ? (
-              <Disclosure title={tc("title")} level={4}>
-                <div className="px-(--ui-panel-px) pb-3">
-                  <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{tc("frozen")}</p>
-                  <ContextChips context={cdContext} />
-                </div>
-              </Disclosure>
-            ) : null}
-            <Disclosure title={tt("label")} level={4}>
-              <div className="px-(--ui-panel-px) pb-3">
-                <RunTimeline kind="creative_review" steps={run.steps} status={run.status} />
+          {(() => {
+            const verdict = (
+              <div className="flex flex-col gap-2 px-(--ui-panel-px) pb-2">
+                <TestDoubleBanner model={run.model} />
+                <p className="m-0 text-(length:--ui-fs-md) leading-relaxed text-ink">{review.summary}</p>
+                <RunMeta run={run} />
+                {cdContext && cdContext.views.length === 0 ? <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{t("noViews")}</p> : null}
+                {layout === "compact" ? <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{t("scope")}</p> : null}
               </div>
-            </Disclosure>
-          </div>
+            );
+            const card = (g: (typeof groups)[number]) => (
+              <SuggestionCard
+                key={g.key}
+                group={g}
+                names={names}
+                looks={looks}
+                fabrics={fabrics}
+                comparing={comparingHere ? { proposalId: comparingHere.proposalId, side: comparingHere.side } : null}
+                onCompare={compareWithView}
+                canAccept={canAccept}
+                canReject={canReject}
+                onApplied={(_, version) => followVersion(version)}
+                onUndone={(_, version) => followVersion(version)}
+                onDecided={() => void refresh()}
+                dense={layout === "compact"}
+              />
+            );
+            const feedback = (observations: CreativeReview["observations"]) => (
+              <>
+                <FeedbackList
+                  observations={observations}
+                  partName={names.part}
+                  pinned={pinned}
+                  canPin={canPin}
+                  pinningId={pinning}
+                  onPin={(o) => void pin(o)}
+                  onFocusPart={(partId) => {
+                    props.onRequestViewport?.();
+                    onFocusPart(partId);
+                  }}
+                  onShowView={
+                    props.onShowView
+                      ? (view) => {
+                          props.onRequestViewport?.();
+                          props.onShowView!(view);
+                        }
+                      : undefined
+                  }
+                />
+                {pinError ? <RunErrorLine code={pinError} /> : null}
+              </>
+            );
+            const details = (
+              <>
+                {review.scores.length ? (
+                  <Section title={t("scores")}>
+                    <ScoreList scores={review.scores} />
+                  </Section>
+                ) : null}
+                {review.outOfScope.length ? (
+                  <Section title={t("outOfScope")}>
+                    <p className="m-0 text-(length:--ui-fs-xs) text-ink-3">{t("outOfScopeHint")}</p>
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                      {review.outOfScope.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-(length:--ui-fs-sm) text-ink-2">
+                          <Icon name="needle" size={12} className="mt-1 shrink-0 text-ink-3" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Section>
+                ) : null}
+                <div className="flex flex-col">
+                  <DroppedItems dropped={run.dropped} />
+                  {cdContext ? (
+                    <Disclosure title={tc("title")} level={4}>
+                      <div className="px-(--ui-panel-px) pb-3">
+                        <p className="m-0 mb-2 text-(length:--ui-fs-xs) text-ink-3">{tc("frozen")}</p>
+                        <ContextChips context={cdContext} />
+                      </div>
+                    </Disclosure>
+                  ) : null}
+                  <Disclosure title={tt("label")} level={4}>
+                    <div className="px-(--ui-panel-px) pb-3">
+                      <RunTimeline kind="creative_review" steps={run.steps} status={run.status} />
+                    </div>
+                  </Disclosure>
+                </div>
+              </>
+            );
+            if (layout !== "compact") {
+              return (
+                <>
+                  {verdict}
+                  <Section title={t("suggestions.title")}>
+                    {groups.length === 0 ? <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("proposalsEmpty")}</p> : null}
+                    <div className="flex flex-col gap-2.5">{groups.map(card)}</div>
+                  </Section>
+                  <Section title={t("feedback.title")}>{feedback(review.observations)}</Section>
+                  {details}
+                </>
+              );
+            }
+            // Compact (UX brief §11): ONE actionable card first (the top suggestion, else the top observation); the rest on demand.
+            const [top, ...otherGroups] = groups;
+            const firstObservation = top ? [] : review.observations.slice(0, 1);
+            const otherObservations = top ? review.observations : review.observations.slice(1);
+            const more = otherGroups.length + otherObservations.length + review.scores.length + review.outOfScope.length;
+            return (
+              <>
+                <div className="flex flex-col gap-2.5 px-(--ui-panel-px) pt-1 pb-3">
+                  {top ? (
+                    card(top)
+                  ) : firstObservation.length ? (
+                    feedback(firstObservation)
+                  ) : (
+                    <p className="m-0 text-(length:--ui-fs-sm) text-ink-3">{t("proposalsEmpty")}</p>
+                  )}
+                </div>
+                {verdict}
+                {more > 0 ? (
+                  <Disclosure title={t("more", { count: more })} level={4}>
+                    {otherGroups.length ? (
+                      <Section title={t("suggestions.title")}>
+                        <div className="flex flex-col gap-2.5">{otherGroups.map(card)}</div>
+                      </Section>
+                    ) : null}
+                    {otherObservations.length ? <Section title={t("feedback.title")}>{feedback(otherObservations)}</Section> : null}
+                    {details}
+                  </Disclosure>
+                ) : (
+                  details
+                )}
+              </>
+            );
+          })()}
 
           {composer ? (
             <Section title={t("again")}>

@@ -5,10 +5,11 @@
  * OWNER: lead. The ai session may propose refinements; UI sessions consume.
  */
 import { z } from "zod";
+import { CHEST_POCKETS, CLOSURES, CUFFS, GARMENT_REGIONS, GARMENT_TYPES, HEMS, HIP_POCKETS, NECKLINES } from "./garment";
 import { PROJECT_ROLES } from "./roles";
 import { STANDARD_VIEWS, designStatePatchSchema } from "./design-state";
 
-export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note", "brief_check"] as const;
+export const AI_RUN_KINDS = ["creative_review", "project_plan", "talent_match", "change_note", "brief_check", "colour_story", "garment_proposal"] as const;
 export type AiRunKind = (typeof AI_RUN_KINDS)[number];
 
 export const AI_RUN_STATUSES = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
@@ -238,3 +239,67 @@ export const briefCheckSchema = z
   })
   .strict();
 export type BriefCheck = z.infer<typeof briefCheckSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Colour story (garment builder, D-022: AI inside the creation flow)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 2–3 short options for styling a base garment in the builder: per part, a library fabric and a colour from the
+ * builder's colour set or the brief's palette, referenced by id (validated). Applied only when the person keeps one;
+ * nothing is saved until the piece is created.
+ */
+export const colourStorySchema = z
+  .object({
+    options: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            name: z.string().max(40),
+            reason: z.string().max(160),
+            parts: z
+              .array(z.object({ partId: z.string(), fabricId: z.string().nullable(), colourId: z.string().nullable() }).strict())
+              .min(1)
+              .max(8),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(3),
+  })
+  .strict();
+export type ColourStory = z.infer<typeof colourStorySchema>;
+
+/* ------------------------------------------------------------------ */
+/* Garment proposal (Fashion Design System, D-023 · FDS brief §13)     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A designer's description (+ optional reference image, + brief) → a proposed GarmentSpec for the parametric engine,
+ * a fabric/colour per region from the library, and short notes on what was mapped and what is not supported.
+ * Numbers are plain here on purpose: the server adds `v`, runs normalizeGarmentSpec (clamps ranges, fixes options per
+ * type), parses with garmentSpecSchema and requires garmentIssues = []; every repair is listed. `look` is an array
+ * (strict structured outputs cannot take a partial record); the UI turns it into a region map.
+ */
+export const garmentProposalSchema = z
+  .object({
+    spec: z
+      .object({
+        type: z.enum(GARMENT_TYPES),
+        body: z.object({ length: z.number(), ease: z.number(), flare: z.number(), shoulderDrop: z.number() }).strict(),
+        neckline: z.enum(NECKLINES),
+        sleeve: z.object({ length: z.number(), width: z.number(), cuff: z.enum(CUFFS) }).strict(),
+        closure: z.enum(CLOSURES),
+        hem: z.enum(HEMS),
+        pockets: z.object({ chest: z.enum(CHEST_POCKETS), hip: z.enum(HIP_POCKETS) }).strict(),
+        panels: z.object({ yoke: z.boolean(), side: z.boolean(), sleeveStripe: z.boolean(), edgeTrim: z.boolean() }).strict(),
+      })
+      .strict(),
+    look: z
+      .array(z.object({ region: z.enum(GARMENT_REGIONS), fabricId: z.string().nullable(), colour: z.string().nullable() }).strict())
+      .max(15),
+    notes: z.array(z.string().max(160)).max(6),
+  })
+  .strict();
+export type GarmentProposal = z.infer<typeof garmentProposalSchema>;

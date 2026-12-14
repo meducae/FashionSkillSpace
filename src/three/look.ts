@@ -34,7 +34,7 @@ export class Look {
   get base() { return this.slots.get("base")?.asset; }
   constructor(private gl: WebGLRenderer, private env: Environments, private invalidate: () => void) {
     this.scene.add(this.content, this.shadow.mesh, this.table); this.scene.environment = env.fallback;
-    this.scene.background = new Color();
+
   }
   private remove(key: string, slot: Slot) {
     if (key === "base" || key === "form") {
@@ -49,7 +49,7 @@ export class Look {
     const active = () => this.revision === rev;
     this.state = state; this.ready = false;
     const { presentation: p } = state; this.exposure = p.exposure;
-    (this.scene.background as Color).set(p.background); this.rig.apply(p.environment);
+    this.scene.background = p.background.toLowerCase() === "#1e2227" ? null : new Color(p.background); this.rig.apply(p.environment);
     if (this.preset !== p.environment) {
       this.preset = p.environment;
       this.environmentJob = this.env.get(p.environment).then(tex => {

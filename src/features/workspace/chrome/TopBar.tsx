@@ -12,7 +12,8 @@ import { useWorkspace } from "../WorkspaceContext";
 import { RoleSummary } from "./RoleSummary";
 import { AI_AVAILABLE, AiRunIndicator } from "../integrations/ai";
 
-function SaveState() {
+/** Save state, always visible. `compact` (phones) leaves "Discard" to the menu. */
+function SaveState({ compact = false }: { compact?: boolean } = {}) {
   const t = useTranslations("workspace");
   const format = useFormatter();
   const { store, caps, actions } = useWorkspace();
@@ -67,7 +68,7 @@ function SaveState() {
           {t("saveState.retry")}
         </Button>
       )}
-      {dirty && base !== null && (
+      {dirty && base !== null && !compact && (
         <Button variant="quiet" size="xs" onPress={() => actions.openDialog({ kind: "discard" })}>
           {t("saveState.discard")}
         </Button>
@@ -158,14 +159,16 @@ function AiRun() {
   return <AiRunIndicator runId={runId} onOpen={() => actions.setRightTab("ai")} />;
 }
 
-/** Copy a link to this piece (current lane); export the look as GLB for CLO 3D / Blender / Browzwear. */
-function ShareMenu() {
+/** The rare things, in one menu: copy a link to this piece (current lane), export for CLO 3D / Blender / Browzwear,
+ * keyboard shortcuts. */
+function MoreMenu() {
   const t = useTranslations("workspace");
   const { store, actions } = useWorkspace();
   return (
     <MenuTrigger>
-      <IconButton label={t("actions.share")} icon={<WsIcon name="externalLink" />} variant="quiet" tooltipPlacement="bottom" />
+      <IconButton label={t("tools.more")} icon={<WsIcon name="more" />} variant="quiet" tooltipPlacement="bottom" />
       <Menu
+        placement="bottom end"
         onAction={async (key) => {
           if (key === "link") {
             const url = new URL(window.location.href);
@@ -179,6 +182,7 @@ function ShareMenu() {
               toast({ title: t("share.copyFailed"), description: url.toString(), tone: "danger" });
             }
           } else if (key === "glb") void actions.exportGlb();
+          else if (key === "shortcuts") actions.openDialog({ kind: "shortcuts" });
         }}
       >
         <MenuItem id="link" icon={<WsIcon name="externalLink" />}>
@@ -186,6 +190,10 @@ function ShareMenu() {
         </MenuItem>
         <MenuItem id="glb" icon={<WsIcon name="export" />}>
           {t("actions.exportGlb")}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem id="shortcuts" icon={<WsIcon name="keyboard" />} shortcut={SHORTCUT_SPEC.help}>
+          {t("actions.shortcuts")}
         </MenuItem>
       </Menu>
     </MenuTrigger>
@@ -205,14 +213,23 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 bg-bg pr-3 pl-2">
       <nav aria-label={t("breadcrumb")} className="flex min-w-0 items-center gap-1 text-ui-md">
-        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="max-w-28 truncate px-2 text-ink-3 xl:max-w-56">
+        {/* Below 1280 px the piece's own name needs the room: the project becomes a back arrow (named for AT). */}
+        <Link
+          href={`/projects/${boot.project.id}`}
+          variant="quiet"
+          aria-label={t("mobile.back", { project: boot.project.title })}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 xl:hidden"
+        >
+          <WsIcon name="chevronLeft" />
+        </Link>
+        <Link href={`/projects/${boot.project.id}`} variant="quiet" className="hidden max-w-56 truncate px-2 text-ink-3 xl:inline">
           {boot.project.title}
         </Link>
-        <span aria-hidden className="text-ink-3">/</span>
-        <h1 className="max-w-40 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
+        <span aria-hidden className="hidden text-ink-3 xl:inline">/</span>
+        <h1 className="max-w-48 truncate px-1 font-medium text-ink xl:max-w-64">{boot.design.title}</h1>
         {boot.project.isSeed && (
           <span className="px-1 text-ui-sm text-ink-3">
-            <DemoDataBadge />
+            <DemoDataBadge className="inline-flex min-h-6 min-w-6 items-center justify-center" />
           </span>
         )}
       </nav>
@@ -222,14 +239,12 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
       <div className="flex-1" />
 
       <Presence users={presence} />
+      <RoleSummary />
+      <AiRun />
       <MoreMenu />
       <span aria-hidden className="mx-1 h-5 w-px bg-line" />
-      <AiRun />
-      {AI_AVAILABLE && (
-        <IconButton label={t("tabs.ai")} icon={<WsIcon name="ai" />} variant="quiet" tooltipPlacement="bottom" onPress={() => actions.setRightTab("ai")} />
-      )}
-      <ShareMenu />
-      {caps.has("review.request") &&
+      {/* A review in progress is a link for everyone involved (requesters and the people who decide). */}
+      {(caps.has("review.request") || (pendingReview && caps.has("review.decide"))) &&
         (pendingReview ? (
           <Link
             href={`/projects/${boot.project.id}/reviews/${pendingReview.id}`}
@@ -264,25 +279,6 @@ export function TopBar({ presence }: { presence: PresenceUser[] }) {
         </span>
       )}
     </header>
-  );
-}
-
-/** Less frequent things: your role in the project, keyboard shortcuts. */
-function MoreMenu() {
-  const t = useTranslations("workspace");
-  const { actions } = useWorkspace();
-  return (
-    <>
-      <RoleSummary />
-      <IconButton
-        label={t("actions.shortcuts")}
-        icon={<WsIcon name="keyboard" />}
-        shortcut={SHORTCUT_SPEC.help}
-        size="sm"
-        variant="quiet"
-        onPress={() => actions.openDialog({ kind: "shortcuts" })}
-      />
-    </>
   );
 }
 

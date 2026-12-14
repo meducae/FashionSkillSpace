@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "{name} · Folio",
-    "description": "Work and verified evidence by {name} on ATELIER 3D."
+    "title": "{name} · Portfolio",
+    "description": "Work and verified skills of {name} on ATELIER 3D."
   },
   "nav": {
-    "label": "Folio sections",
+    "label": "Portfolio sections",
     "work": "Work",
     "skills": "Skills",
-    "evidence": "Evidence",
+    "evidence": "Verified work",
     "credits": "Credits",
     "briefs": "Briefs"
   },
@@ -16,8 +16,8 @@
     "notCounted": "{versions, plural, one {# version saved} other {# versions saved}} · {notes, plural, one {# note written} other {# notes written}} — recorded, not counted toward skills",
     "disciplines": "Disciplines",
     "links": "Elsewhere",
-    "own": "This is your Folio.",
-    "manage": "Manage in Studio",
+    "own": "This is your portfolio.",
+    "manage": "Add work from Projects",
     "items": "{count, plural, =0 {No verified evidence yet} one {# verified item} other {# verified items}}",
     "projects": "{count, plural, one {# project} other {# projects}}",
     "people": "{count, plural, one {verified by # person} other {verified by # people}}",
@@ -27,13 +27,13 @@
   },
   "work": {
     "title": "Selected work",
-    "empty": "Nothing has been published to this Folio yet.",
-    "emptyOwn": "Approved work you are credited on can be published from your Studio.",
+    "empty": "Nothing has been added to this portfolio yet.",
+    "emptyOwn": "Approved work you are credited on can be added from Projects.",
     "project": "Project",
     "version": "Version {number}",
     "statement": "Statement",
     "credits": "Credits on this version",
-    "evidence": "Evidence behind this piece",
+    "evidence": "Verified work behind this piece",
     "more": "More work",
     "show": "Show {title}",
     "interact": "Drag to turn · scroll or pinch to zoom",
@@ -42,21 +42,22 @@
     "selectedBy": "Selected by {org}",
     "verifiedBy": "Verified by {name}",
     "atOrg": "{who}, {org}",
-    "privateItem": "Private project"
+    "privateItem": "Private project",
+    "create": "Create a design"
   },
   "skills": {
     "title": "Verified skills",
     "basedOn": "based on {items, plural, one {# verified item} other {# verified items}} from {projects, plural, one {# project} other {# projects}}",
-    "seeEvidence": "See the evidence",
+    "seeEvidence": "See the verified work",
     "howMeasured": "What counts as evidence",
     "relative": "Relative strength on a 0–100 scale",
-    "empty": "No verified skills yet. Skills appear when an art director, a house or a mentor signs off on work this person contributed to.",
+    "empty": "No verified skills yet. Skills appear when an art director, a house or a mentor approves work this person contributed to.",
     "method": "How skills are computed",
     "basedOnReviews": "based on {items, plural, one {# review given} other {# reviews given}} from {projects, plural, one {# project} other {# projects}}"
   },
   "ledger": {
-    "title": "Evidence",
-    "filtered": "Evidence for {skill}",
+    "title": "Verified work",
+    "filtered": "Verified work for {skill}",
     "showAll": "Show all evidence",
     "kind": {
       "approved_version": "Approved version",
@@ -113,6 +114,6 @@
     },
     "empty": "No brief submissions yet."
   },
-  "error": "This Folio could not be loaded.",
+  "error": "This portfolio could not be loaded. Try again in a moment.",
   "retry": "Try again"
 }

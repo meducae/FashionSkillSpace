@@ -10,7 +10,8 @@ import { ComparePanel } from "./ComparePanel";
 import { Inspector } from "./Inspector";
 import { NotesPanel } from "./NotesPanel";
 
-function AiTab() {
+/** The Creative Director for this piece (right panel on desktop; on phones a sheet that carries the title: `embedded`). */
+export function AiPanel({ embedded = false }: { embedded?: boolean } = {}) {
   const { boot, store, actions, versions } = useWorkspace();
   const { base, dirty, selectedPartId, mannequinFits } = useStore(
     store,
@@ -54,6 +55,13 @@ function AiTab() {
       }}
       onRequestAnchor={(o) => actions.requestAnchor(o)}
       onShowView={(view) => actions.setView(view)}
+      // UX v3: one short, actionable card first (desktop panel and phone sheet alike).
+      layout="compact"
+      embedded={embedded}
+      // Phones: step the sheet down to peek before a 3D preview or camera move, so the garment is in view.
+      onRequestViewport={() => {
+        if (store.get().sheet) store.set({ sheetSnap: 0 });
+      }}
       className="min-h-0 flex-1"
     />
   );
@@ -85,7 +93,7 @@ export function RightPanel() {
         </TabPanel>
         {AI_AVAILABLE && (
           <TabPanel id="ai" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <AiTab />
+            <AiPanel />
           </TabPanel>
         )}
       </Tabs>

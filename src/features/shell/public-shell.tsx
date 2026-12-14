@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { ShellBottomNav } from "./bottom-nav";
 import { cx } from "./editorial";
 import { MAIN_ID, SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
@@ -29,6 +30,7 @@ export async function PublicShell({
         {children}
       </main>
       <SiteFooter viewer={viewer} />
+      <ShellBottomNav viewer={viewer} />
     </div>
   );
 }

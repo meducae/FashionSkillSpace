@@ -142,7 +142,7 @@ export function SearchField({
         <Button
           aria-label={t("clear")}
           className={cx(
-            "flex size-6 shrink-0 cursor-default items-center justify-center rounded-pill text-ink-3",
+            "flex size-6 shrink-0 cursor-default items-center justify-center rounded-pill text-ink-3 pointer-coarse:size-11",
             "transition-colors duration-(--a-dur-1) data-hovered:bg-(color:--ui-wash) data-hovered:text-ink",
             "group-data-empty/search:invisible",
           )}

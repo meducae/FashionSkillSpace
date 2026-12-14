@@ -1,0 +1,50 @@
+{
+  "title": "Invite to the project",
+  "lede": "Bring in the people you work with. An art director can approve your work once they accept.",
+  "search": {
+    "label": "Find a person",
+    "placeholder": "Name or handle",
+    "hint": "Type at least 2 letters of a name or handle.",
+    "searching": "Searching…",
+    "count": "{count, plural, one {# person found} other {# people found}}",
+    "empty": "Nobody matches “{query}”. Check the spelling, or ask them for their handle.",
+    "error": "Search isn't available right now. Try again in a moment."
+  },
+  "status": {
+    "you": "You",
+    "member": "Already a member",
+    "invited": "Already invited"
+  },
+  "selected": {
+    "label": "Inviting",
+    "change": "Choose someone else"
+  },
+  "role": {
+    "label": "Role in the project"
+  },
+  "message": {
+    "label": "Message (optional)",
+    "placeholder": "Say what you'd like them to do on this project."
+  },
+  "send": "Send invitation",
+  "sent": "Invitation sent to {name}. They join the project once they accept.",
+  "sentReviewer": "Invitation sent to {name}. They can approve your work once they accept.",
+  "pending": {
+    "title": "Waiting for an answer",
+    "empty": "No invitations are waiting for an answer.",
+    "invited": "Invited {date}",
+    "withdraw": "Withdraw",
+    "withdrawLabel": "Withdraw the invitation to {name}",
+    "withdrawn": "The invitation to {name} was withdrawn."
+  },
+  "load": {
+    "error": "The team couldn't be loaded.",
+    "retry": "Try again"
+  },
+  "close": "Done",
+  "errors": {
+    "network": "You're offline. Check your connection and try again.",
+    "generic": "The invitation couldn't be sent. Try again.",
+    "withdraw": "The invitation couldn't be withdrawn. Try again."
+  }
+}

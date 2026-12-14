@@ -49,7 +49,7 @@ function VersionCard({
   const t = useTranslations("workspace");
   const dates = useDates();
   const { store, actions, caps, boot, versions, lookups } = useWorkspace();
-  const { isBase, isCurrent, isViewing, picked, compareSide } = useStore(
+  const { isBase, isCurrent, isViewing, picked, pickingMode, compareSide } = useStore(
     store,
     (s) => ({
       isBase: s.base?.id === version.id,
@@ -58,6 +58,8 @@ function VersionCard({
       isCurrent: s.base?.id === version.id && !s.viewing && !isDirty(s),
       isViewing: s.viewing?.id === version.id,
       picked: s.picks.includes(version.id),
+      // Picking two to compare (after "Compare…" or a first ⌘/Shift-click): a plain click selects instead of opening.
+      pickingMode: s.picking || s.picks.length > 0,
       compareSide: s.compare ? (s.compare.beforeId === version.id ? "before" : s.compare.afterId === version.id ? "after" : null) : null,
     }),
     shallowEqual,
@@ -88,7 +90,7 @@ function VersionCard({
         <button
           type="button"
           // The current card is not a toggle (activating it changes nothing), so it says "current" instead of "not pressed".
-          aria-pressed={isCurrent ? undefined : isViewing}
+          aria-pressed={pickingMode ? picked : isCurrent ? undefined : isViewing}
           aria-current={isCurrent ? "true" : undefined}
           tabIndex={tabbable ? 0 : -1}
           data-tl-key={version.id}
@@ -106,7 +108,7 @@ function VersionCard({
           })}
           title={version.note || undefined}
           onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey) actions.togglePick(version.id);
+            if (e.metaKey || e.ctrlKey || e.shiftKey || pickingMode) actions.togglePick(version.id);
             else if (isCurrent) actions.backToWorking();
             else void actions.viewVersion(version.id);
           }}
@@ -255,10 +257,11 @@ function LaneHeader({ lane }: { lane: TimelineLane }) {
 export function VersionTimeline() {
   const t = useTranslations("workspace");
   const { boot, store, actions, caps } = useWorkspace();
-  const { picks, dirty, alternativeId, viewingId, baseId, timelineOpen } = useStore(
+  const { picks, picking, dirty, alternativeId, viewingId, baseId, timelineOpen } = useStore(
     store,
     (s) => ({
       picks: s.picks,
+      picking: s.picking,
       dirty: isDirty(s),
       alternativeId: s.alternativeId,
       viewingId: s.viewing?.id ?? null,
@@ -267,7 +270,19 @@ export function VersionTimeline() {
     }),
     shallowEqual,
   );
-  const layout = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
+  // UX v3: the dock shows the lane you are working on; the other alternatives open on request.
+  const [allLanes, setAllLanes] = useState(false);
+  const full = useMemo(() => layoutTimeline(boot.design.alternatives, boot.versions), [boot.design.alternatives, boot.versions]);
+  const layout = useMemo(
+    () =>
+      allLanes || full.lanes.length < 2
+        ? full
+        : layoutTimeline(
+            boot.design.alternatives.filter((a) => a.id === alternativeId),
+            boot.versions.filter((v) => v.alternativeId === alternativeId),
+          ),
+    [allLanes, full, boot.design.alternatives, boot.versions, alternativeId],
+  );
   const scroller = useRef<HTMLDivElement>(null);
   const keysHelpId = useId();
 
@@ -336,19 +351,29 @@ export function VersionTimeline() {
         actions={
           <div className="flex items-center gap-2">
             <AnimatePresence>
-              {picks.length > 0 && (
+              {(picks.length > 0 || picking) && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-ui-xs text-ink-2">
-                  <span>{t("timeline.picked", { count: picks.length })}</span>
+                  {/* Stays until the comparison starts: what to do next is always on screen (product's rehearsal). */}
+                  <span aria-live="polite">{picks.length === 0 ? t("timeline.pickTwo") : t("timeline.picked", { count: picks.length })}</span>
                   <Button variant="secondary" size="xs" icon={<WsIcon name="compare" />} isDisabled={picks.length !== 2} onPress={() => void actions.startCompare()}>
                     {t("timeline.compare")}
                   </Button>
                   <Button variant="quiet" size="xs" onPress={() => actions.clearPicks()}>
-                    {t("timeline.clear")}
+                    {picks.length === 0 ? t("common.cancel") : t("timeline.clear")}
                   </Button>
                 </motion.div>
               )}
             </AnimatePresence>
-            {picks.length === 0 && <span className="hidden text-ui-xs text-ink-3 xl:inline">{t("timeline.hint")}</span>}
+            {picks.length === 0 && !picking && boot.versions.length >= 2 && (
+              <Button variant="quiet" size="xs" icon={<WsIcon name="compare" />} onPress={() => actions.startPicking()}>
+                {t("timeline.compareStart")}
+              </Button>
+            )}
+            {picks.length === 0 && !picking && full.lanes.length > 1 && (
+              <Button variant="quiet" size="xs" aria-expanded={allLanes} onPress={() => setAllLanes((v) => !v)}>
+                {allLanes ? t("timeline.currentLaneOnly") : t("timeline.allAlternatives", { count: full.lanes.length - 1 })}
+              </Button>
+            )}
             <IconButton
               size="xs"
               variant="quiet"
@@ -422,8 +447,7 @@ export function VersionTimeline() {
                       className={cx("rounded-control border border-dashed border-line-strong", !viewingId && "bg-surface-2")}
                       style={{ width: THUMB, height: THUMB }}
                     />
-                    <span className="px-1 text-ui-xs leading-none text-ink-2">{t("timeline.workingShort")}</span>
-                    <span className="px-1 text-ui-xs leading-none text-ink-3">{t("timeline.unsaved")}</span>
+                    <span className="max-w-full px-1 text-center text-ui-xs leading-tight text-ink-2">{t("timeline.unsavedCard")}</span>
                   </button>
                 )}
               </div>

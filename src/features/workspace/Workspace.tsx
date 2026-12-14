@@ -1,8 +1,8 @@
 "use client";
 /**
- * The Atelier — professional 3D workspace for one piece.
- * Layout: top bar · tool rail · [Parts|Look|Library] · viewport over the version timeline · [Inspector|Notes|AI].
- * The 3D viewport is the largest area; side panels are resizable and collapsible ([ and ]).
+ * Studio — the 3D workspace for one piece.
+ * 1024 px and wider: top bar · [Parts|Look|Library] · the garment over the versions dock · [Inspector|Notes|AI].
+ * Narrower (phones, small tablets): the mobile studio — the garment full-bleed, sheets for edit, notes, versions, AI.
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -33,12 +33,15 @@ import { RightPanel } from "./panels/RightPanel";
 import { ViewportStage } from "./viewport/ViewportStage";
 import { VersionTimeline } from "./timeline/VersionTimeline";
 import { WorkspaceDialogs } from "./dialogs/WorkspaceDialogs";
-import { NarrowWorkspace } from "./NarrowWorkspace";
+import { MobileStudio } from "./mobile/MobileStudio";
+import { DesignSessionProvider } from "./design/session";
+import { DesignStage } from "./design/DesignStage";
 import { usePartNames } from "./data/usePartNames";
 
 const WIDE_QUERY = "(min-width: 1024px)";
 
-function useIsWide(): boolean {
+/** null until the browser says (server render and hydration), so a phone never mounts the desktop studio first. */
+function useIsWide(): boolean | null {
   return useSyncExternalStore(
     (cb) => {
       const mq = window.matchMedia(WIDE_QUERY);
@@ -46,7 +49,7 @@ function useIsWide(): boolean {
       return () => mq.removeEventListener("change", cb);
     },
     () => window.matchMedia(WIDE_QUERY).matches,
-    () => true,
+    () => null,
   );
 }
 
@@ -82,14 +85,24 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const [versions] = useState(() => new VersionCache());
   versions.seed(boot.head, boot.draftBase, ...(boot.versionDetails ?? []));
 
-  const partNames = usePartNames();
-  const lookups = useMemo(() => buildLookups(boot, locale, partNames), [boot, locale, partNames]);
+  // A created garment's parts are its regions: they take the builder's names (garment.regions), as in /create.
+  const shownGarment = useStore(store, (s) => !!(s.viewing?.state ?? s.history.present).garment);
+  const partNames = usePartNames(shownGarment);
+  // A created garment's base changes with its design (D-023): parts, names and bounds follow the base on screen.
+  const shownAssetId = useStore(store, (s) => (s.viewing?.state ?? s.history.present).base.assetId);
+  const extraAssets = useStore(store, (s) => s.extraAssets);
+  const shownBoot = useMemo<WorkspaceBootstrap>(() => {
+    if (shownAssetId === boot.baseAsset.id) return boot;
+    const asset = extraAssets[shownAssetId] ?? boot.garmentAssets?.find((a) => a.id === shownAssetId);
+    return asset ? { ...boot, baseAsset: asset } : boot;
+  }, [boot, extraAssets, shownAssetId]);
+  const lookups = useMemo(() => buildLookups(shownBoot, locale, partNames), [shownBoot, locale, partNames]);
   const caps = useMemo(() => new Set(boot.project.viewerCapabilities), [boot.project.viewerCapabilities]);
 
   // Latest values for the controller's callbacks (read only inside handlers, never during render).
   const [live] = useState(() => new LiveDeps(boot, caps, t));
   useEffect(() => {
-    live.update(boot, caps, t);
+    live.update(shownBoot, caps, t);
   });
   const viewportApiRef = live.viewportApiRef;
 
@@ -264,7 +277,7 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
         if (command.startsWith("view.")) return actions.setView(command.slice(5) as never);
         return false;
     }
-  }, isWide && !dialogOpen);
+  }, isWide === true && !dialogOpen);
 
   /* ---- panels ---- */
   const { leftOpen, rightOpen, focus } = useStore(
@@ -276,14 +289,18 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
   const showRight = rightOpen && !focus;
 
   const ctx = useMemo<WorkspaceContextValue>(
-    () => ({ store, boot, lookups, caps, versions, actions, viewportApiRef }),
-    [store, boot, lookups, caps, versions, actions, viewportApiRef],
+    () => ({ store, boot: shownBoot, lookups, caps, versions, actions, viewportApiRef }),
+    [store, shownBoot, lookups, caps, versions, actions, viewportApiRef],
   );
 
   return (
     <WorkspaceContext.Provider value={ctx}>
+      <DesignSessionProvider>
       <Surface kind="atelier" className="flex h-dvh min-h-0 flex-col overflow-hidden">
-        {isWide ? (
+        {isWide === null ? (
+          // One frame before the layout is known: the stage colour, no chrome (the route's loading.tsx looks the same).
+          <div aria-busy className="min-h-0 flex-1 bg-viewport" />
+        ) : isWide ? (
           <>
             <TopBar presence={presence} />
             {/* The stage: soft panels either side of the garment; the 3D view and the version dock share the middle.
@@ -305,6 +322,8 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
                   <div className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center px-3 xl:px-14">
                     <FloatingToolbar />
                   </div>
+                  {/* Design tab: the flat takes the stage (Front · Back · 3D), over the live 3D view. */}
+                  <DesignStage />
                   <PanelToggles showLeft={showLeft} showRight={showRight} />
                 </div>
                 {!focus && (
@@ -327,9 +346,10 @@ export function Workspace({ boot }: { boot: WorkspaceBootstrap }) {
             <WorkspaceDialogs />
           </>
         ) : (
-          <NarrowWorkspace />
+          <MobileStudio />
         )}
       </Surface>
+      </DesignSessionProvider>
     </WorkspaceContext.Provider>
   );
 }
