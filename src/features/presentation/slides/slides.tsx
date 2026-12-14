@@ -665,6 +665,17 @@ export function ClosingSlide({ data }: SlideProps) {
             </p>
           ))}
         </div>
+        <div className="border-l border-line pb-[0.1cqw] pl-[3cqw]">
+          <p className="text-[0.85cqw] tracking-[0.06em] text-ink-3 uppercase">
+            {t("team.awardsBy", { a: TEAM.awards.winners[0], b: TEAM.awards.winners[1] })}
+          </p>
+          <p className="font-display text-[1.7cqw] leading-none font-extrabold text-ink">{t("team.awardsTitle")}</p>
+          {TEAM.awards.items.map((a) => (
+            <p key={a.id} className="mt-[0.35cqw] text-[1cqw] text-ink-2">
+              {a.event} <span className="text-ink-3">· {t(`team.${a.id}`)}</span>
+            </p>
+          ))}
+        </div>
       </div>
       <div className="absolute top-[5cqw] right-[4.2cqw] flex w-[29.8cqw] flex-col items-center text-center">
         {data.qrSvg && data.url ? (

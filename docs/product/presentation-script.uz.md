@@ -114,7 +114,8 @@ Jonli build repetitsiyasi (mashina tezligida, 4-slayd boshidan):
 > olish uchun. Biznes model hozircha gipoteza, uni sinab koʻramiz.
 > Oʻzbekiston uchun: Prezidentning 2025-yil dekabrdagi toʻqimachilik yigʻilishida ayrim yoʻnalishlarda malakali
 > mutaxassislar yetishmasligi aytildi, davlat esa yuqori qoʻshilgan qiymatga yoʻnalgan. ATELIER 3D ikkalasiga
-> xizmat qiladi. Hoziroq sinab koʻring — QR kod ekranda. Rahmat.
+> xizmat qiladi. Biz haqimizda: Soatmurod va Abdulatif FUSION jamoasi tarkibida ikki xakatonda 1-oʻrin olgan — Markaziy bankning CBU Code Hackathon 2026 (Smart Banking yoʻnalishi) va UZEX AI Hackathon 2026.
+> Hoziroq sinab koʻring — QR kod ekranda. Rahmat.
 
 Manbalar: president.uz (2025-yil dekabr, toʻqimachilik sohasi yakunlari); Prezident farmoni, 2025-yil 22-sentabr,
 «Yengil sanoatda yuqori qoʻshilgan qiymatli mahsulotlar ishlab chiqarish va eksportni oshirish uchun qoʻshimcha
@@ -130,6 +131,9 @@ sharoitlar yaratish toʻgʻrisida».
 
 ## Hakamlar soʻrashi mumkin (qisqa va halol)
 
+- **Jamoa kimlardan iborat?** TezQO: IT — Soatmurod va Abdulatif, moda — Charos va Tohira. Ikkala sovrin FUSION
+  jamoasi tarkibida olingan. CBU sovrini Markaziy bankning gʻoliblik sertifikati bilan tasdiqlangan (Smart Banking,
+  1-oʻrin); shu marosimdagi CBU Coding Hackathon sertifikati 25.08.2026 sanali.
 - **Kiyim rostdan yaratiladimi?** Ha. Spetsifikatsiyadan 3D va chizmalar quriladi, V1 aynan tanlanganini saqlaydi.
   Bu parametrik: bitta bazaviy oʻlcham (uniseks M), oʻlchamlar dizayn uchun, ishlab chiqarish andozasi emas.
 - **AI rostmi?** Ha, har bir ishga tushirish haqiqiy va yozib qoʻyiladi. AI ishlamasa, interfeys shuni aytadi.

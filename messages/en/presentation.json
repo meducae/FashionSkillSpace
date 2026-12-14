@@ -92,7 +92,7 @@
     "s5": "2:05–2:45 · 40 s · LIVE\n2:05 Rotate once: body, sleeves, trim, lining.\n2:10 Edit › Edge trim › All fabrics › Atlas · Pomegranate. Say: a textile designer's change, not saved yet.\n2:18 The AI review is running (started at 2:00). Say: it reads the brief, the notes and three pictures of the garment.\n2:32 AI › read the first suggestion exactly as written; optionally Compare in 3D. Not ready? Say it's still running. Never invent it.\n2:36 Save version (note prefilled) › Save V2.\n2:40 Versions › Compare… › V1 + V2 › Compare: \"Edge trim: Original → Atlas · Pomegranate\".",
     "s6": "2:45–3:15 · 30 s · LIVE\n2:45 V2 › Request review (Akmal ticked).\n2:49 Rail › The approval (Akmal): summary \"Adras and trim carry the collection idea. Approved.\" › Approve.\n3:05 Rail › The portfolio: Nilufar's new evidence, in Akmal's words. Not a certificate: proof.\n3:13 Rail › Presentation.",
     "s7": "3:15–4:05 · 50 s\nOne specification → 3D, flats, versions. 15–47 ms in the browser; ~4 s to the studio.\nReal AI: creative review, design proposal from a sketch, talent search, all evidence-based.\nWe don't compete with CLO 3D / Browzwear: we take their files and add review, history and credit. Behance shows what was posted; we show what a professional approved.\nNext: sizes and cloth simulation.",
-    "s8": "4:05–4:45 · 40 s\nThree customers: professionals (verified work), universities (real briefs), brands (brief talent, hire on proof). Business model: hypotheses, no revenue yet.\nUzbekistan: President's textile review, Dec 2025, names a shortage of qualified specialists; the decree of 22 Sep 2025 targets high value added. We serve both.\nQR on screen. Thank you."
+    "s8": "4:05–4:45 · 40 s\nThree customers: professionals (verified work), universities (real briefs), brands (brief talent, hire on proof). Business model: hypotheses, no revenue yet.\nUzbekistan: President's textile review, Dec 2025, names a shortage of qualified specialists; the decree of 22 Sep 2025 targets high value added. We serve both.\nAbout us: Soatmurod and Abdulatif, with team FUSION, took 1st place at two hackathons: the Central Bank’s CBU Code Hackathon 2026 (Smart Banking) and UZEX AI Hackathon 2026.\nQR on screen. Thank you."
   },
   "presenter": {
     "metaTitle": "Presenter view — ATELIER 3D",
@@ -180,7 +180,11 @@
   "team": {
     "label": "Team",
     "it": "IT",
-    "fashion": "Fashion"
+    "fashion": "Fashion",
+    "awardsBy": "{a} and {b} · with team FUSION",
+    "awardsTitle": "1st place at two hackathons",
+    "cbu": "Central Bank of Uzbekistan, Smart Banking track",
+    "uzex": "Uzbek Republican Commodity Exchange"
   },
   "proof": {
     "line1": "GitHub shows how developers work.",

@@ -75,6 +75,7 @@ case "${1:-update}" in
       --exclude '/.sessions' --exclude '/assets-lab' --exclude '/test-results' --exclude '/playwright-report' \
       --exclude '/.locks' --exclude '/.live-demo.*' --exclude '/.claude' \
       --exclude '/storage.golden' --exclude '/storage-public' --exclude '/.presentation.env' --exclude '/.public-demo.*' \
+      --exclude '/film' --exclude '/deliverables' --exclude '/storage-rehearsal-*' --exclude '/storage-film-*' \
       "$MAIN/" "$LIVE/"
     SNAP="$(date '+%F %T') · main $(git -C "$MAIN" rev-parse --short HEAD)$(git -C "$MAIN" diff --quiet HEAD -- 2>/dev/null || echo ' + uncommitted work')"
     cd "$LIVE"

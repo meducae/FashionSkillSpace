@@ -92,7 +92,7 @@
     "s5": "2:05–2:45 · 40 s · JONLI\n2:05 Bir marta aylantiring: asosiy qism, yenglar, jiyak, astar.\n2:10 Tahrirlash › «Jiyak» › «Barcha matolar» › «Atlas · Anor». Ayting: bu — toʻqimachi hissasi, hali saqlanmagan.\n2:18 AI tahlili ishlayapti (2:00 da boshlangan). Ayting: AI brifni, izohlarni va kiyimning uchta tasvirini oʻqiydi.\n2:32 AI › birinchi taklifni ekrandagidek oʻqing; xohlasangiz «3D da solishtirish». Tayyor boʻlmasa: «AI hali ishlayapti». Hech qachon toʻqimang.\n2:36 «Versiyani saqlash» (izoh toʻldirilgan) › «V2 ni saqlash».\n2:40 Versiyalar › «Solishtirish…» › V1 va V2 › «Solishtirish»: «Jiyak: Asl holi → Atlas · Anor».",
     "s6": "2:45–3:15 · 30 s · JONLI\n2:45 V2 › «Tasdiqlashga yuborish» (Akmal belgilangan).\n2:49 Panel › «Keyingi: Tasdiq» (Akmal): xulosa «Adras va jiyak kolleksiya gʻoyasini aniq beradi. Tasdiqlandi.» › «Tasdiqlash».\n3:05 Panel › «Keyingi: Portfolio»: Nilufarning yangi dalili, Akmalning soʻzlari bilan. Sertifikat emas — isbot.\n3:13 Panel › «Taqdimot».",
     "s7": "3:15–4:05 · 50 s\nBitta spetsifikatsiya → 3D, chizmalar, versiyalar. Brauzerda 15–47 ms; studiyagacha ~4 s.\nAI haqiqiy: kreativ tahlil, eskizdan dizayn taklifi, isteʼdod qidiruvi — dalilga tayanadi.\nCLO 3D / Browzwear bilan raqobat emas: faylini olamiz, atrofiga baho, tarix va hissani qoʻshamiz. Behance — kim nimani joyladi; biz — mutaxassis nimani tasdiqladi.\nKeyingi bosqich: oʻlchamlar va mato simulyatsiyasi.",
-    "s8": "4:05–4:45 · 40 s\nUch mijoz: mutaxassislar (tasdiqlangan ish), universitetlar (haqiqiy briflar), brendlar (brif berish, isbot boʻyicha ishga olish). Biznes model — gipoteza, daromad hali yoʻq.\nOʻzbekiston: Prezidentning toʻqimachilik yigʻilishi, 2025-yil dekabr — malakali mutaxassislar yetishmaydi; 2025-yil 22-sentabr farmoni — yuqori qoʻshilgan qiymat. Ikkalasiga xizmat qilamiz.\nQR ekranda. Rahmat."
+    "s8": "4:05–4:45 · 40 s\nUch mijoz: mutaxassislar (tasdiqlangan ish), universitetlar (haqiqiy briflar), brendlar (brif berish, isbot boʻyicha ishga olish). Biznes model — gipoteza, daromad hali yoʻq.\nOʻzbekiston: Prezidentning toʻqimachilik yigʻilishi, 2025-yil dekabr — malakali mutaxassislar yetishmaydi; 2025-yil 22-sentabr farmoni — yuqori qoʻshilgan qiymat. Ikkalasiga xizmat qilamiz.\nBiz haqimizda: Soatmurod va Abdulatif FUSION jamoasi tarkibida ikki xakatonda 1-oʻrin olgan — Markaziy bankning CBU Code Hackathon 2026 (Smart Banking) va UZEX AI Hackathon 2026.\nQR ekranda. Rahmat."
   },
   "presenter": {
     "metaTitle": "Maʼruzachi oynasi — ATELIER 3D",
@@ -180,7 +180,11 @@
   "team": {
     "label": "Jamoa",
     "it": "IT yoʻnalishi",
-    "fashion": "Moda yoʻnalishi"
+    "fashion": "Moda yoʻnalishi",
+    "awardsBy": "{a} va {b} · FUSION jamoasi tarkibida",
+    "awardsTitle": "Ikki xakatonda 1-oʻrin",
+    "cbu": "Oʻzbekiston Markaziy banki, Smart Banking yoʻnalishi",
+    "uzex": "Oʻzbekiston Respublika tovar-xom ashyo birjasi"
   },
   "proof": {
     "line1": "GitHub dasturchilar qanday ishlashini koʻrsatadi.",
