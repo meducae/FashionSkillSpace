@@ -55,12 +55,13 @@ function useDemoState() {
   return useMemo(() => (hash ? previewState(DEMO_DRAFT, { blobHash: hash }) : null), [hash]);
 }
 
-/** The chapan, display only: a slow turntable (off under reduced motion), never focusable. */
+/** The chapan, display only, held at three-quarter; never focusable. */
 export function DemoGarmentStage({ className, background = "#0b0c0e" }: { className?: string; background?: string }) {
   const state = useDemoState();
   return (
     <div className={className} inert>
-      {state ? <ViewerStage state={state} interactive={false} autoRotate background={background} initialView="three_quarter" resolveBlobUrl={resolve} /> : null}
+      {/* Held at three-quarter (identity): a full turn shows the narrow side half the time and leaves the flat. */}
+      {state ? <ViewerStage state={state} interactive={false} autoRotate={false} background={background} initialView="three_quarter" resolveBlobUrl={resolve} /> : null}
     </div>
   );
 }

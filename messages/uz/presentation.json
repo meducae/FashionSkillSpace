@@ -23,13 +23,13 @@
     "stat": "72%",
     "scope": "Buyuk Britaniyadagi dizayn va dizaynerlik modasi sohasida toʻldirish qiyin vakansiyalari bor ish beruvchilar nomzodlarda kerakli koʻnikmalar yetishmasligini aytgan.",
     "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), ish beruvchilar soʻrovi 2025. Xakaton tadqiqot materiallarida keltirilgan.",
-    "uz": "Oʻzbekiston, 2025: toʻqimachilik eksporti 2,63 mlrd $, uning 27 foizi — ip, ya'ni xomashyo.",
+    "uz": "Oʻzbekiston, 2025: toʻqimachilik eksporti 2,63 mlrd $, uning 27 foizi — ip, yaʼni xomashyo.",
     "uzSource": "Oʻzbekiston Milliy statistika qoʻmitasi, tashqi savdo, 2025-yil yanvar–dekabr."
   },
   "s3": {
     "kicker": "Biz nima qurdik",
     "flat": "Choponning texnik chizmasi",
-    "specLabel": "Choponning GarmentSpec'i",
+    "specLabel": "Choponning spetsifikatsiyasi (GarmentSpec)",
     "caption": "Bitta GarmentSpec chizmani chizadi va 3D ni quradi.",
     "steps": {
       "idea": "Gʻoya",
@@ -59,7 +59,7 @@
     "honesty": "Bundan keyin hammasi haqiqiy maʼlumotlar bilan ishlayotgan mahsulot. Hech narsa soxta emas."
   },
   "s6": {
-    "title": "Uch mijoz, bitta ish yozuvi",
+    "title": "Hissadan karyeragacha",
     "professionals": "Moda mutaxassislari",
     "professionalsNeed": "Sertifikat emas, tasdiqlangan ishni koʻrsatadi.",
     "professionalsModel": "Pro obuna",
@@ -71,7 +71,11 @@
     "brandsModel": "Brend challenjlari va ishga olish toʻlovi",
     "hypotheses": "Biznes model: tekshiriladigan farazlar. Hozircha daromad yoʻq.",
     "uzbekistan": "Oʻzbekistonda malakali mutaxassislar yetishmaydi (Prezident yigʻilishi, 2025-yil dekabr), sanoat esa yuqori qoʻshilgan qiymatga yoʻl olmoqda (farmon, 22.09.2025).",
-    "uzSource": "president.uz (toʻqimachilik sanoati yigʻilishi, 2025-yil dekabr); Prezidentning 2025-yil 22-sentabrdagi yengil sanoat farmoni."
+    "uzSource": "president.uz (toʻqimachilik sanoati yigʻilishi, 2025-yil dekabr); Prezidentning 2025-yil 22-sentabrdagi yengil sanoat farmoni.",
+    "kicker": "06 · Jonli",
+    "l1": "Baho soʻrovi: qarorni art-direktor qiladi.",
+    "l2": "Tasdiq kim nima qilganini uning soʻzlari bilan yozib qoʻyadi.",
+    "l3": "Portfolioda sertifikat emas, tasdiqlangan ish."
   },
   "s7": {
     "create": "Yarat.",

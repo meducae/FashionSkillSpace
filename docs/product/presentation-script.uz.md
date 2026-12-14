@@ -2,13 +2,15 @@
 
 Egasi: `atelier-product` · 14-dekabr · Asosiy til — oʻzbekcha (ruscha moslashuvi: `presentation-script.md`).
 Reja: `docs/sessions/final-presentation.md`. 8 slayd, **285 s + 15 s zaxira**. Butun hikoya — bitta kiyim:
-**adrasdan chopon**, sahnada jonli yaratiladi (TOLAning «Tashkent Modernism AW27» brifi, Concrete & Clay loyihasi).
+**adrasdan chopon**, sahnada jonli yaratiladi. Loyiha — Nilufarning **«URBAN HERITAGE · Demo collection»**
+kolleksiyasi; Akmal unga art-direktor sifatida taklif qilingan.
 
 Ohang: tabiiy, qisqa gaplar, xuddi doʻstga tushuntirgandek. Raqamlarni slayddagidek ayting, oshirib yubormang.
 
 ## Sahnaga chiqishdan oldin (15 daqiqa)
 
-1. Demo maʼlumotlarini tayyor holatga qaytaring: `scripts/lead-live-demo.sh reset`.
+1. Lead `scripts/presentation-prestage.mjs` ni ishga tushiradi: «URBAN HERITAGE · Demo collection» loyihasi tayyor,
+   Akmal art-direktor sifatida taklifni qabul qilgan.
 2. Proyektor oynasida `/demo/step/start` ni oching: Nilufar sifatida kiradi va 1-slaydni ochadi.
 3. 1-slaydda chopon aylanib turibdimi — tekshiring. Aylanmasa, sahifani bir marta yangilang.
 4. AI holati: AI paneli «mavjud» deyishi kerak. Kvota tugagan boʻlsa, panel qayta tiklanish vaqtini aytadi — shuni
@@ -53,38 +55,44 @@ Manbalar (slaydda kichik yozuv):
 
 | t | Bosing | Ayting |
 |---|---|---|
-| 1:20 | 4-slayd › **«Dizayn yaratish»** (brif palitrasi bilan `/create` ochiladi) | «TOLA — Toshkent brendi, „Tashkent Modernism“ brifini eʼlon qilgan. Nilufar shu brif uchun yangi kiyim yaratadi.» |
+| 1:20 | 4-slayd › **«Dizayn yaratish»** (URBAN HERITAGE kolleksiyasi uchun `/create` ochiladi) | «Bu Nilufarning kolleksiyasi — URBAN HERITAGE, zamonaviy oʻzbek modasi. U yangi kiyim yaratadi.» |
 | 1:26 | uch yoʻlni koʻrsating: **dizayn yaratish**, **shablon** havolasi, **3D import** havolasi | «Uch yoʻl bor: noldan dizayn, tayyor shablon yoki CLO va Blenderdan oʻz 3D faylingiz.» |
 | 1:32 | **«Chopon»** › **«Keyingi: Dizayn»** | «3D model shart emas. Chopon.» |
 | 1:35 | Shakl › Siluet › Kiyim uzunligi **«Tizzagacha»**; «Yoqa va boʻyin oʻymasi» › **«Tik yoqa»** | «Har bir tanlov 3D ni ham, chizmalarni ham birdan oʻzgartiradi.» |
-| 1:43 | Mato › **«Butun kiyim»** › **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** › **Mosaic teal** | «Asosiy mato — adras, roʻyan va zaʼfaron ranglarida. Jiyak — brif palitrasidan feruza.» |
+| 1:43 | Mato › **«Butun kiyim»** › **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** › **«Feruza»** | «Asosiy mato — adras, roʻyan va zaʼfaron ranglarida. Jiyak — feruza.» |
 | 1:53 | **«Keyingi: Saqlash»** › **«3D kiyim yaratish»** (~5 s) | «Bu parametrik: bitta bazaviy oʻlcham, uning qarorlaridan quriladi. Tayyor model emas.» |
 | 2:00 | studiya **V1** da ochiladi › darhol AI › **«V1 ni tahlil qilish»** | «Mana, haqiqiy 3D studiyada birinchi versiya. AI kreativ direktordan tahlil soʻrab qoʻyaman.» |
 
 ### 5 · JONLI: birgalikdagi ish (2:05–2:45 · 40 s)
 
-AI tahlili 2:00 da boshlangan — u yarim daqiqadan koʻproq ishlaydi, kutmang.
+AI tahlili 2:00 da boshlangan. AI paneli joriy versiyaga ergashadi, shuning uchun javobni **V2 ni saqlashdan oldin**
+oʻqiymiz.
 
 | t | Bosing | Ayting |
 |---|---|---|
 | 2:05 | 3D ni bir marta aylantiring | «Har bir qism alohida: asosiy qism, yenglar, jiyak, astar. Bu haqiqiy 3D, tayyor rasm emas.» |
-| 2:11 | Tahrirlash › **«Astar»** › Mato **«Krep-satin»** › Rang **«Bordo»** | «Astarni anor rangli krep-satinga almashtiraman.» |
-| 2:18 | **«Versiyani saqlash»** (izoh oʻzi toʻldirilgan) › **«V2 ni saqlash»** | «Izoh oʻzgarishlar roʻyxatidan oʻzi yozildi.» |
-| 2:23 | Versiyalar › **«Solishtirish…»** › **V1** va **V2** › **«Solishtirish»** | «V1 va V2: aynan nima oʻzgargani, kim va nega oʻzgartirgani.» |
-| 2:31 | Versiyalar › **V1** (faqat koʻrish) › AI paneli | «AI javobi:» — birinchi taklifni **ekranda qanday yozilgan boʻlsa, shunday** oʻqing. |
-| 2:43 | — | — |
+| 2:10 | Tahrirlash › **«Jiyak»** › **«Barcha matolar»** › **«Atlas · Anor»** (hali saqlanmaydi) | «Jiyakni anor rangli atlasga almashtiraman. Adras ham, atlas ham — oʻzimizning ikat kodimiz bilan chizilgan matolar.» |
+| 2:32 | AI paneli | «AI javobi:» — birinchi taklifni **ekranda qanday yozilgan boʻlsa, shunday** oʻqing. |
+| 2:36 | **«Versiyani saqlash»** (izoh oʻzi toʻldirilgan) › **«V2 ni saqlash»** | «Izoh oʻzgarishlar roʻyxatidan oʻzi yozildi.» |
+| 2:40 | Versiyalar › **«Solishtirish…»** › **V1** va **V2** › **«Solishtirish»** | «V1 va V2: aynan nima oʻzgargani, kim va nega oʻzgartirgani.» |
 
-AI hali tugamagan boʻlsa: «AI hali ishlayapti, natijasini keyin koʻrsataman» deb davom eting. Javobni hech qachon
-oʻzingizdan toʻqimang.
+AI hali tugamagan boʻlsa: «AI hali ishlayapti» deb V2 ni saqlang va davom eting. Javobni hech qachon oʻzingizdan
+toʻqimang.
 
 ### 6 · JONLI: hissadan karyeragacha (2:45–3:15 · 30 s)
 
 | t | Bosing | Ayting |
 |---|---|---|
-| 2:45 | V2 ga qayting › **«Tasdiqlashga yuborish»** (Akmal belgilangan) › **«Tasdiqlashga yuborish»** | «Endi qarorni mutaxassis qiladi.» |
-| 2:49 | Panel › **«Keyingi: Tasdiq»** (Akmal): mezonlar boʻyicha baholar, xulosa *«Adras va jiyak brif ruhiga mos. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal — TOLA art-direktori — brif mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
+| 2:45 | **«Tasdiqlashga yuborish»** (Akmal belgilangan) › **«Tasdiqlashga yuborish»** | «Endi qarorni mutaxassis qiladi.» |
+| 2:49 | Panel › **«Keyingi: Tasdiq»** (Akmal): xulosa *«Adras va jiyak kolleksiya gʻoyasini aniq beradi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal — kolleksiyaga taklif qilingan art-direktor — koʻrib chiqadi va xulosasini yozadi. Eng muhim lahza — shu qaror.» |
 | 3:05 | Panel › **«Keyingi: Portfolio»** | «Nilufarning portfoliosida yangi tasdiqlangan dalil: Akmalning soʻzlari bilan va qaysi koʻnikma ekani bilan. Bu sertifikat emas — isbot.» |
 | 3:13 | Panel › **«Taqdimot»** | — |
+
+Jonli build repetitsiyasi (mashina tezligida, 4-slayd boshidan):
+- studiyada V1 — 20 s;
+- AI 21,6 s da boshlandi, 46,5 s da oʻqildi;
+- tasdiq — 69 s, portfolio — 77 s;
+- jami ~82 s.
 
 ### 7 · Texnologiya va farqimiz (3:15–4:05 · 50 s)
 

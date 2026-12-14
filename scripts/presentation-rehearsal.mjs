@@ -91,12 +91,20 @@ try {
     });
   }
   demoStart = Date.now();
-  // Product screenshots for the deck: the presenter's demo rail is tooling, not product UI, so it is hidden for the shot.
+  // Product screenshots for the deck: the presenter's demo rail is tooling, not product UI, so it is hidden for the shot
+  // (a direct DOM toggle: no locator waiting on a busy WebGL page).
+  const railVisibility = (v) =>
+    page.evaluate(
+      ([label, value]) => {
+        const nav = document.querySelector(`nav[aria-label="${label}"]`);
+        if (nav) nav.style.visibility = value;
+      },
+      [L("presentation:rail.label"), v],
+    );
   const shot = async (name) => {
-    const rail = page.getByRole("navigation", { name: L("presentation:rail.label") });
-    await rail.evaluate((el) => (el.style.visibility = "hidden")).catch(() => undefined);
+    await railVisibility("hidden");
     await page.screenshot({ path: path.join(outDir, `shot-${name}.png`) });
-    await rail.evaluate((el) => (el.style.visibility = "")).catch(() => undefined);
+    await railVisibility("");
   };
   const tap = (role, name, opts = {}) => page.getByRole(role, { name, exact: true, ...opts }).first().click({ timeout: 30_000 });
   // ---- slide 4 · create a garment (45 s)
@@ -227,7 +235,7 @@ try {
     await page.getByRole("button", { name: L("review:decision.approve") }).click();
     await page.getByText(L("review:evidence.title")).first().waitFor({ timeout: 30_000 });
     await pause(2500);
-    await shot("s6-approval");
+    await shot("s6-desktop");
   });
   await stage("6c · the designer's portfolio", async () => {
     await railNext("folio").click();

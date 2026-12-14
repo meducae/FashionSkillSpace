@@ -14,7 +14,7 @@ import { TEAM } from "../team";
 import type { PresentationData, ProofChange, ProofSide } from "../types";
 import styles from "../presentation.module.css";
 import { FlatSvg } from "@/features/garment-editor/FlatSvg";
-import { DEMO_FLAT_LOOK, DEMO_SPEC, DEMO_TRIM, DemoGarmentStage, demoFlat } from "./chapan";
+import { DEMO_FLAT_LOOK, DEMO_SPEC, DemoGarmentStage, demoFlat } from "./chapan";
 
 export interface SlideProps {
   data: PresentationData;
@@ -358,7 +358,7 @@ export function BuiltSlide() {
     `sleeve ${spec.sleeve.length} × ${spec.sleeve.width}`,
     `${spec.neckline} · ${spec.closure}`,
     `hem ${spec.hem}`,
-    `adras · trim ${DEMO_TRIM}`,
+    "adras · trim teal",
   ];
   return (
     <section aria-labelledby="s3-title" className="absolute inset-0">
@@ -436,7 +436,7 @@ function Shot({ src, phone, delay }: { src: string; phone?: boolean; delay: numb
   );
 }
 
-function LivePage({ n, launch }: { n: 4 | 5; launch?: string }) {
+function LivePage({ n, launch }: { n: 4 | 5 | 6; launch?: string }) {
   const { t, r } = useBi();
   const k = `s${n}`;
   const [leaving, setLeaving] = useState(false);
@@ -497,6 +497,7 @@ function LivePage({ n, launch }: { n: 4 | 5; launch?: string }) {
 
 export const LiveCreateSlide = () => <LivePage n={4} launch="/demo/step/create" />;
 export const LiveWorkspaceSlide = () => <LivePage n={5} />;
+export const LiveCareerSlide = () => <LivePage n={6} />;
 
 /* 07 · Technology & differentiation ------------------------------------------------------------------------------ */
 const NODES = ["spec", "generator", "pipeline", "state", "engine", "versions", "review", "evidence"] as const;
@@ -693,7 +694,7 @@ export const SLIDES: readonly ((props: SlideProps) => ReactNode)[] = [
   BuiltSlide,
   LiveCreateSlide,
   LiveWorkspaceSlide,
-  ProofSlide,
+  LiveCareerSlide,
   TechSlide,
   ClosingSlide,
 ];
