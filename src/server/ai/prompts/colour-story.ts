@@ -4,7 +4,7 @@
  * Output schema: colourStorySchema. OWNER: atelier-ai.
  */
 import type { Locale } from "@/contracts/domain";
-import { bullets, jsonBlock, languageInstruction } from "./shared";
+import { bullets, jsonBlock, languageRules } from "./shared";
 
 export interface ColourStoryPromptInput {
   context: Record<string, unknown>;
@@ -35,7 +35,7 @@ export function buildColourStoryPrompt({ context, hasBrief, locale }: ColourStor
     bullets([
       "You have no tools here: do not run commands, read files or browse. Answer directly with the JSON.",
       "No measurements, prices or claims about fit or construction: this is colour and fabric only.",
-      languageInstruction(locale),
+      languageRules(locale),
     ]),
     "",
     jsonBlock("CONTEXT", context),

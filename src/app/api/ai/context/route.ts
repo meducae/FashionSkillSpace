@@ -9,7 +9,7 @@ import { requireViewer } from "@/server/auth/viewer";
 import { getContext } from "@/server/context";
 import { AppError } from "@/server/errors";
 import { assertSameOrigin, json, readJson } from "@/server/http";
-import { aiRoute } from "@/server/ai/http";
+import { aiRoute, uiLocale } from "@/server/ai/http";
 import { previewContext } from "@/server/ai/service";
 
 /** Previews are cheap but not free (DB reads, catalog, evidence): 40 per minute per person is far above UI needs. */
@@ -21,5 +21,5 @@ export const POST = aiRoute(async (request: Request) => {
   const limit = takeRateLimit(`ai-context:${viewer.id}`, PREVIEWS_PER_MINUTE, 60_000);
   if (!limit.ok) throw new AppError("rate_limited", "too many context previews", { retryAfterSeconds: limit.retryAfterSeconds });
   const input = await readJson(request, aiRunRequestSchema, { maxBytes: 320 * 1024 });
-  return json({ context: await previewContext(getContext(), viewer, input) });
+  return json({ context: await previewContext(getContext(), viewer, input, { locale: await uiLocale() }) });
 });

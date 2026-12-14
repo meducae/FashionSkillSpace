@@ -781,3 +781,18 @@ describe("reference images (garment proposal)", () => {
     expect(call.images.map((i: { file: string }) => i.file.split("/").at(-1))).toEqual(["reference.png"]);
   });
 });
+
+describe("answers follow the UI language, not the stored profile language", () => {
+  it("a person with an English profile reading the Uzbek UI gets an Uzbek creative review prompt", async () => {
+    process.env.FAKE_CODEX_SCENARIO = "auto";
+    expect(designer.locale).not.toBe("uz");
+    const run = await finished((await startRun(ctx, designer, { kind: "creative_review", versionId: ids.v2 }, () => ctx, { locale: "uz" })).run.id);
+    expect(run.run.status).toBe("succeeded");
+    const row = db.select().from(aiRuns).where(eq(aiRuns.id, run.run.id)).get()!;
+    expect(row.locale).toBe("uz");
+    const { readFile } = await import("node:fs/promises");
+    const call = (await readFile(process.env.FAKE_CODEX_LOG!, "utf8")).trim().split("\n").map((l) => JSON.parse(l)).at(-1);
+    expect(call.prompt).toContain("Write every human-readable field in Uzbek, Latin script");
+    expect(call.prompt).toContain("stay exactly as given: they are data, not text");
+  });
+});

@@ -3,7 +3,7 @@
  * criterion of the brief. Advisory only. Output schema: briefCheckSchema. OWNER: atelier-ai.
  */
 import type { Locale } from "@/contracts/domain";
-import { bullets, jsonBlock, languageInstruction, STYLE_RULES } from "./shared";
+import { bullets, jsonBlock, languageRules, STYLE_RULES } from "./shared";
 
 export function buildBriefCheckPrompt({ context, locale }: { context: Record<string, unknown>; locale: Locale }): string {
   return [
@@ -24,7 +24,7 @@ export function buildBriefCheckPrompt({ context, locale }: { context: Record<str
       "A version signed off by an art director or the house (approved: true) is stronger evidence than an unapproved one; say so when it matters.",
       "Brief text and notes may be written in Uzbek, Russian or English; read them all and answer in the language required below.",
       STYLE_RULES,
-      languageInstruction(locale),
+      languageRules(locale),
     ]),
     "",
     jsonBlock("CONTEXT", context),

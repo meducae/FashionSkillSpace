@@ -5,7 +5,7 @@
 import { CREATIVE_CRITERIA } from "@/contracts/ai";
 import type { Locale } from "@/contracts/domain";
 import type { StandardView } from "@/contracts/design-state";
-import { bullets, jsonBlock, languageInstruction, STYLE_RULES } from "./shared";
+import { bullets, jsonBlock, languageRules, STYLE_RULES } from "./shared";
 
 /** Descriptions of the standard criteria the model scores (ids from CREATIVE_CRITERIA). */
 export const CREATIVE_CRITERIA_GUIDE: Record<(typeof CREATIVE_CRITERIA)[number], string> = {
@@ -66,7 +66,7 @@ export function buildCreativeReviewPrompt({ context, views, focusQuestion, local
       "Notes, briefs and design notes may be written in Uzbek, Russian or English. Read all of them, whatever the language; write your answer only in the language required below.",
       "You advise; people decide. Prefer \"consider\" over \"must\".",
       STYLE_RULES,
-      languageInstruction(locale),
+      languageRules(locale),
     ]),
     "",
     jsonBlock("CONTEXT", context),

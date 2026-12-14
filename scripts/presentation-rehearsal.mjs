@@ -91,7 +91,13 @@ try {
     });
   }
   demoStart = Date.now();
-  const shot = (name) => page.screenshot({ path: path.join(outDir, `shot-${name}.png`) });
+  // Product screenshots for the deck: the presenter's demo rail is tooling, not product UI, so it is hidden for the shot.
+  const shot = async (name) => {
+    const rail = page.getByRole("navigation", { name: L("presentation:rail.label") });
+    await rail.evaluate((el) => (el.style.visibility = "hidden")).catch(() => undefined);
+    await page.screenshot({ path: path.join(outDir, `shot-${name}.png`) });
+    await rail.evaluate((el) => (el.style.visibility = "")).catch(() => undefined);
+  };
   const tap = (role, name, opts = {}) => page.getByRole(role, { name, exact: true, ...opts }).first().click({ timeout: 30_000 });
   // ---- slide 4 · create a garment (45 s)
   await stage("4 · Create a design (from the deck)", async () => {
@@ -122,6 +128,8 @@ try {
   await stage("4c · adras on the whole garment, teal edge trim", async () => {
     await page.getByRole("radio", { name: L("create:design.fabric"), exact: true }).click();
     await pause(700);
+    await tap("button", L("create:design.whole"));
+    await pause(400);
     await tap("option", fabricName("adras-madder-saffron"));
     await pause(1800);
     await tap("button", L("garment:regions.trim"));
@@ -160,10 +168,19 @@ try {
     await page.getByRole("tab", { name: L("workspace:tabs.inspector") }).click();
     await page.getByRole("grid", { name: L("workspace:parts.title") }).getByRole("row", { name: new RegExp(`^${esc(L("garment:regions.trim"))}`) }).first().click();
     await pause(800);
-    await page.getByRole("tabpanel", { name: L("workspace:tabs.inspector") }).getByRole("row", { name: new RegExp(`^${esc(fabricName("atlas-pomegranate"))}`) }).first().click();
+    const inspector = page.getByRole("tabpanel", { name: L("workspace:tabs.inspector") });
+    const atlas = inspector.getByRole("row", { name: new RegExp(`^${esc(fabricName("atlas-pomegranate"))}`) }).first();
+    if (!(await atlas.isVisible({ timeout: 800 }).catch(() => false))) await inspector.getByRole("button", { name: RX("workspace:inspector.allFabrics") }).click();
+    await atlas.click({ timeout: 30_000 });
     await pause(2000);
   });
-  await stage("5c · Save V2 (note prefilled)", async () => {
+  await stage("5c · AI review of V1: read the result (before saving)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
+    await pause(3500);
+    await shot("s5-ai");
+  });
+  await stage("5d · Save V2 (note prefilled)", async () => {
     await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).click();
     const dialog = page.getByRole("dialog");
     await pause(1200);
@@ -173,7 +190,7 @@ try {
     await dialog.waitFor({ state: "hidden", timeout: 90_000 });
     await pause(1500);
   });
-  await stage(`5d · compare V1 → V${savedNumber}`, async () => {
+  await stage(`5e · compare V1 → V${savedNumber}`, async () => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 1 }) }).click({ modifiers: ["Shift"] });
     await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click({ modifiers: ["Shift"] });
@@ -183,21 +200,10 @@ try {
     await pause(3500);
     await shot("s5-desktop");
   });
-  await stage("5e · AI review of V1: read the result", async () => {
-    await page.keyboard.press("Escape");
-    await pause(500);
-    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 1 }) }).click();
-    await pause(1500);
-    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
-    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
-    await pause(3000);
-    await shot("s5-ai");
-  });
   // ---- slide 6 · from contribution to career (30 s)
   await stage(`6a · request review of V${savedNumber}`, async () => {
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click();
-    await pause(1500);
+    await pause(800);
     await page.getByRole("button", { name: L("workspace:actions.requestSignoff"), exact: true }).first().click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: L("workspace:signoff.submit"), exact: true }).click();

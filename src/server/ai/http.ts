@@ -4,6 +4,9 @@
  * OWNER: atelier-ai.
  */
 import "server-only";
+import { getLocale } from "next-intl/server";
+import type { Locale } from "@/contracts/domain";
+import { isLocale } from "@/i18n/config";
 import { apiError, errorResponse } from "@/server/http";
 import { AiError, type AiErrorCode } from "./errors";
 
@@ -59,4 +62,13 @@ export function aiRoute<Args extends unknown[]>(handler: (...args: Args) => Prom
       return aiErrorResponse(err);
     }
   };
+}
+
+/**
+ * The language the person is reading right now (next-intl's request locale: the ATELIER_LOCALE cookie, else
+ * Accept-Language). AI answers follow the UI, not the stored profile preference.
+ */
+export async function uiLocale(): Promise<Locale | undefined> {
+  const locale = await getLocale();
+  return isLocale(locale) ? locale : undefined;
 }

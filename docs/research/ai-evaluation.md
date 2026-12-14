@@ -159,3 +159,18 @@ suggestions for V1"; the panel captured front / three-quarter / back from the li
 - Two display defects were found and fixed after the run (not re-run, to save quota): region parts showed raw ids
   ("body") instead of the glossary ("Body" / «Основная часть» / «Asosiy qism»), and the ikat "Now" tile showed its
   meaningless default "#FFFFFF".
+
+## Answers in the UI language (14 Dec 06:55, my :3004, LOW): the Uzbek check
+Cause of English answers on an Uzbek stage: runs took `viewer.locale` (the stored profile language; demo personas
+have en) instead of the language on screen. Fix: `/api/ai/runs` and `/api/ai/context` pass next-intl's request locale
+(the ATELIER_LOCALE cookie, else Accept-Language) into `startRun` / `previewContext`; every prompt uses one
+`languageRules(locale)` ("…every human-readable field in <language>… ids, part ids, fabric ids, criterion ids, hex
+colours and enum values stay exactly as given"). Regression test: an English-profile person with an Uzbek UI gets
+`locale = "uz"` and the Uzbek instruction.
+| run id | target | effort | start→finish | reasoning | tokens in / out | views | dropped |
+|---|---|---|---|---|---|---|---|
+| `air_00mxmmerzrmxzo5dnen2s3` | chapan V1 (3 captured views), UI cookie uz, profile en | low | 36.8 s | 34.3 s | 18 711 / 1 494 | 3 | 0 |
+Result: verdict, 11 score labels and rationales, 4 observations, the proposal ("Tana va yeng uchun qum rangli bukle jun")
+and 4 needs-a-sample checks are all Uzbek Latin, in professional vocabulary (siluet, magʻiz, astar, adras, bukle jun,
+rakurs). Apostrophes: 54 × ʻ (U+02BB), 4 × ʼ (U+02BC), 0 ASCII. Data stayed data: p0-body, wool-boucle, #c9bba4, #4f8f8b.
+Uzbek output is ~300 tokens longer than the English run on the same piece (31.5 s → 36.8 s).
