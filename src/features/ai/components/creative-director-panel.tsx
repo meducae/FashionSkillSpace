@@ -9,6 +9,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CreativeReview } from "@/contracts/ai";
+import { GARMENT_REGIONS } from "@/contracts/garment";
 import type { VersionSummary } from "@/contracts/domain";
 import type { DesignState, StandardView } from "@/contracts/design-state";
 import type { Capability } from "@/contracts/roles";
@@ -91,6 +92,7 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   const tc = useTranslations("ai.context");
   const tt = useTranslations("ai.timeline");
   const tStatus = useTranslations("ai.status");
+  const tg = useTranslations("garment");
   const format = useFormatter();
   const source = useAiSource();
   const health = useAiHealth();
@@ -216,11 +218,15 @@ export function CreativeDirectorPanel(props: CreativeDirectorPanelProps) {
   const cdContext = detail?.context?.kind === "creative_review" ? (detail.context as Extract<AiContextSummary, { kind: "creative_review" }>) : null;
   const names: NameLookup = useMemo(
     () => ({
-      part: (id) => cdContext?.partNames[id] ?? id,
+      part: (id) => {
+        // A created garment's parts are named by region ("trim"): show the glossary's word ("Edge trim", "Jiyak").
+        const raw = cdContext?.partNames[id] ?? id;
+        return (GARMENT_REGIONS as readonly string[]).includes(raw) && tg.has(`regions.${raw}` as never) ? tg(`regions.${raw}` as never) : raw;
+      },
       fabric: (id) => cdContext?.fabricNames[id] ?? id,
       accessory: (id) => cdContext?.accessoryNames[id] ?? id,
     }),
-    [cdContext],
+    [cdContext, tg],
   );
   const looks = useMemo(() => cdContext?.looks ?? {}, [cdContext]);
   const fabrics = useMemo(() => cdContext?.fabricInfo ?? {}, [cdContext]);

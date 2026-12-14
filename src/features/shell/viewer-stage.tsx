@@ -47,6 +47,7 @@ export function ViewerStage({
   hint,
   onError,
   background,
+  resolveBlobUrl = blobUrl,
 }: {
   state: DesignState;
   initialView?: StandardView;
@@ -61,6 +62,11 @@ export function ViewerStage({
   onError?: (error: ViewportError) => void;
   /** Display-only stage colour (hex), e.g. the page background so the garment floats on the page. */
   background?: string;
+  /**
+   * Where a blob hash is fetched from. Default: the authorised blob route (/api/blobs/<hash>). A garment generated in
+   * the browser (buildGarmentGlb → object URL, as /create and the deck's cover do) passes its own resolver.
+   */
+  resolveBlobUrl?: (hash: string) => string;
 }) {
   const [error, setError] = useState<ViewportError | null>(null);
   // Public viewing shows the garment itself: the engine places the dress form at its native size, so it covers the
@@ -77,7 +83,7 @@ export function ViewerStage({
         <AtelierViewer
           state={display}
           background={background}
-          resolveBlobUrl={blobUrl}
+          resolveBlobUrl={resolveBlobUrl}
           initialView={initialView}
           interactive={interactive}
           autoRotate={autoRotate}

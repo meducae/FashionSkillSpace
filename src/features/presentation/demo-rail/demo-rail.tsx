@@ -19,7 +19,7 @@ const ATELIER = /^\/projects\/[^/]+\/atelier\//;
 /** Whether the step last taken still describes this page (studio and result share it; create ends in a studio). */
 function stillOn(step: DemoStepSlug, path: string): boolean {
   if (step === "create") return path.startsWith("/create") || ATELIER.test(path);
-  if (step === "studio" || step === "result") return ATELIER.test(path);
+  if (step === "studio") return ATELIER.test(path);
   return stepFor(path) === step;
 }
 

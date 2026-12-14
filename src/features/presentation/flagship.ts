@@ -1,7 +1,8 @@
 /**
- * The flagship story the final presentation walks through (D-021, docs/demo-script.md): TOLA's "Tashkent Modernism —
- * AW27 capsule" brief, the Concrete & Clay team, Look 01 — Overshirt. Seeded ids (src/seed); public fallbacks are a
- * public project's approved work (Chinor Knit polo), used only when the viewer cannot see the flagship.
+ * The stories the final presentation uses (D-021). The live demo works in a dedicated demonstration project
+ * ("URBAN HERITAGE · Demo collection", prepared by scripts/presentation-prestage.mjs, id in PRESENTATION_PROJECT_ID).
+ * The seeded TOLA story ("Tashkent Modernism — AW27 capsule", Concrete & Clay) is the fallback and the Q&A path;
+ * public fallbacks are a public project's approved work (Chinor Knit polo), used only when the viewer cannot see either.
  */
 export const FLAGSHIP = {
   briefId: "b-tashkent-modernism",
@@ -13,7 +14,7 @@ export const FLAGSHIP = {
   publicReviewId: "r-ke-polo-1",
 } as const;
 
-export type DemoStepSlug = "start" | "brief" | "create" | "team" | "studio" | "result" | "signoff" | "folio" | "talent" | "back";
+export type DemoStepSlug = "start" | "brief" | "create" | "team" | "studio" | "signoff" | "folio" | "talent" | "back";
 
 export interface DemoStep {
   slug: DemoStepSlug;
@@ -23,21 +24,20 @@ export interface DemoStep {
   inRail: boolean;
 }
 
-/** In stage order. Paths are resolved on the server (the sign-off step looks up the newest open review). */
+/**
+ * In stage order. Paths are resolved on the server (server/demo-project.ts): the live demo (slides 4–6) creates a garment
+ * in the dedicated demonstration project, the art director approves it, and the designer's portfolio shows the record.
+ */
 export const DEMO_STEPS: readonly DemoStep[] = [
   { slug: "start", persona: "nilufar", inRail: false },
-  { slug: "brief", persona: "nilufar", inRail: true },
-  // The live script (notes.s4): start the AI review on the overshirt, create a design while it runs, come back for
-  // the result. "result" is the same studio page, so the presenter only ever presses Next.
-  { slug: "studio", persona: "nilufar", inRail: true },
-  // Create a design for the brief, in the flagship project: a garment from a type, no 3D model (D-023).
   { slug: "create", persona: "nilufar", inRail: true },
-  { slug: "result", persona: "nilufar", inRail: true },
-  // Kept on /demo (all steps) for questions; the 120 s script no longer stops here.
-  { slug: "team", persona: "nilufar", inRail: false },
   { slug: "signoff", persona: "akmal", inRail: true },
   { slug: "folio", persona: null, inRail: true },
-  { slug: "talent", persona: "freja", inRail: true },
+  // On /demo (all steps), for questions: the TOLA brief story.
+  { slug: "brief", persona: "nilufar", inRail: false },
+  { slug: "team", persona: "nilufar", inRail: false },
+  { slug: "studio", persona: "nilufar", inRail: false },
+  { slug: "talent", persona: "freja", inRail: false },
   { slug: "back", persona: "nilufar", inRail: false },
 ];
 

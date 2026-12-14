@@ -4,9 +4,12 @@
  */
 export const CHANNEL = "atelier-presentation";
 
-export const SLIDE_COUNT = 7;
-/** Script targets per slide in seconds (docs/product/presentation-script.md): 283 s of a 300 s slot. */
-export const SLIDE_TARGETS = [18, 36, 27, 120, 27, 37, 18] as const;
+export const SLIDE_COUNT = 8;
+/**
+ * Script targets per slide in seconds (docs/product/presentation-script.uz.md): 285 s of a 300 s slot, 15 s reserve.
+ * Slides 4–6 are the live demo in the product (45 + 40 + 30 s).
+ */
+export const SLIDE_TARGETS = [15, 35, 30, 45, 40, 30, 50, 40] as const;
 
 export type DeckMessage =
   | { type: "state"; index: number }
@@ -16,7 +19,7 @@ export type DeckMessage =
   | { type: "prev" }
   | { type: "navigate"; href: string };
 
-const SAFE_HREF = /^\/(presentation(#[1-7])?|demo\/step\/[a-z]+)$/;
+const SAFE_HREF = /^\/(presentation(#[1-8])?|demo\/step\/[a-z]+)$/;
 
 export function isSafeHref(href: string): boolean {
   return SAFE_HREF.test(href);

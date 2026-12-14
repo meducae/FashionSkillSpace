@@ -7,9 +7,12 @@ import "server-only";
 import type { StateChange } from "@/contracts/design-state";
 import type { EvidenceDTO, ReviewDTO, VersionSummary } from "@/contracts/domain";
 import type { SkillId } from "@/contracts/skills";
-import { compareVersions, getDesign, getProjectDetail, getReview, getVersionDetail, listDesignReviews } from "@/server/queries";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { compareVersions, getDesign, getProjectDetail, getReview, getVersionDetail, listProjectReviews } from "@/server/queries";
 import type { PresentationData, PresentationGarment, PresentationProof, ProofChange, ProofSide } from "../types";
 import { FLAGSHIP } from "../flagship";
+import { demoProjectId } from "./demo-project";
 import { designedQrSvg } from "./qr";
 
 /** Seeded ids are readable slugs (r-…); reviews made in the running product get generated ids (rev_…, src/lib/ids). */
@@ -26,8 +29,22 @@ function pickPreview(v: VersionSummary | null): ProofSide["preview"] {
   return v.previews[0] ?? null;
 }
 
-/** "p3-collar" → "collar"; "wool-boucle" → "wool boucle". Display only. */
-const words = (id: string) => id.replace(/^p\d+-/, "").replace(/[-_]+/g, " ").trim();
+/** "p3-collar" → "collar" (the slide names it from the garment glossary when it can). Display only. */
+const partKey = (id: string) => id.replace(/^p\d+-/, "");
+const words = (id: string) => id.replace(/[-_]+/g, " ").trim();
+
+/** Library fabric names in the deck's lead language (catalog data, read once). */
+const FABRIC_NAMES: ReadonlyMap<string, string> = (() => {
+  try {
+    const catalog = JSON.parse(readFileSync(path.join(process.cwd(), "public/library/catalog.json"), "utf8")) as {
+      materials: { id: string; name: { uz?: string; en: string } }[];
+    };
+    return new Map(catalog.materials.map((m) => [m.id, m.name.uz ?? m.name.en]));
+  } catch {
+    return new Map();
+  }
+})();
+const fabricName = (id: string) => FABRIC_NAMES.get(id) ?? words(id);
 
 // Colour and fabric only: "pattern" is a texture placement (scale/rotation/offset), not something a slide can show.
 const SHOWN_FIELDS = new Set<string>(["color", "material"]);
@@ -39,10 +56,10 @@ function compactChanges(changes: StateChange[]): ProofChange[] {
     if (c.scope !== "part" || !SHOWN_FIELDS.has(c.field)) continue;
     const show = (v: unknown) => (typeof v === "string" ? v : v == null ? null : String(v));
     out.push({
-      part: words(c.partId),
+      part: partKey(c.partId),
       field: c.field,
-      from: c.field === "material" && typeof c.from === "string" ? words(c.from) : show(c.from),
-      to: c.field === "material" && typeof c.to === "string" ? words(c.to) : show(c.to),
+      from: c.field === "material" && typeof c.from === "string" ? fabricName(c.from) : show(c.from),
+      to: c.field === "material" && typeof c.to === "string" ? fabricName(c.to) : show(c.to),
     });
   }
   return out.slice(0, 3);
@@ -87,7 +104,8 @@ function designerOf(review: ReviewDTO, evidence: EvidenceDTO[]) {
 }
 
 async function loadProof(): Promise<PresentationProof | null> {
-  const live = approvedFirst((await listDesignReviews(FLAGSHIP.designId)) ?? []);
+  // The newest approval in the live demo's project (the garment created on stage), then the seeded fallbacks.
+  const live = approvedFirst((await listProjectReviews(demoProjectId(), { status: ["approved"] })) ?? []);
   const ids = [...live, FLAGSHIP.seedReviewId, FLAGSHIP.publicReviewId];
   for (const id of ids) {
     const found = await getReview(id);

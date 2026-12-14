@@ -79,14 +79,6 @@ async function stage(label, fn) {
   }
 }
 
-async function pickColour(part, swatch) {
-  // A part in the Parts list, then a colour from the always-visible rail (the brief's palette leads it).
-  await page.getByRole("grid", { name: L("workspace:parts.title") }).getByRole("row", { name: new RegExp(esc(L(`workspace:partNames.${part}`))) }).first().click();
-  await pause(700);
-  await page.getByRole("tabpanel", { name: L("workspace:tabs.inspector") }).getByRole("option", { name: swatch }).first().click();
-  await pause(900);
-}
-
 try {
   await stage("slide 1 (signed in as the designer)", async () => {
     await page.goto(`${base}/demo/step/start`, { waitUntil: "networkidle" });
@@ -95,147 +87,157 @@ try {
   for (const n of [2, 3, 4]) {
     await stage(`slide ${n}`, async () => {
       await page.keyboard.press("ArrowRight");
-      await pause(n === 4 ? 5000 : 3000);
+      await pause(n === 4 ? 4000 : 3000);
     });
   }
   demoStart = Date.now();
-  await stage("0 · open the brief", async () => {
+  const shot = (name) => page.screenshot({ path: path.join(outDir, `shot-${name}.png`) });
+  const tap = (role, name, opts = {}) => page.getByRole(role, { name, exact: true, ...opts }).first().click({ timeout: 30_000 });
+  // ---- slide 4 · create a garment (45 s)
+  await stage("4 · Create a design (from the deck)", async () => {
     await page.getByRole("link", { name: RX("presentation:s4.enter", {}, false) }).click();
-    await page.waitForURL(/\/briefs\//, { timeout: 30_000 });
-    await pause(2500);
-  });
-  await stage("1 · inspect the brief", async () => {
-    for (let i = 0; i < 3; i++) {
-      await page.mouse.wheel(0, 700);
-      await pause(1600);
-    }
-  });
-  await stage("3 · the 3D studio", async () => {
-    await railNext("studio").click();
-    await page.waitForURL(/\/atelier\//, { timeout: 30_000 });
-    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
-    await pause(5000);
-  });
-  await stage("4 · AI review of V3 started (real run, runs while we work)", async () => {
-    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
-    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.composer.send", { number: 3 }) }).click({ timeout: 30_000 });
-    await pause(1500);
-  });
-  await stage("4a · create a design from the brief (no 3D model)", async () => {
-    await railNext("create").click();
     await page.waitForURL(/\/create/, { timeout: 30_000 });
     await pause(2500);
+  });
+  await stage("4a · Chapan → Design", async () => {
     await page.getByRole("button", { name: new RegExp(`^${esc(L("garment:types.chapan"))}`) }).first().click();
     await pause(1200);
-    await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.design") }), exact: true }).click();
-    await pause(1500);
+    for (let i = 0; i < 10; i++) {
+      if (await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.save") }), exact: true }).isVisible({ timeout: 600 }).catch(() => false)) break;
+      await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.design") }), exact: true }).click().catch(() => undefined);
+      await pause(700);
+    }
   });
-  await stage("4b · shape: body length → knee", async () => {
-    await page.getByRole("button", { name: L("garment:stops.length.knee"), exact: true }).first().click();
-    await pause(2500);
-  });
-  await stage("4c · fabric: adras on the whole garment, edge trim in the brief's Mosaic teal", async () => {
-    await page.getByRole("radio", { name: L("create:design.fabric"), exact: true }).click();
-    await pause(800);
-    await page.getByRole("option", { name: fabricName("adras-madder-saffron"), exact: true }).click();
-    await pause(2500);
-    await page.getByRole("button", { name: L("garment:regions.trim"), exact: true }).click();
+  await stage("4b · stand collar, knee length", async () => {
+    await page.getByText(L("garment:zones.neckline"), { exact: true }).first().click();
     await pause(600);
-    await page.getByRole("option", { name: "Mosaic teal", exact: true }).first().click();
-    await pause(2500);
-  });
-  await stage("4d · create the 3D garment → studio V1", async () => {
-    await page.getByRole("button", { name: L("create:next", { step: L("create:design.steps.save") }), exact: true }).click();
+    await page.getByText(L("garment:necklines.stand"), { exact: true }).first().click();
     await pause(1200);
-    await page.getByRole("button", { name: L("create:design.save.create"), exact: true }).click();
+    await page.getByText(L("garment:zones.body"), { exact: true }).first().click();
+    await pause(600);
+    await tap("button", L("garment:stops.length.knee"));
+    await pause(2200);
+    await shot("s4-desktop");
+  });
+  await stage("4c · adras on the whole garment, teal edge trim", async () => {
+    await page.getByRole("radio", { name: L("create:design.fabric"), exact: true }).click();
+    await pause(700);
+    await tap("option", fabricName("adras-madder-saffron"));
+    await pause(1800);
+    await tap("button", L("garment:regions.trim"));
+    await pause(500);
+    await tap("option", L("create:colours.teal"));
+    await pause(1800);
+    await shot("s4-fabric");
+  });
+  await stage("4d · Create 3D garment → studio V1", async () => {
+    await tap("button", L("create:next", { step: L("create:design.steps.save") }));
+    await pause(1000);
+    await tap("button", L("create:design.save.create"));
     await page.waitForURL(/\/atelier\//, { timeout: 60_000 });
     await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
-    await pause(5000);
+    await pause(3000);
   });
-  await stage("4e · back to the overshirt for the AI result", async () => {
-    await railNext("result").click();
-    await page.waitForURL(/\/atelier\//, { timeout: 30_000 });
-    await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).waitFor({ timeout: 60_000 });
+  await stage("4e · AI review of V1 started (real run)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.composer.send", { number: 1 }) }).click({ timeout: 30_000 });
+    await pause(1200);
+  });
+  // ---- slide 5 · the collaborative workspace (40 s)
+  await stage("5a · rotate the garment", async () => {
+    const canvas = page.locator("canvas").first();
+    const box = await canvas.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5, { steps: 24 });
+      await page.mouse.up();
+    }
     await pause(1500);
   });
-  await stage("8 · AI review result for V3 (read before saving)", async () => {
-    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
-    // The review is done when its proposals are on screen (each can be compared in 3D); the disclaimer is static.
-    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
-    await pause(4000);
-  });
-  await stage("5 · the collar note", async () => {
-    await page.getByRole("tab", { name: RX("workspace:tabs.notes") }).click();
-    await pause(2500);
-    await page.getByRole("tab", { name: L("workspace:tabs.inspector") }).click();
-    await pause(500);
-  });
-  await stage("6 · collar → Brick terracotta", () => pickColour("collar", "Brick terracotta"));
-  await stage("7 · buttons → Mosaic teal", () => pickColour("buttons", "Mosaic teal"));
   let savedNumber = 0;
-  await stage("9 · save V6 (the note is prefilled from the exact change list)", async () => {
+  await stage("5b · edge trim → Atlas · Pomegranate (a textile change)", async () => {
+    await page.getByRole("tab", { name: L("workspace:tabs.inspector") }).click();
+    await page.getByRole("grid", { name: L("workspace:parts.title") }).getByRole("row", { name: new RegExp(`^${esc(L("garment:regions.trim"))}`) }).first().click();
+    await pause(800);
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.inspector") }).getByRole("row", { name: new RegExp(`^${esc(fabricName("atlas-pomegranate"))}`) }).first().click();
+    await pause(2000);
+  });
+  await stage("5c · Save V2 (note prefilled)", async () => {
     await page.getByRole("button", { name: L("workspace:actions.saveVersion"), exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await pause(1500);
+    await pause(1200);
     const save = dialog.getByRole("button", { name: RX("workspace:save.submit") });
     savedNumber = Number((await save.innerText()).match(/\d+/)?.[0] ?? 0);
     await save.click();
     await dialog.waitFor({ state: "hidden", timeout: 90_000 });
     await pause(1500);
   });
-  await stage(`10 · compare V3 → V${savedNumber}`, async () => {
+  await stage(`5d · compare V1 → V${savedNumber}`, async () => {
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 3 }) }).click({ modifiers: ["Shift"] });
+    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 1 }) }).click({ modifiers: ["Shift"] });
     await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click({ modifiers: ["Shift"] });
     await pause(800);
-    // Newer builds confirm the pair with a Compare button; older ones compare at once.
     const compare = page.getByRole("button", { name: L("workspace:timeline.compare"), exact: true });
     if (await compare.isVisible({ timeout: 1500 }).catch(() => false)) await compare.click();
-    await pause(4500);
+    await pause(3500);
+    await shot("s5-desktop");
   });
-  await stage("11 · request sign-off", async () => {
+  await stage("5e · AI review of V1: read the result", async () => {
     await page.keyboard.press("Escape");
+    await pause(500);
+    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: 1 }) }).click();
+    await pause(1500);
+    await page.getByRole("tab", { name: L("workspace:tabs.ai") }).click();
+    await page.getByRole("tabpanel", { name: L("workspace:tabs.ai") }).getByRole("button", { name: L("ai:cd.suggestions.compare") }).first().waitFor({ timeout: 240_000 });
+    await pause(3000);
+    await shot("s5-ai");
+  });
+  // ---- slide 6 · from contribution to career (30 s)
+  await stage(`6a · request review of V${savedNumber}`, async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: RX("workspace:timeline.cardLabel", { number: savedNumber }) }).click();
+    await pause(1500);
     await page.getByRole("button", { name: L("workspace:actions.requestSignoff"), exact: true }).first().click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: L("workspace:signoff.submit"), exact: true }).click();
     await dialog.waitFor({ state: "hidden", timeout: 30_000 });
     await pause(1500);
   });
-  await stage("12 · the art director's sign-off", async () => {
+  await stage("6b · the art director approves", async () => {
     await railNext("signoff").click();
     await page.waitForURL(/\/reviews\//, { timeout: 30_000 });
-    await pause(3000);
+    await pause(2500);
     const scores = page.getByRole("radiogroup", { name: RX("review:decision.scoreFor") });
     const count = await scores.count();
-    for (let i = 0; i < count; i++) {
-      await scores.nth(i).getByRole("radio", { name: L("review:decision.scoreLabel", { score: i === 1 ? 5 : 4, max: 5 }) }).check({ force: true });
-      await pause(400);
-    }
-    await page.getByRole("textbox", { name: L("review:decision.summary") }).fill(LOCALE === "uz" ? "Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi." : "Tonal collar fixes the neck. Approved.");
+    for (let i = 0; i < count; i++) await scores.nth(i).getByRole("radio", { name: L("review:decision.scoreLabel", { score: 5, max: 5 }) }).check({ force: true });
+    const summary = {
+      uz: "Adras va jiyak kolleksiya gʻoyasini aniq beradi. Tasdiqlandi.",
+      ru: "Адрас и окантовка точно передают идею коллекции. Утверждено.",
+      en: "Adras and trim carry the collection idea. Approved.",
+    }[LOCALE];
+    await page.getByRole("textbox", { name: L("review:decision.summary") }).fill(summary);
     await pause(800);
     await page.getByRole("button", { name: L("review:decision.approve") }).click();
     await page.getByText(L("review:evidence.title")).first().waitFor({ timeout: 30_000 });
-    await pause(3500);
+    await pause(2500);
+    await shot("s6-approval");
   });
-  await stage("13 · the designer's Folio", async () => {
+  await stage("6c · the designer's portfolio", async () => {
     await railNext("folio").click();
     await page.waitForURL(/\/u\//, { timeout: 30_000 });
     await pause(2500);
-    await page.mouse.wheel(0, 900);
-    await pause(3000);
+    await shot("s6-portfolio");
+    await page.mouse.wheel(0, 700);
+    await pause(2500);
   });
-  await stage("14 · the house's talent discovery", async () => {
-    await railNext("talent").click();
-    await page.waitForURL(/\/studio\/talent/, { timeout: 30_000 });
-    await pause(4500);
-  });
-  await stage("15 · back to the presentation (slide 5)", async () => {
+  await stage("7 · back to the presentation (slide 7)", async () => {
     await rail(RX("presentation:rail.back")).click();
     await page.waitForURL(/\/presentation/, { timeout: 30_000 });
-    await pause(7000);
+    await pause(5000);
   });
   const text = (await page.locator("main").innerText()).replace(/\s+/g, " ");
-  console.log("slide 5:", text.includes(L("presentation:s5.live", { time: "" }).trim().split(" ·")[0]) ? "LIVE record shown" : "seed fallback shown", "·", text.slice(0, 220));
+  console.log("back at:", page.url().replace(base, ""), "·", text.slice(0, 160));
 } finally {
   const video = page.video();
   await ctx.close();

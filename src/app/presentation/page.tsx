@@ -20,7 +20,7 @@ const pick = (m: Record<string, unknown>, keys: string[]) => Object.fromEntries(
 export default async function PresentationPage() {
   const [data, uz, ru] = await Promise.all([loadPresentation(), loadMessages("uz"), loadMessages("ru")]);
   return (
-    <NextIntlClientProvider locale="uz" messages={pick(uz, ["presentation", "roles", "skills", "shell"])} timeZone="Asia/Tashkent">
+    <NextIntlClientProvider locale="uz" messages={pick(uz, ["presentation", "roles", "skills", "shell", "garment"])} timeZone="Asia/Tashkent">
       <div lang="uz">
         <Deck data={data} secondary={{ locale: "ru", messages: pick(ru, ["presentation"]) }} />
       </div>

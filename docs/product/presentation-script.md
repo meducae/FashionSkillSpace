@@ -1,130 +1,135 @@
-# ATELIER 3D — final presentation: speaker script (5:00)
+# ATELIER 3D — финальная презентация: текст выступления (5:00)
 
-Brief: `docs/brief/ATELIER-3D-presentation-brief.md` · plan: `docs/sessions/presentation.md` · decision D-021.
-The same notes appear in the presenter view (`/presentation/presenter`, press **P** on the deck) in en, ru and uz.
-**Script target: 283 s of the 300 s slot** (17 s buffer). The live demo gets the full 120 s.
+Владелец: `atelier-product` · 14 декабря · Русская адаптация. Основной текст на узбекском: `presentation-script.uz.md`.
+План: `docs/sessions/final-presentation.md`. 8 слайдов, **285 с + 15 с запас**. Вся история — одна вещь: **чапан из
+адраса**, созданный вживую (бриф TOLA «Tashkent Modernism AW27», проект Concrete & Clay).
 
-## Before you go on stage (15 minutes)
+Тон: живой, короткие фразы, как будто объясняете другу. Цифры говорите ровно как на слайде.
 
-1. Laptop on power, notifications off, Chrome up to date, display set to **extend** (projector = audience window).
-2. Reset the demo data to the prepared starting state: `scripts/lead-live-demo.sh reset`. Then open
-   `http://localhost:3000/demo/step/start` on the projector window. It signs in as Nilufar and opens slide 1.
-   Press **⌃⌘F** (browser fullscreen persists through every page of the demo).
-3. Press **P** to open the presenter view and drag it to the laptop screen. Press **Start timer** on the first word.
-4. Check that slide 4 shows *TOLA · Tashkent Modernism — AW27 capsule* and *Look 01 — Overshirt · V3*. A yellow line
-   ("A public piece is shown") means you are not signed in: open `/demo/step/start` again.
-5. Check the AI: one review must have run successfully today on this machine (the ChatGPT quota is shared with Codex).
-   If the AI panel says the limit is reached, use the fallback below and say so.
-6. Fallbacks ready: `deliverables/ATELIER-3D-presentation.pdf` (slides) and `deliverables/ATELIER-3D-demo-recording.mp4`
-   (a real run, recorded). If you show the recording, say: **"This is a recording of the same flow, made today."**
+## Перед выходом на сцену (за 15 минут)
 
-Keys: → / Space / PageDown next · ← / PageUp back · F fullscreen · P presenter view. The demo rail (bottom-right
-during the demo) has **Next** and **Presentation**; the presenter view's *Demo path* buttons do the same remotely.
+1. Верните демо-данные в исходное состояние: `scripts/lead-live-demo.sh reset`.
+2. В окне проектора откройте `/demo/step/start`: вход за Нилуфар и слайд 1.
+3. Чапан на слайде 1 вращается? Если нет, обновите страницу один раз.
+4. Состояние ИИ: панель должна быть доступна. Если квота исчерпана, панель пишет время восстановления; прочитайте
+   это и ничего не придумывайте.
+5. Запас: PDF в `deliverables/` (настоящие скриншоты тех же шагов) и запись демо.
 
-## The script
+## Текст
 
-### 1 · ATELIER 3D (0:00–0:18 · 18 s)
+### 1 · ATELIER 3D (0:00–0:15 · 15 с)
 
-> ATELIER 3D is GitHub for fashion. Garments are made together in 3D, every change is a version, and approved work
-> becomes proof of skill.
+**Нажать:** ничего, чапан вращается в живом 3D.
 
-### 2 · The experience paradox (0:18–0:54 · 36 s)
+> Здравствуйте. Мы — ATELIER 3D, GitHub для моды. Здесь одежду создают вместе в 3D, а каждая утверждённая работа
+> превращается в настоящий опыт. Чапан на экране — не картинка, это 3D-вещь, которая сейчас вращается в браузере.
 
-> Every fashion graduate meets the same loop. No experience, no job. No job, no experience. Certificates don't break
-> it. In the UK skills audit from our organisers' research, seventy-two percent of design and fashion employers with
-> hard-to-fill roles said candidates lacked the required skills. The talent exists. What's missing is a trusted record
-> of what someone can actually do.
+### 2 · Парадокс опыта (0:15–0:50 · 35 с)
 
-**Source, verified (13 Dec 2026):** PEC (Creative Industries Policy and Evidence Centre) / Work Advance,
-*Creative Industries Skills Audits — Design and designer fashion* (published May 2026), from the Creative Employer
-Skills Survey 2025.
-- The organisers' deck words it as "72% of employers struggle to find qualified candidates" and cites "PEC Skills
-  Audit 2026".
-- The original's scope is narrower. Almost one in three UK design and designer-fashion employers that hired in the
-  last two years reported recruitment difficulties, and of those with hard-to-fill vacancies (n = 40), 72 % said
-  candidates lacked the required skills.
-- The slide keeps that scope. **Do not say "72 % of fashion employers".**
-- If asked about a broader figure: ManpowerGroup's *Global Talent Shortage 2026* (39,063 employers in 41 countries,
-  October 2025, all industries) reports that 72 % of employers have difficulty filling roles. It is a different
-  survey; name it if you use it.
+**Нажать:** ничего. Покажите на цифры.
 
-### 3 · The solution (0:54–1:21 · 27 s)
+> Каждый молодой дизайнер упирается в одну стену: нет опыта — нет работы, нет работы — нет опыта.
+> И это не только у нас. В Великобритании 72 % работодателей в дизайне и дизайнерской моде, у которых есть
+> трудно закрываемые вакансии, говорят, что кандидатам не хватает нужных навыков.
+> В Узбекистане экспорт текстиля в 2025 году — 2,63 млрд долларов, и 27 % из них — пряжа, то есть сырьё.
+> А добавленная стоимость — в дизайне, в брендах и в подготовленных людях.
 
-> ATELIER 3D turns study into work you can prove. Students and young designers join real brand challenges, build the
-> garment together in 3D, a professional reviews it, and each approval becomes verified experience that a brand can
-> search and hire on.
+Источники (мелко на слайде):
+- 72 %: PEC / Work Advance, *Creative Industries Skills Audits — Design and designer fashion* (май 2026),
+  Creative Employer Skills Survey 2025 (n = 40). Не говорите «72 % работодателей в моде»: охват уже.
+- 2,63 млрд $, −8,2 %, пряжа 27 %: Национальный комитет по статистике Республики Узбекистан, внешняя торговля,
+  январь–декабрь 2025.
 
-### 4 · Live (1:21–3:21 · 120 s)
+### 3 · Что мы построили (0:50–1:20 · 30 с)
 
-The whole demo runs in one window. Each rail step signs in the right labelled demo persona. Everything is the
-running product and every write is saved for real.
+**Нажать:** ничего.
 
-| t | Beat (brief) | Where · who | Do | Say |
-|---|---|---|---|---|
-| 0:00 | Brand challenge | slide 4 → **Open the brief** · Nilufar | click | "TOLA, a Tashkent label that now makes its own clothes, published this brief." |
-| 0:08 | Inspect the brief | brief page | scroll to palette + criteria | "Their palette, their criteria. They will score against exactly these." |
-| 0:14 | Real AI feedback (starts) | rail **Next: The 3D studio** → AI → **Get suggestions for V3** | click, move on | "First I ask the AI creative director to review our overshirt against the brief. It's a real run, about half a minute, and it keeps going while we design something new." |
-| 0:18 | Create a design | rail **Next: Create a design** (from the brief) → **Chapan** → **Next: Design** | | "A new piece for the same brief, and no 3D model needed. A chapan." |
-| 0:22 | Shape it | Shape → Body → Body length **Knee** | | "Every choice changes the 3D garment and its flats together." |
-| 0:26 | Materials by region | Fabric → **Whole garment** → **Adras · Madder & saffron**; **Edge trim** → **Mosaic teal** | | "Adras for the body, the brief's teal on the edge trim." |
-| 0:34 | Create the 3D garment | **Next: Save** → **Create 3D garment** | about 4 s | — |
-| 0:40 | In the studio | her chapan, V1; drag once | | "Parametric: one base size, built from her choices. It's not a stock model, and it's not a production pattern." |
-| 0:46 | Real AI feedback (result) | rail **Next: The AI result** (the overshirt, AI tab open) | read the first proposal | "The AI finished while we worked. Its first proposal is the tonal collar, exactly what the art director asked for." |
-| 0:56 | Modify the garment | Notes → Akmal's collar note; *Collar* → **Brick terracotta**; *Buttons* → **Mosaic teal** | | "The art director pinned a note on the collar. The brief's palette is right here." |
-| 1:08 | Save a version | **Save version** (the note is prefilled from the change list) → **Save V6** | | "The change list is exact, and it becomes the note." |
-| 1:14 | Compare versions | timeline: Shift-click **V3** and **V6** → **Compare** | | "V3 against V6: collar sand to terracotta, buttons ochre to teal." |
-| 1:19 | Request review | **Request review** → **Request review** | | "Now a professional decides." |
-| 1:22 | Review & approve | rail **Next: The approval** · Akmal | scores, summary *"Tonal collar fixes the neck. Approved."*, **Approve** | "Akmal scores TOLA's criteria. This decision is the moment that matters." |
-| 1:39 | Portfolio evidence | rail **Next: The portfolio** | point at the newest item | "Her portfolio isn't a gallery she curated. This approval is now evidence, in his words." |
-| 1:46 | Talent discovery | rail **Next: Talent discovery** · Freja | point at Nilufar | "Another house searching for colour direction finds her on verified work." |
-| 1:52 | Back | rail **Presentation** | | — |
+> ATELIER 3D собирает эту цепочку в одном месте: идея, дизайн, 3D, совместная работа, профессиональная оценка и
+> опыт. Три новых вещи. Первая: вы создаёте одежду из своих решений, без 3D-модели. Вторая: каждое изменение — это
+> версия с автором и причиной. Третья: работа, которую утвердил арт-директор, становится подтверждением в
+> портфолио. Сейчас покажу.
 
-Every move is the rail's **Next**: brief → The 3D studio → Create a design → The AI result → The approval → The portfolio → Talent discovery.
+### 4 · ВЖИВУЮ: создание вещи (1:20–2:05 · 45 с)
 
-Timings from the 14 Dec rehearsals:
-- The review measured 35–38 s live on 13 Dec. Here it starts at 0:14 and runs on the server while the chapan is made,
-  so it is ready by 0:46.
-- "Create 3D garment" reaches the studio in about 4 s on a production build (3.6 s for the URBAN HERITAGE jacket).
-- Read the AI result before saving V6, because after the save the AI panel follows V6.
+| t | Нажать | Сказать |
+|---|---|---|
+| 1:20 | Слайд 4 › **«Создать дизайн»** (`/create` открывается с палитрой брифа) | «TOLA — ташкентский бренд, опубликовал бриф „Tashkent Modernism“. Нилуфар создаёт под него новую вещь.» |
+| 1:26 | Покажите три пути: **создать дизайн**, ссылка на **шаблон**, ссылка на **импорт 3D** | «Три пути: дизайн с нуля, готовый шаблон или свой 3D-файл из CLO или Blender.» |
+| 1:32 | **«Чапан»** › **«Далее: Дизайн»** | «3D-модель не нужна. Чапан.» |
+| 1:35 | Форма › Силуэт › Длина изделия **«До колена»**; «Воротник и вырез» › **«Воротник-стойка»** | «Каждый выбор сразу меняет и 3D, и технические эскизы.» |
+| 1:43 | Ткань › **«Всё изделие»** › **«Адрас · Марена и шафран»**; **«Окантовка»** › **Mosaic teal** | «Основная ткань — адрас в цветах марены и шафрана. Окантовка — бирюза из палитры брифа.» |
+| 1:53 | **«Далее: Сохранение»** › **«Создать 3D-изделие»** (~5 с) | «Это параметрика: один базовый размер, вещь строится из её решений. Это не готовая модель.» |
+| 2:00 | Студия открывается на **V1** › сразу ИИ › **«Разобрать V1»** | «Вот первая версия в настоящей 3D-студии. И сразу прошу ИИ креативного директора разобрать её.» |
 
-The created chapan isn't reviewed in this slot; it shows that the garment is made from decisions. The approval in
-this slot is on the overshirt, as before.
+### 5 · ВЖИВУЮ: совместная работа (2:05–2:45 · 40 с)
 
-If the AI run is slow, skip waiting and come back to it after the approval; never fill the gap with made-up AI
-output. If the quota is exhausted, the AI panel says so with the reset time: read that line, then go on.
+Разбор ИИ начался в 2:00 и идёт больше полминуты. Не ждите его.
 
-### 5 · Proof of skill (3:21–3:48 · 27 s)
+| t | Нажать | Сказать |
+|---|---|---|
+| 2:05 | Один раз поверните 3D | «Каждая деталь отдельно: основная часть, рукава, окантовка, подкладка. Это настоящее 3D, не рендер.» |
+| 2:11 | Изменить › **«Подкладка»** › Ткань **«Креп-сатин»** › Цвет **«Бордо»** | «Меняю подкладку на креп-сатин гранатового цвета.» |
+| 2:18 | **«Сохранить версию»** (заметка заполнена сама) › **«Сохранить V2»** | «Заметка написана из списка изменений сама.» |
+| 2:23 | Версии › **«Сравнить…»** › **V1** и **V2** › **«Сравнить»** | «V1 и V2: что именно изменилось, кто и почему.» |
+| 2:31 | Версии › **V1** (только просмотр) › панель ИИ | «Ответ ИИ:» — первое предложение прочитайте **так, как оно написано на экране**. |
+| 2:43 | — | — |
 
-The slide reads the sign-off you just made: before and after, what changed, Akmal's words, and the skills it counts
-toward. Its footnote says *Recorded live in this demo · <time>*.
+Если ИИ ещё не закончил: «ИИ ещё работает, результат покажу позже», и продолжайте. Ответ никогда не
+придумывайте.
 
-> GitHub shows how developers work. ATELIER 3D shows how fashion professionals work. This is the live record of what
-> you just saw: the version Nilufar saved, what changed, the art director who approved it, and the skill it now
-> counts toward. Not activity: verified contribution.
+### 6 · ВЖИВУЮ: от вклада к карьере (2:45–3:15 · 30 с)
 
-### 6 · Business model and impact (3:48–4:25 · 37 s)
+| t | Нажать | Сказать |
+|---|---|---|
+| 2:45 | Вернитесь к V2 › **«Отправить на утверждение»** (Акмаль отмечен) › **«Отправить на утверждение»** | «Теперь решение за профессионалом.» |
+| 2:49 | Панель › **«Далее: Утверждение»** (Акмаль): оценки по критериям, итог *«Адрас и окантовка в духе брифа. Утверждено.»*, **«Утвердить»** | «Акмаль, арт-директор TOLA, оценивает по критериям брифа. Главный момент — это решение.» |
+| 3:05 | Панель › **«Далее: Портфолио»** | «В портфолио Нилуфар новое подтверждение: словами Акмаля и с навыком, который оно подтверждает. Это не сертификат — это доказательство.» |
+| 3:13 | Панель › **«Презентация»** | — |
 
-> Three customers share one record of work. Professionals pay for a Pro profile. Universities license studio courses
-> on real briefs and see their graduates hired. Brands pay for challenges and for hiring on demonstrated work. These
-> are hypotheses to test; we have no revenue yet. For Uzbekistan, the organisers' research names two needs, own brands
-> and qualified people. ATELIER 3D works on both.
+### 7 · Технология и отличия (3:15–4:05 · 50 с)
 
-Facts used are only the organisers' (gov.uz, the national statistics committee, GIZ, via the research materials).
-No market size or impact numbers of our own.
+**Нажать:** ничего.
 
-### 7 · Create what's next (4:25–4:43 · 18 s)
+> Коротко о технике. Вещь строится из одной спецификации: из неё и 3D, и эскизы, и версии. На сервере 3D-вещь
+> готова за 212 миллисекунд, студия на телефоне открывается меньше чем за секунду. ИИ настоящий: разбор
+> креативного директора, предложение дизайна по эскизу и поиск талантов, и каждый опирается на доказательства.
+> Мы не конкурируем с CLO 3D или Browzwear: берём их файлы и добавляем вокруг то, чего не хватает: общую оценку,
+> историю версий и подтверждение, кто что сделал. Behance показывает, что человек опубликовал, а мы показываем,
+> что утвердил профессионал. Размеры и симуляция ткани — следующий этап.
 
-> Create. Collaborate. Prove. Scan the code and try it now. Thank you.
+### 8 · Бизнес, влияние и финал (4:05–4:45 · 40 с)
 
-The QR encodes `PRESENTATION_URL` (set in the live demo's `.presentation.env`). Scan-test it from the back of the room
-before you start.
+**Нажать:** ничего (QR-код на слайде).
 
-## Questions judges will ask (short, honest)
+> У нас три клиента. Специалисты моды — чтобы показывать подтверждённую работу. Университеты — чтобы учить на
+> настоящих брифах. Бренды — чтобы давать брифы молодым талантам и нанимать по доказанной работе. Бизнес-модель
+> пока гипотеза, мы её проверим.
+> Для Узбекистана: на совещании Президента по текстильной отрасли в декабре 2025 года назван дефицит
+> квалифицированных специалистов в ряде направлений, а государство взяло курс на продукцию с высокой добавленной
+> стоимостью. ATELIER 3D работает на обе задачи. Попробуйте прямо сейчас — QR-код на экране. Спасибо.
 
-- **Is the AI real?** Yes: every run is recorded with its steps, model and timing; proposals become versions only when
-  a person accepts them, and the AI is credited as a tool.
-- **Where does the data come from?** The people and their history are seeded demo data, marked "Demo". Everything done
-  on stage is saved for real.
-- **Revenue?** None yet. The model on slide 6 is a set of hypotheses.
-- **Can someone fake skills?** Activity counts for nothing. Skills come only from verified evidence, weighted by who
-  verified it; a house never verifies its own people, and unknown verifiers weigh 0.15 (D-011, D-016).
+Источники: president.uz (декабрь 2025, итоги текстильной отрасли); Указ Президента от 22 сентября 2025 года
+«О создании дополнительных условий для производства продукции с высокой добавленной стоимостью и увеличения
+экспорта в лёгкой промышленности».
+
+**Итого: 285 с.** Запас 15 с — на задержку ИИ или сети.
+
+## Если что-то не работает
+
+- **ИИ медленный или квота исчерпана:** прочитайте, что написано на панели, и продолжайте. Ответ ИИ никогда не
+  придумывайте.
+- **3D не открылось:** обновите страницу один раз. Не помогло — перейдите к настоящему скриншоту этого шага в PDF.
+- **Нет сети:** PDF и запись демо.
+
+## Вопросы жюри (коротко и честно)
+
+- **Вещь правда создаётся?** Да. Из спецификации строятся 3D и эскизы, V1 сохраняет ровно то, что выбрано. Это
+  параметрика: один базовый размер (унисекс M), мерки дизайнерские, не производственное лекало.
+- **ИИ настоящий?** Да, каждый запуск реальный и записывается. Если ИИ недоступен, интерфейс так и пишет.
+- **Есть же CLO 3D?** CLO — стандарт для лекал и симуляции. Мы берём их файлы и добавляем вокруг оценку, версии и
+  подтверждение вклада.
+- **Можно накрутить навыки?** Активность не засчитывается. Навыки считаются только из подтверждений, с весом по
+  тому, кто подтвердил.
+- **Как зарабатывать?** Пока гипотезы: Pro-подписка, лицензия для университетов, челленджи брендов и найм. Выручки
+  пока нет.
+- **Чего ещё нет?** Размеров и градации, симуляции ткани, производственных лекал, платежей.

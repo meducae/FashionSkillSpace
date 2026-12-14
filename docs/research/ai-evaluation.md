@@ -143,3 +143,19 @@ my sketch."
 - **Library:** it now lists 18 fabrics, including adras (madder-saffron, indigo-night) and atlas (pomegranate,
   khan-festive), so the text run's "Adras is unavailable" note (true at 22:20 with 14 fabrics) will now map to real
   adras.
+
+## Creative review on a garment CREATED live (stage check, 14 Dec 06:23, my :3004 copy; creative review at LOW via ATELIER_AI_EFFORT_CREATIVE_REVIEW=low)
+Chapan created with `POST /api/projects/p-concrete-clay/garments` (preset; adras madder-saffron body and sleeves, mosaic
+teal trim): 201 in 1.1 s; regions body/sleeves/trim/lining → parts p0…p3. In the studio as `nilufar`: AI tab → "Get
+suggestions for V1"; the panel captured front / three-quarter / back from the live viewport in 2.1 s, then ran.
+| run id | effort | start→finish | click → result | reasoning | tokens in / out | schema adj. | dropped |
+|---|---|---|---|---|---|---|---|
+| `air_00mxml9rg36f4exh8wig9b` | low | 31.5 s | 34.8 s | 28.7 s | 18 524 / 1 182 | 0 | 0 |
+- The generated base was accepted (context: 4 parts, 18 fabrics, 11 criteria incl. the brief's).
+- The proposal "Concrete sand bouclé shell" changes p0-body + p1-sleeves to wool bouclé #c9bba4 (the brief's "Concrete
+  sand"), library fabric and brief palette. Feedback is tied to p2-trim and p0-body.
+- Compare in 3D: the viewport previewed the bouclé shell with the teal trim kept; Before/After shown. Apply created V2
+  ("Applied as V2").
+- Two display defects were found and fixed after the run (not re-run, to save quota): region parts showed raw ids
+  ("body") instead of the glossary ("Body" / «Основная часть» / «Asosiy qism»), and the ikat "Now" tile showed its
+  meaningless default "#FFFFFF".

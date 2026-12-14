@@ -1,130 +1,134 @@
-# ATELIER 3D — final taqdimot: maʼruzachi ssenariysi (5:00), TezQO jamoasi
+# ATELIER 3D — yakuniy taqdimot: soʻzlovchi matni (5:00)
 
-Slaydlar ikki tilli: oʻzbekcha asosiy, ruscha ikkinchi qator. Mahsulot sahnada oʻzbek tilida ishlaydi.
-Maʼruzachi oynasida (`/presentation/presenter`, taqdimotda **P** tugmasi) shu izohlar va taymer bor.
-**Reja: 300 soniyalik vaqtdan 283 soniya** (17 soniya zaxira). Jonli demoga toʻliq 120 soniya ajratilgan.
-Inglizcha toʻliq versiya: `docs/product/presentation-script.md`.
+Egasi: `atelier-product` · 14-dekabr · Asosiy til — oʻzbekcha (ruscha moslashuvi: `presentation-script.md`).
+Reja: `docs/sessions/final-presentation.md`. 8 slayd, **285 s + 15 s zaxira**. Butun hikoya — bitta kiyim:
+**adrasdan chopon**, sahnada jonli yaratiladi (TOLAning «Tashkent Modernism AW27» brifi, Concrete & Clay loyihasi).
+
+Ohang: tabiiy, qisqa gaplar, xuddi doʻstga tushuntirgandek. Raqamlarni slayddagidek ayting, oshirib yubormang.
 
 ## Sahnaga chiqishdan oldin (15 daqiqa)
 
-1. Noutbuk zaryadda, bildirishnomalar oʻchiq, ekran **kengaytirilgan** rejimda (proyektor — zal oynasi).
-2. Demo maʼlumotlarini boshlangʻich holatga qaytaring: `scripts/lead-live-demo.sh reset`.
-3. Proyektordagi oynada `http://localhost:3000/demo/step/start` ni oching. U Nilufar sifatida kiradi, interfeysni
-   oʻzbekchaga oʻtkazadi va 1-slaydni ochadi. Keyin **⌃⌘F** bosing: brauzerning toʻliq ekrani butun demo davomida
-   saqlanadi.
-4. **P** bilan maʼruzachi oynasini oching va uni noutbuk ekraniga oʻtkazing. Birinchi soʻz bilan **«Taymerni boshlash»**
-   tugmasini bosing.
-5. 4-slaydda *TOLA · Tashkent Modernism — AW27 capsule* va *Look 01 — Overshirt · V3* turganini tekshiring.
-   Sariq qator («Ommaviy ish koʻrsatilmoqda») chiqsa, siz tizimga kirmagansiz: `/demo/step/start` ni qayta oching.
-6. AI tekshiruvi: bugun shu kompyuterda bitta AI tahlil muvaffaqiyatli oʻtgan boʻlishi kerak (ChatGPT kvotasi umumiy).
-   AI panelida limit haqida yozuv chiqsa, uni oʻqing va davom eting. AI javobini hech qachon oʻzingizdan aytmang.
-7. Zaxiralar: `deliverables/ATELIER-3D-presentation.pdf` (slaydlar) va `deliverables/ATELIER-3D-demo-recording.mp4`
-   (bugungi haqiqiy repetitsiya yozuvi). Yozuvni koʻrsatsangiz, ayting: **«Bu shu jarayonning bugun yozib olingan
-   videosi.»**
-8. QR-kodni zalning orqa qatoridan telefon bilan sinab koʻring.
+1. Demo maʼlumotlarini tayyor holatga qaytaring: `scripts/lead-live-demo.sh reset`.
+2. Proyektor oynasida `/demo/step/start` ni oching: Nilufar sifatida kiradi va 1-slaydni ochadi.
+3. 1-slaydda chopon aylanib turibdimi — tekshiring. Aylanmasa, sahifani bir marta yangilang.
+4. AI holati: AI paneli «mavjud» deyishi kerak. Kvota tugagan boʻlsa, panel qayta tiklanish vaqtini aytadi — shuni
+   oʻqiysiz, hech narsani toʻqimaysiz.
+5. Zaxira: `deliverables/` dagi PDF (oʻsha qadamlarning haqiqiy skrinshotlari bilan) va demo yozuvi.
 
-Tugmalar: → / Space / PageDown — keyingi, ← / PageUp — oldingi, F — toʻliq ekran, P — maʼruzachi oynasi.
-Demo davomida pastki oʻng burchakdagi panelda **«Keyingi: …»** va **«Taqdimot»** tugmalari bor. Maʼruzachi
-oynasidagi *Demo yoʻli* tugmalari ham zal oynasini boshqaradi.
+## Matn
 
-## Ssenariy
+### 1 · ATELIER 3D (0:00–0:15 · 15 s)
 
-### 1 · ATELIER 3D (0:00–0:18 · 18 s)
+**Bosing:** hech narsa — chopon jonli 3D da aylanib turadi.
 
-> ATELIER 3D — moda uchun GitHub. Kiyimlar 3D formatida birgalikda yaratiladi, har bir oʻzgarish versiya boʻladi,
-> tasdiqlangan ish esa mahorat isbotiga aylanadi.
+> Assalomu alaykum. Biz — ATELIER 3D, moda uchun GitHub. Bu yerda kiyim 3D da birga yaratiladi, har bir
+> tasdiqlangan ish esa haqiqiy tajribaga aylanadi. Ekrandagi chopon rasm emas — hozir brauzerda aylanayotgan 3D kiyim.
 
-### 2 · Tajriba paradoksi (0:18–0:54 · 36 s)
+### 2 · Tajriba paradoksi (0:15–0:50 · 35 s)
 
-> Har bir moda bitiruvchisi bir xil aylanaga tushadi: tajriba yoʻq — ish yoʻq, ish yoʻq — tajriba yoʻq.
-> Sertifikatlar bu aylanani buzmaydi. Tashkilotchilar bergan tadqiqotdagi Buyuk Britaniya koʻnikmalar auditida
-> toʻldirish qiyin vakansiyasi bor dizayn va moda ish beruvchilarining 72 foizi nomzodlarda kerakli koʻnikmalar
-> yetishmasligini aytgan. Isteʼdod bor. Odam aslida nima qila olishini koʻrsatadigan ishonchli yozuv yoʻq.
+**Bosing:** hech narsa. Raqamlarga ishora qiling.
 
-**Manba (13-dekabr, tekshirilgan):** PEC / Work Advance, *Creative Industries Skills Audits — Design and designer
-fashion* (2026), 2025-yilgi ish beruvchilar soʻrovi.
-- Tashkilotchilar slaydida «ish beruvchilarning 72 foizi malakali nomzod topa olmaydi» deb yozilgan, lekin asl
-  qamrov torroq. 72 foiz faqat Buyuk Britaniyadagi, toʻldirish qiyin vakansiyasi bor dizayn va moda ish beruvchilariga
-  tegishli.
-- Slayd aynan shu qamrovni yozadi. **«Moda ish beruvchilarining 72 foizi» demang.**
-- Kengroq raqam soʻrashsa: ManpowerGroup *Global Talent Shortage 2026* soʻrovida (41 mamlakat, 39 063 ish beruvchi,
-  barcha sohalar) ham ish beruvchilarning 72 foizi ishga olishda qiynalishini aytgan. Bu boshqa soʻrov, nomini ayting.
+> Har bir yosh dizayner bitta devorga uriladi: tajriba yoʻq — ish yoʻq, ish yoʻq — tajriba yoʻq.
+> Bu faqat bizda emas. Buyuk Britaniyada toʻldirish qiyin vakansiyasi bor dizayn va moda ish beruvchilarining
+> 72 foizi nomzodlarda kerakli koʻnikma yetishmaydi, deydi.
+> Oʻzbekistonda 2025-yilda toʻqimachilik eksporti 2,63 milliard dollar boʻldi, uning 27 foizi — ip, yaʼni xomashyo.
+> Qoʻshilgan qiymat esa dizaynda, brendda va tayyor mutaxassislarda.
 
-### 3 · Yechim (0:54–1:21 · 27 s)
+Manbalar (slaydda kichik yozuv):
+- 72 %: PEC / Work Advance, *Creative Industries Skills Audits — Design and designer fashion* (2026-yil may),
+  Creative Employer Skills Survey 2025 (n = 40). «Moda ish beruvchilarining 72 foizi» demang — doirasi tor.
+- 2,63 mlrd $, −8,2 %, ip 27 %: Oʻzbekiston Milliy statistika qoʻmitasi, 2025-yil yanvar–dekabr tashqi savdo
+  hisoboti.
 
-> ATELIER 3D oʻqishni isbotlanadigan ishga aylantiradi. Talabalar va yosh dizaynerlar brendlarning haqiqiy
-> briflariga qoʻshiladi, kiyimni 3D formatida birgalikda yaratadi, mutaxassis uni baholaydi, va har bir tasdiq brend
-> qidira oladigan va ishga ola oladigan tasdiqlangan tajribaga aylanadi.
+### 3 · Biz nima qurdik (0:50–1:20 · 30 s)
 
-### 4 · Jonli namoyish (1:21–3:21 · 120 s)
+**Bosing:** hech narsa.
 
-Hammasi bitta oynada. Paneldagi har bir qadam kerakli demo personaga avtomatik kiradi. Barcha harakatlar
-haqiqatan saqlanadi.
+> ATELIER 3D shu zanjirni bir joyga yigʻadi: gʻoya, dizayn, 3D, hamkorlik, professional baho va tajriba.
+> Uchta yangilik bor. Birinchisi: 3D modelsiz, oʻz qarorlaringizdan kiyim yaratasiz. Ikkinchisi: har bir
+> oʻzgarish — muallifi va sababi bilan versiya. Uchinchisi: art-direktor tasdiqlagan ish portfolioda tasdiqlangan
+> dalilga aylanadi. Hozir koʻrsataman.
 
-| Vaqt | Qadam | Qayerda · kim | Nima bosiladi | Nima aytiladi |
-|---|---|---|---|---|
-| 0:00 | Brend challenji | 4-slayd → **«Brifni ochish»** · Nilufar | | «Endi oʻz kiyimini tikayotgan Toshkent brendi TOLA shu brifni eʼlon qilgan.» |
-| 0:08 | Brif | brif sahifasi | palitra va mezonlargacha aylantiring | «Ularning palitrasi, ularning mezonlari. Baho aynan shular boʻyicha qoʻyiladi.» |
-| 0:14 | AI tahlil (boshlanishi) | panel **«Keyingi: 3D studiya»** → AI → **«V3 ni tahlil qilish»** | bosing va davom eting | «Avval AI kreativ direktordan overshirtni brif boʻyicha tahlil qilishni soʻrayman. Bu haqiqiy ishga tushirish, yarim daqiqacha oladi va biz yangi narsa yaratayotganimizda ham davom etadi.» |
-| 0:18 | Dizayn yaratish | panel **«Keyingi: Dizayn yaratish»** (brifdan) → **«Chopon»** → **«Keyingi: Dizayn»** | | «Shu brif uchun yangi kiyim, 3D model shart emas. Chopon.» |
-| 0:22 | Shakl | Shakl → Siluet → Kiyim uzunligi **«Tizzagacha»** | | «Har bir tanlov 3D kiyimni ham, chizmalarni ham birga oʻzgartiradi.» |
-| 0:26 | Qismlar boʻyicha mato | Mato → **«Butun kiyim»** → **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** → **Mosaic teal** | | «Asosiy qism — adras, jiyak — brif palitrasidagi feruza.» |
-| 0:34 | 3D kiyim yaratish | **«Keyingi: Saqlash»** → **«3D kiyim yaratish»** | taxminan 4 s | — |
-| 0:40 | Studiyada | uning choponi, V1; bir marta aylantiring | | «Parametrik: bitta bazaviy oʻlcham, uning qarorlaridan qurilgan. Bu tayyor model ham, ishlab chiqarish andozasi ham emas.» |
-| 0:46 | AI javobi | panel **«Keyingi: AI javobi»** (overshirt, AI paneli ochiq) | birinchi taklifni oʻqing | «Biz ishlayotganimizda AI tugatdi. Birinchi taklifi — tonli yoqa, aynan art-direktor soʻragan narsa.» |
-| 0:56 | Kiyimni oʻzgartirish | Izohlar → Akmalning yoqa izohi; **Yoqa** → **Brick terracotta**; **Tugmalar** → **Mosaic teal** | | «Art-direktor yoqaga izoh qoldirgan. Brif palitrasi shu yerda.» |
-| 1:08 | Versiyani saqlash | **«Versiyani saqlash»** (izoh oʻzgarishlar roʻyxatidan toʻldirilgan) → **«V6 ni saqlash»** | | «Oʻzgarishlar roʻyxati aniq, izoh shundan tuziladi.» |
-| 1:14 | Versiyalarni solishtirish | Versiyalar: **V3** va **V6** ni Shift bilan bosing → **«Solishtirish»** | | «V3 va V6: yoqa qumrangdan terrakotaga, tugmalar ochradan feruzaga.» |
-| 1:19 | Tasdiq soʻrash | **«Tasdiqlashga yuborish»** → **«Tasdiqlashga yuborish»** | | «Endi qarorni mutaxassis qiladi.» |
-| 1:22 | Baholash va tasdiqlash | panel **«Keyingi: Tasdiq»** · Akmal | baholar, xulosa *«Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal TOLA mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
-| 1:39 | Portfolio dalili | panel **«Keyingi: Portfolio»** | eng yangi dalilni koʻrsating | «Uning portfoliosi u oʻzi yigʻgan galereya emas. Bu tasdiq endi dalil, Akmalning soʻzlari bilan.» |
-| 1:46 | Isteʼdod qidiruvi | panel **«Keyingi: Isteʼdod qidiruvi»** · Freja | Nilufarni koʻrsating | «Rang yoʻnalishi boʻyicha mutaxassis qidirayotgan boshqa moda uyi uni tasdiqlangan ish orqali topadi.» |
-| 1:52 | Qaytish | panel **«Taqdimot»** | | — |
+### 4 · JONLI: kiyim yaratish (1:20–2:05 · 45 s)
 
-Har bir oʻtish — paneldagi «Keyingi»: brif → 3D studiya → Dizayn yaratish → AI javobi → Tasdiq → Portfolio → Isteʼdod qidiruvi.
+| t | Bosing | Ayting |
+|---|---|---|
+| 1:20 | 4-slayd › **«Dizayn yaratish»** (brif palitrasi bilan `/create` ochiladi) | «TOLA — Toshkent brendi, „Tashkent Modernism“ brifini eʼlon qilgan. Nilufar shu brif uchun yangi kiyim yaratadi.» |
+| 1:26 | uch yoʻlni koʻrsating: **dizayn yaratish**, **shablon** havolasi, **3D import** havolasi | «Uch yoʻl bor: noldan dizayn, tayyor shablon yoki CLO va Blenderdan oʻz 3D faylingiz.» |
+| 1:32 | **«Chopon»** › **«Keyingi: Dizayn»** | «3D model shart emas. Chopon.» |
+| 1:35 | Shakl › Siluet › Kiyim uzunligi **«Tizzagacha»**; «Yoqa va boʻyin oʻymasi» › **«Tik yoqa»** | «Har bir tanlov 3D ni ham, chizmalarni ham birdan oʻzgartiradi.» |
+| 1:43 | Mato › **«Butun kiyim»** › **«Adras · Roʻyan va zaʼfaron»**; **«Jiyak»** › **Mosaic teal** | «Asosiy mato — adras, roʻyan va zaʼfaron ranglarida. Jiyak — brif palitrasidan feruza.» |
+| 1:53 | **«Keyingi: Saqlash»** › **«3D kiyim yaratish»** (~5 s) | «Bu parametrik: bitta bazaviy oʻlcham, uning qarorlaridan quriladi. Tayyor model emas.» |
+| 2:00 | studiya **V1** da ochiladi › darhol AI › **«V1 ni tahlil qilish»** | «Mana, haqiqiy 3D studiyada birinchi versiya. AI kreativ direktordan tahlil soʻrab qoʻyaman.» |
 
-14-dekabr repetitsiyalaridan:
-- AI tahlil 13-dekabrda jonli oʻlchanganda 35–38 soniya oldi. Bu yerda u 0:14 da boshlanadi va chopon yaratilayotganda
-  serverda davom etadi, shuning uchun 0:46 da tayyor boʻladi.
-- «3D kiyim yaratish» production buildda studiyaga taxminan 4 soniyada olib boradi.
-- AI javobini V6 ni saqlashdan oldin oʻqing, chunki saqlangach AI paneli V6 ga oʻtadi.
+### 5 · JONLI: birgalikdagi ish (2:05–2:45 · 40 s)
 
-AI kechiksa, kutmang: tasdiqdan keyin unga qayting. AI javobini hech qachon oʻzingizdan toʻqimang. Yaratilgan
-chopon bu vaqtda tahlil qilinmaydi: u kiyim qarorlardan yaratilishini koʻrsatadi.
+AI tahlili 2:00 da boshlangan — u yarim daqiqadan koʻproq ishlaydi, kutmang.
 
-### 5 · Mahorat isboti (3:21–3:48 · 27 s)
+| t | Bosing | Ayting |
+|---|---|---|
+| 2:05 | 3D ni bir marta aylantiring | «Har bir qism alohida: asosiy qism, yenglar, jiyak, astar. Bu haqiqiy 3D, tayyor rasm emas.» |
+| 2:11 | Tahrirlash › **«Astar»** › Mato **«Krep-satin»** › Rang **«Bordo»** | «Astarni anor rangli krep-satinga almashtiraman.» |
+| 2:18 | **«Versiyani saqlash»** (izoh oʻzi toʻldirilgan) › **«V2 ni saqlash»** | «Izoh oʻzgarishlar roʻyxatidan oʻzi yozildi.» |
+| 2:23 | Versiyalar › **«Solishtirish…»** › **V1** va **V2** › **«Solishtirish»** | «V1 va V2: aynan nima oʻzgargani, kim va nega oʻzgartirgani.» |
+| 2:31 | Versiyalar › **V1** (faqat koʻrish) › AI paneli | «AI javobi:» — birinchi taklifni **ekranda qanday yozilgan boʻlsa, shunday** oʻqing. |
+| 2:43 | — | — |
 
-Slayd hozirgina qilingan tasdiqni oʻqiydi: oldin va keyin, nima oʻzgargani, Akmalning soʻzlari va hisobga olingan
-koʻnikmalar. Pastda *«Shu demoda jonli yozib olindi · <vaqt>»* turadi.
+AI hali tugamagan boʻlsa: «AI hali ishlayapti, natijasini keyin koʻrsataman» deb davom eting. Javobni hech qachon
+oʻzingizdan toʻqimang.
 
-> GitHub dasturchilar qanday ishlashini koʻrsatadi. ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.
-> Bu hozir koʻrganingizning jonli yozuvi: Nilufar saqlagan versiya, nima oʻzgargani, uni tasdiqlagan art-direktor va u
-> hisobga olinadigan koʻnikma. Faollik emas — tasdiqlangan hissa.
+### 6 · JONLI: hissadan karyeragacha (2:45–3:15 · 30 s)
 
-### 6 · Biznes model va taʼsir (3:48–4:25 · 37 s)
+| t | Bosing | Ayting |
+|---|---|---|
+| 2:45 | V2 ga qayting › **«Tasdiqlashga yuborish»** (Akmal belgilangan) › **«Tasdiqlashga yuborish»** | «Endi qarorni mutaxassis qiladi.» |
+| 2:49 | Panel › **«Keyingi: Tasdiq»** (Akmal): mezonlar boʻyicha baholar, xulosa *«Adras va jiyak brif ruhiga mos. Tasdiqlandi.»*, **«Tasdiqlash»** | «Akmal — TOLA art-direktori — brif mezonlari boʻyicha baholaydi. Eng muhim lahza — shu qaror.» |
+| 3:05 | Panel › **«Keyingi: Portfolio»** | «Nilufarning portfoliosida yangi tasdiqlangan dalil: Akmalning soʻzlari bilan va qaysi koʻnikma ekani bilan. Bu sertifikat emas — isbot.» |
+| 3:13 | Panel › **«Taqdimot»** | — |
 
-> Uch mijoz bitta ish yozuvidan foydalanadi. Mutaxassislar Pro profil uchun toʻlaydi. Universitetlar haqiqiy
-> briflardagi kurslarni litsenziyalaydi va bitiruvchilari ishga olinishini koʻradi. Brendlar challenjlar va koʻrsatilgan
-> ish asosida ishga olish uchun toʻlaydi. Bular tekshiriladigan farazlar; hozircha daromad yoʻq. Oʻzbekiston uchun
-> tashkilotchilar tadqiqoti ikki ehtiyojni koʻrsatadi: oʻz brendlari va malakali kadrlar. ATELIER 3D ikkalasi uchun
-> ishlaydi.
+### 7 · Texnologiya va farqimiz (3:15–4:05 · 50 s)
 
-Faqat tashkilotchilar keltirgan faktlar (gov.uz, Statistika qoʻmitasi, GIZ). Oʻzimizdan bozor hajmi yoki taʼsir
-raqami yoʻq.
+**Bosing:** hech narsa.
 
-### 7 · Keyingisini yarat (4:25–4:43 · 18 s)
+> Texnik tomoni qisqacha. Kiyim bitta spetsifikatsiyadan quriladi: undan 3D ham, chizmalar ham, versiyalar ham.
+> Serverda 3D kiyim 212 millisekundda tayyor boʻladi, studiya telefonda bir soniyaga yetmay ochiladi.
+> AI haqiqiy: kreativ direktor tahlili, eskizdan dizayn taklifi va isteʼdod qidiruvi — har biri dalilga tayanadi.
+> Biz CLO 3D yoki Browzwear bilan raqobatlashmaymiz: ularning faylini olamiz va atrofiga kerakli narsani qoʻshamiz —
+> birgalikdagi baho, versiyalar tarixi va kim nima qilganining tasdigʻi. Behance kim nimani joylaganini koʻrsatadi,
+> biz esa mutaxassis nimani tasdiqlaganini koʻrsatamiz. Oʻlchamlar va mato simulyatsiyasi — keyingi bosqich.
 
-> Yarat. Hamkorlik qil. Isbotla. Kodni skanerlang va hozir sinab koʻring. Rahmat. Biz — TezQO jamoasi.
+### 8 · Biznes, taʼsir va yakun (4:05–4:45 · 40 s)
 
-QR `https://newsworthy-cosmological-song.ngrok-free.dev` ni ochadi. Bu ommaviy nusxa: AI ishlaydi (soatiga cheklov
-bilan), maʼlumotlari sahnadagi demodan alohida.
+**Bosing:** hech narsa (QR kod slaydda).
 
-## Hakamlar soʻrashi mumkin boʻlgan savollar
+> Bizning uch mijozimiz bor. Moda mutaxassislari — tasdiqlangan ishini koʻrsatish uchun. Universitetlar —
+> talabalarni haqiqiy briflarda oʻqitish uchun. Brendlar — yosh isteʼdodga brif berib, isbotlangan ish asosida ishga
+> olish uchun. Biznes model hozircha gipoteza, uni sinab koʻramiz.
+> Oʻzbekiston uchun: Prezidentning 2025-yil dekabrdagi toʻqimachilik yigʻilishida ayrim yoʻnalishlarda malakali
+> mutaxassislar yetishmasligi aytildi, davlat esa yuqori qoʻshilgan qiymatga yoʻnalgan. ATELIER 3D ikkalasiga
+> xizmat qiladi. Hoziroq sinab koʻring — QR kod ekranda. Rahmat.
 
-- **AI haqiqiymi?** Ha. Har bir ishga tushirish qadamlari, modeli va vaqti bilan yoziladi. Takliflar faqat odam qabul
-  qilsa versiyaga aylanadi, AI esa vosita sifatida koʻrsatiladi.
-- **Maʼlumotlar qayerdan?** Demo personalar va ularning tarixi tayyorlangan maʼlumot, «Demo» deb belgilangan. Sahnada
-  qilingan hamma narsa haqiqatan saqlanadi.
-- **Daromad bormi?** Hozircha yoʻq. 6-slayddagi model — farazlar.
-- **Mahoratni soxtalashtirish mumkinmi?** Faollik hech narsa bermaydi. Koʻnikmalar faqat tasdiqlangan dalillardan,
-  kim tasdiqlaganiga qarab vaznlanadi. Moda uyi oʻz odamlarini tasdiqlay olmaydi, nomaʼlum tasdiqlovchining vazni 0.15.
+Manbalar: president.uz (2025-yil dekabr, toʻqimachilik sohasi yakunlari); Prezident farmoni, 2025-yil 22-sentabr,
+«Yengil sanoatda yuqori qoʻshilgan qiymatli mahsulotlar ishlab chiqarish va eksportni oshirish uchun qoʻshimcha
+sharoitlar yaratish toʻgʻrisida».
+
+**Jami: 285 s.** Zaxira 15 s — AI kechiksa yoki tarmoq sekinlashsa.
+
+## Agar nimadir ishlamasa
+
+- **AI sekin yoki kvota tugagan:** panelda yozilganini oʻqing va davom eting. AI javobini hech qachon toʻqimang.
+- **3D ochilmadi:** sahifani bir marta yangilang. Boʻlmasa, PDF dagi shu qadamning haqiqiy skrinshotiga oʻting.
+- **Tarmoq yoʻq:** PDF va demo yozuvi.
+
+## Hakamlar soʻrashi mumkin (qisqa va halol)
+
+- **Kiyim rostdan yaratiladimi?** Ha. Spetsifikatsiyadan 3D va chizmalar quriladi, V1 aynan tanlanganini saqlaydi.
+  Bu parametrik: bitta bazaviy oʻlcham (uniseks M), oʻlchamlar dizayn uchun, ishlab chiqarish andozasi emas.
+- **AI rostmi?** Ha, har bir ishga tushirish haqiqiy va yozib qoʻyiladi. AI ishlamasa, interfeys shuni aytadi.
+- **CLO 3D bormi-ku?** CLO — andoza va simulyatsiya uchun standart. Biz ularning faylini olamiz va atrofiga baho,
+  versiyalar va hissani tasdiqlashni qoʻshamiz.
+- **Koʻnikmani soxtalashtirish mumkinmi?** Faollik hisobga olinmaydi. Koʻnikma faqat tasdiqlangan dalildan,
+  kim tasdiqlaganiga qarab vazn bilan hisoblanadi.
+- **Pul qanday topasiz?** Hozircha gipotezalar: Pro obuna, universitetlar uchun litsenziya, brend challenjlari va
+  ishga olish. Daromad hali yoʻq.
+- **Nima hali yoʻq?** Oʻlchamlar va grading, mato simulyatsiyasi, ishlab chiqarish andozasi, toʻlovlar.

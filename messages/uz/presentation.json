@@ -8,11 +8,12 @@
   "titles": {
     "s1": "ATELIER 3D",
     "s2": "Tajriba paradoksi",
-    "s3": "Yechim",
-    "s4": "Jonli namoyish",
-    "s5": "Mahorat isboti",
-    "s6": "Biznes model va taʼsir",
-    "s7": "Keyingisini yarat"
+    "s3": "Biz nima qurdik",
+    "s4": "Jonli: kiyim yaratish",
+    "s5": "Jonli: hamkorlikdagi ustaxona",
+    "s6": "Jonli: hissadan karyeragacha",
+    "s7": "Texnologiya va farqimiz",
+    "s8": "Biznes, taʼsir va yakun"
   },
   "s1": {
     "positioning": "Moda uchun GitHub."
@@ -21,41 +22,41 @@
     "loop": "tajriba yoʻq → ish yoʻq → ",
     "stat": "72%",
     "scope": "Buyuk Britaniyadagi dizayn va dizaynerlik modasi sohasida toʻldirish qiyin vakansiyalari bor ish beruvchilar nomzodlarda kerakli koʻnikmalar yetishmasligini aytgan.",
-    "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), ish beruvchilar soʻrovi 2025. Xakaton tadqiqot materiallarida keltirilgan."
+    "source": "PEC, Creative Industries Skills Audits: Design and designer fashion (2026), ish beruvchilar soʻrovi 2025. Xakaton tadqiqot materiallarida keltirilgan.",
+    "uz": "Oʻzbekiston, 2025: toʻqimachilik eksporti 2,63 mlrd $, uning 27 foizi — ip, ya'ni xomashyo.",
+    "uzSource": "Oʻzbekiston Milliy statistika qoʻmitasi, tashqi savdo, 2025-yil yanvar–dekabr."
   },
   "s3": {
-    "kicker": "ATELIER 3D — yagona professional yoʻl",
-    "education": "Taʼlim",
-    "creation": "Birgalikda yaratish",
-    "verified": "Tasdiqlangan tajriba",
-    "employment": "Ish",
-    "creationFrom": "Gʻoyadan interaktiv 3D kiyimgacha. 3D model shart emas."
+    "kicker": "Biz nima qurdik",
+    "flat": "Choponning texnik chizmasi",
+    "specLabel": "Choponning GarmentSpec'i",
+    "caption": "Bitta GarmentSpec chizmani chizadi va 3D ni quradi.",
+    "steps": {
+      "idea": "Gʻoya",
+      "design": "Dizayn",
+      "model": "3D",
+      "together": "Birgalikda",
+      "review": "Baho",
+      "experience": "Tajriba"
+    },
+    "groups": {
+      "engine": "Kiyim yaratish dvigateli",
+      "workspace": "Hamkorlikdagi ustaxona",
+      "proof": "Isbotlangan mahorat"
+    }
   },
   "s4": {
-    "kicker": "Jonli",
     "context": "{house} · {brief}",
     "piece": "{design} · V{number}",
     "team": "Jamoa: {project}",
-    "honesty": "Bundan keyin hammasi haqiqiy maʼlumotlar bilan ishlayotgan mahsulot. Hech qanday maket yoʻq.",
-    "enter": "Brifni ochish",
-    "fallback": "Ommaviy ish koʻrsatilmoqda. Asosiy hikoyani koʻrsatish uchun demo yoʻlidan boshlang."
-  },
-  "s5": {
-    "line1": "GitHub dasturchilar qanday ishlashini koʻrsatadi.",
-    "line2": "ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.",
-    "work": "Ijodiy ish",
-    "history": "Versiyalar tarixi",
-    "review": "Professional baho",
-    "verified": "Tasdiqlangan hissa",
-    "by": "{name} · {role}",
-    "versions": "V{before} → V{after}",
-    "approvedBy": "Tasdiqladi: {name}, {role}",
-    "countsToward": "Hisobga olinadi",
-    "live": "Shu demoda jonli yozib olindi · {time}",
-    "seed": "Tayyorlangan demo maʼlumotlari. Jonli tasdiq hali boʻlmagan.",
-    "none": "Tasdiqlangan hissa hali koʻrinmaydi.",
-    "previewMissing": "V{number}: hali tasvir yoʻq",
-    "change": "{part}: {field}"
+    "fallback": "Ommaviy ish koʻrsatilmoqda. Asosiy hikoyani koʻrsatish uchun demo yoʻlidan boshlang.",
+    "kicker": "04 · Jonli",
+    "title": "Kiyim yaratish",
+    "l1": "Kiyim turidan, 3D modelsiz.",
+    "l2": "Shakl va qismlar — chizmada va 3D da.",
+    "l3": "Har bir qismga mato: adras, jiyak, astar.",
+    "enter": "Dizayn yaratish",
+    "honesty": "Bundan keyin hammasi haqiqiy maʼlumotlar bilan ishlayotgan mahsulot. Hech narsa soxta emas."
   },
   "s6": {
     "title": "Uch mijoz, bitta ish yozuvi",
@@ -69,8 +70,8 @@
     "brandsNeed": "Yosh isteʼdodlarga brif beradi. Koʻrsatilgan ish asosida ishga oladi.",
     "brandsModel": "Brend challenjlari va ishga olish toʻlovi",
     "hypotheses": "Biznes model: tekshiriladigan farazlar. Hozircha daromad yoʻq.",
-    "uzbekistan": "Tashkilotchilar tadqiqoti Oʻzbekiston uchun ikki ehtiyojni koʻrsatadi: koʻproq oʻz brendlari va koʻproq malakali kadrlar. ATELIER 3D ikkalasi uchun ishlaydi.",
-    "uzSource": "Xakaton tadqiqot materiallari (gov.uz, Statistika qoʻmitasi, GIZ)."
+    "uzbekistan": "Oʻzbekistonda malakali mutaxassislar yetishmaydi (Prezident yigʻilishi, 2025-yil dekabr), sanoat esa yuqori qoʻshilgan qiymatga yoʻl olmoqda (farmon, 22.09.2025).",
+    "uzSource": "president.uz (toʻqimachilik sanoati yigʻilishi, 2025-yil dekabr); Prezidentning 2025-yil 22-sentabrdagi yengil sanoat farmoni."
   },
   "s7": {
     "create": "Yarat.",
@@ -80,13 +81,14 @@
     "noUrl": "Ommaviy manzil sozlangach shu yerda chiqadi."
   },
   "notes": {
-    "s1": "0:00–0:18 · 18 s\nATELIER 3D — moda uchun GitHub. Kiyimlar 3D formatida birgalikda yaratiladi, har bir oʻzgarish versiya boʻladi, tasdiqlangan ish esa mahorat isbotiga aylanadi.",
-    "s2": "0:18–0:54 · 36 s\nHar bir moda bitiruvchisi bir xil aylanaga tushadi: tajriba yoʻq — ish yoʻq, ish yoʻq — tajriba yoʻq. Sertifikatlar bu aylanani buzmaydi.\nTashkilotchilar tadqiqotidagi Buyuk Britaniya koʻnikmalar auditida toʻldirish qiyin vakansiyalari bor dizayn va moda ish beruvchilarining 72 foizi nomzodlarda kerakli koʻnikmalar yetishmasligini aytgan.\nIsteʼdod bor. Odam aslida nima qila olishini koʻrsatadigan ishonchli yozuv yoʻq.\n(Savollar uchun: ManpowerGroup 2026 global soʻrovi ham ish beruvchilarning 72 foizi ishga olishda qiynalishini koʻrsatadi — 41 mamlakatda 39 063 ish beruvchi.)",
-    "s3": "0:54–1:21 · 27 s\nATELIER 3D oʻqishni isbotlanadigan ishga aylantiradi. Talabalar va yosh dizaynerlar brendlarning haqiqiy briflariga qoʻshiladi, kiyimni 3D formatida birgalikda yaratadi, mutaxassis uni baholaydi, va har bir tasdiq brend qidira oladigan va ishga ola oladigan tasdiqlangan tajribaga aylanadi.",
-    "s4": "1:21–3:21 · 120 s · JONLI\n0:00 «Brifni ochish»: TOLA, Toshkent brendi, Tashkent Modernism AW27 ni eʼlon qilgan.\n0:08 Palitra va mezonlar — baho aynan shular boʻyicha qoʻyiladi.\n0:14 Panel › 3D studiya — Look 01 — Overshirt. AI › «V3 ni tahlil qilish» (haqiqiy ishga tushirish, taxminan 35 s; biz yaratayotganimizda ham davom etadi).\n0:18 Panel › Dizayn yaratish: brifdan, 3D modelsiz. «Chopon».\n0:22 Shakl › Kiyim uzunligi › «Tizzagacha»: 3D va chizmalar har bir tanlovga ergashadi.\n0:26 Mato › «Butun kiyim» › «Adras · Roʻyan va zaʼfaron». «Jiyak» › Mosaic teal, brif palitrasidan.\n0:34 Keyingi › «3D kiyim yaratish»: studiyagacha taxminan 4 s.\n0:40 Uning choponi, V1. Ayting: parametrik, bitta bazaviy oʻlcham; tayyor model emas, uning qarorlaridan qurilgan.\n0:46 Panel › AI javobi: yana ustki koʻylak. Birinchi taklifi — tonli yoqa, art-direktor soʻragan narsa.\n0:56 Izohlar › Akmalning yoqa haqidagi izohi. Yoqa › Brick terracotta; Tugmalar › Mosaic teal.\n1:08 «Versiyani saqlash»: izoh aniq oʻzgarishlar roʻyxatidan toʻldirilgan › «V6 ni saqlash».\n1:14 Versiyalar: V3 va V6 ni Shift bilan bosing › «Solishtirish».\n1:19 «Tasdiqlashga yuborish».\n1:22 Panel › Tasdiq (Akmal): baholar, xulosa «Tonli yoqa boʻyin chizigʻini toʻgʻriladi. Tasdiqlandi.», «Tasdiqlash».\n1:39 Panel › Portfolio — Akmalning soʻzlari bilan yangi dalil.\n1:46 Panel › Isteʼdod qidiruvi (Freja) — Nilufar tasdiqlangan rang koʻnikmasi boʻyicha topildi.\n1:52 Panel › Taqdimot.",
-    "s5": "3:21–3:48 · 27 s\nGitHub dasturchilar qanday ishlashini koʻrsatadi. ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.\nBu hozir koʻrganingizning jonli yozuvi: Nilufar saqlagan versiya, nima oʻzgargani, uni tasdiqlagan art-direktor va u hisobga olinadigan koʻnikma. Faollik emas — tasdiqlangan hissa.",
-    "s6": "3:48–4:25 · 37 s\nUch mijoz bitta ish yozuvidan foydalanadi. Mutaxassislar Pro profil uchun toʻlaydi. Universitetlar haqiqiy briflardagi kurslarni litsenziyalaydi va bitiruvchilari ishga olinishini koʻradi. Brendlar challenjlar va koʻrsatilgan ish asosida ishga olish uchun toʻlaydi.\nBular tekshiriladigan farazlar; hozircha daromad yoʻq.\nOʻzbekiston uchun tashkilotchilar tadqiqoti ikki ehtiyojni koʻrsatadi: oʻz brendlari va malakali kadrlar. ATELIER 3D ikkalasi uchun ishlaydi.",
-    "s7": "4:25–4:43 · 18 s\nYarat. Hamkorlik qil. Isbotla. Kodni skanerlang va hozir sinab koʻring. Rahmat."
+    "s1": "0:00–0:15 · 15 s\nHech narsa bosmang: chopon jonli 3D da aylanadi.\nAyting: biz — ATELIER 3D, moda uchun GitHub; kiyim 3D da birga yaratiladi, tasdiqlangan ish tajribaga aylanadi. Chopon — rasm emas, jonli 3D kiyim.",
+    "s2": "0:15–0:50 · 35 s\nTajriba yoʻq → ish yoʻq → tajriba yoʻq.\n72 %: Buyuk Britaniya, toʻldirish qiyin vakansiyasi bor dizayn va moda ish beruvchilari (PEC 2026, n = 40). «Moda ish beruvchilarining 72 foizi» demang.\nOʻzbekiston 2025: toʻqimachilik eksporti 2,63 mlrd $, 27 foizi ip (Milliy statistika qoʻmitasi).\nQoʻshilgan qiymat — dizaynda, brendda, tayyor mutaxassislarda.",
+    "s3": "0:50–1:20 · 30 s\nGʻoya → Dizayn → 3D → Birgalikda → Baho → Tajriba.\nUch yangilik: 3D modelsiz yaratish; har bir oʻzgarish — muallif va sababi bilan versiya; tasdiqlangan ish — portfolioda dalil.\nAyting: chap tomondagi chizma va oʻngdagi 3D — bitta spetsifikatsiyadan.",
+    "s4": "1:20–2:05 · 45 s · JONLI\n1:20 «Dizayn yaratish» → URBAN HERITAGE · demo kolleksiya.\n1:26 Uch yoʻl: dizayn, shablon, 3D import.\n1:32 «Chopon» › «Keyingi: Dizayn».\n1:35 Shakl › Kiyim uzunligi › «Tizzagacha»; Yoqa va boʻyin oʻymasi › «Tik yoqa».\n1:43 Mato › «Butun kiyim» › «Adras · Roʻyan va zaʼfaron»; «Jiyak» › «Feruza».\n1:53 «Keyingi: Saqlash» › «3D kiyim yaratish» (~5 s). Ayting: parametrik, bitta bazaviy oʻlcham, tayyor model emas.\n2:00 Studiya, V1 › darhol AI › «V1 ni tahlil qilish».",
+    "s5": "2:05–2:45 · 40 s · JONLI\n2:05 Bir marta aylantiring: asosiy qism, yenglar, jiyak, astar.\n2:11 Tahrirlash › «Astar» › «Krep-satin» › «Bordo».\n2:18 «Versiyani saqlash» (izoh toʻldirilgan) › «V2 ni saqlash».\n2:23 Versiyalar › «Solishtirish…» › V1 va V2 › «Solishtirish».\n2:31 Versiyalar › V1 (faqat koʻrish) › AI: birinchi taklifni ekrandagidek oʻqing. Tayyor boʻlmasa: «AI hali ishlayapti». Hech qachon toʻqimang.",
+    "s6": "2:45–3:15 · 30 s · JONLI\n2:45 V2 › «Tasdiqlashga yuborish» (Akmal belgilangan).\n2:49 Panel › «Keyingi: Tasdiq» (Akmal): xulosa «Adras va jiyak kolleksiya gʻoyasini aniq beradi. Tasdiqlandi.» › «Tasdiqlash».\n3:05 Panel › «Keyingi: Portfolio»: Nilufarning yangi dalili, Akmalning soʻzlari bilan. Sertifikat emas — isbot.\n3:13 Panel › «Taqdimot».",
+    "s7": "3:15–4:05 · 50 s\nBitta spetsifikatsiya → 3D, chizmalar, versiyalar. Brauzerda 15–47 ms; studiyagacha ~4 s.\nAI haqiqiy: kreativ tahlil, eskizdan dizayn taklifi, isteʼdod qidiruvi — dalilga tayanadi.\nCLO 3D / Browzwear bilan raqobat emas: faylini olamiz, atrofiga baho, tarix va hissani qoʻshamiz. Behance — kim nimani joyladi; biz — mutaxassis nimani tasdiqladi.\nKeyingi bosqich: oʻlchamlar va mato simulyatsiyasi.",
+    "s8": "4:05–4:45 · 40 s\nUch mijoz: mutaxassislar (tasdiqlangan ish), universitetlar (haqiqiy briflar), brendlar (brif berish, isbot boʻyicha ishga olish). Biznes model — gipoteza, daromad hali yoʻq.\nOʻzbekiston: Prezidentning toʻqimachilik yigʻilishi, 2025-yil dekabr — malakali mutaxassislar yetishmaydi; 2025-yil 22-sentabr farmoni — yuqori qoʻshilgan qiymat. Ikkalasiga xizmat qilamiz.\nQR ekranda. Rahmat."
   },
   "presenter": {
     "metaTitle": "Maʼruzachi oynasi — ATELIER 3D",
@@ -175,5 +177,115 @@
     "label": "Jamoa",
     "it": "IT yoʻnalishi",
     "fashion": "Moda yoʻnalishi"
+  },
+  "proof": {
+    "line1": "GitHub dasturchilar qanday ishlashini koʻrsatadi.",
+    "line2": "ATELIER 3D moda mutaxassislari qanday ishlashini koʻrsatadi.",
+    "work": "Ijodiy ish",
+    "history": "Versiyalar tarixi",
+    "review": "Professional baho",
+    "verified": "Tasdiqlangan hissa",
+    "by": "{name} · {role}",
+    "versions": "V{before} → V{after}",
+    "approvedBy": "Tasdiqladi: {name}, {role}",
+    "countsToward": "Hisobga olinadi",
+    "live": "Shu demoda jonli yozib olindi · {time}",
+    "seed": "Tayyorlangan demo maʼlumotlari. Jonli tasdiq hali boʻlmagan.",
+    "none": "Tasdiqlangan hissa hali koʻrinmaydi.",
+    "previewMissing": "V{number}: hali tasvir yoʻq",
+    "change": "{part}: {field}"
+  },
+  "s5": {
+    "kicker": "05 · Jonli",
+    "title": "Bitta kiyim — butun jamoa",
+    "l1": "Oʻsha chopon studiyada.",
+    "l2": "AI dizaynni oʻqiydi va taklif beradi; qarorni siz qilasiz.",
+    "l3": "Har bir oʻzgarish — taqqoslasa boʻladigan versiya."
+  },
+  "tech": {
+    "kicker": "Texnologiya va farqimiz",
+    "nodes": {
+      "spec": {
+        "name": "GarmentSpec",
+        "detail": "type · cm · components"
+      },
+      "generator": {
+        "name": "Generator",
+        "detail": "src/garment · browser + server"
+      },
+      "pipeline": {
+        "name": "Asset konveyeri",
+        "detail": "glTF validate · content hash"
+      },
+      "state": {
+        "name": "DesignState",
+        "detail": "spec + fabric per region"
+      },
+      "engine": {
+        "name": "3D dvigatel",
+        "detail": "three.js · PBR · true scale"
+      },
+      "versions": {
+        "name": "Versiyalar",
+        "detail": "hashed states · exact diffs"
+      },
+      "review": {
+        "name": "Baho",
+        "detail": "brief criteria · approval"
+      },
+      "evidence": {
+        "name": "Dalil",
+        "detail": "portfolio · skills"
+      }
+    },
+    "ai": {
+      "reads": "brif, izohlar va versiyaning uchta tasvirini oʻqiydi",
+      "returns": "sxema boʻyicha tekshirilgan taklif: saqlaysiz yoki rad etasiz"
+    },
+    "numbers": {
+      "glb": {
+        "value": "15–47 ms",
+        "label": "spetsifikatsiya → 3D kiyim",
+        "how": "buildGarmentGlb, 7 tur, shu noutbukda"
+      },
+      "create": {
+        "value": "≈4 s",
+        "label": "«3D kiyim yaratish» → studiyada V1",
+        "how": "production build, QA e2e (3,9 s)"
+      },
+      "regen": {
+        "value": "0,2 s",
+        "label": "shakl oʻzgarishi → yangi 3D",
+        "how": "studiyada dizaynni tahrirlash, repetitsiya"
+      },
+      "ai": {
+        "value": "≈32 s",
+        "label": "AI kreativ tahlili",
+        "how": "haqiqiy model, yaratilgan choponda"
+      },
+      "journey": {
+        "value": "16/16",
+        "label": "MVP yoʻli: kompyuter va telefon",
+        "how": "Playwright, production build"
+      }
+    },
+    "peers": {
+      "clo": {
+        "name": "CLO 3D · Browzwear",
+        "line": "Andaza asosidagi 3D va mato simulyatsiyasi standarti. Ularning fayllarini import qilamiz."
+      },
+      "cloSet": {
+        "name": "CLO-SET",
+        "line": "Bitta kompaniya ichida CLO kiyimlarini bulutda kelishish."
+      },
+      "behance": {
+        "name": "Behance",
+        "line": "Inson nimani joylashni tanlaganini koʻrsatadi."
+      },
+      "atelier": {
+        "name": "ATELIER 3D",
+        "line": "Yaratish, baho va tasdiqlangan hissa — bitta jarayonda, brifdan brifga."
+      }
+    }
   }
 }

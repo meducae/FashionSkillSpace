@@ -189,11 +189,14 @@ function lookCaption(
   fields: readonly LookField[],
   names: NameLookup,
   original: string,
+  fabrics: Record<string, FabricInfo>,
 ): string[] {
   const out: string[] = [];
   if (fields.includes("material"))
     out.push(look.fabricId ? names.fabric(look.fabricId) : original);
-  if (fields.includes("color") && look.color)
+  // A fabric with its own colours (adras/atlas ikat) takes no colour: its default value would mislead.
+  const ownColours = !!look.fabricId && fabrics[look.fabricId]?.tintable === false;
+  if (fields.includes("color") && look.color && !ownColours)
     out.push(look.color.toUpperCase());
   // A textured part with no colour set shows the garment file's own look.
   if (!out.length) out.push(original);
@@ -240,7 +243,7 @@ function BeforeAfter({
                 <span className="text-(length:--ui-fs-xs) text-ink-3">
                   {t("now")}
                 </span>
-                {lookCaption(c.before, c.fields, names, t("original")).map(
+                {lookCaption(c.before, c.fields, names, t("original"), fabrics).map(
                   (line) => (
                     <span
                       key={line}
@@ -263,7 +266,7 @@ function BeforeAfter({
                 <span className="text-(length:--ui-fs-xs) text-ai">
                   {t("suggested")}
                 </span>
-                {lookCaption(c.after, c.fields, names, t("original")).map(
+                {lookCaption(c.after, c.fields, names, t("original"), fabrics).map(
                   (line) => (
                     <span
                       key={line}

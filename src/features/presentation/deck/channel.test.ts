@@ -5,7 +5,9 @@ describe("presentation channel", () => {
   it("keeps the script inside the five-minute slot with a buffer", () => {
     const total = SLIDE_TARGETS.reduce((a, b) => a + b, 0);
     expect(total).toBeLessThanOrEqual(285);
-    expect(SLIDE_TARGETS[3]).toBe(120);
+    // The live demo (slides 4–6) gets about 115 s, as the founder's brief asks.
+    expect(SLIDE_TARGETS[3] + SLIDE_TARGETS[4] + SLIDE_TARGETS[5]).toBe(115);
+    expect(SLIDE_TARGETS).toHaveLength(8);
   });
 
   it("parses only well-formed messages", () => {

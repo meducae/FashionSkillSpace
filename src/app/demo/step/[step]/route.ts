@@ -16,41 +16,46 @@ import { LOCALE_COOKIE } from "@/i18n/config";
 import { clientAddress } from "@/server/auth/rate-limit";
 import { setSessionCookie } from "@/server/auth/viewer";
 import { getContext, type Ctx } from "@/server/context";
+import { demoProjectId } from "@/features/presentation/server/demo-project";
 import { reviews } from "@/server/db/schema";
 import { demoLoginEnabled } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { demoSignIn } from "@/server/services/auth";
 
 function target(ctx: Ctx, step: DemoStepSlug): string {
-  const project = `/projects/${FLAGSHIP.projectId}`;
+  const flagship = `/projects/${FLAGSHIP.projectId}`;
+  const demo = demoProjectId();
   switch (step) {
     case "start":
       return "/presentation#1";
-    case "brief":
-      return `/briefs/${FLAGSHIP.briefId}`;
     case "create":
-      return `/create?brief=${encodeURIComponent(FLAGSHIP.briefId)}&project=${encodeURIComponent(FLAGSHIP.projectId)}`;
-    case "team":
-      return project;
-    case "studio":
-    case "result":
-      return `${project}/atelier/${FLAGSHIP.designId}`;
+      // The live demo's garment is created in the demonstration project (or, without one, for the TOLA brief).
+      return demo === FLAGSHIP.projectId
+        ? `/create?brief=${encodeURIComponent(FLAGSHIP.briefId)}&project=${encodeURIComponent(demo)}`
+        : `/create?project=${encodeURIComponent(demo)}`;
     case "signoff": {
+      // The review the designer just requested in the demo project; none yet: the reviewer's attention list.
       const open = ctx.db
         .select({ id: reviews.id })
         .from(reviews)
-        .where(and(eq(reviews.designId, FLAGSHIP.designId), eq(reviews.status, "open")))
+        .where(and(eq(reviews.projectId, demo), eq(reviews.status, "open")))
         .orderBy(desc(reviews.createdAt))
         .get();
-      // No open sign-off yet: the reviewer's Studio lists what needs their attention.
-      return open ? `${project}/reviews/${open.id}` : "/studio";
+      return open ? `/projects/${encodeURIComponent(demo)}/reviews/${open.id}` : "/studio";
     }
     case "folio":
       return "/u/nilufar";
+    case "brief":
+      return `/briefs/${FLAGSHIP.briefId}`;
+    case "team":
+      return flagship;
+    case "studio":
+      return `${flagship}/atelier/${FLAGSHIP.designId}`;
     case "talent":
       return "/studio/talent";
     case "back":
-      return "/presentation#5";
+      // The demo ends on the portfolio; the deck resumes at slide 7 (technology).
+      return "/presentation#7";
   }
 }
 
