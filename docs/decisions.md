@@ -1198,3 +1198,51 @@ reviews (whole-garment crops hid the part that changes); QA's sleeveless finding
 Rejected: starting the comparison on the second pick (it would break the explicit Compare that e2e and power users
 use); hiding options a spec can't take (it reads as a bug); drawing all construction lines in every tile (heavy collar
 topstitching at tile size).
+
+**D-film-1 · The launch film is a frame-pure composition in the app, rendered by Playwright + ffmpeg** (atelier-film, 14 Dec, founder's film brief)
+`/internal/film` (dev-only, like the garment harness) renders FRAME n of the 90 s film on a 1920×1080 stage: every value is a
+pure function of t = n/60 (own `interpolate`/`spring`/cubic-bezier with the ATELIER motion tokens, no wall clock), app fonts
+(Pliant/Onest/Atelier Mono) and tokens, the official outlined `Wordmark`. `scripts/film-render.mjs` steps frames with
+`window.__setFrame(n)` on 3–4 parallel pages and pipes screenshots into ffmpeg (H.264 High, BT.709, CRF 16, 60 fps); segments
+are joined without re-encoding. Pictures are real: (a) stop-motion state captures of the running product on a disposable
+copy of the live data (1440×900 @2×, phone 390 @3×, the product's own reduced-motion mode, real micro-steps for drags),
+(b) ENGINE PLATES: saved design states rendered by the real viewport (`AtelierViewport` + `buildGarmentGlb(spec)`, exact
+camera per frame, transparent stage → alpha WebP) via `/internal/film/plate` + `scripts/film-plates.mjs`, (c) the product's
+own `FlatSvg` of `drawFlat(spec)` with the builder's fabric mapping. The film adds only framing, motion, type, a
+choreographed pointer, light and grain; UI is never redrawn and geometry is never morphed (spec changes are real rebuilds).
+Rejected: Remotion (source-available two-tier licence, company licence above 3 employees: not on our licence list,
+remotion.dev/docs/license checked 14 Dec), GSAP (D-015), Playwright `recordVideo` (25 fps, VP9 bitrate too low for macro
+crops), a real-time screen recording (not deterministic, chrome and timing visible).
+
+**D-film-2 · Fresh captures on a disposable copy; two real AI runs; the collection made in the builder** (atelier-film)
+A copy of the live storage served by the live build on :3014 (never :3000 or :3006); `scripts/film-capture-ui.mjs` drives
+the real UI with the product's own labels (messages/uz), like the rehearsal. The story is the presentation's chapan: Chopon
+→ stand collar, knee (100 cm) → Adras · Madder & saffron + teal edge trim → Create 3D garment (studio V1 in 1.08 s) → the
+Creative Director's review of V1 (real run, gpt-6.2-astra, 31 s, in Uzbek: proposes a dark-red trim, previewed in 3D, NOT
+applied) → the designer's own trim, Atlas · Pomegranate → V2 (note prefilled) → compare → review request → the invited art
+director (demo persona) approves → the portfolio's verified evidence. The second and last real AI run is the garment
+proposal from one line of text (15 s; an oversized stand-collar jacket in denim with Adras · Indigo night panels), kept and
+created as a piece. Three more pieces (hoodie, coat, nimcha) were made in the builder without AI, so the finale shows a
+real five-piece collection of the same project. The design states the plates render are exported read-only from that
+copy (`scripts/film-export-designs.mjs`). The copy is deleted when the film is done.
+
+**D-film-3 · Music, beat map and mix** (atelier-film)
+"Cat Walk" by Arulo (Mixkit Stock Music Free License: web/VOD/ads and modification allowed; no CD/DVD, broadcast TV/radio,
+games, music-only remix or Content ID), chosen from 14 measured Mixkit candidates by structure and measurements
+(`scripts/film-audio-analyze.mjs`): 130 BPM, first downbeat 1.553 s, 8/16-bar arc (bar 8 build, bar 16 drop, bar 32 break,
+bar 40 build, bar 48 drop). The film starts on track bar 4, so the 3D reveal lands on the drop (0:22.15), collaboration on
+the break, the portfolio on the second build and the collection on drop 2 (1:21.23); the music ends on bar 52's downbeat
+with an in-tempo echo tail. Every scene time and every SFX cue is written in bars/beats in one file
+(`src/app/internal/film/lib/timeline.ts`); the audio script reads the cue list from the page, aligns each SFX's onset or
+loudest moment to its frame, and mixes: look-ahead limiter (−4.2 dBFS) → linear two-pass loudnorm → −14 LUFS integrated,
+true peak ≤ −1.5 dBTP, verified with ebur128/astats. Rejected: Deep Urban (drop at 15 s, break too late: would need cuts),
+steady tech-house loops (no arc). The choice was made by measurement; the founder listens before the final.
+
+**D-film-4 · What the film may claim** (atelier-film, brief §7/§21)
+2D drawings are called technical flats (never patterns); the engine is parametric, from a GarmentSpec (not AI 3D, not
+cloth simulation; one base size, procedural folds); the flat → 3D moment registers the flat on the first frame of a plate
+of the saved V1 (same spec), so nothing is morphed that the engine did not build; AI results appear as recommendations
+unless the product applied them (the proposal was kept by the designer; the review was previewed, not applied); personas
+are demo personas; the closing line says so ("Product footage captured from the running build · demo personas · garments
+built by the parametric engine (one base size, procedural folds)"). No statistics beyond what the product's own screens
+show.

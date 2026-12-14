@@ -1,0 +1,452 @@
+{
+ "chapanV1": {
+  "designId": "dsg_00mxmntpd2go2jyrmxlc6u",
+  "title": "Chopon",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 1,
+  "versionId": "ver_00mxmntpd4q3q6ofyl4foq",
+  "note": "",
+  "origin": "import",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:35:00.136Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmntpczxy4uotq7m5al",
+    "blobHash": "d0dc97b3c0d34a1a36c3f2538e9dbf72c1802862cbddda243fd7a667accb0e76"
+   },
+   "garment": {
+    "body": {
+     "ease": 30,
+     "flare": 28,
+     "length": 100,
+     "shoulderDrop": 10
+    },
+    "closure": "wrap",
+    "hem": "split",
+    "neckline": "stand",
+    "panels": {
+     "edgeTrim": true,
+     "side": false,
+     "sleeveStripe": false,
+     "yoke": false
+    },
+    "pockets": {
+     "chest": "none",
+     "hip": "none"
+    },
+    "sleeve": {
+     "cuff": "none",
+     "length": 68,
+     "width": 22
+    },
+    "type": "chapan",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "material": "adras-madder-saffron"
+    },
+    "p1-sleeves": {
+     "material": "adras-madder-saffron"
+    },
+    "p2-collar": {
+     "material": "adras-madder-saffron"
+    },
+    "p3-trim": {
+     "color": "#4f8f8b"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ },
+ "chapanV2": {
+  "designId": "dsg_00mxmntpd2go2jyrmxlc6u",
+  "title": "Chopon",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 2,
+  "versionId": "ver_00mxmnzb0kt7tmv9detxi7",
+  "note": "Jiyak: Asl holi → Atlas · Anor; Jiyak: #4F8F8B → Asl holi",
+  "origin": "manual",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:39:21.476Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmntpczxy4uotq7m5al",
+    "blobHash": "d0dc97b3c0d34a1a36c3f2538e9dbf72c1802862cbddda243fd7a667accb0e76"
+   },
+   "garment": {
+    "body": {
+     "ease": 30,
+     "flare": 28,
+     "length": 100,
+     "shoulderDrop": 10
+    },
+    "closure": "wrap",
+    "hem": "split",
+    "neckline": "stand",
+    "panels": {
+     "edgeTrim": true,
+     "side": false,
+     "sleeveStripe": false,
+     "yoke": false
+    },
+    "pockets": {
+     "chest": "none",
+     "hip": "none"
+    },
+    "sleeve": {
+     "cuff": "none",
+     "length": 68,
+     "width": 22
+    },
+    "type": "chapan",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "material": "adras-madder-saffron"
+    },
+    "p1-sleeves": {
+     "material": "adras-madder-saffron"
+    },
+    "p2-collar": {
+     "material": "adras-madder-saffron"
+    },
+    "p3-trim": {
+     "material": "atlas-pomegranate"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ },
+ "jacketV1": {
+  "designId": "dsg_00mxmo6lah66708wa3djtf",
+  "title": "Kurtka",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 1,
+  "versionId": "ver_00mxmo6lajsqnspomkhowh",
+  "note": "",
+  "origin": "import",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:45:01.387Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmo6lagfj8ziew4376q",
+    "blobHash": "c3472890839e98a4171b497c52853979ed2f468ce88c9d52827b3b956f1fa222"
+   },
+   "garment": {
+    "body": {
+     "ease": 32,
+     "flare": 0,
+     "length": 66,
+     "shoulderDrop": 6
+    },
+    "closure": "zip",
+    "hem": "straight",
+    "neckline": "stand",
+    "panels": {
+     "edgeTrim": false,
+     "side": true,
+     "sleeveStripe": true,
+     "yoke": true
+    },
+    "pockets": {
+     "chest": "none",
+     "hip": "welt"
+    },
+    "sleeve": {
+     "cuff": "band",
+     "length": 62,
+     "width": 12
+    },
+    "type": "jacket",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "color": "#20304b",
+     "material": "denim"
+    },
+    "p1-yoke": {
+     "material": "adras-indigo-night"
+    },
+    "p2-side-panels": {
+     "material": "adras-indigo-night"
+    },
+    "p3-sleeves": {
+     "color": "#20304b",
+     "material": "denim"
+    },
+    "p4-sleeve-stripes": {
+     "color": "#647995",
+     "material": "denim"
+    },
+    "p5-cuffs": {
+     "color": "#20304b",
+     "material": "denim"
+    },
+    "p6-collar": {
+     "color": "#20304b",
+     "material": "denim"
+    },
+    "p7-placket": {
+     "color": "#20304b",
+     "material": "denim"
+    },
+    "p8-pockets": {
+     "color": "#20304b",
+     "material": "denim"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ },
+ "hoodieV1": {
+  "designId": "dsg_00mxmo8dx93bdh335x5r0d",
+  "title": "Xudi",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 1,
+  "versionId": "ver_00mxmo8dxa0a669c4mnygp",
+  "note": "",
+  "origin": "import",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:46:25.150Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmo8dx8wl2aznzjw3xt",
+    "blobHash": "f2f9866229c34d002ff839af9209b54347806e9f9a529d5aaf7b2f011b577925"
+   },
+   "garment": {
+    "body": {
+     "ease": 20,
+     "flare": -4,
+     "length": 68,
+     "shoulderDrop": 8
+    },
+    "closure": "none",
+    "hem": "rib",
+    "neckline": "hood",
+    "panels": {
+     "edgeTrim": false,
+     "side": false,
+     "sleeveStripe": true,
+     "yoke": false
+    },
+    "pockets": {
+     "chest": "none",
+     "hip": "kangaroo"
+    },
+    "sleeve": {
+     "cuff": "rib",
+     "length": 62,
+     "width": 12
+    },
+    "type": "hoodie",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    },
+    "p1-sleeves": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    },
+    "p2-sleeve-stripes": {
+     "material": "atlas-khan-festive"
+    },
+    "p3-cuffs": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    },
+    "p4-hood": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    },
+    "p5-pockets": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    },
+    "p6-hem-band": {
+     "color": "#c08a2e",
+     "material": "jersey-knit"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ },
+ "coatV1": {
+  "designId": "dsg_00mxmo8st0lx5srlk7au95",
+  "title": "Palto",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 1,
+  "versionId": "ver_00mxmo8st1cln3lkqx4ee2",
+  "note": "",
+  "origin": "import",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:46:44.437Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmo8ssz2c2s617snrsg",
+    "blobHash": "1cdb63df209ef4590934f13c257ec2476fdd99f4139bb6355581d0db653a809c"
+   },
+   "garment": {
+    "body": {
+     "ease": 18,
+     "flare": 10,
+     "length": 105,
+     "shoulderDrop": 2
+    },
+    "closure": "buttons",
+    "hem": "split",
+    "neckline": "lapel",
+    "panels": {
+     "edgeTrim": false,
+     "side": false,
+     "sleeveStripe": false,
+     "yoke": false
+    },
+    "pockets": {
+     "chest": "welt",
+     "hip": "welt"
+    },
+    "sleeve": {
+     "cuff": "none",
+     "length": 63,
+     "width": 10
+    },
+    "type": "coat",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "color": "#c9bba4",
+     "material": "wool-coating"
+    },
+    "p1-sleeves": {
+     "color": "#c9bba4",
+     "material": "wool-coating"
+    },
+    "p2-lapels": {
+     "color": "#c9bba4",
+     "material": "wool-coating"
+    },
+    "p3-placket": {
+     "color": "#c9bba4",
+     "material": "wool-coating"
+    },
+    "p4-pockets": {
+     "color": "#c9bba4",
+     "material": "wool-coating"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ },
+ "vestV1": {
+  "designId": "dsg_00mxmo9bpc98ba1v1dns9z",
+  "title": "Nimcha",
+  "project": "prj_00mxmljr13pmd01zpcsidn",
+  "version": 1,
+  "versionId": "ver_00mxmo9bpcscx76ls3uw1j",
+  "note": "",
+  "origin": "import",
+  "aiRunId": null,
+  "createdAt": "2026-12-14T02:47:08.928Z",
+  "state": {
+   "accessories": [],
+   "base": {
+    "assetId": "ast_00mxmo9bpbg47g77q2vir9",
+    "blobHash": "eebf25e9980a9143d13f8342cfc0292ee1c50c9f486406918934abe4ef4d1965"
+   },
+   "garment": {
+    "body": {
+     "ease": 10,
+     "flare": 0,
+     "length": 62,
+     "shoulderDrop": 0
+    },
+    "closure": "buttons",
+    "hem": "straight",
+    "neckline": "stand",
+    "panels": {
+     "edgeTrim": true,
+     "side": false,
+     "sleeveStripe": false,
+     "yoke": false
+    },
+    "pockets": {
+     "chest": "welt",
+     "hip": "welt"
+    },
+    "sleeve": {
+     "cuff": "none",
+     "length": 0,
+     "width": 6
+    },
+    "type": "vest",
+    "v": 1
+   },
+   "parts": {
+    "p0-body": {
+     "material": "adras-indigo-night"
+    },
+    "p1-collar": {
+     "material": "adras-indigo-night"
+    },
+    "p2-placket": {
+     "material": "adras-indigo-night"
+    },
+    "p3-pockets": {
+     "material": "adras-indigo-night"
+    },
+    "p4-trim": {
+     "material": "atlas-khan-festive"
+    }
+   },
+   "presentation": {
+    "background": "#1e2227",
+    "environment": "atelier",
+    "exposure": 1,
+    "mannequin": false
+   },
+   "schema": "atelier/design-state@1"
+  }
+ }
+}

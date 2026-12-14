@@ -1,0 +1,7 @@
+# ATELIER 3D launch film (atelier-film session, D-film-1).
+# Licensed audio stays out of git: Mixkit's licences forbid redistributing the raw files on their own.
+assets/audio/
+# Captures, rendered frames and intermediate encodes are large and reproducible from scripts/film-*.mjs.
+captures/
+plates/
+out/
